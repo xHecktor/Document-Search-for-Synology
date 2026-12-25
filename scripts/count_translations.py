@@ -156,8 +156,8 @@ def comments(source):
 
 def folder(repo, path):
     parts = path.relative_to(repo).parts
-    if path.name.startswith("testlauf"):
-        return "document_search/testlauf*"
+    if path.name.startswith("test_run"):
+        return "document_search/test_run*"
     if parts[0] == "document_search" and len(parts) > 2:
         return "/".join(parts[:3]) if parts[1] == "ui" and len(parts) > 3 else "/".join(parts[:2])
     return parts[0]

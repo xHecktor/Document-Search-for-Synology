@@ -14,5 +14,5 @@ class HelperThreadTests(unittest.TestCase):
     def test_qt_event_application_does_not_block_a_helper_thread(self):
         self.assertEqual(probe('setsource', MINIMAL), dict(status='Ready'))
 
-    def test_testlauf_application_does_not_block_a_helper_thread(self):
-        self.assertEqual(probe('setsource_testlauf', MINIMAL), dict(status='Ready'))
+    def test_test_run_application_does_not_block_a_helper_thread(self):
+        self.assertEqual(probe('setsource_test_run', MINIMAL), dict(status='Ready'))

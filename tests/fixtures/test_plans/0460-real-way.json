@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "real_network",
+      "window": "network_shares"
+    },
+    {
+      "action": "real_network",
+      "window": "add_storage_location"
+    },
+    {
+      "action": "real_search_words",
+      "word": "rechung",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": false
+    },
+    {
+      "action": "real_search_words",
+      "word": "reifn",
+      "similar": true,
+      "way": "suggestion_list_enter",
+      "time_rule": false
+    },
+    {
+      "action": "real_search_words",
+      "word": "invioce",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": false
+    },
+    {
+      "action": "real_search_words",
+      "word": "qy zor reifn rechung",
+      "similar": true,
+      "way": "enter_before_sign_in",
+      "time_rule": false
+    },
+    {
+      "action": "real_search_words",
+      "word": "rechnung",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": false
+    },
+    {
+      "action": "real_map",
+      "search": "Urlaub"
+    },
+    {
+      "action": "spellcheck_languages",
+      "deselected": "fr"
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

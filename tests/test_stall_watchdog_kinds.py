@@ -7,7 +7,7 @@ from PySide6.QtCore import QThread, QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics
-from document_search.testlauf_wait import wait_ms
+from document_search.test_run_wait import wait_ms
 from document_search.ui.latency import StallWatchdog
 
 

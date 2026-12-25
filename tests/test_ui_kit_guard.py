@@ -62,9 +62,9 @@ WINDOWS = {'QDialog', 'QMainWindow'}
 ALLOWED = {
     'document_search/drive/api.py': {'hex': 1},  # fallback color of a Synology label (data value)
     # Invented colors of the Drive labels in the text snapshot (data values).
-    'document_search/testlauf_search_condition_texts.py': {'hex': 2},
+    'document_search/test_run_search_condition_texts.py': {'hex': 2},
     # Message in the test run report, names the button of the map (web page); not a Qt text.
-    'document_search/testlauf_photo_map.py': {'glyph': 1},
+    'document_search/test_run_photo_map.py': {'glyph': 1},
 }
 
 HEX = re.compile(r'(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])')

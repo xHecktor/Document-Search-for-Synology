@@ -16,7 +16,7 @@ from tests import test_ui as fixture
 
 class DirectoryMetadataTests(unittest.TestCase):
     def pinned(self):
-        return next(row for row in json.loads((Path(__file__).parent/'fixtures/native_storage_0272.json').read_text(encoding='utf-8')) if row['phase']=='dauerhaft_angeheftet')
+        return next(row for row in json.loads((Path(__file__).parent/'fixtures/native_storage_0272.json').read_text(encoding='utf-8')) if row['phase']=='always_pinned')
 
     def test_verified_directories_do_not_require_a_regular_file_size(self):
         ordinary=NativeStorage(attributes=0x30,path_attributes=0x30,reparse_tag=0,cloud_state=0,syncroot_ok=False)

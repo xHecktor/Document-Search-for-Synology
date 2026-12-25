@@ -39,7 +39,7 @@ class LaboratoryTests(unittest.TestCase):
         self.assertNotIn('synthetic-private',json.dumps(result))
 
     def test_report_checker_never_accepts_a_failed_step_as_a_pass(self):
-        path=Path(__file__).resolve().parents[1]/'scripts/testlauf/plan_package/check_reports.py'
+        path=Path(__file__).resolve().parents[1]/'scripts/test_run/plan_package/check_reports.py'
         spec=importlib.util.spec_from_file_location('synthetic_report_checker',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        result=module.assess('a01-or-date',{'bestanden':True,'schritte':[{'ok':False}]})
+        result=module.assess('a01-or-date',{'passed':True,'steps':[{'ok':False}]})
         self.assertFalse(result['passed'])

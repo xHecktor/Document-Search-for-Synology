@@ -67,29 +67,6 @@ def known_keys():
     return (AS_SEARCHED, *(CONTENT_PREFIX + kind for kind in (*spellings.kind_order(), spellings.LINE_END)))
 
 
-def keys_for_labels(labels):
-    """Keys for row labels as a test plan names them in German (test run); other labels stay as they are."""
-    from ..i18n import in_german
-
-    german = in_german(lambda: {key_label(key): key for key in known_keys()}, SpellingFilterTexts)
-    return [german.get(label, label) for label in labels]
-
-
-def group_keys_for_labels(labels):
-    """Keys of group rows a test plan names in German (test run)."""
-    from ..i18n import in_german
-
-    german = in_german(lambda: {group_label(key): key for key in (NAME, CONTENT)}, SpellingFilterTexts)
-    return [german.get(label, label) for label in labels]
-
-
-def german_title():
-    """The section title in German, as test plans name it (test run)."""
-    from ..i18n import in_german
-
-    return in_german(title, SpellingFilterTexts)
-
-
 def group_row(choices, key):
     return choices.entries[key].layout().itemAt(0).widget()
 

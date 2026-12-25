@@ -87,12 +87,12 @@ class SearchBarPopupTests(unittest.TestCase):
         QTest.keyClicks(field, 'Strom ODER(Rechnung; ')
         self.app.processEvents()
         state = field.popup_state()
-        self.assertTrue(state['sichtbar'])
-        self.assertEqual(state['hinweis'], 'ODER(Word1; [Word2]; …)')
+        self.assertTrue(state['visible'])
+        self.assertEqual(state['notice'], 'ODER(Word1; [Word2]; …)')
         self.assertFalse(hasattr(self.window.search_bar, 'operator_hint'))
         self.assertEqual(self.geometry(), before)
         QTest.keyClicks(field, 'NICHT(')
-        self.assertEqual(field.popup_state()['hinweis'], 'NICHT(Word1)')
+        self.assertEqual(field.popup_state()['notice'], 'NICHT(Word1)')
         self.assertEqual(self.geometry(), before)
 
     def test_uppercase_word_lists_names_and_enter_inserts_the_call(self):
@@ -100,13 +100,13 @@ class SearchBarPopupTests(unittest.TestCase):
         before = self.geometry()
         QTest.keyClicks(field, 'Strom N')
         self.app.processEvents()
-        self.assertEqual(field.popup_state()['liste'], ['NOT'])
+        self.assertEqual(field.popup_state()['list'], ['NOT'])
         QTest.keyClick(field, Qt.Key.Key_Return)
         self.app.processEvents()
         self.assertEqual(field.text(), 'Strom NOT(')
         self.assertEqual(field.cursorPosition(), len('Strom NOT('))
         state = field.popup_state()
-        self.assertEqual((state['liste'], state['hinweis']), ([], 'NOT(Word1)'))
+        self.assertEqual((state['list'], state['notice']), ([], 'NOT(Word1)'))
         self.assertEqual(self.geometry(), before)
         self.assertFalse(self.transport.requests)
 
@@ -131,7 +131,7 @@ class SearchBarPopupTests(unittest.TestCase):
         field = self.focus()
         QTest.keyClicks(field, 'Strom UND')
         self.app.processEvents()
-        self.assertEqual(field.popup_state()['liste'], [])
+        self.assertEqual(field.popup_state()['list'], [])
         QTest.keyClick(field, Qt.Key.Key_Return)
         # Enter submits (here with the message about the missing search term) instead of inserting a name.
         self.wait(lambda: self.window.search_bar.shown_errors(), timeout=10)
@@ -143,7 +143,7 @@ class SearchBarPopupTests(unittest.TestCase):
             with self.subTest(text=text):
                 field.clear()
                 QTest.keyClicks(field, text)
-                self.assertEqual(field.popup_state()['liste'], [])
+                self.assertEqual(field.popup_state()['list'], [])
 
     def test_tab_and_arrows_choose_a_name(self):
         field = self.focus()
@@ -172,7 +172,7 @@ class SubmitErrorTests(unittest.TestCase):
     wait = ui_tests.UiTests.wait
 
     def show(self, text):
-        from document_search.testlauf_44_o2 import show_text
+        from document_search.test_run_44_o2 import show_text
         show_text(self.window, text)
         return self.window.search_bar.word_line.visible_items()
 
@@ -341,21 +341,21 @@ class ScopeTests(unittest.TestCase):
         return text
 
     def test_default_scope_is_only_in_the_tooltip(self):
-        from document_search.testlauf_44_o2 import show_text
+        from document_search.test_run_44_o2 import show_text
         self.window.mode.setCurrentIndex(self.window.mode.findData('all'))
         show_text(self.window, 'Strom Rechnung')
         state = self.window.search_bar.word_line.scope_state()
-        self.assertFalse(state['sichtbar'])
+        self.assertFalse(state['visible'])
         self.assertEqual(state['text'], '')
         self.assertIn('in name or content', self.window.search_bar.word_line.tooltip())
         self.assertIn('in name or content', self.tooltip())
 
     def test_other_mode_is_shown_short(self):
-        from document_search.testlauf_44_o2 import show_text
+        from document_search.test_run_44_o2 import show_text
         self.window.mode.setCurrentIndex(self.window.mode.findData('name'))
         show_text(self.window, 'Strom')
         state = self.window.search_bar.word_line.scope_state()
-        self.assertTrue(state['sichtbar'])
+        self.assertTrue(state['visible'])
         self.assertTrue(state['text'].endswith('in the filename'))
         self.assertIn('in the filename', self.tooltip())
         self.window.mode.setCurrentIndex(self.window.mode.findData('all'))
@@ -387,7 +387,7 @@ class SpellingScopeTests(unittest.TestCase):
     def test_spellings_only_in_the_tooltip(self):
         from document_search.ui.search_bar import SearchBarTexts
         state, full = self.show('all')
-        self.assertFalse(state['sichtbar'])
+        self.assertFalse(state['visible'])
         self.assertIn('Schreibweisen in the filename', full)
         state, full = self.show('name')
         self.assertEqual(state['text'], SearchBarTexts.tr('only %1').replace('%1', 'in the filename'))
@@ -425,7 +425,7 @@ class FooterTests(unittest.TestCase):
 
     def test_details_next_to_the_load_buttons(self):
         from PySide6.QtCore import QPoint
-        from document_search.testlauf_suchwoerter import details_gap_right
+        from document_search.test_run_search_words import details_gap_right
         from document_search.ui.kit import tokens
 
         window = self.window
@@ -433,18 +433,18 @@ class FooterTests(unittest.TestCase):
         window.show()
         details = window.result_status.details_button
         states = {
-            'laden': ('', True, False),
-            'angehalten': ('Laden angehalten', False, True),
-            'fertig': ('', False, False),
-            'schritt': ('Ladeschritt fertig', False, True),
-            'unvollstaendig': ('unvollständig: 3.000 Treffer', False, True),
+            'loading': ('', True, False),
+            'halted': ('Laden angehalten', False, True),
+            'done': ('', False, False),
+            'step': ('Ladeschritt fertig', False, True),
+            'incomplete': ('unvollständig: 3.000 Treffer', False, True),
         }
         places = {}
         for name, (text, loading, buttons) in states.items():
             self.present(text, loading, buttons)
             self.assertFalse(window.status_footer.stacked, name)
             places[name] = details.mapTo(window, QPoint()).x()
-            with self.subTest(zustand=name):
+            with self.subTest(state=name):
                 self.assertEqual(details_gap_right(window), tokens.SPACE_S)
                 if buttons:
                     self.assertEqual(places[name] + details.width() + tokens.SPACE_S,
@@ -452,9 +452,9 @@ class FooterTests(unittest.TestCase):
                 if text:
                     self.assertLess(window.load_state.mapTo(window, QPoint()).x(), places[name])
         # “Details” moves only with the load buttons, not with the state text or the loading bar.
-        self.assertEqual(places['laden'], places['fertig'])
-        self.assertEqual(len({places["angehalten"], places["schritt"], places["unvollstaendig"]}), 1, places)
-        self.assertLess(places['angehalten'], places['fertig'])
+        self.assertEqual(places['loading'], places['done'])
+        self.assertEqual(len({places["halted"], places["step"], places["incomplete"]}), 1, places)
+        self.assertLess(places['halted'], places['done'])
         order = [window.result_status.summary, window.load_state, details, window.next_button,
                  window.more_button]
         xs = [widget.mapTo(window, QPoint()).x() for widget in order]
@@ -498,7 +498,7 @@ class TermsWindowTests(unittest.TestCase):
         from document_search.ui.terms_dialog import FILTER_DELAY_MS
 
         lookup = {f'a{index:03}test': ['Begriff'] for index in range(30)}
-        lookup.update({'test': ['Probe'], 'testlauf': ['Probe'], 'zahl': ['test']})
+        lookup.update({'test': ['Probe'], 'test_run': ['Probe'], 'number': ['test']})
         with tempfile.TemporaryDirectory() as folder:
             dialog, _store = self.dialog(folder, lookup)
             dialog.search.setText('test')
@@ -507,8 +507,8 @@ class TermsWindowTests(unittest.TestCase):
             self.assertEqual(dialog.filter_times, [])
             dialog.filter_timer.timeout.emit()
             rows = dialog.model.rows
-            self.assertEqual(rows[:2], ('test', 'testlauf'))
-            self.assertEqual(rows[-1], 'zahl')
+            self.assertEqual(rows[:2], ('test', 'test_run'))
+            self.assertEqual(rows[-1], 'number')
             self.assertEqual(len(dialog.filter_times), 1)
             self.assertFalse(dialog.filter_timer.isActive())
 
@@ -668,7 +668,7 @@ class TermsWindowTests(unittest.TestCase):
                         dictionary.mythes = [self.thesaurus(('b', 'r', 'd', 'd and c', 'd flat', 'd major'))]
                         dialog.refresh()
                     dialog.filter_timer.timeout.emit()
-                with self.subTest(wort=word):
+                with self.subTest(word=word):
                     rows = dialog.model.rows
                     self.assertEqual(dialog.search.text(), word)
                     self.assertEqual(rows[0].casefold(), word.casefold())
@@ -684,7 +684,7 @@ class TermsWindowTests(unittest.TestCase):
         from unittest import mock
         from document_search.search.related_terms import TermsStore
         from document_search.search.vocabulary_index import OpenThesaurusWords
-        from document_search.testlauf_44_b import _action, _shown
+        from document_search.test_run_44_b import _action, _shown
         from document_search.ui import deferred
         from document_search.ui.terms_dialog import TermsDialog
         from tests.vocabulary_fixture import VocabularyDirectory
@@ -728,7 +728,7 @@ class TermsWindowTests(unittest.TestCase):
             self.assertEqual(dict(_shown(dialog))[group.title][1], first)
 
 
-class TestlaufActionTests(unittest.TestCase):
+class TestRunActionTests(unittest.TestCase):
     """Test run actions through keys, measured values from the widget tree."""
 
     @classmethod
@@ -741,59 +741,59 @@ class TestlaufActionTests(unittest.TestCase):
 
     def run_step(self, **step):
         from types import SimpleNamespace
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
         self.window.activateWindow()
         QTest.qWaitForWindowActive(self.window)
         runner = SimpleNamespace(window=self.window, extra={})
-        dispatch = __import__('document_search.testlauf_44_v', fromlist=['action'])
-        if step['aktion'].startswith('operatoren_') and step['aktion'] not in dispatch.KEYS:
-            from document_search.testlauf_44_o2 import action
+        dispatch = __import__('document_search.test_run_44_v', fromlist=['action'])
+        if step['action'].startswith('operators_') and step['action'] not in dispatch.KEYS:
+            from document_search.test_run_44_o2 import action
         else:
             action = dispatch.action
-        action(runner, validate_plan([step])['schritte'][0])
+        action(runner, validate_plan([step])['steps'][0])
         return runner.extra
 
     def test_plan_validation(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        for step in (dict(aktion='operatoren_namensliste', suchtext='N', liste=['NICHT'], waehlen='enter',
-                          danach='NICHT('),
-                     dict(aktion='operatoren_kontextmenue', suchtext='Strom Rechnung', cursor=8, eintrag='alternative',
-                          text='Strom ODER(Rechnung; Begriff)', platzhalter=[[21, 28]], gesucht='Strom ODER(Rechnung)'),
-                     dict(aktion='operatoren_umfang', suchtext='Strom', modus='name', sichtbar=True,
-                          angezeigt='Dateinamen', tooltip='Dateinamen'),
-                     dict(aktion='begriffe_filter', suchwort='test', rang=1, je_taste_hoechstens_ms=100),
-                     dict(aktion='operatoren_fehler', suchtext='ODER(a; b', hinweis='Klammer ergänzt')):
-            with self.subTest(aktion=step['aktion']):
+        for step in (dict(action='operators_name_list', search_text='N', list=['NICHT'], choose='enter',
+                          afterwards='NICHT('),
+                     dict(action='operators_context_menu', search_text='Strom Rechnung', cursor=8, entry='alternative',
+                          text='Strom ODER(Rechnung; Begriff)', wildcard=[[21, 28]], searched='Strom ODER(Rechnung)'),
+                     dict(action='operators_scope', search_text='Strom', mode='name', visible=True,
+                          shown='Dateinamen', tooltip='Dateinamen'),
+                     dict(action='terms_filter', search_word='test', rank=1, per_key_max_ms=100),
+                     dict(action='operators_error', search_text='ODER(a; b', notice='Klammer ergänzt')):
+            with self.subTest(action=step['action']):
                 validate_plan([step])
-        for step in (dict(aktion='operatoren_namensliste', suchtext='n', liste=[], waehlen='enter'),
-                     dict(aktion='operatoren_kontextmenue', suchtext='a', cursor=0, eintrag='OR'),
-                     dict(aktion='operatoren_umfang', suchtext='a', sichtbar='ja'),
-                     dict(aktion='begriffe_filter', suchwort=''),
-                     dict(aktion='operatoren_fehler', suchtext='a(', hinweis='x', meldung='y', bereich=[0, 1])):
-            with self.subTest(falsch=step):
+        for step in (dict(action='operators_name_list', search_text='n', list=[], choose='enter'),
+                     dict(action='operators_context_menu', search_text='a', cursor=0, entry='OR'),
+                     dict(action='operators_scope', search_text='a', visible='ja'),
+                     dict(action='terms_filter', search_word=''),
+                     dict(action='operators_error', search_text='a(', notice='x', message='y', area=[0, 1])):
+            with self.subTest(wrong=step):
                 with self.assertRaises(ConfigurationError):
                     validate_plan([step])
 
     def test_argument_step_reads_the_popup_and_geometry(self):
-        values = self.run_step(aktion='operatoren_argument', suchtext='Strom ODER(Rechnung; ', cursor=21,
-                               funktion='ODER', fett='[Word2]')
-        self.assertEqual(values['hinweis'], 'ODER(Word1; [Word2]; …)')
-        self.assertEqual(values['geometrie_mit_hinweis'], values['geometrie_vorher'])
-        self.assertIsNotNone(values['lage'])
+        values = self.run_step(action='operators_argument', search_text='Strom ODER(Rechnung; ', cursor=21,
+                               function='ODER', bold='[Word2]')
+        self.assertEqual(values['notice'], 'ODER(Word1; [Word2]; …)')
+        self.assertEqual(values['geometry_with_notice'], values['geometry_before'])
+        self.assertIsNotNone(values['position'])
         self.assertEqual(self.window.search_input.text(), '')
 
     def test_names_step_types_and_chooses_with_enter(self):
-        values = self.run_step(aktion='operatoren_namensliste', suchtext='Strom N', liste=['NOT'], waehlen='enter',
-                               danach='Strom NOT(')
-        self.assertEqual((values['hinweis'], values['liste_danach']), ('NOT(Word1)', []))
-        self.assertFalse(values['suche_gestartet'])
-        self.assertEqual(values['geometrie_mit_liste'], values['geometrie_vorher'])
-        self.assertEqual(self.run_step(aktion='operatoren_namensliste', suchtext='Strom n', liste=[])['liste'], [])
+        values = self.run_step(action='operators_name_list', search_text='Strom N', list=['NOT'], choose='enter',
+                               afterwards='Strom NOT(')
+        self.assertEqual((values['notice'], values['list_afterwards']), ('NOT(Word1)', []))
+        self.assertFalse(values['search_started'])
+        self.assertEqual(values['geometry_with_list'], values['geometry_before'])
+        self.assertEqual(self.run_step(action='operators_name_list', search_text='Strom n', list=[])['list'], [])
         with self.assertRaisesRegex(AssertionError, 'List'):
-            self.run_step(aktion='operatoren_namensliste', suchtext='"O', liste=['ODER'])
+            self.run_step(action='operators_name_list', search_text='"O', list=['ODER'])
         self.assertFalse(self.transport.requests)
 
     def test_error_step_before_and_after_submit(self):
@@ -802,15 +802,15 @@ class TestlaufActionTests(unittest.TestCase):
         ui_tests.UiTests.search(self, 'Strom')
         text = 'NICHT(Entwurf; Kopie)'
         start = text.index(';')
-        values = self.run_step(aktion='operatoren_fehler', suchtext=text, meldung='NICHT expects one argument',
-                               bereich=[start, start + 1])
-        typed = values['vor_dem_abschicken']
-        self.assertEqual((typed['fehler'], typed['markierungen'], typed['zeile_unter_suchleiste']), ([], [], ''))
-        self.assertEqual(values['arten'], ['error'])
-        self.assertEqual((values['zeilen'], values['woerter'], values['ergebnisse']), (0, [], 'not searched'))
-        self.assertEqual(values['geometrie_nachher'], values['geometrie_vorher'])
-        notice = self.run_step(aktion='operatoren_fehler', suchtext='ODER(Rechnung; Angebot', hinweis='Closing parenthesis added')
-        self.assertEqual(notice['hinweis'], ['Closing parenthesis added'])
+        values = self.run_step(action='operators_error', search_text=text, message='NICHT expects one argument',
+                               area=[start, start + 1])
+        typed = values['before_submitting']
+        self.assertEqual((typed['error'], typed['markings'], typed['line_under_search_bar']), ([], [], ''))
+        self.assertEqual(values['kinds'], ['error'])
+        self.assertEqual((values['rows'], values['words'], values['results']), (0, [], 'not searched'))
+        self.assertEqual(values['geometry_after'], values['geometry_before'])
+        notice = self.run_step(action='operators_error', search_text='ODER(Rechnung; Angebot', notice='Closing parenthesis added')
+        self.assertEqual(notice['notice'], ['Closing parenthesis added'])
         self.assertEqual(len(self.transport.requests), 1)
 
     def test_context_menu_step_inserts_the_placeholder(self):
@@ -818,37 +818,37 @@ class TestlaufActionTests(unittest.TestCase):
         term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
         text = f'Strom OR(Rechnung; {term})'
         start = text.index(term)
-        values = self.run_step(aktion='operatoren_kontextmenue', suchtext='Strom Rechnung', cursor=8,
-                               eintrag='alternative', text=text, platzhalter=[[start, start + len(term)]],
-                               gesucht='Strom OR(Rechnung)')
-        self.assertEqual(values['auswahl'], term)
-        self.assertNotIn(term, values['gesucht_woerter'])
-        self.assertIn(SearchBarTexts.tr('Exclude'), values['eintraege'])
-        excluded = self.run_step(aktion='operatoren_kontextmenue', suchtext='Strom Entwurf', cursor=8,
-                                 eintrag='ausschliessen', text='Strom NOT(Entwurf)', platzhalter=[])
-        self.assertEqual(excluded['gesucht'], 'Strom NOT(Entwurf)')
+        values = self.run_step(action='operators_context_menu', search_text='Strom Rechnung', cursor=8,
+                               entry='alternative', text=text, wildcard=[[start, start + len(term)]],
+                               searched='Strom OR(Rechnung)')
+        self.assertEqual(values['selection'], term)
+        self.assertNotIn(term, values['searched_words'])
+        self.assertIn(SearchBarTexts.tr('Exclude'), values['entries'])
+        excluded = self.run_step(action='operators_context_menu', search_text='Strom Entwurf', cursor=8,
+                                 entry='exclude', text='Strom NOT(Entwurf)', wildcard=[])
+        self.assertEqual(excluded['searched'], 'Strom NOT(Entwurf)')
         self.assertEqual(self.window.search_input.text(), '')
 
     def test_plan_0600_en_matches_the_english_interface(self):
         """Every staged step of the English plan; the steps with ``echt_`` need the NAS."""
         from pathlib import Path
         from types import SimpleNamespace
-        from document_search import testlauf_44_o1, testlauf_44_o3
-        from document_search.testlauf import load_plan
+        from document_search import test_run_44_o1, test_run_44_o3
+        from document_search.test_run import load_plan
 
-        folder = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene'
-        german = load_plan(folder / '0600-operatoren-funktion.json')['schritte']
-        plan = load_plan(folder / '0600-operatoren-funktion-en.json')
-        self.assertEqual(plan['sprache'], 'en')
-        self.assertEqual([step['aktion'] for step in plan['schritte'][:len(german)]],
-                         [step['aktion'] for step in german])
+        folder = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans'
+        german = load_plan(folder / '0600-operator-functions.json')['steps']
+        plan = load_plan(folder / '0600-operator-functions-en.json')
+        self.assertEqual(plan['language'], 'en')
+        self.assertEqual([step['action'] for step in plan['steps'][:len(german)]],
+                         [step['action'] for step in german])
         checked = 0
-        for number, step in enumerate(plan['schritte'], 1):
-            if step['aktion'].startswith('echt_') or step['aktion'] == testlauf_44_o3.MENU:
+        for number, step in enumerate(plan['steps'], 1):
+            if step['action'].startswith('real_') or step['action'] == test_run_44_o3.MENU:
                 continue
-            with self.subTest(schritt=number, aktion=step['aktion']):
-                module = {'operatoren_funktion': testlauf_44_o1,
-                          testlauf_44_o3.SYNTHETIC: testlauf_44_o3}.get(step['aktion'])
+            with self.subTest(step=number, action=step['action']):
+                module = {'operators_function': test_run_44_o1,
+                          test_run_44_o3.SYNTHETIC: test_run_44_o3}.get(step['action'])
                 if module is None:
                     self.run_step(**step)
                 else:
@@ -858,30 +858,30 @@ class TestlaufActionTests(unittest.TestCase):
         self.assertGreater(checked, 60)
 
     def test_scope_step_only_on_deviation(self):
-        default = self.run_step(aktion='operatoren_umfang', suchtext='Strom Rechnung', sichtbar=False,
+        default = self.run_step(action='operators_scope', search_text='Strom Rechnung', visible=False,
                                 tooltip='in name or content')
-        self.assertFalse(default['umfang']['sichtbar'])
-        self.assertEqual(default['modus'], 'all')
-        name = self.run_step(aktion='operatoren_umfang', suchtext='Strom', modus='name', sichtbar=True,
-                             angezeigt='in the filename', tooltip='in the filename')
-        self.assertGreater(name['umfang_breite'], 0)
+        self.assertFalse(default['scope']['visible'])
+        self.assertEqual(default['mode'], 'all')
+        name = self.run_step(action='operators_scope', search_text='Strom', mode='name', visible=True,
+                             shown='in the filename', tooltip='in the filename')
+        self.assertGreater(name['scope_width'], 0)
         self.assertEqual(self.window.search_bar.mode.currentData(), 'all')
         with self.assertRaisesRegex(AssertionError, 'visible'):
-            self.run_step(aktion='operatoren_umfang', suchtext='Strom', sichtbar=True)
+            self.run_step(action='operators_scope', search_text='Strom', visible=True)
 
     def test_scope_step_spellings_only_in_tooltip(self):
         """Spellings switched on: “only in the filename” shows just that, spellings are in the tooltip."""
         bar = self.window.search_bar
         bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen in the filename'
         self.addCleanup(vars(bar).pop, 'spellings_note', None)
-        name = self.run_step(aktion='operatoren_umfang', suchtext='Strom', modus='name', sichtbar=True,
-                             angezeigt='in the filename')
-        self.assertNotIn('Schreibweisen', name['umfang']['text'])
+        name = self.run_step(action='operators_scope', search_text='Strom', mode='name', visible=True,
+                             shown='in the filename')
+        self.assertNotIn('Schreibweisen', name['scope']['text'])
         self.assertIn('Schreibweisen in the filename', name['tooltip_text'])
 
 
 class TermsFilterStepTests(unittest.TestCase):
-    """``begriffe_filter`` opens the window, types and measures rank, time per key and stalls."""
+    """``terms_filter`` opens the window, types and measures rank, time per key and stalls."""
 
     def test_rank_times_and_stall(self):
         import tempfile
@@ -889,7 +889,7 @@ class TermsFilterStepTests(unittest.TestCase):
         from types import SimpleNamespace
 
         from document_search.search.related_terms import Thesaurus
-        from document_search.testlauf_44_v import action
+        from document_search.test_run_44_v import action
         from tests.test_photos_search_owners import window_runner
 
         window = window_runner(self).window
@@ -899,22 +899,22 @@ class TermsFilterStepTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             dictionary = Thesaurus(Path(folder) / 'dict.txt')
             dictionary.lookup = {f'a{index:04}test': ['Begriff'] for index in range(2000)}
-            dictionary.lookup.update({'test': ['Probe'], 'testlauf': ['Probe']})
+            dictionary.lookup.update({'test': ['Probe'], 'test_run': ['Probe']})
             runtime.dictionary = dictionary
             runner = SimpleNamespace(window=window, directory=Path(folder), extra={})
-            action(runner, dict(aktion='begriffe_filter', suchwort='test', oeffnen_hoechstens_ms=10000,
-                                je_taste_hoechstens_ms=10000))
+            action(runner, dict(action='terms_filter', search_word='test', open_max_ms=10000,
+                                per_key_max_ms=10000))
         values = runner.extra
-        self.assertEqual(values['rang'], 1)
-        self.assertEqual(values['erste'][:2], ['test', 'testlauf'])
-        self.assertEqual(len(values['je_taste_ms']), 4)
+        self.assertEqual(values['rank'], 1)
+        self.assertEqual(values['first'][:2], ['test', 'test_run'])
+        self.assertEqual(len(values['per_key_ms']), 4)
         self.assertEqual(len(values['filter_ms']), 4)
-        self.assertGreater(values['woerter'], 2000)
-        self.assertGreater(values['haenger_oeffnen_ms'], 0)
+        self.assertGreater(values['words'], 2000)
+        self.assertGreater(values['stall_open_ms'], 0)
         # Loading the word on the right after the typing pause is measured separately.
-        self.assertEqual((values['feld'], values['gewaehlt']), ('test', 'test'))
-        self.assertGreater(values['auswahl_ms'], 0)
-        self.assertIsInstance(values['speicherbereinigung_ms'], list)
+        self.assertEqual((values['field'], values['chosen']), ('test', 'test'))
+        self.assertGreater(values['selection_ms'], 0)
+        self.assertIsInstance(values['memory_cleanup_ms'], list)
 
 
 class TypedFilterTests(unittest.TestCase):

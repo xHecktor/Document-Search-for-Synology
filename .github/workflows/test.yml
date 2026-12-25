@@ -21,7 +21,7 @@ permissions:
 jobs:
   test:
     # The test modules are spread over four parallel jobs per system (run_test_modules.py --shard,
-    # balanced by tests/ci-dauer.txt); jobs are free in a public repository. Part 1 also runs the
+    # balanced by tests/ci-durations.txt); jobs are free in a public repository. Part 1 also runs the
     # version check, the self-test, the starter check, the UI smoke test and the source build.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: test (${{ matrix.os }}, ${{ matrix.python }}, part ${{ matrix.shard }}/4)
@@ -57,7 +57,7 @@ jobs:
         env:
           SDS_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Test modules of this part in fresh processes
-        # Timing-sensitive modules from tests/seriell.txt run one by one.
+        # Timing-sensitive modules from tests/serial.txt run one by one.
         run: python scripts/run_test_modules.py --jobs auto --slowest 15 --shard ${{ matrix.shard }}/4
         env:
           QT_QPA_PLATFORM: offscreen
@@ -93,9 +93,9 @@ jobs:
             dist/*.zip
             dist/prototype-demo.png
 
-  testlauf-windows:
-    # Testlauf plans without NAS (tests/fixtures/pruefplaene/ci-plaene.txt) on the Windows desktop with the
-    # windows platform plugin at the display scales 1, 1.25 and 1.5 (task 48, docs/testlauf.md).
+  test-run-windows:
+    # test run plans without NAS (tests/fixtures/test_plans/ci-plans.txt) on the Windows desktop with the
+    # windows platform plugin at the display scales 1, 1.25 and 1.5 (task 48, docs/test-run.md).
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     timeout-minutes: 40
     runs-on: windows-latest
@@ -105,16 +105,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --require-hashes -r requirements.lock
-      - name: NAS-free Testlauf plans at three scales
+      - name: NAS-free test run plans at three scales
         run: python scripts/run_tests.py
         env:
-          SDS_TEST_PATTERN: test_pruefplaene_ci.py
+          SDS_TEST_PATTERN: test_test_plans_ci.py
           QT_QPA_PLATFORM: windows
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: testlauf-berichte
-          path: build/testlauf-berichte/
+          name: test-run-reports
+          path: build/test-run-reports/
           retention-days: 14
           if-no-files-found: warn
 

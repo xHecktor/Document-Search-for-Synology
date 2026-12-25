@@ -74,7 +74,7 @@ class PreviewPartsTests(unittest.TestCase):
   from PySide6.QtWidgets import QVBoxLayout
   from document_search.search.content_spellings import snippet_marks
   from document_search.search.models import SearchHit
-  from document_search.testlauf_wait import wait_ms
+  from document_search.test_run_wait import wait_ms
   from document_search.ui.preview.details import PreviewDetails
   from document_search.ui.preview.excerpt import span_rect
 

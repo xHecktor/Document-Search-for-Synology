@@ -3,45 +3,45 @@ from pathlib import Path
 
 from document_search.auth.credentials import CredentialVault, legacy_namespace
 from document_search.errors import CredentialError
-from document_search.testlauf import load_plan
-from document_search.testlauf_0440 import account_bindings_step, account_data_step, account_routes_step, account_sessions_step
+from document_search.test_run import load_plan
+from document_search.test_run_0440 import account_bindings_step, account_data_step, account_routes_step, account_sessions_step
 from tests.fakes import MemoryStore
 
 
 class AccountMigrationTests(unittest.TestCase):
     def test_generated_accounts_and_legacy_data(self):
-        path = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0440-auftrag-42.json'
-        self.assertEqual(load_plan(path)['schritte'][0]['aktion'], 'konten_bestand')
-        self.assertEqual(account_data_step()['uebernommene_dateien'], 2)
+        path = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0440-task-42.json'
+        self.assertEqual(load_plan(path)['steps'][0]['action'], 'accounts_inventory')
+        self.assertEqual(account_data_step()['taken_over_files'], 2)
 
     def test_session_failure_stops_recovery_and_nas_limit_is_shared(self):
         result = account_sessions_step()
-        self.assertEqual(result['anmeldeversuche'], 1)
-        self.assertEqual(result['gleichzeitige_anfragen'], 4)
+        self.assertEqual(result['sign_in_attempts'], 1)
+        self.assertEqual(result['parallel_requests'], 4)
 
     def test_generated_drive_tasks_and_smb_metadata(self):
         result = account_bindings_step()
-        self.assertEqual(result['drive_aufgaben'], 2)
-        self.assertEqual(result['smb_ziele'], 2)
+        self.assertEqual(result['drive_tasks'], 2)
+        self.assertEqual(result['smb_targets'], 2)
 
     def test_routes_prefer_drive_then_smb_then_https(self):
         result = account_routes_step()
-        self.assertEqual(result['gepruefte_wege'], 3)
-        self.assertTrue(result['ocr_kontobindung_fortgesetzt'])
-        self.assertEqual(result['ocr_zielpruefungen'], 1)
+        self.assertEqual(result['checked_ways'], 3)
+        self.assertTrue(result['ocr_account_binding_resumed'])
+        self.assertEqual(result['ocr_target_checks'], 1)
 
     def test_parallel_account_paging_merge_and_filter(self):
-        from document_search.testlauf_0440 import account_search_step
+        from document_search.test_run_0440 import account_search_step
 
         result = account_search_step()
-        self.assertEqual(result['nativ_gemeldet'], 4)
-        self.assertEqual(result['eindeutige_dateien'], 3)
-        self.assertEqual(result['zusammengefuehrt'], 2)
+        self.assertEqual(result['reported_natively'], 4)
+        self.assertEqual(result['unique_files'], 3)
+        self.assertEqual(result['merged'], 2)
 
     def test_secondary_account_report_does_not_publish_private_values(self):
-        from document_search.testlauf_0440 import account_report_step
+        from document_search.test_run_0440 import account_report_step
 
-        self.assertEqual(account_report_step()['geschwaerzte_werte'], 3)
+        self.assertEqual(account_report_step()['redacted_values'], 3)
 
     def test_ocr_permission_denial_precedes_creating_a_destination(self):
         from tempfile import TemporaryDirectory
@@ -68,11 +68,11 @@ class AccountMigrationTests(unittest.TestCase):
             self.assertFalse((root / 'OCR').exists())
 
     def test_browser_launch_lines_use_the_configured_account_and_profile(self):
-        from document_search.testlauf_0440 import account_browser_step
+        from document_search.test_run_0440 import account_browser_step
 
         result = account_browser_step()
-        self.assertEqual(set(result['browser_aufrufe']), {'chrome', 'edge', 'firefox'})
-        self.assertTrue(result['ersatzhinweis'])
+        self.assertEqual(set(result['browser_calls']), {'chrome', 'edge', 'firefox'})
+        self.assertTrue(result['replacement_note'])
 
     def test_browser_registry_and_firefox_alias_selection(self):
         from contextlib import nullcontext
@@ -131,7 +131,7 @@ class AccountWindowTests(unittest.TestCase):
 
         window = composition(self)
         config = Config(dsm_url='https://synthetic.example.invalid', username='first').with_account_settings()
-        second = Account.from_config(replace(config, username='second'), color='gruen')
+        second = Account.from_config(replace(config, username='second'), color='green')
         config = replace(config, accounts=(*config.accounts, second))
         service = DocumentService(config, store=MemoryStore())
         window.config, window.service = config, service

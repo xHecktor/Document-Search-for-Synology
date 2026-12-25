@@ -57,10 +57,10 @@ def handle_window_close(window, event):
     coordinator = window._close_coordinator = CloseCoordinator(
         window, pools, (worker,) if worker else (), log_directory=window.settings_store.path.parent / 'logs')
     diagnostics.event('app_close', cache_count=window.model.rowCount())
-    if getattr(window, 'testlauf_active', False):
-        runner = getattr(window, 'testlauf_runner', None)
+    if getattr(window, 'test_run_active', False):
+        runner = getattr(window, 'test_run_runner', None)
         if runner is not None:
-            step('testlauf', lambda: runner.window_close_requested(event))
+            step('test_run', lambda: runner.window_close_requested(event))
     window.search_flow_part.related.cancel_source_reads()
     window.search_flow_part.paging.cancel_native_count()
     window.status.setText(CloseTexts.tr("Closing …"))

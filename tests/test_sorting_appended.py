@@ -11,12 +11,12 @@ from PySide6.QtWidgets import QApplication
 from document_search.auth.credential_metadata import CredentialMetadata, namespace
 from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters
-from document_search.testlauf import validate_plan
-from document_search.testlauf_window_metrics import SettingsFirstFrame
+from document_search.test_run import validate_plan
+from document_search.test_run_window_metrics import SettingsFirstFrame
 from document_search.ui.credential_panel import CredentialPanel
 from document_search.ui.kit import Table
 from document_search.ui.results_model import ResultsModel, ResultsProxy, SECTION_ROLE, SORT_ROLE
-from tests import test_testlauf as fixture
+from tests import test_test_run as fixture
 from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 
@@ -114,14 +114,14 @@ class AppendSortedTests(unittest.TestCase):
     def test_sort_and_warmup_options_validate(self):
         from document_search.errors import ConfigurationError
         invalid_steps = (
-            {'aktion': 'sortieren', 'spalte': [], 'absteigend': False},
-            {'aktion': 'sortieren', 'spalte': 'name', 'absteigend': 1},
-            {'aktion': 'oberflaeche', 'bereich': 'einstellungen', 'seite': 'connection', 'vorbau_abwarten': 'true'},
-            {'aktion': 'oberflaeche', 'bereich': 'hauptfenster', 'vorbau_abwarten': True},
+            {'action': 'sort', 'column': [], 'descending': False},
+            {'action': 'sort', 'column': 'name', 'descending': 1},
+            {'action': 'interface', 'area': 'settings', 'page': 'connection', 'await_preparation': 'true'},
+            {'action': 'interface', 'area': 'main_window', 'await_preparation': True},
         )
         for step in invalid_steps:
             with self.subTest(step=step), self.assertRaises(ConfigurationError):
-                validate_plan({'schritte': [step]})
+                validate_plan({'steps': [step]})
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -130,7 +130,7 @@ class WorkspaceTests(unittest.TestCase):
     tearDown = fixture.UiScenarioTests.tearDown
     run_steps = fixture.UiScenarioTests.run_steps
 
-    def test_testlauf_restores_sorting_and_preserves_the_saved_view(self):
+    def test_test_run_restores_sorting_and_preserves_the_saved_view(self):
         w = self.window
         w.layout_settings.setValue('result_sections', True)
         w.drive.update_sections()
@@ -147,21 +147,21 @@ class WorkspaceTests(unittest.TestCase):
         w.tile_sort_actions[0].trigger()
         self.assertEqual(w.proxy.entries, ['universal', 0, 1])
         steps = [
-            {'aktion': 'pruefe', 'sortierte_abschnitte': False},
-            {'aktion': 'einstellung', 'schluessel': 'sections', 'wert': True},
-            {'aktion': 'sortieren', 'spalte': 'name', 'absteigend': False},
-            {'aktion': 'pruefe', 'sortierte_abschnitte': True},
-            {'aktion': 'oberflaeche', 'bereich': 'einstellungen', 'seite': 'connection', 'vorbau_abwarten': True},
+            {'action': 'check', 'sorted_sections': False},
+            {'action': 'setting', 'key': 'sections', 'value': True},
+            {'action': 'sort', 'column': 'name', 'descending': False},
+            {'action': 'check', 'sorted_sections': True},
+            {'action': 'interface', 'area': 'settings', 'page': 'connection', 'await_preparation': True},
         ]
         code, report = self.run_steps(steps)
-        self.assertEqual(code, 0, [entry.get('fehler') for entry in report['schritte']])
-        self.assertEqual(report['ausgangszustand']['sortierung'], {'spalte': 'name', 'absteigend': True})
-        self.assertEqual(report['ausgangszustand']['ansicht'], 'snippets')
-        self.assertTrue(report['ausgangszustand']['abschnitte'])
-        self.assertEqual(report['schritte'][0]['messwerte']['sortierung']['spalte'], 'keine')
-        self.assertEqual(report['schritte'][2]['messwerte']['abschnittskoepfe'], ['universal'])
-        self.assertLessEqual(report['schritte'][-1]['messwerte']['vorbau_ms'], 15000)
-        self.assertLessEqual(report['schritte'][-1]['messwerte']['verschiebung'], 2)
+        self.assertEqual(code, 0, [entry.get('error') for entry in report['steps']])
+        self.assertEqual(report['initial_state']['sorting'], {'column': 'name', 'descending': True})
+        self.assertEqual(report['initial_state']['view'], 'snippets')
+        self.assertTrue(report['initial_state']['sections'])
+        self.assertEqual(report['steps'][0]['values']['sorting']['column'], 'none')
+        self.assertEqual(report['steps'][2]['values']['section_headers'], ['universal'])
+        self.assertLessEqual(report['steps'][-1]['values']['preparation_ms'], 15000)
+        self.assertLessEqual(report['steps'][-1]['values']['shift'], 2)
         self.assertEqual(w.tiles.mode, 'compact')
         self.assertEqual(w.layout_settings.value('result_view'), 'snippets')
         self.assertIs(w.table.horizontalHeader().sortIndicatorOrder(), Qt.SortOrder.DescendingOrder)
@@ -210,7 +210,7 @@ class WorkspaceTests(unittest.TestCase):
             release.set()
         wait_for(lambda: dialog.credentials.loaded and frames.measure() is not None)
         measured = frames.measure()
-        self.assertEqual(measured['verschiebung'], 0, measured)
+        self.assertEqual(measured['shift'], 0, measured)
         dialog.reject()
         w.finish_settings(dialog, dialog.result())
 
@@ -256,7 +256,7 @@ class WorkspaceTests(unittest.TestCase):
         response['finished']()
         wait_for(lambda: dialog.credentials.loaded and frames.measure() is not None)
         measured = frames.measure()
-        self.assertLessEqual(measured['verschiebung'], 2, measured)
+        self.assertLessEqual(measured['shift'], 2, measured)
         self.assertLessEqual(abs(page.widget().height() - page_height), 2)
         self.assertLessEqual(abs(page.verticalScrollBar().maximum() - scroll_range), 2)
         self.assertEqual(dialog.credentials.other_table.rowCount(), len(entries))

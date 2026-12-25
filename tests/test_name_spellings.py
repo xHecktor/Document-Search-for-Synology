@@ -1,7 +1,7 @@
 """Spellings in filenames.
 
 Rules for words and variants (without Qt), retry with ``query_serial`` + 1, and search steps of test plan 0490 with a
-staged service, including ``echt_schreibweisen`` with a comparison run. Without libhunspell the module skips the steps
+staged service, including ``real_spellings`` with a comparison run. Without libhunspell the module skips the steps
 that need a dictionary.
 """
 import json
@@ -13,11 +13,11 @@ from tests.test_search_words import needs_hunspell
 from tests.waiting import wait_for
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / 'tests/fixtures/pruefplaene/0490-schreibweisen.json'
+PLAN = ROOT / 'tests/fixtures/test_plans/0490-spellings.json'
 
 
 def plan_steps(action):
-    return [step for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte'] if step['aktion'] == action]
+    return [step for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps'] if step['action'] == action]
 
 
 class RuleTests(unittest.TestCase):
@@ -68,29 +68,29 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(matching_variant('Zwirbelquast.txt', ['zwirbelqusat']), '')
 
     def test_retry_steps_of_the_plan(self):
-        from document_search.testlauf_schreibweisen import repeat_step, variants_step
+        from document_search.test_run_spellings import repeat_step, variants_step
 
-        for step in plan_steps('wiederholung_1600'):
-            with self.subTest(fall=step['fall']):
+        for step in plan_steps('repetition_1600'):
+            with self.subTest(case=step['case']):
                 values = repeat_step(None, step)
-                self.assertTrue(values['serials_steigen'] and values['query_id_gleich'])
-        for step in plan_steps('schreibweisen_varianten'):
-            with self.subTest(step=step.get('wort') or step.get('suche')):
+                self.assertTrue(values['serials_rise'] and values['query_id_equal'])
+        for step in plan_steps('spellings_variants'):
+            with self.subTest(step=step.get('word') or step.get('search')):
                 variants_step(None, step)
 
     def test_plan_is_valid(self):
-        from document_search.testlauf import load_plan
+        from document_search.test_run import load_plan
 
         plan = load_plan(PLAN)
-        self.assertEqual({step['aktion'] for step in plan['schritte']} - {'rechtschreibung_aufbau', 'begriffe_unveraendert'},
-                         {'wiederholung_1600', 'schreibweisen_varianten', 'schreibweisen', 'echt_schreibweisen'})
+        self.assertEqual({step['action'] for step in plan['steps']} - {'spellcheck_build', 'terms_unchanged'},
+                         {'repetition_1600', 'spellings_variants', 'spellings', 'real_spellings'})
 
 
 class PlanStepTests(unittest.TestCase):
     """Every step ``schreibweisen`` of test plan 0490 passes with the values of the plan."""
 
     def run_step(self, step):
-        from document_search.testlauf_schreibweisen import spellings_step
+        from document_search.test_run_spellings import spellings_step
 
         needs_hunspell(self)
         runner = window_runner(self)
@@ -99,24 +99,24 @@ class PlanStepTests(unittest.TestCase):
         return spellings_step(runner, step)
 
     def test_every_spelling_step_of_the_plan(self):
-        steps = plan_steps('schreibweisen')
+        steps = plan_steps('spellings')
         self.assertEqual(len(steps), 17)
         for step in steps:
-            with self.subTest(fall=step['fall']):
+            with self.subTest(case=step['case']):
                 values = self.run_step(step)
-                self.assertEqual(values['fall'], step['fall'])
-                if step['fall'] == 'leer_ohne_schreibweise':
-                    self.assertTrue(values['meinten_sie'])
-                if step['fall'] == 'leer_waehrend_variantensuche':
-                    self.assertIn('schreibweisen', values['abschnitte'])
+                self.assertEqual(values['case'], step['case'])
+                if step['case'] == 'empty_without_spelling':
+                    self.assertTrue(values['did_you_mean'])
+                if step['case'] == 'empty_during_variant_search':
+                    self.assertIn('spellings', values['sections'])
 
     def test_section_case_values(self):
-        (step,) = [step for step in plan_steps('schreibweisen') if step['fall'] == 'abschnitt']
+        (step,) = [step for step in plan_steps('spellings') if step['case'] == 'section']
         values = self.run_step(step)
-        self.assertEqual(values['abschnitte'][0], 'schreibweisen')
-        self.assertEqual(values['trefferfilter'], {'as_searched': 3, 'zwirbelqusat': 2, 'zwirbelquuast': 1})
-        self.assertIn('Spellings in filenames', values['zeile'])
-        self.assertEqual(values['zaehlung'], 6)
+        self.assertEqual(values['sections'][0], 'spellings')
+        self.assertEqual(values['result_filters'], {'as_searched': 3, 'zwirbelqusat': 2, 'zwirbelquuast': 1})
+        self.assertIn('Spellings in filenames', values['line'])
+        self.assertEqual(values['counting'], 6)
 
 
 class KeepViewTests(unittest.TestCase):
@@ -187,7 +187,7 @@ class _StagedTasks:
 
 
 class SlotReportTests(unittest.TestCase):
-    """``echt_schreibweisen`` waits for the end of the comparison run (at most 60 s, otherwise it gives the reason)
+    """``real_spellings`` waits for the end of the comparison run (at most 60 s, otherwise it gives the reason)
     and names the holders of the slots when a page waits longer than 100 ms."""
 
     def setUp(self):
@@ -198,8 +198,8 @@ class SlotReportTests(unittest.TestCase):
         QApplication.instance() or QApplication([])
 
     def events(self):
-        from document_search.testlauf_schreibweisen import SlotHolders
-        from document_search.testlauf_wie_getippt import _TimedEvents
+        from document_search.test_run_spellings import SlotHolders
+        from document_search.test_run_as_typed import _TimedEvents
 
         events = _TimedEvents({'task_start', 'task_finish', 'nas_slot_wait'})
         slots = SlotHolders()
@@ -214,7 +214,7 @@ class SlotReportTests(unittest.TestCase):
 
     def test_slot_patch_is_removed_after_the_step(self):
         from document_search.api.transport import HttpsTransport
-        from document_search.testlauf_schreibweisen import SlotHolders
+        from document_search.test_run_spellings import SlotHolders
 
         original = HttpsTransport.request_slot
         with SlotHolders():
@@ -223,7 +223,7 @@ class SlotReportTests(unittest.TestCase):
 
     def test_waits_until_comparison_requests_ended(self):
         from time import perf_counter
-        from document_search.testlauf_schreibweisen import wait_for_comparison
+        from document_search.test_run_spellings import wait_for_comparison
 
         events, slots = self.events()
         tasks = _StagedTasks(self, 'sd1-warten')
@@ -233,11 +233,11 @@ class SlotReportTests(unittest.TestCase):
         elapsed, running, reason = wait_for_comparison(events.records, mark, slots.holds, ended, seconds=5)
         self.assertEqual((running, reason), ([], ''))
         self.assertGreaterEqual(elapsed, 150)
-        self.assertTrue(all(hold['ende'] is not None for hold in slots.holds))
+        self.assertTrue(all(hold['end'] is not None for hold in slots.holds))
 
     def test_reason_when_comparison_does_not_end(self):
         from time import perf_counter
-        from document_search.testlauf_schreibweisen import wait_for_comparison
+        from document_search.test_run_spellings import wait_for_comparison
 
         events, slots = self.events()
         tasks = _StagedTasks(self, 'sd1-grund')
@@ -245,15 +245,15 @@ class SlotReportTests(unittest.TestCase):
         self.wait_for(lambda: slots.holds)
         mark, ended = len(events.records), perf_counter()
         elapsed, running, reason = wait_for_comparison(events.records, mark, slots.holds, ended, seconds=.2)
-        self.assertEqual(running, [{'nummer': 77, 'art': 'count'}])
+        self.assertEqual(running, [{'number': 77, 'kind': 'count'}])
         self.assertIn('77 (count)', reason)
         self.assertLess(elapsed, 900)
 
     def test_report_names_the_holders_of_the_slots(self):
         import threading
         from time import perf_counter
-        from document_search.testlauf_schreibweisen import slot_holders
-        from document_search.testlauf_wie_getippt import page_slot_waits
+        from document_search.test_run_spellings import slot_holders
+        from document_search.test_run_as_typed import page_slot_waits
 
         events, slots = self.events()
         tasks = _StagedTasks(self, 'sd1-halter')
@@ -264,12 +264,12 @@ class SlotReportTests(unittest.TestCase):
         tasks.start(81, 'fetch', cancelled=threading.Event()).join(5)
         pages = page_slot_waits(events.records, begin, perf_counter())
         self.assertEqual([page['request'] for page in pages], [81])
-        self.assertGreater(pages[0]['wartezeit_ms'], 100)
+        self.assertGreater(pages[0]['wait_ms'], 100)
         (report,) = slot_holders(events.records, slots.holds, pages, comparison=[74, 79])
-        self.assertEqual(report['seite'], 81)
-        self.assertEqual(sorted((item['nummer'], item['art'], item['vergleichslauf']) for item in report['halter']),
+        self.assertEqual(report['page'], 81)
+        self.assertEqual(sorted((item['number'], item['kind'], item['comparison_run']) for item in report['holder']),
                          [(74, 'fetch', True), (79, 'count', True), (80, 'count', False), (90, 'name_spellings', False)])
-        self.assertEqual(slot_holders(events.records, slots.holds, [dict(request=81, wartezeit_ms=60.0)]), [])
+        self.assertEqual(slot_holders(events.records, slots.holds, [dict(request=81, wait_ms=60.0)]), [])
 
 
 class RealStepTests(unittest.TestCase):
@@ -278,15 +278,15 @@ class RealStepTests(unittest.TestCase):
         from unittest.mock import patch
 
         from document_search.search.counts import NativeCounts
-        from document_search.testlauf_schreibweisen import real_step, spelling_session
+        from document_search.test_run_spellings import real_step, spelling_session
 
         needs_hunspell(self)
         runner = window_runner(self)
         self.addCleanup(runner.window.close)
-        with spelling_session(runner, {'normal': 3, 'varianten': {'urlaubb': 1}}) as session:
+        with spelling_session(runner, {'normal': 3, 'variants': {'urlaubb': 1}}) as session:
             with patch.object(session['staged'], 'indicate', return_value=NativeCounts(0, 0, 0, 0, 0)) as indicate:
                 with self.assertRaisesRegex(AssertionError, r'The count is smaller than the loaded results \(1 < 3\)'):
-                    real_step(runner, {'tippen': 'urlaub', 'zaehlung_mit_feld': True})
+                    real_step(runner, {'type': 'urlaub', 'counting_with_field': True})
         query = indicate.call_args.args[0]
         self.assertNotIn('SYNOMDSearchFileName', query.search_text)
 
@@ -295,15 +295,15 @@ class RealStepTests(unittest.TestCase):
 
         from document_search.api.transport import HttpsTransport
         from document_search.diagnostics import event
-        from document_search.testlauf_runde_0460g import _stage_search
-        from document_search.testlauf_schreibweisen import SpellingSearch, real_step, spelling_session
+        from document_search.test_run_round_0460g import _stage_search
+        from document_search.test_run_spellings import SpellingSearch, real_step, spelling_session
 
         needs_hunspell(self)
         runner = window_runner(self)
         runner.window.show()
         self.addCleanup(runner.window.close)
         related = runner.window.search_flow_part.related
-        transport = HttpsTransport('https://sd2.testlauf.invalid')
+        transport = HttpsTransport('https://sd2.test_run.invalid')
         slot_held, page_wait_recorded = Event(), Event()
 
         class Staged(SpellingSearch):
@@ -322,20 +322,20 @@ class RealStepTests(unittest.TestCase):
                         page_wait_recorded.set()
                 return super().search(keyword, mode, offset, cancelled, **options)
 
-        (step,) = [step for step in plan_steps('echt_schreibweisen') if step.get('hauptsuche_unveraendert')]
+        (step,) = [step for step in plan_steps('real_spellings') if step.get('main_search_unchanged')]
         with spelling_session(runner, {'normal': 3}) as session:
             staged = Staged(session['staged'].real, normal=3, variants={'urlaubb': 1})
             _stage_search(session['flow'].runtime, staged)
-            values = real_step(runner, dict(step, datei='Urlaubb Beispiel 1.txt', fehler_1600=False))
+            values = real_step(runner, dict(step, file='Urlaubb Beispiel 1.txt', error_1600=False))
 
-        self.assertTrue(values['hauptsuche_gleich'])
-        self.assertGreaterEqual(values['vergleich_beendet_nach_ms'], 0)
-        self.assertEqual(values['vergleich_offen'], [])
-        self.assertEqual((values['fehler_1600'], values['fehler_1600_vergleich']), (0, 1))
-        (page,) = values['platz_wartezeit_seiten_ms']
-        (report,) = values['platz_halter']
-        self.assertEqual((report['seite'], report['wartezeit_ms']), (page['request'], 250.0))
-        self.assertEqual([(holder['art'], holder['vergleichslauf']) for holder in report['halter']],
+        self.assertTrue(values['main_search_equal'])
+        self.assertGreaterEqual(values['comparison_ended_after_ms'], 0)
+        self.assertEqual(values['comparison_open'], [])
+        self.assertEqual((values['error_1600'], values['error_1600_comparison']), (0, 1))
+        (page,) = values['room_wait_pages_ms']
+        (report,) = values['room_holder']
+        self.assertEqual((report['page'], report['wait_ms']), (page['request'], 250.0))
+        self.assertEqual([(holder['kind'], holder['comparison_run']) for holder in report['holder']],
                          [('name_spellings', False)])
 
 

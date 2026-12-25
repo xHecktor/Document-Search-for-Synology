@@ -1,4 +1,4 @@
-"""Jump to a word in the terms window without a stall; ``haenger_ms``."""
+"""Jump to a word in the terms window without a stall; ``stall_ms``."""
 import tempfile
 import time
 import unittest
@@ -63,14 +63,14 @@ class JumpTests(unittest.TestCase):
 
 
 class StallValueTests(unittest.TestCase):
-    """Test run action ``b_begriffe_echt``: ``haenger_ms`` and ``haenger_hoechstens_ms``."""
+    """Test run action ``b_terms_real``: ``stall_ms`` and ``stall_max_ms``."""
 
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_stall_meter_reports_the_longest_gap_without_pauses(self):
-        from document_search.testlauf_44_b import _Stalls
+        from document_search.test_run_44_b import _Stalls
 
         with _Stalls() as stalls:
             QTest.qWait(30)
@@ -85,16 +85,16 @@ class StallValueTests(unittest.TestCase):
         self.assertGreaterEqual(stalls.value(), 150)
 
     def test_parameter_is_validated(self):
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        plan = validate_plan([{'aktion': 'b_begriffe_echt', 'wort': 'Rechnung', 'haenger_hoechstens_ms': 1000}])
-        self.assertEqual(plan['schritte'][0]['haenger_hoechstens_ms'], 1000)
+        plan = validate_plan([{'action': 'b_terms_real', 'word': 'Rechnung', 'stall_max_ms': 1000}])
+        self.assertEqual(plan['steps'][0]['stall_max_ms'], 1000)
         for wrong in (0, 1.5, '1000'):
             with self.assertRaises(Exception):
-                validate_plan([{'aktion': 'b_begriffe_echt', 'haenger_hoechstens_ms': wrong}])
+                validate_plan([{'action': 'b_terms_real', 'stall_max_ms': wrong}])
 
     def test_real_step_reports_and_checks_the_stall(self):
-        from document_search.testlauf_44_b import SyntheticDictionary, run_step
+        from document_search.test_run_44_b import SyntheticDictionary, run_step
         from tests.test_photos_search_owners import window_runner
 
         with tempfile.TemporaryDirectory() as folder:
@@ -102,16 +102,16 @@ class StallValueTests(unittest.TestCase):
             runtime = window.search_flow_part.runtime
             saved = runtime.dictionary
             self.addCleanup(setattr, runtime, 'dictionary', saved)
-            dictionary = SyntheticDictionary(Path(folder) / 'synthetisch')
+            dictionary = SyntheticDictionary(Path(folder) / 'synthetic')
             dictionary.wikdict.needs_reimport = lambda code: False  # staged pairs, nothing to import again
             runtime.dictionary = dictionary
             runner = SimpleNamespace(window=window, directory=Path(folder))
-            values = run_step(runner, 'b_begriffe_echt', {'wort': 'Spülmaschine'})['begriffe_echt']
-            self.assertIsInstance(values['haenger_ms'], float)
-            self.assertLess(values['haenger_ms'], 1000)
-            self.assertEqual(values['haenger_hoechstens_ms'], 1000)
+            values = run_step(runner, 'b_terms_real', {'word': 'Spülmaschine'})['terms_real']
+            self.assertIsInstance(values['stall_ms'], float)
+            self.assertLess(values['stall_ms'], 1000)
+            self.assertEqual(values['stall_max_ms'], 1000)
             with self.assertRaisesRegex(AssertionError, 'Stall of .* above 1 ms'):
-                run_step(runner, 'b_begriffe_echt', {'wort': 'Spülmaschine', 'haenger_hoechstens_ms': 1})
+                run_step(runner, 'b_terms_real', {'word': 'Spülmaschine', 'stall_max_ms': 1})
 
 
 if __name__ == '__main__':

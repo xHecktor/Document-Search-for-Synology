@@ -1,47 +1,47 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch"
+      "action": "search_word",
+      "value": "Synthetisch"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Lokal.pdf",
-      "quelle": "universal",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "aktion",
-      "name": "im_ordner_zeigen",
-      "ausfuehren": true
+      "action": "action",
+      "name": "show_in_folder",
+      "run": true
     },
     {
-      "aktion": "bildschirmfoto",
+      "action": "desktop_screenshot",
       "name": "explorer",
-      "vordergrund": "explorer",
-      "fokussieren": true,
+      "foreground": "explorer",
+      "focus": true,
       "timeout_s": 30
     },
     {
-      "aktion": "aktion",
+      "action": "action",
       "name": "in_file_station",
-      "ausfuehren": true
+      "run": true
     },
     {
-      "aktion": "bildschirmfoto",
+      "action": "desktop_screenshot",
       "name": "file-station",
-      "vordergrund": "browser",
-      "fokussieren": true,
+      "foreground": "browser",
+      "focus": true,
       "timeout_s": 30
     }
   ]

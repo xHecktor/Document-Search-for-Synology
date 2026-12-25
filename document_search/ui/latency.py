@@ -364,7 +364,7 @@ def opening_values(widget):
 
 
 @contextmanager
-def testlauf_work():
+def test_run_work():
     """Exclude synchronous evidence/report work, never the app work it measures."""
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance()

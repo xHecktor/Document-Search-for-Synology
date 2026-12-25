@@ -152,7 +152,7 @@ class SplashProcessTests(unittest.TestCase):
             splash_process.end()
 
     def test_unknown_channel_is_rejected(self):
-        result = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--splash', 'datei'], cwd=ROOT,
+        result = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--splash', 'file'], cwd=ROOT,
                                 env=environment(), capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 2)
 
@@ -303,7 +303,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue(self.bootstrap.environment_ready(self.root))
         (self.root / 'requirements.lock').write_text('PySide6==6.11.0\n', encoding='utf-8')
         self.assertFalse(self.bootstrap.environment_ready(self.root))
-        self.assertFalse(self.bootstrap.environment_ready(self.root / 'fehlt'))
+        self.assertFalse(self.bootstrap.environment_ready(self.root / 'missing'))
 
     def open(self, argv):
         import argparse
@@ -316,8 +316,8 @@ class BootstrapTests(unittest.TestCase):
             result = self.bootstrap.open_start_screen(self.root, args, rest)
         return result, start, channel
 
-    def test_no_start_screen_for_testlauf_prepare_only_and_opt_out(self):
-        for argv in (['--prepare-only'], ['--testlauf', 'plan.json'], ['--no-splash']):
+    def test_no_start_screen_for_test_run_prepare_only_and_opt_out(self):
+        for argv in (['--prepare-only'], ['--test-run', 'plan.json'], ['--no-splash']):
             result, start, _ = self.open(argv)
             self.assertIsNone(result, argv)
             start.assert_not_called()
@@ -672,7 +672,7 @@ class UpdateCaseTests(unittest.TestCase):
         "sys.exit(1)\n")
 
     def test_nonzero_exit_reports_code_and_stderr_tail(self):
-        from document_search import console_process, testlauf_startbild
+        from document_search import console_process, test_run_splash
 
         original = console_process.popen
 
@@ -683,13 +683,13 @@ class UpdateCaseTests(unittest.TestCase):
             extra = {}
 
         runner = Runner()
-        with unittest.mock.patch.object(testlauf_startbild.console_process, 'popen', popen):
+        with unittest.mock.patch.object(test_run_splash.console_process, 'popen', popen):
             with self.assertRaises(AssertionError) as raised:
-                testlauf_startbild.update_case(runner, {'fall': 'update_lang', 'update_dauer_s': 0})
+                test_run_splash.update_case(runner, {'case': 'update_lang', 'update_duration_s': 0})
         self.assertEqual(str(raised.exception),
                          "The bootstrap ended with exit code 1: TypeError: 'Event' object is not callable")
         self.assertEqual(runner.extra['exitcode'], 1)
-        tail = runner.extra['stderr_ende']
+        tail = runner.extra['stderr_end']
         self.assertEqual(len(tail), 20)
         self.assertEqual(tail[-2], 'x' * 300)
         self.assertEqual(tail[0], 'Zeile 4982')
@@ -703,12 +703,12 @@ class UpdateCaseTests(unittest.TestCase):
         "    print(f'Text {index}', flush=True)\n"
         "print('y' * 400, flush=True)\n"
         "print('Document Search for Synology wird gestartet …', flush=True)\n"
-        "print(json.dumps({'bootstrap_ende': {'exitcode': 3221225477}}), flush=True)\n"
+        "print(json.dumps({'bootstrap_end': {'exitcode': 3221225477}}), flush=True)\n"
         "sys.exit(1)\n")
 
     def test_non_json_stdout_lines_are_reported(self):
         """Lines of the bootstrap that are not JSON; without stderr the error names the last stdout line."""
-        from document_search import console_process, testlauf_startbild
+        from document_search import console_process, test_run_splash
 
         original = console_process.popen
 
@@ -719,13 +719,13 @@ class UpdateCaseTests(unittest.TestCase):
             extra = {}
 
         runner = Runner()
-        with unittest.mock.patch.object(testlauf_startbild.console_process, 'popen', popen):
+        with unittest.mock.patch.object(test_run_splash.console_process, 'popen', popen):
             with self.assertRaises(AssertionError) as raised:
-                testlauf_startbild.update_case(runner, {'fall': 'update_lang', 'update_dauer_s': 0})
+                test_run_splash.update_case(runner, {'case': 'update_lang', 'update_duration_s': 0})
         self.assertEqual(str(raised.exception), 'The bootstrap ended with exit code 1: '
                          'Document Search for Synology wird gestartet … (main.py: 0xC0000005)')
-        self.assertEqual(runner.extra['stderr_ende'], [])
-        tail = runner.extra['stdout_ende']
+        self.assertEqual(runner.extra['stderr_end'], [])
+        tail = runner.extra['stdout_end']
         self.assertEqual(len(tail), 20)
         self.assertEqual(tail[0], 'Text 12')
         self.assertEqual(tail[-2], 'y' * 300)
@@ -750,7 +750,7 @@ class MeasuredStartCrashTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
 
-        from document_search import console_process, testlauf_startbild
+        from document_search import console_process, test_run_splash
 
         original = console_process.popen
 
@@ -765,13 +765,13 @@ class MeasuredStartCrashTests(unittest.TestCase):
             directory = Path(folder.name)
 
         runner = Runner()
-        with unittest.mock.patch.object(testlauf_startbild.console_process, 'popen', popen):
+        with unittest.mock.patch.object(test_run_splash.console_process, 'popen', popen):
             with self.assertRaises(AssertionError):
-                testlauf_startbild.update_case(runner, {'fall': 'update_lang', 'update_dauer_s': 0})
-        tail = runner.extra['faulthandler_ende']
+                test_run_splash.update_case(runner, {'case': 'update_lang', 'update_duration_s': 0})
+        tail = runner.extra['faulthandler_end']
         self.assertEqual(tail[0], '12 ms: Fenster sichtbar')
         self.assertTrue(any('Fatal Python error' in line for line in tail), tail)
-        self.assertTrue((Path(folder.name) / 'startmessung-update_lang.txt').exists())
+        self.assertTrue((Path(folder.name) / 'start-measurement-update_lang.txt').exists())
 
     def test_main_writes_waypoints_and_ends_cleanly(self):
         import os
@@ -781,7 +781,7 @@ class MeasuredStartCrashTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'bericht' / 'startmessung.txt'
+            path = Path(folder) / 'report' / 'start-measurement.txt'
             env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SDS_START_TRACE=str(path))
             done = subprocess.run([sys.executable, str(root / 'main.py'), '--settings',
                                    str(Path(folder) / 'settings.json'), '--measure-start'],
@@ -841,7 +841,7 @@ class SplashArgumentTests(unittest.TestCase):
     def test_wanted_only_for_normal_window_start(self):
         self.assertTrue(splash.wanted([]))
         self.assertTrue(splash.wanted(['--demo', '--settings', 'x.json']))
-        for option in ('--testlauf', '--no-splash', '--self-test', '--prepare-only', '--testlauf=plan.json'):
+        for option in ('--test-run', '--no-splash', '--self-test', '--prepare-only', '--test-run=plan.json'):
             self.assertFalse(splash.wanted([option]), option)
 
     def test_settings_folder_and_command(self):
@@ -855,7 +855,7 @@ class SplashArgumentTests(unittest.TestCase):
     def test_start_times_round_trip_and_ignore_garbage(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(splash.expected_seconds(splash.read_times(folder), 'load'), 3.0)
-            splash.write_times(folder, '0.44.0', {'load': 1.25, 'fremd': 4})
+            splash.write_times(folder, '0.44.0', {'load': 1.25, 'foreign': 4})
             splash.write_times(folder, '0.44.0', {'window': 2})
             times = splash.read_times(folder)
             self.assertEqual(times, {'version': '0.44.0', 'steps': {'load': 1.25, 'window': 2.0}})

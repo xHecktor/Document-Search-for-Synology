@@ -44,9 +44,9 @@ class StepListTests(unittest.TestCase):
     def test_states_and_validation(self):
         steps = self.make()
         self.assertEqual(steps.count(), 3)
-        self.assertEqual(steps.state(0), 'offen')
-        steps.set_state(0, 'fertig')
-        self.assertEqual(steps.state(0), 'fertig')
+        self.assertEqual(steps.state(0), 'open')
+        steps.set_state(0, 'done')
+        self.assertEqual(steps.state(0), 'done')
         with self.assertRaises(ValueError):
             steps.set_state(1, 'erledigt')
         self.assertEqual(steps.width(), tokens.STEP_LIST_WIDTH)
@@ -63,8 +63,8 @@ class StepListTests(unittest.TestCase):
 
     def test_paints_done_and_warning_tones(self):
         steps = self.make()
-        steps.set_state(0, 'fertig')
-        steps.set_state(1, 'warnung')
+        steps.set_state(0, 'done')
+        steps.set_state(1, 'warning')
         image = render(steps)
         p = tokens.palette(steps)
         for row, tone in ((0, 'ready'), (1, 'warning')):

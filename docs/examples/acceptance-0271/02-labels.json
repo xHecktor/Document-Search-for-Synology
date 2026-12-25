@@ -1,79 +1,79 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "einstellung",
-      "schluessel": "include_drive_shared",
-      "wert": true
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
     },
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch AND Dokument"
+      "action": "search_word",
+      "value": "Synthetisch AND Dokument"
     },
     {
-      "aktion": "kennzeichnung",
-      "namen": [
+      "action": "label",
+      "names": [
         "Synthetisch Grün",
         "Synthetisch Blau"
       ],
-      "verknuepfung": "oder"
+      "link": "or"
     },
     {
-      "aktion": "alle_filter"
+      "action": "all_filters"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "kennzeichnung-oder"
     },
     {
-      "aktion": "kennzeichnung",
-      "namen": [
+      "action": "label",
+      "names": [
         "Synthetisch Grün",
         "Synthetisch Blau"
       ],
-      "verknuepfung": "und"
+      "link": "and"
     },
     {
-      "aktion": "alle_filter"
+      "action": "all_filters"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "kennzeichnung-und"
     },
     {
-      "aktion": "kennzeichnung",
+      "action": "label",
       "ids": []
     },
     {
-      "aktion": "filter_hinzufuegen",
-      "feld": "SYNOMDAcquisitionMake",
+      "action": "add_filter",
+      "field": "SYNOMDAcquisitionMake",
       "operator": "contains",
-      "wert": "Synthetisch"
+      "value": "Synthetisch"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "unvollstaendig",
-      "grund_enthaelt": "nicht",
+      "action": "wait_until",
+      "state": "incomplete",
+      "reason_contains": "nicht",
       "timeout_s": 600
     }
   ]

@@ -1,161 +1,161 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch"
+      "action": "search_word",
+      "value": "Synthetisch"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Foto.jpg",
-      "quelle": "drive",
-      "ordner_enthaelt": "/shared-with-me/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
     },
     {
-      "aktion": "vorschau_laden"
+      "action": "preview_loading"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "foto-geladen"
     },
     {
-      "aktion": "pruefe",
-      "nas_aufruf_anzahl": {
+      "action": "check",
+      "nas_call_count": {
         "api": "SYNO.SynologyDrive.Files",
-        "methode": "download",
-        "vergleich": "hoechstens",
-        "wert": 1
+        "method": "download",
+        "comparison": "max",
+        "value": 1
       }
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Foto.jpg",
-      "quelle": "drive",
-      "ordner_enthaelt": "/shared-with-me/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
     },
     {
-      "aktion": "vorschau_laden"
+      "action": "preview_loading"
     },
     {
-      "aktion": "pruefe",
-      "nas_aufruf_anzahl": {
+      "action": "check",
+      "nas_call_count": {
         "api": "SYNO.SynologyDrive.Files",
-        "methode": "download",
-        "vergleich": "gleich",
-        "wert": 0
+        "method": "download",
+        "comparison": "equal",
+        "value": 0
       }
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch PDF.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/shared-with-me/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
     },
     {
-      "aktion": "vorschau_laden"
+      "action": "preview_loading"
     },
     {
-      "aktion": "pdf_suche",
-      "wort": "Anchor",
-      "weiter": 1,
-      "zurueck": 1
+      "action": "pdf_search",
+      "word": "Anchor",
+      "forward": 1,
+      "back": 1
     },
     {
-      "aktion": "aktion",
-      "name": "oeffnen",
-      "treffer": {
+      "action": "action",
+      "name": "open",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "einstellung",
-      "schluessel": "doubleclick_action",
-      "wert": "open"
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "open"
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "einstellung",
-      "schluessel": "doubleclick_action",
-      "wert": "browser"
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "browser"
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "einstellung",
-      "schluessel": "doubleclick_action",
-      "wert": "download"
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "download"
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "einstellung",
-      "schluessel": "doubleclick_action",
-      "wert": "preview"
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "preview"
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "taste": "strg",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "key": "ctrl",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "aktion",
-      "name": "doppelklick",
-      "taste": "umschalt",
-      "treffer": {
+      "action": "action",
+      "name": "double_click",
+      "key": "shift_key",
+      "results": {
         "name": "Synthetisch PDF.pdf",
-        "quelle": "drive",
-        "ordner_enthaelt": "/shared-with-me/Synthetisch"
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
       }
     },
     {
-      "aktion": "fenster"
+      "action": "window"
     }
   ]
 }

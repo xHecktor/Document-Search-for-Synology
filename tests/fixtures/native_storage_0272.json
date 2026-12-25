@@ -1,6 +1,6 @@
 [
   {
-    "phase": "vor_umstellung",
+    "phase": "before_change",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -13,7 +13,7 @@
     "pin_state": 0
   },
   {
-    "phase": "vor_umstellung",
+    "phase": "before_change",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -26,7 +26,7 @@
     "pin_state": 0
   },
   {
-    "phase": "vor_umstellung",
+    "phase": "before_change",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -39,7 +39,7 @@
     "pin_state": 0
   },
   {
-    "phase": "nur_online",
+    "phase": "online_only",
     "attributes": 4199968,
     "path_attributes": 4199968,
     "reparse_tag": 2415935514,
@@ -52,7 +52,7 @@
     "pin_state": 0
   },
   {
-    "phase": "nur_online",
+    "phase": "online_only",
     "attributes": 4199968,
     "path_attributes": 4199968,
     "reparse_tag": 2415935514,
@@ -65,7 +65,7 @@
     "pin_state": 0
   },
   {
-    "phase": "nur_online",
+    "phase": "online_only",
     "attributes": 4199968,
     "path_attributes": 4199968,
     "reparse_tag": 2415935514,
@@ -78,7 +78,7 @@
     "pin_state": 0
   },
   {
-    "phase": "lokal_verfuegbar",
+    "phase": "local_available",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -91,7 +91,7 @@
     "pin_state": 0
   },
   {
-    "phase": "lokal_verfuegbar",
+    "phase": "local_available",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -104,7 +104,7 @@
     "pin_state": 0
   },
   {
-    "phase": "lokal_verfuegbar",
+    "phase": "local_available",
     "attributes": 1056,
     "path_attributes": 1056,
     "reparse_tag": 2415943706,
@@ -117,7 +117,7 @@
     "pin_state": 0
   },
   {
-    "phase": "dauerhaft_angeheftet",
+    "phase": "always_pinned",
     "attributes": 525344,
     "path_attributes": 525344,
     "reparse_tag": 2415943706,
@@ -130,7 +130,7 @@
     "pin_state": 1
   },
   {
-    "phase": "dauerhaft_angeheftet",
+    "phase": "always_pinned",
     "attributes": 525344,
     "path_attributes": 525344,
     "reparse_tag": 2415943706,
@@ -143,7 +143,7 @@
     "pin_state": 1
   },
   {
-    "phase": "dauerhaft_angeheftet",
+    "phase": "always_pinned",
     "attributes": 525344,
     "path_attributes": 525344,
     "reparse_tag": 2415943706,

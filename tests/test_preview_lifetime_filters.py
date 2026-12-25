@@ -10,7 +10,7 @@ from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.result_filter_panel import ResultFilterPanel
-from tests import test_testlauf as fixture
+from tests import test_test_run as fixture
 
 
 class ReviewTests(unittest.TestCase):
@@ -21,8 +21,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_startup_ignores_persisted_result_filters(self):
         from document_search.ui.main_window import MainWindow
-        from document_search.testlauf import make_service
-        from document_search.testlauf_report import RunReport
+        from document_search.test_run import make_service
+        from document_search.test_run_report import RunReport
         from tests.fakes import MemoryStore
 
         original = self.window
@@ -38,7 +38,7 @@ class ReviewTests(unittest.TestCase):
             restarted.close()
             QTest.qWait(150)
 
-    def test_disappearing_extension_is_visible_and_testlauf_clears_it(self):
+    def test_disappearing_extension_is_visible_and_test_run_clears_it(self):
         w = self.window
         post = self.backend.post
 
@@ -53,18 +53,18 @@ class ReviewTests(unittest.TestCase):
 
         self.backend.post = changing_results
         steps = [
-            dict(aktion='suchwort', wert='erste'),
-            dict(aktion='suchen'),
-            dict(aktion='warten_bis', zustand='fertig'),
-            dict(aktion='trefferfilter', abschnitt='dateityp', werte=['xyz']),
-            dict(aktion='suchwort', wert='zweite'),
-            dict(aktion='suchen'),
-            dict(aktion='warten_bis', zustand='fertig'),
-            dict(aktion='pruefe', fehlende_endung='xyz'),
+            dict(action='search_word', value='first'),
+            dict(action='search'),
+            dict(action='wait_until', state='done'),
+            dict(action='result_filters', section='file_type', values=['xyz']),
+            dict(action='search_word', value='zweite'),
+            dict(action='search'),
+            dict(action='wait_until', state='done'),
+            dict(action='check', missing_extension='xyz'),
         ]
         code, report = self.run_steps(steps)
-        self.assertEqual(code, 0, report.get('oberflaechenfehler') or [record.get('fehler') for record in report['schritte']])
-        self.assertTrue(report['schritte'][-1]['messwerte']['filter_sichtbar'])
+        self.assertEqual(code, 0, report.get('interface_errors') or [record.get('error') for record in report['steps']])
+        self.assertTrue(report['steps'][-1]['values']['filter_visible'])
         self.assertEqual(w.filters.values(), ResultFilters())
         self.assertEqual(w.proxy.filters, ResultFilters())
 

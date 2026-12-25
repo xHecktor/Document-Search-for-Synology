@@ -1,135 +1,135 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "einstellung",
-      "schluessel": "preview_visible",
-      "wert": false
+      "action": "setting",
+      "key": "preview_visible",
+      "value": false
     },
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch"
+      "action": "search_word",
+      "value": "Synthetisch"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "fenster"
+      "action": "window"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Status.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "ansicht",
-      "wert": "details"
+      "action": "view",
+      "value": "details"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-details"
     },
     {
-      "aktion": "ansicht",
-      "wert": "kacheln_mittel"
+      "action": "view",
+      "value": "tiles_medium"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-kacheln_mittel"
     },
     {
-      "aktion": "ansicht",
-      "wert": "kacheln_gross"
+      "action": "view",
+      "value": "tiles_large"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-kacheln_gross"
     },
     {
-      "aktion": "ansicht",
-      "wert": "details"
+      "action": "view",
+      "value": "details"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch NAS-Foto.jpg",
-      "quelle": "universal",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "pruefe",
-      "oeffnen_ueber_enthaelt": "Nur über NAS erreichbar"
+      "action": "check",
+      "open_via_contains": "Nur über NAS erreichbar"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Freigabe.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "pruefe",
-      "oeffnen_ueber_enthaelt": "Nur über NAS erreichbar"
+      "action": "check",
+      "open_via_contains": "Nur über NAS erreichbar"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Ablage.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "pruefe",
-      "oeffnen_ueber_enthaelt": "In unserer Ablage"
+      "action": "check",
+      "open_via_contains": "In unserer Ablage"
     },
     {
-      "aktion": "ablage",
-      "vorgang": "liste"
+      "action": "downloads",
+      "operation": "list"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Netzwerk.pdf",
-      "quelle": "universal",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "aktion",
-      "name": "im_ordner_zeigen"
+      "action": "action",
+      "name": "show_in_folder"
     },
     {
-      "aktion": "pruefe",
-      "oeffnen_ueber_enthaelt": "Über Netzwerk erreichbar"
+      "action": "check",
+      "open_via_contains": "Über Netzwerk erreichbar"
     },
     {
-      "aktion": "spalten"
+      "action": "columns"
     },
     {
-      "aktion": "fenster"
+      "action": "window"
     }
   ]
 }

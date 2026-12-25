@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_MANY_IMAGES}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "view",
+      "value": "matches"
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "screenshot",
+      "name": "01-kacheln-gross"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "wait_until",
+      "results_min": 100,
+      "timeout_s": 120
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 4,
+      "wait_ms": 350
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "window"
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_IMAGE_STEM}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_IMAGE_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 1,
+      "wait_ms": 700
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 1,
+      "wait_ms": 700
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "screenshot",
+      "name": "02-pdf-kachel"
+    },
+    {
+      "action": "view",
+      "value": "details"
+    }
+  ]
+}

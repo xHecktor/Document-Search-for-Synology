@@ -31,13 +31,13 @@ class NativeStorageTests(unittest.TestCase):
         rows=json.loads(FIXTURE.read_text(encoding='utf-8'))
         self.assertEqual(len(rows),12)
         from collections import Counter
-        self.assertEqual(Counter(row['phase'] for row in rows),dict(vor_umstellung=3,nur_online=3,lokal_verfuegbar=3,dauerhaft_angeheftet=3))
+        self.assertEqual(Counter(row['phase'] for row in rows),dict(before_change=3,online_only=3,local_available=3,always_pinned=3))
         for phase in {row['phase'] for row in rows}:
             self.assertEqual(len({json.dumps(row,sort_keys=True) for row in rows if row['phase']==phase}),1)
         for row in rows:
             phase=row.pop('phase');evidence=NativeStorage(**row)
-            expected=('online','online_cloud','Online only') if phase=='nur_online' else (
-                ('pinned','synology_pinned','Always available locally') if phase=='dauerhaft_angeheftet' else ('cloud_local','local_available','Local'))
+            expected=('online','online_cloud','Online only') if phase=='online_only' else (
+                ('pinned','synology_pinned','Always available locally') if phase=='always_pinned' else ('cloud_local','local_available','Local'))
             self.assertEqual(evidence.classification()[0],expected[0])
             path=self.route(evidence);status=storage_status(path)
             self.assertEqual((status.icon,status.text),expected[1:])

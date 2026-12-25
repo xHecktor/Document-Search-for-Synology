@@ -237,7 +237,7 @@ class DriveController(QObject):
         photos = bool(query is not None and query.photos) or any(
             hit.source == 'photos' for hit, _ in getattr(getattr(window, 'model', None), 'rows', ()))
         default = self.enabled and self.available is True or photos
-        if getattr(self.window, 'testlauf_active', False):
+        if getattr(self.window, 'test_run_active', False):
             return default
         return self.window.layout_settings.value('result_sections', default, type=bool)
 

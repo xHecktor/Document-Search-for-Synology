@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Spellings in filenames (S-d). Steps except real_* with a generated dictionary and a staged service. No request to the NAS and no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "repetition_1600",
+      "case": "timeout",
+      "serials_rise": true,
+      "query_id_equal": true
+    },
+    {
+      "action": "repetition_1600",
+      "case": "code_1600",
+      "serials_rise": true,
+      "query_id_equal": true,
+      "success_after_attempt": 1
+    },
+    {
+      "action": "spellings_variants",
+      "word": "zwirbelquast",
+      "contains": [
+        "zwirbelqusat",
+        "zwirbelqast",
+        "zwirbelquuast"
+      ],
+      "does_not_contain": [
+        "zwirbelquas",
+        "wirbelquast",
+        "zwirbelquast"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "word": "grünzwirbel",
+      "contains": [
+        "gruenzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "word": "gruenzwirbel",
+      "contains": [
+        "grünzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "search": "rech 2024er \"zwirbelquast\" zwirbel*",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast NOT grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "angebot zwirbelquast steuererklärung versicherung",
+      "words": [
+        "steuererklärung",
+        "versicherung",
+        "zwirbelquast"
+      ]
+    },
+    {
+      "action": "spellings",
+      "case": "section",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2,
+        "zwirbelquuast": 1
+      },
+      "sorting": "relevance",
+      "section_first": true,
+      "section_title": "Schreibweisen im Dateinamen",
+      "section_number": 3,
+      "line": "Schreibweisen im Dateinamen",
+      "result_filters": {
+        "as searched": 3,
+        "zwirbelqusat": 2,
+        "zwirbelquuast": 1
+      },
+      "counting": 6,
+      "picture": true
+    },
+    {
+      "action": "spellings",
+      "case": "requests",
+      "type": "angebot zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "requests_size": 100,
+      "condition_field": "SYNOMDSearchFileName",
+      "search_word_of_variant_search": "angebot",
+      "own_query_id": true,
+      "start_after_first_page": true,
+      "per_account": true
+    },
+    {
+      "action": "spellings",
+      "case": "only_one_word",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "search_word_of_variant_search": ""
+    },
+    {
+      "action": "spellings",
+      "case": "double",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2
+      },
+      "already_normal": 1,
+      "section_number": 1,
+      "counting": 4
+    },
+    {
+      "action": "spellings",
+      "case": "is_searched",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "variants_duration_ms": 800,
+      "result_filters_meanwhile": "wird gesucht …",
+      "footer_meanwhile": "wird gezählt …",
+      "selection_stays": true
+    },
+    {
+      "action": "spellings",
+      "case": "only_spelling",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "notice": "Mit „zwirbelquast“ selbst nichts gefunden. 1 Datei mit abweichender Schreibweise im Namen.",
+      "did_you_mean": false,
+      "empty_state": false,
+      "picture": true
+    },
+    {
+      "action": "spellings",
+      "case": "empty_during_variant_search",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "variants_duration_ms": 800,
+      "empty_title_meanwhile": "Suche läuft",
+      "empty_text_meanwhile": "Schreibweisen im Dateinamen werden gesucht …",
+      "did_you_mean_meanwhile": false,
+      "empty_state": false
+    },
+    {
+      "action": "spellings",
+      "case": "empty_without_spelling",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "variants": {},
+      "variants_duration_ms": 800,
+      "empty_text_meanwhile": "Schreibweisen im Dateinamen werden gesucht …",
+      "did_you_mean_meanwhile": false,
+      "empty_state": true,
+      "empty_text": "Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern."
+    },
+    {
+      "action": "spellings",
+      "case": "result_filters",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2,
+        "zwirbelquuast": 1
+      },
+      "tick": [
+        "zwirbelqusat"
+      ],
+      "shown": 2,
+      "tick_afterwards": [
+        "as searched"
+      ],
+      "shown_afterwards": 3
+    },
+    {
+      "action": "spellings",
+      "case": "other_sorting",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2
+      },
+      "sorting": "date",
+      "sections": false,
+      "back_relevance": true,
+      "section_first": true
+    },
+    {
+      "action": "spellings",
+      "case": "none",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {},
+      "result_filters_section": false,
+      "section": false
+    },
+    {
+      "action": "spellings",
+      "case": "setting_off",
+      "type": "zwirbelquast",
+      "setting": false,
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2
+      },
+      "requests_variants": 0,
+      "line_without": true,
+      "result_filters_section": false
+    },
+    {
+      "action": "spellings",
+      "case": "only_content",
+      "type": "zwirbelquast",
+      "search_scope": "content",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2
+      },
+      "requests_variants": 0
+    },
+    {
+      "action": "spellings",
+      "case": "text_changed",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "variants_duration_ms": 800,
+      "type_meanwhile": " neu",
+      "discarded": true
+    },
+    {
+      "action": "spellings",
+      "case": "no_new_search",
+      "type": "zwirbelquast",
+      "normal": 150,
+      "variants": {
+        "zwirbelqusat": 1
+      },
+      "afterwards": [
+        "paging",
+        "sort",
+        "result_filters"
+      ],
+      "more_variant_searches": 0
+    },
+    {
+      "action": "spellings",
+      "case": "counting_time_limit",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variants": {
+        "zwirbelqusat": 2
+      },
+      "counting_with_field_raises": "Zeitüberschreitung",
+      "counting_normal": 3,
+      "counting": 5
+    },
+    {
+      "action": "spellings",
+      "case": "error",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "variant_search_raises": "Code 1001",
+      "section": false,
+      "message": false
+    },
+    {
+      "action": "real_spellings",
+      "type": "sd0490 zwirbelquast",
+      "file": "sd0490 zwirbelqusat.txt",
+      "normal": 0,
+      "notice": true,
+      "error_1600": false,
+      "max_ms_after_first_page": 3000,
+      "picture": true
+    },
+    {
+      "action": "real_spellings",
+      "type": "sd0490 grünzwirbel",
+      "file": "sd0490 gruenzwirbel.txt",
+      "normal": 0,
+      "notice": true,
+      "error_1600": false,
+      "picture": true
+    },
+    {
+      "action": "real_spellings",
+      "type": "urlaub",
+      "sorting": "relevance",
+      "counting_with_field": true,
+      "main_search_unchanged": true,
+      "room_wait_page_max_ms": 500
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

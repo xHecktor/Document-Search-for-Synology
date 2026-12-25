@@ -331,7 +331,7 @@ class ExchangePanel(QWidget):
         if event.type() in (QEvent.Type.Hide,QEvent.Type.Close):self.stop_polling()
         return False
     def start_polling(self):
-        if getattr(self.dialog.parentWidget(), 'testlauf_active', False):
+        if getattr(self.dialog.parentWidget(), 'test_run_active', False):
             return
         self.stopped=False;self.poll_timer.start();self.task_watch.start()
         self.poll_task_changes()

@@ -5,7 +5,7 @@ Run as its own process (``python -m tests.snapshot_desktop_probe <report.json>``
 running application has when the test run reaches the window steps: an open main
 window with a search and invented results, a search filter (extension pdf), ticked
 check boxes in the result filters, the region of a German Windows computer and a
-stand-in of the test run runner that observes every task like ``Testlauf`` does.
+stand-in of the test run runner that observes every task like ``test run`` does.
 Then it captures the German snapshots ("textvergleich") and measures the pseudo
 language ("sprachpruefung") of the named windows and writes one JSON report:
 differences from the reference, pseudo defects with their text geometry, and the
@@ -27,21 +27,21 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 # Windows of the test run step: module, capture function, pseudo measurement.
 SNAPSHOTS = {
-    "hauptfenster": ("testlauf_main_window_texts", "main_window_texts", "measured_main_window"),
-    "filterleiste": ("testlauf_filter_bar_texts", "filter_bar_texts", "measured_filter_bar"),
-    "suchbedingungen": ("testlauf_search_condition_texts", "search_condition_texts", "measured_search_conditions"),
+    "main_window": ("test_run_main_window_texts", "main_window_texts", "measured_main_window"),
+    "filter_bar": ("test_run_filter_bar_texts", "filter_bar_texts", "measured_filter_bar"),
+    "search_conditions": ("test_run_search_condition_texts", "search_condition_texts", "measured_search_conditions"),
 }
-PSEUDO_DEFECTS = ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")
+PSEUDO_DEFECTS = ("texts_without_brackets", "clipped_without_tooltip", "outside")
 # The region of the computer the findings came from; the CI runners use an English one.
 REGION = "de_DE"
 
 
 class RunnerStandIn(QObject):
-    """Observe tasks like ``Testlauf`` and keep what its slots would write to the report."""
+    """Observe tasks like ``test run`` and keep what its slots would write to the report."""
 
     def __init__(self):
         super().__init__()
-        from document_search.testlauf_report import RunReport
+        from document_search.test_run_report import RunReport
 
         self.report = RunReport()
         self._failed_tasks = set()
@@ -50,16 +50,16 @@ class RunnerStandIn(QObject):
         self.session_expired = False
 
     def errors(self):
-        return dict(ausnahmen=list(self.report.data.get("ausnahmen", [])),
-                    oberflaechenfehler=list(self.report.data.get("oberflaechenfehler", [])))
+        return dict(exceptions=list(self.report.data.get("exceptions", [])),
+                    interface_errors=list(self.report.data.get("interface_errors", [])))
 
 
 def bind_runner_slots():
-    """The stand-in uses the real slots of ``Testlauf``, so it receives what the runner receives."""
-    from document_search.testlauf import Testlauf
+    """The stand-in uses the real slots of ``test run``, so it receives what the runner receives."""
+    from document_search.test_run import TestRun
 
     for name in ("observe_task", "task_exception", "task_failed", "task_completed"):
-        setattr(RunnerStandIn, name, getattr(Testlauf, name))
+        setattr(RunnerStandIn, name, getattr(TestRun, name))
 
 
 def in_running_loop(function, *args, **kwargs):
@@ -89,9 +89,9 @@ def in_running_loop(function, *args, **kwargs):
 def used_application(folder):
     """An open main window after a search with a search filter and ticked result filters."""
     from document_search.config.settings import Config, SettingsStore
-    from document_search.testlauf_filter_bar_texts import FilterBarService
-    from document_search.testlauf_main_window_texts import SnapshotToolCatalog, _wait_for
-    from document_search.testlauf_wait import wait_ms
+    from document_search.test_run_filter_bar_texts import FilterBarService
+    from document_search.test_run_main_window_texts import SnapshotToolCatalog, _wait_for
+    from document_search.test_run_wait import wait_ms
     from document_search.ui.main_window import MainWindow
     from document_search.ui.result_paint_metrics import unmeasured_views
 
@@ -137,7 +137,7 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
     from tempfile import TemporaryDirectory
 
     from document_search import i18n
-    from document_search.testlauf_wait import wait_ms
+    from document_search.test_run_wait import wait_ms
     from document_search.ui.theme import apply_application_style
     from document_search.ui.workers import TASK_EVENTS
 
@@ -169,11 +169,11 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
                 TASK_EVENTS.created.disconnect(runner.observe_task)
                 after = runner.errors()
                 report["windows"][name] = dict(
-                    textvergleich=_differences(module.german_reference(), actual),
-                    sprachpruefung={key: pseudo[key] for key in PSEUDO_DEFECTS if pseudo[key]},
-                    text_geometrie=pseudo["text_geometrie"],
-                    ausnahmen=after["ausnahmen"][len(before["ausnahmen"]):],
-                    oberflaechenfehler=after["oberflaechenfehler"][len(before["oberflaechenfehler"]):],
+                    text_comparison=_differences(module.german_reference(), actual),
+                    language_check={key: pseudo[key] for key in PSEUDO_DEFECTS if pseudo[key]},
+                    text_geometry=pseudo["text_geometry"],
+                    exceptions=after["exceptions"][len(before["exceptions"]):],
+                    interface_errors=after["interface_errors"][len(before["interface_errors"]):],
                 )
         finally:
             if window is not None:
@@ -186,7 +186,7 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
 
 def main(argv):
     target = Path(argv[1])
-    windows = tuple(argv[2:]) or ("hauptfenster", "filterleiste", "suchbedingungen")
+    windows = tuple(argv[2:]) or ("main_window", "filter_bar", "search_conditions")
     QApplication.instance() or QApplication([])
     report = measure(windows)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

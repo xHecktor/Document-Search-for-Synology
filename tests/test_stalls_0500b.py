@@ -5,15 +5,15 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from document_search.testlauf import validate_plan
-from tests import test_kit_testlauf as setup
+from document_search.test_run import validate_plan
+from tests import test_kit_test_run as setup
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0500b-haenger-beheben.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0500b-stall-fixes.json'
 
 
 def plan_steps(*actions):
-    steps = json.loads(PLAN.read_text(encoding='utf-8'))['schritte']
-    return validate_plan([step for step in steps if step['aktion'] in actions])['schritte']
+    steps = json.loads(PLAN.read_text(encoding='utf-8'))['steps']
+    return validate_plan([step for step in steps if step['action'] in actions])['steps']
 
 
 class AcceptanceTests(unittest.TestCase):
@@ -24,21 +24,21 @@ class AcceptanceTests(unittest.TestCase):
     run_steps = setup.InspectionTests.run_steps
 
     def test_paged_results_update_facets_after_the_last_page(self):
-        step, = plan_steps('treffer_nachladen_3000')
-        step = validate_plan([dict(step, kein_haenger_qt_ueber_ms=200)])['schritte'][0]
+        step, = plan_steps('results_load_more_3000')
+        step = validate_plan([dict(step, no_qt_stall_over_ms=200)])['steps'][0]
         code, report = self.run_steps([step], timeout_s=35)
-        step = report['schritte'][0]
-        values = step['messwerte']
-        self.assertEqual(code, 0, (step.get('fehler', {}).get('meldung'), values.get('python_haenger')))
-        self.assertLessEqual(values['suchleiste_neu_gemessen'], 3)
-        self.assertGreaterEqual(values['trefferfilter_neu_aufgebaut'], 2)
-        self.assertLessEqual(values['trefferfilter_neu_aufgebaut'], 8)
-        self.assertEqual(values['trefferfilter_pdf'], 3000)
-        self.assertIn('qt_haenger', values)
-        self.assertEqual(values['qt_anteile']['modell_einfuegen']['aufrufe'], 30)
-        for part in ('zeichnen', 'ansicht_layout', 'facetten', 'abschnitte'):
-            self.assertGreater(values['qt_anteile'][part]['aufrufe'], 0, part)
-            self.assertGreater(values['qt_anteile'][part]['max_ms'], 0, part)
+        step = report['steps'][0]
+        values = step['values']
+        self.assertEqual(code, 0, (step.get('error', {}).get('message'), values.get('python_stall')))
+        self.assertLessEqual(values['search_bar_measured_again'], 3)
+        self.assertGreaterEqual(values['result_filters_rebuilt'], 2)
+        self.assertLessEqual(values['result_filters_rebuilt'], 8)
+        self.assertEqual(values['result_filters_pdf'], 3000)
+        self.assertIn('qt_stall', values)
+        self.assertEqual(values['qt_shares']['model_insert']['calls'], 30)
+        for part in ('paint', 'view_layout', 'facets', 'sections'):
+            self.assertGreater(values['qt_shares'][part]['calls'], 0, part)
+            self.assertGreater(values['qt_shares'][part]['max_ms'], 0, part)
 
     def test_qt_limit_reports_and_fails_a_qt_stall(self):
         from document_search import diagnostics
@@ -52,56 +52,56 @@ class AcceptanceTests(unittest.TestCase):
 
         with patch.object(ResultsProxy, 'set_sections', sections):
             code, report = self.run_steps(
-                [dict(aktion='treffer_nachladen_3000', kein_haenger_qt_ueber_ms=200)], timeout_s=35)
-        step = report['schritte'][0]
+                [dict(action='results_load_more_3000', no_qt_stall_over_ms=200)], timeout_s=35)
+        step = report['steps'][0]
         self.assertEqual(code, 1)
-        self.assertIn('Qt stall above 200 ms', step['fehler']['meldung'])
-        self.assertIn(201, [stall['elapsed_ms'] for stall in step['messwerte']['qt_haenger']])
+        self.assertIn('Qt stall above 200 ms', step['error']['message'])
+        self.assertIn(201, [stall['elapsed_ms'] for stall in step['values']['qt_stall']])
 
     def test_qt_limit_requires_a_positive_integer(self):
         from document_search.errors import ConfigurationError
 
         for value in (0, -1, True, 2.5):
             with self.subTest(value=value), self.assertRaises(ConfigurationError):
-                validate_plan([dict(aktion='treffer_nachladen_3000', kein_haenger_qt_ueber_ms=value)])
+                validate_plan([dict(action='results_load_more_3000', no_qt_stall_over_ms=value)])
 
     def test_sorting_on_every_requested_column(self):
-        code, report = self.run_steps(plan_steps('sortieren_last'), timeout_s=25)
-        step = report['schritte'][0]
-        self.assertEqual(code, 0, (step.get('fehler', {}).get('meldung'), step['messwerte'].get('sortierdauer_ms')))
-        self.assertEqual(set(step['messwerte']['sortierdauer_ms']), {'datum', 'name', 'groesse', 'relevanz'})
+        code, report = self.run_steps(plan_steps('sort_load'), timeout_s=25)
+        step = report['steps'][0]
+        self.assertEqual(code, 0, (step.get('error', {}).get('message'), step['values'].get('sort_duration_ms')))
+        self.assertEqual(set(step['values']['sort_duration_ms']), {'date', 'name', 'size', 'relevance'})
 
     def test_https_requests_share_one_tls_context(self):
-        code, report = self.run_steps(plan_steps('tls_kontext'))
-        step = report['schritte'][0]
-        self.assertEqual(code, 0, step.get('fehler', {}).get('meldung'))
-        self.assertEqual(step['messwerte']['anfragen'], 20)
-        self.assertEqual(step['messwerte']['tls_kontexte'], 1)
+        code, report = self.run_steps(plan_steps('tls_context'))
+        step = report['steps'][0]
+        self.assertEqual(code, 0, step.get('error', {}).get('message'))
+        self.assertEqual(step['values']['requests'], 20)
+        self.assertEqual(step['values']['tls_contexts'], 1)
 
     def test_network_location_uses_minimum_and_checks_interfaces_in_worker(self):
-        code, report = self.run_steps(plan_steps('netzlage'), timeout_s=25)
-        steps = report['schritte']
-        self.assertEqual(code, 0, [step.get('fehler', {}).get('meldung') for step in steps])
-        load, quiet, confirmation, interfaces = [step['messwerte'] for step in steps]
-        self.assertEqual((load['netzlage'], load['latenz_ms']), ('heimnetz', 6))
-        self.assertEqual((quiet['netzlage'], quiet['latenz_ms']), ('extern', 31))
-        self.assertEqual((confirmation['netzlage'], confirmation['latenz_ms']), ('heimnetz', 6))
+        code, report = self.run_steps(plan_steps('network_location'), timeout_s=25)
+        steps = report['steps']
+        self.assertEqual(code, 0, [step.get('error', {}).get('message') for step in steps])
+        load, quiet, confirmation, interfaces = [step['values'] for step in steps]
+        self.assertEqual((load['network_location'], load['latency_ms']), ('home_network', 6))
+        self.assertEqual((quiet['network_location'], quiet['latency_ms']), ('external', 31))
+        self.assertEqual((confirmation['network_location'], confirmation['latency_ms']), ('home_network', 6))
         for result, latencies in ((load, [31, 31, 6]), (quiet, [31, 31]), (confirmation, [31, 6])):
-            readings = result['messungen']
-            self.assertEqual([row['latenz_ms'] for row in readings], latencies)
-            self.assertEqual([row['aufbauten'] for row in readings], [5] * len(latencies))
-            self.assertEqual([row['netzlage'] for row in readings[:-1]], ['heimnetz'] * (len(latencies) - 1))
-            self.assertEqual([row['wiederholung_ms'] for row in readings], [5000] * (len(latencies) - 1) + [None])
-        self.assertTrue(interfaces['aenderung_erkannt'])
-        self.assertTrue(interfaces['im_arbeiter'])
+            readings = result['measurements']
+            self.assertEqual([row['latency_ms'] for row in readings], latencies)
+            self.assertEqual([row['builds'] for row in readings], [5] * len(latencies))
+            self.assertEqual([row['network_location'] for row in readings[:-1]], ['home_network'] * (len(latencies) - 1))
+            self.assertEqual([row['repetition_ms'] for row in readings], [5000] * (len(latencies) - 1) + [None])
+        self.assertTrue(interfaces['change_recognized'])
+        self.assertTrue(interfaces['in_worker'])
 
     def test_teardown_keeps_saved_map_without_activating_it(self):
         window = self.window
         window.set_result_view('map')
         with patch.object(window.tiles.photo_map, 'start', wraps=window.tiles.photo_map.start) as start:
-            code, report = self.run_steps(plan_steps('tls_kontext'))
-        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
-        self.assertEqual(report['ausgangszustand']['ansicht'], 'map')
+            code, report = self.run_steps(plan_steps('tls_context'))
+        self.assertEqual(code, 0, report['steps'][0].get('error'))
+        self.assertEqual(report['initial_state']['view'], 'map')
         self.assertEqual(window.layout_settings.value('result_view'), 'map')
         self.assertEqual(window.tiles.mode, 'compact')
         start.assert_not_called()
@@ -109,22 +109,22 @@ class AcceptanceTests(unittest.TestCase):
     def test_close_plan_runs_in_a_child_and_verifies_the_native_trace(self):
         import sys
 
-        code, report = self.run_steps(plan_steps('schliessen_unterprozess'), timeout_s=55)
-        steps = report['schritte']
-        self.assertEqual(code, 0, [(step.get('fehler'), step['messwerte']) for step in steps])
-        map_result, blocked = (step['messwerte'] for step in steps)
+        code, report = self.run_steps(plan_steps('close_subprocess'), timeout_s=55)
+        steps = report['steps']
+        self.assertEqual(code, 0, [(step.get('error'), step['values']) for step in steps])
+        map_result, blocked = (step['values'] for step in steps)
         if sys.platform != 'win32' or self.app.platformName() == 'offscreen':
-            self.assertIn('uebersprungen', map_result)
+            self.assertIn('skipped', map_result)
         else:
-            self.assertTrue(map_result['karte_laedt'])
-            self.assertLessEqual(map_result['prozess_ende_ms'], 3000)
-            self.assertFalse(map_result['close_haenger_datei'])
-        self.assertTrue(blocked['close_haenger_datei'])
-        self.assertTrue(blocked['stapel_enthaelt_funktion'])
-        self.assertLessEqual(blocked['prozess_ende_ms'], 15000)
+            self.assertTrue(map_result['map_loading'])
+            self.assertLessEqual(map_result['process_end_ms'], 3000)
+            self.assertFalse(map_result['close_stall_file'])
+        self.assertTrue(blocked['close_stall_file'])
+        self.assertTrue(blocked['stack_contains_function'])
+        self.assertLessEqual(blocked['process_end_ms'], 15000)
         self.assertTrue(self.window.isVisible())
         self.assertFalse(self.window.closing)
-        paths = blocked['unterprozess_protokolle']
+        paths = blocked['subprocess_logs']
         self.assertEqual({Path(path).name for path in paths}, {'close-hang.txt', 'diagnostics.log', 'stderr.txt'})
         self.assertTrue(all((self.runner.directory / path).is_file() for path in paths))
 
@@ -138,42 +138,42 @@ class AcceptanceTests(unittest.TestCase):
         probe = Mock(startup_limit=20, close_limit=15)
         probe.child.pid = 42
         probe.finished.side_effect = wait_for_cancel
-        _, blocked = plan_steps('schliessen_unterprozess')
-        with patch('document_search.testlauf_schliessen.CloseProbe', return_value=probe):
+        _, blocked = plan_steps('close_subprocess')
+        with patch('document_search.test_run_closing.CloseProbe', return_value=probe):
             code, report = self.run_steps([blocked])
         self.assertEqual(code, 1)
-        self.assertTrue(report['abgebrochen'])
-        self.assertEqual(len(report['schritte']), 1)
+        self.assertTrue(report['canceled'])
+        self.assertEqual(len(report['steps']), 1)
         probe.close.assert_called_once()
 
     def test_child_startup_failure_archives_error_output(self):
         import sys
 
         from document_search import console_process
-        from document_search.testlauf import Testlauf
+        from document_search.test_run import TestRun
 
         launch = console_process.popen
 
         def exit_before_close(command, **kwargs):
-            code = ("from document_search.testlauf_schliessen import join_close_job; join_close_job(); "
+            code = ("from document_search.test_run_closing import join_close_job; join_close_job(); "
                     "import sys; sys.stderr.write('Synthetischer Startfehler'); sys.exit(2)")
             return launch([sys.executable, '-c', code], **kwargs)
 
         def fail_recovery(runner, failed_action):
             raise OSError('synthetic cleanup error')
 
-        _, blocked = plan_steps('schliessen_unterprozess')
+        _, blocked = plan_steps('close_subprocess')
         with patch('document_search.console_process.popen', side_effect=exit_before_close), \
-                patch.object(Testlauf, 'recover_failed_step', new=fail_recovery):
-            code, report = self.run_steps([blocked, dict(aktion='fenster')], policy='weiter')
+                patch.object(TestRun, 'recover_failed_step', new=fail_recovery):
+            code, report = self.run_steps([blocked, dict(action='window')], policy='continue')
         self.assertEqual(code, 1)
-        self.assertTrue(report['beendet'])
-        step, following = report['schritte']
-        self.assertIn('exit code 2', step['fehler']['meldung'])
-        self.assertEqual(step['folgefehler'][0]['typ'], 'OSError')
+        self.assertTrue(report['ended'])
+        step, following = report['steps']
+        self.assertIn('exit code 2', step['error']['message'])
+        self.assertEqual(step['follow_up_errors'][0]['type'], 'OSError')
         self.assertTrue(following['ok'])
-        paths = step['messwerte']['unterprozess_protokolle']
-        self.assertEqual(paths, ['schliessen_haupt_thread_blockiert/stderr.txt'])
+        paths = step['values']['subprocess_logs']
+        self.assertEqual(paths, ['closing_main_thread_blocked/stderr.txt'])
         self.assertEqual((self.runner.directory / paths[0]).read_bytes(), b'Synthetischer Startfehler')
 
     def test_failed_probe_ends_the_process_tree_and_completes_the_report(self):
@@ -184,7 +184,7 @@ class AcceptanceTests(unittest.TestCase):
         from contextlib import nullcontext
 
         from document_search import console_process
-        from document_search.testlauf_schliessen import CloseProbe
+        from document_search.test_run_closing import CloseProbe
 
         worker = r'''
 import os
@@ -214,7 +214,7 @@ time.sleep(60)
 import json, subprocess, sys
 from pathlib import Path
 from time import monotonic, sleep
-from document_search.testlauf_schliessen import join_close_job
+from document_search.test_run_closing import join_close_job
 
 join_close_job()
 root = Path(sys.argv[1])
@@ -226,7 +226,7 @@ while not (root / 'holding').exists() and worker.poll() is None:
 if worker.poll() is not None:
     sys.exit(3)
 pending = root / 'closing.tmp'
-pending.write_text(json.dumps({'zeit': monotonic()}), encoding='utf-8')
+pending.write_text(json.dumps({'time': monotonic()}), encoding='utf-8')
 pending.replace(root / 'closing.json')
 worker.wait()
 '''
@@ -264,28 +264,28 @@ worker.wait()
                 raise PermissionError(errno.EACCES, 'Synthetisch gesperrt', path)
             return unlink(path, *args, **kwargs)
 
-        _, blocked = plan_steps('schliessen_unterprozess')
-        blocked = dict(blocked, prozess_endet_hoechstens_s=1)
+        _, blocked = plan_steps('close_subprocess')
+        blocked = dict(blocked, process_ends_max_s=1)
         sharing = (patch('os.unlink', side_effect=simulate_windows_sharing_violation)
                    if os.name != 'nt' else nullcontext())
         with patch.object(console_process, 'popen', side_effect=launch), \
                 patch.object(CloseProbe, 'stop_process_tree', stop), sharing:
-            code, report = self.run_steps([blocked, dict(aktion='fenster')], policy='weiter', timeout_s=30)
+            code, report = self.run_steps([blocked, dict(action='window')], policy='continue', timeout_s=30)
         self.assertEqual(stopped, [True])
         self.assertEqual(code, 1)
-        self.assertTrue(report['beendet'])
-        self.assertNotIn('fehler', report)
-        failed, following = report['schritte']
+        self.assertTrue(report['ended'])
+        self.assertNotIn('error', report)
+        failed, following = report['steps']
         self.assertFalse(failed['ok'])
-        self.assertIn('longer than 1 s', failed['fehler']['meldung'])
-        self.assertEqual(failed['folgefehler'][0]['typ'], 'PermissionError')
+        self.assertIn('longer than 1 s', failed['error']['message'])
+        self.assertEqual(failed['follow_up_errors'][0]['type'], 'PermissionError')
         self.assertTrue(following['ok'])
-        measurements = failed['messwerte']
-        self.assertIn('schliessen_haupt_thread_blockiert/stderr.txt', measurements['unterprozess_protokolle'])
+        measurements = failed['values']
+        self.assertIn('closing_main_thread_blocked/stderr.txt', measurements['subprocess_logs'])
         if os.name != 'nt':
-            self.assertEqual(measurements['unterprozess_aufraeumreste'], ['locked.dat'])
+            self.assertEqual(measurements['subprocess_cleanup_leftovers'], ['locked.dat'])
         else:
-            self.assertNotIn('unterprozess_aufraeumreste', measurements)
+            self.assertNotIn('subprocess_cleanup_leftovers', measurements)
 
     def test_close_cancels_the_queued_dictionary_start(self):
         related = self.window.search_flow_part.related
@@ -314,7 +314,7 @@ worker.wait()
     def test_unexpected_main_window_close_archives_the_running_child(self):
         from PySide6.QtCore import QTimer
 
-        from document_search.testlauf_schliessen import CloseProbe
+        from document_search.test_run_closing import CloseProbe
 
         def finish_or_close(probe, measurements):
             if (probe.root / 'closing.json').is_file() and (probe.root / 'logs/diagnostics.log').is_file():
@@ -323,20 +323,20 @@ worker.wait()
             return original(probe, measurements)
 
         original = CloseProbe.finished
-        _, blocked = plan_steps('schliessen_unterprozess')
+        _, blocked = plan_steps('close_subprocess')
         with patch.object(CloseProbe, 'finished', finish_or_close):
             code, report = self.run_steps([blocked], timeout_s=25)
         self.assertEqual(code, 1)
-        self.assertTrue(report['abgebrochen'])
-        self.assertTrue(report['beendet'])
-        origin = report['unerwartetes_schliessen']
-        self.assertEqual(origin['ereignis'], 'Close')
-        self.assertFalse(origin['spontan'])
-        self.assertIn('window_close_requested', origin['hauptthread_stapel'])
-        self.assertEqual(origin['schritt'], dict(nummer=1, aktion='schliessen_unterprozess'))
-        paths = report['schritte'][0]['messwerte']['unterprozess_protokolle']
-        self.assertIn('schliessen_haupt_thread_blockiert/diagnostics.log', paths)
-        self.assertIn('schliessen_haupt_thread_blockiert/stderr.txt', paths)
+        self.assertTrue(report['canceled'])
+        self.assertTrue(report['ended'])
+        origin = report['unexpected_close']
+        self.assertEqual(origin['event'], 'Close')
+        self.assertFalse(origin['spontaneous'])
+        self.assertIn('window_close_requested', origin['main_thread_stack'])
+        self.assertEqual(origin['step'], dict(number=1, action='close_subprocess'))
+        paths = report['steps'][0]['values']['subprocess_logs']
+        self.assertIn('closing_main_thread_blocked/diagnostics.log', paths)
+        self.assertIn('closing_main_thread_blocked/stderr.txt', paths)
         self.assertTrue(all((self.runner.directory / path).is_file() for path in paths))
 
 
@@ -344,7 +344,7 @@ class CloseWindowsJobTests(unittest.TestCase):
     def test_windows_job_waits_until_its_last_worker_exits(self):
         import ctypes
 
-        from document_search.testlauf_schliessen import CloseProbe, STOP_TIMEOUT
+        from document_search.test_run_closing import CloseProbe, STOP_TIMEOUT
         from document_search.windows_job import Accounting, Extended, WindowsJob
 
         api = Mock()
@@ -403,7 +403,7 @@ class FirstSearchTests(unittest.TestCase):
         measure.assert_not_called()
 
     def test_imports_start_in_a_worker_after_showing_main_window(self):
-        from document_search.testlauf_echter_weg import _wait
+        from document_search.test_run_real_way import _wait
         from document_search.ui.main.search_preload import SEARCH_PREVIEW_MODULES
         from tests.main_parts_fixture import composition
 
@@ -419,11 +419,11 @@ class FirstSearchTests(unittest.TestCase):
         self.assertTrue(all(thread != gui_thread for _, thread in calls))
 
     def test_real_plan_flags_only_in_scope_python_stalls_and_main_thread_imports(self):
-        from document_search.testlauf_haenger import search_stall_failures
+        from document_search.test_run_stalls import search_stall_failures
 
-        step, = plan_steps('echt_haenger')
-        python_limit = step['kein_haenger_python_ueber_ms']
-        qt_limit = step['kein_haenger_qt_an']['update_load_controls']
+        step, = plan_steps('real_stall')
+        python_limit = step['no_python_stall_over_ms']
+        qt_limit = step['no_qt_stall_at']['update_load_controls']
         sort = dict(event='ui_stall', kind='python', elapsed_ms=python_limit + 1, frames='results_model.py:sort:150')
         unrelated = dict(sort, frames='photo_map.py:show_on_map:50')
         below_limit = dict(sort, elapsed_ms=python_limit)

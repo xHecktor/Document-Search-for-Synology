@@ -12,149 +12,149 @@ from tests.test_user_way_steps import window_runner
 from tests.test_search_words import needs_hunspell
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / 'tests/fixtures/pruefplaene/0481-wie-getippt.json'
+PLAN = ROOT / 'tests/fixtures/test_plans/0481-as-typed.json'
 SENTENCE = '“rechung” finds files, “Rechnung” finds none.'
 
 
 def plan_steps(action, **match):
-    return [step for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte']
-            if step['aktion'] == action and all(step.get(key) == value for key, value in match.items())]
+    return [step for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']
+            if step['action'] == action and all(step.get(key) == value for key, value in match.items())]
 
 
 class PlanStepTests(unittest.TestCase):
     """Every step of test plan 0481 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_step(self, step):
-        from document_search import testlauf_suchwoerter, testlauf_wie_getippt
-        from document_search.testlauf_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search import test_run_search_words, test_run_as_typed
+        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
 
         needs_hunspell(self)
         runner = window_runner(self)
         runner.window.show()
         self.addCleanup(runner.window.close)
-        action = step['aktion']
+        action = step['action']
         if action in WIE_GETIPPT_STEPS:
-            return getattr(testlauf_wie_getippt, WIE_GETIPPT_STEPS[action])(runner, step)
-        return getattr(testlauf_suchwoerter, SUCHWOERTER_STEPS[action])(runner, step)
+            return getattr(test_run_as_typed, WIE_GETIPPT_STEPS[action])(runner, step)
+        return getattr(test_run_search_words, SUCHWOERTER_STEPS[action])(runner, step)
 
     def offer(self, case):
-        (step,) = plan_steps('wie_getippt_angebot', fall=case, ohne_proben=None)
+        (step,) = plan_steps('as_typed_offer', case=case, without_probes=None)
         return self.run_step(step)
 
     def test_offer_with_hits(self):
-        values = self.offer('angebot')
-        self.assertEqual((values['proben'], values['proben_size'], values['eigene_query_id']), (2, [1], True))
-        self.assertGreaterEqual(values['start_nach_erster_seite_ms'], 0)
-        self.assertIn(('Rechnung', 'typo', '+1'), values['zeile'])
-        self.assertEqual(values['zeile_tooltip'], SENTENCE)
+        values = self.offer('offer')
+        self.assertEqual((values['probes'], values['probes_size'], values['own_query_id']), (2, [1], True))
+        self.assertGreaterEqual(values['start_after_first_page_ms'], 0)
+        self.assertIn(('Rechnung', 'typo', '+1'), values['line'])
+        self.assertEqual(values['line_tooltip'], SENTENCE)
         self.assertEqual(values['band'], [])
-        self.assertEqual(values['meinten_sie'], [])
-        self.assertEqual(values['menue_unterueberschriften'][:2], [SENTENCE, 'Did you mean'])
-        menu = values['menue']
+        self.assertEqual(values['did_you_mean'], [])
+        self.assertEqual(values['menu_subheadings'][:2], [SENTENCE, 'Did you mean'])
+        menu = values['menu']
         self.assertIn('Rechnung\tfinds nothing', menu)
         self.assertEqual(menu[menu.index('rechung\tfinds files') + 1], 'Use as typed')
 
     def test_click_takes_the_typed_word(self):
-        values = self.offer('klick')
-        self.assertEqual(values['feld'], 'angebot rechung')
-        self.assertFalse(values['markierung'])
-        self.assertIn('rechung', values['eigene_woerter'])
-        self.assertEqual(values['neu_gesucht'], 'angebot rechung')
-        self.assertFalse(values['angebot_danach'])
-        self.assertEqual((values['erneut_feld'], values['erneut_wellig']), ('rechung ', []))
+        values = self.offer('click')
+        self.assertEqual(values['field'], 'angebot rechung')
+        self.assertFalse(values['marking'])
+        self.assertIn('rechung', values['own_words'])
+        self.assertEqual(values['searched_again'], 'angebot rechung')
+        self.assertFalse(values['offer_afterwards'])
+        self.assertEqual((values['field_again'], values['wavy_again']), ('rechung ', []))
 
     def test_no_offer_when_both_or_only_the_correction_deliver(self):
-        for case in ('beide_liefern', 'getippt_leer'):
+        for case in ('both_deliver', 'typed_empty'):
             with self.subTest(case=case):
                 values = self.offer(case)
-                self.assertEqual((values['ergebnis'], values['angebote'], values['proben']), ('kein_angebot', [], 2))
+                self.assertEqual((values['result'], values['offers'], values['probes']), ('no_offer', [], 2))
 
     def test_offer_without_hits_in_the_empty_area(self):
-        values = self.offer('ohne_treffer')
-        self.assertEqual(values['zweite_suche'], 'angebot Rechnung')
-        self.assertEqual((values['satz'], values['knopf'], values['knopf_hervorgehoben']),
+        values = self.offer('without_results')
+        self.assertEqual(values['second_search'], 'angebot Rechnung')
+        self.assertEqual((values['sentence'], values['button'], values['button_highlighted']),
                          (SENTENCE, 'Use as typed', True))
-        self.assertEqual(values['feld_nach_klick'], 'angebot rechung')
-        self.assertIn('rechung', values['eigene_woerter'])
+        self.assertEqual(values['field_after_click'], 'angebot rechung')
+        self.assertIn('rechung', values['own_words'])
 
     def test_unchecking_also_search_is_isolated_between_steps(self):
         from unittest.mock import patch
 
-        from document_search.testlauf_wie_getippt import offer_step
+        from document_search.test_run_as_typed import offer_step
 
         needs_hunspell(self)
         runner = window_runner(self)
         runner.window.show()
         self.addCleanup(runner.window.close)
-        (step,) = plan_steps('wie_getippt_angebot', fall='trefferfilter_vorrang')
+        (step,) = plan_steps('as_typed_offer', case='result_filters_priority')
         # Suppress the late refresh that can make the menu commit an unchanged checkbox.
         with patch.object(runner.window.search_flow_part.related, 'refresh_open_menu'):
             for _ in range(2):
                 values = offer_step(runner, step)
-                self.assertEqual(values['zweite_suche'], 'angebot Rechnung')
+                self.assertEqual(values['second_search'], 'angebot Rechnung')
         self.assertFalse(hasattr(runner.window.search_bar, 'auto_rejected'))
 
     def test_probe_count_without_spelling_queries(self):
         # Test plan 0481: with spellings in filenames switched on (as in the test run, off elsewhere here) the spellings
         # request one page each with ``s…``; only the probes ``p…`` are counted.
-        from document_search import testlauf_wie_getippt
+        from document_search import test_run_as_typed
 
-        original = testlauf_wie_getippt.typed_session
+        original = test_run_as_typed.typed_session
 
         def with_name_spellings(runner, *args, **kwargs):
             runner.window.search_flow_part.related.__dict__.pop('name_spellings_enabled', None)
             return original(runner, *args, **kwargs)
 
-        testlauf_wie_getippt.typed_session = with_name_spellings
-        self.addCleanup(setattr, testlauf_wie_getippt, 'typed_session', original)
-        for case, probes in (('angebot', 2), ('selbst_gewaehlt', 0), ('ohne_treffer', 2)):
+        test_run_as_typed.typed_session = with_name_spellings
+        self.addCleanup(setattr, test_run_as_typed, 'typed_session', original)
+        for case, probes in (('offer', 2), ('self_chosen', 0), ('without_results', 2)):
             with self.subTest(case=case):
                 values = self.offer(case)
-                self.assertEqual(values['proben'], probes)
+                self.assertEqual(values['probes'], probes)
                 self.assertTrue(all(query_id.startswith('p') for query_id in values['query_ids']))
-                self.assertGreater(values['schreibweisen_abfragen'], 0)
+                self.assertGreater(values['spellings_queries'], 0)
 
     def test_self_chosen_word_is_not_probed(self):
-        values = self.offer('selbst_gewaehlt')
-        self.assertEqual(values['gewaehlt'], 'angebot Reifen')
-        self.assertEqual((values['proben'], values['ergebnis'], values['angebote']), (0, None, []))
+        values = self.offer('self_chosen')
+        self.assertEqual(values['chosen'], 'angebot Reifen')
+        self.assertEqual((values['probes'], values['result'], values['offers']), (0, None, []))
 
     def test_probe_error_and_changed_text(self):
-        failed = self.offer('probe_fehler')
-        self.assertEqual((failed['ergebnis'], failed['angebote'], failed['meldung'], failed['modal']),
-                         ('probe_fehler', [], '', False))
-        changed = self.offer('text_geaendert')
-        self.assertEqual((changed['ergebnis'], changed['verworfen'], changed['angebote']), ('text_geaendert', True, []))
+        failed = self.offer('probe_error')
+        self.assertEqual((failed['result'], failed['offers'], failed['message'], failed['modal']),
+                         ('probe_error', [], '', False))
+        changed = self.offer('text_changed')
+        self.assertEqual((changed['result'], changed['discarded'], changed['offers']), ('text_changed', True, []))
 
     def test_result_filters_take_precedence(self):
-        values = self.offer('trefferfilter_vorrang')
-        self.assertEqual(values['hinweis'], dict(ueber_liste='', leer=''))
-        self.assertEqual(values['leer_grund'], 'filtered')
+        values = self.offer('result_filters_priority')
+        self.assertEqual(values['notice'], dict(above_list='', empty=''))
+        self.assertEqual(values['empty_reason'], 'filtered')
 
     def test_no_new_probes_when_paging_sorting_or_filtering(self):
-        values = self.offer('kein_neues_proben')
-        self.assertEqual(values['weitere_proben'], 0)
-        self.assertTrue(values['angebot_bleibt'])
+        values = self.offer('no_new_probes')
+        self.assertEqual(values['more_probes'], 0)
+        self.assertTrue(values['offer_stays'])
 
     def test_paging_without_probes_for_comparison(self):
-        """Step ``kein_neues_proben`` with ``ohne_proben`` from test plan 0481: same sequence and same pages as with
+        """Step ``no_new_probes`` with ``without_probes`` from test plan 0481: same sequence and same pages as with
         probes, no probe, no offer, the switch afterwards as before."""
-        (with_probes,) = plan_steps('wie_getippt_angebot', fall='kein_neues_proben', ohne_proben=None)
-        (step,) = plan_steps('wie_getippt_angebot', fall='kein_neues_proben', ohne_proben=True)
+        (with_probes,) = plan_steps('as_typed_offer', case='no_new_probes', without_probes=None)
+        (step,) = plan_steps('as_typed_offer', case='no_new_probes', without_probes=True)
         compared = self.run_step(with_probes)
         values = self.run_step(step)
-        self.assertEqual((values['ohne_proben'], values['proben'], values['angebote'], values['ergebnis']),
+        self.assertEqual((values['without_probes'], values['probes'], values['offers'], values['result']),
                          (True, 0, [], None))
-        self.assertEqual(values['seiten'], compared['seiten'])
-        self.assertEqual(values['danach'], compared['danach'])
+        self.assertEqual(values['pages'], compared['pages'])
+        self.assertEqual(values['afterwards'], compared['afterwards'])
         self.assertEqual(values['ui_stall_ms'], [])
-        self.assertNotIn('ohne_proben', compared)
-        self.assertGreater(compared['proben'], 0)
+        self.assertNotIn('without_probes', compared)
+        self.assertGreater(compared['probes'], 0)
 
     def test_switch_restores_the_old_value(self):
         from types import SimpleNamespace
 
-        from document_search.testlauf_wie_getippt import probes_switched
+        from document_search.test_run_as_typed import probes_switched
         from document_search.ui.main.search_typed import TypedOffers
 
         class Flow(TypedOffers):
@@ -165,59 +165,59 @@ class PlanStepTests(unittest.TestCase):
             self.assertFalse(flow.typed_probes_enabled)
         self.assertNotIn('typed_probes_enabled', flow.__dict__)
         self.assertTrue(flow.typed_probes_enabled)
-        other = SimpleNamespace(typed_probes_enabled='alt')
+        other = SimpleNamespace(typed_probes_enabled='old')
         with self.assertRaises(RuntimeError), probes_switched(other, False):
             raise RuntimeError
-        self.assertEqual(other.typed_probes_enabled, 'alt')
+        self.assertEqual(other.typed_probes_enabled, 'old')
 
     def test_protection_after_restart(self):
-        for step in plan_steps('wie_getippt_schutz'):
-            with self.subTest(way=step['weg']):
+        for step in plan_steps('as_typed_protection'):
+            with self.subTest(way=step['way']):
                 values = self.run_step(step)
-                self.assertEqual(values['ersetzt'], step['ersetzt'], values)
-                if not step['ersetzt']:
-                    self.assertEqual((values['feld'], values['wellig'], values['suchanfrage']), ('rechung ', [], 'rechung'))
+                self.assertEqual(values['replaced'], step['replaced'], values)
+                if not step['replaced']:
+                    self.assertEqual((values['field'], values['wavy'], values['search_request']), ('rechung ', [], 'rechung'))
 
     def test_did_you_mean_button_is_primary(self):
-        (step,) = plan_steps('meinten_sie', nach_wie_getippt=None, nach_gemerkt=None)
+        (step,) = plan_steps('did_you_mean', after_as_typed=None, after_remembered=None)
         values = self.run_step(step)
-        self.assertEqual((values['knopf'], values['knopf_hervorgehoben']), ('Reifen', True))
+        self.assertEqual((values['button'], values['button_highlighted']), ('Reifen', True))
 
     def test_did_you_mean_after_as_typed_in_this_search(self):
         """“as typed” chosen in the menu, 0 results → “Did you mean” with “Reifen”, line without a wavy line; a click
         chooses “Reifen” and searches again."""
-        (step,) = plan_steps('meinten_sie', nach_wie_getippt=True)
+        (step,) = plan_steps('did_you_mean', after_as_typed=True)
         values = self.run_step(step)
-        self.assertEqual((values['knopf'], values['knopf_hervorgehoben'], values['zeile_wellig']), ('Reifen', True, False))
-        self.assertEqual(values['suchanfrage'], 'reifn')
-        self.assertEqual(values['wellig'], [])
-        self.assertIn('Reifen', values['feld'])
-        self.assertIn('Reifen', values['neu_gesucht'])
+        self.assertEqual((values['button'], values['button_highlighted'], values['line_wavy']), ('Reifen', True, False))
+        self.assertEqual(values['search_request'], 'reifn')
+        self.assertEqual(values['wavy'], [])
+        self.assertIn('Reifen', values['field'])
+        self.assertIn('Reifen', values['searched_again'])
 
     def test_no_did_you_mean_for_a_remembered_word(self):
-        (step,) = plan_steps('meinten_sie', nach_gemerkt=True)
+        (step,) = plan_steps('did_you_mean', after_remembered=True)
         values = self.run_step(step)
-        self.assertEqual((values['knopf'], values['hinweis']['leer'], values['zeile_wellig']), ('', '', False))
+        self.assertEqual((values['button'], values['notice']['empty'], values['line_wavy']), ('', '', False))
 
     def test_operator_commands_undo_in_one_step(self):
         """Ctrl+Z takes back each command in one step, Ctrl+Y repeats it."""
-        (step,) = plan_steps('operator_rueckgaengig')
+        (step,) = plan_steps('operator_undo')
         values = self.run_step(step)
-        after = {entry['befehl']: entry['danach'] for entry in values['befehle']}
+        after = {entry['command']: entry['afterwards'] for entry in values['commands']}
         # Function form, placeholder “term”.
         from document_search.ui.search_bar import SearchBarTexts
         term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
         self.assertEqual(after, {'Ausschließen (NOT)': 'angebot NOT(rechnung)',
                                  'Alternative hinzufügen (OR)': f'angebot OR(rechnung; {term})',
                                  'Als Phrase': 'angebot "rechnung"', 'Wortanfang (*)': 'angebot rechnung*'})
-        for entry in values['befehle']:
-            self.assertEqual((entry['strg_z'], entry['strg_y']), ('angebot rechnung', entry['danach']), entry)
-        self.assertEqual(values['befehle'][1]['auswahl'], term)
+        for entry in values['commands']:
+            self.assertEqual((entry['ctrl_z'], entry['ctrl_y']), ('angebot rechnung', entry['afterwards']), entry)
+        self.assertEqual(values['commands'][1]['selection'], term)
 
     def test_whole_plan_in_one_window(self):
         """As in the test run: all steps one after another in the same window (no state is left over)."""
-        from document_search import testlauf_suchwoerter, testlauf_wie_getippt
-        from document_search.testlauf_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search import test_run_search_words, test_run_as_typed
+        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
 
         needs_hunspell(self)
         runner = window_runner(self)
@@ -226,12 +226,12 @@ class PlanStepTests(unittest.TestCase):
         store = runner.window._runtime.related
         own = dict(getattr(store, 'own_words', {}) or {})
         ran = []
-        for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte']:
-            action = step['aktion']
-            if action in WIE_GETIPPT_STEPS and not action.startswith('echt_'):
-                getattr(testlauf_wie_getippt, WIE_GETIPPT_STEPS[action])(runner, step)
+        for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']:
+            action = step['action']
+            if action in WIE_GETIPPT_STEPS and not action.startswith('real_'):
+                getattr(test_run_as_typed, WIE_GETIPPT_STEPS[action])(runner, step)
             elif action in SUCHWOERTER_STEPS:
-                getattr(testlauf_suchwoerter, SUCHWOERTER_STEPS[action])(runner, step)
+                getattr(test_run_search_words, SUCHWOERTER_STEPS[action])(runner, step)
             else:
                 continue
             ran.append(action)
@@ -240,22 +240,22 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual(dict(getattr(store, 'own_words', {}) or {}), own, "no traces in the user's own words")
 
     def test_plan_0481_is_valid_and_loads(self):
-        from document_search.testlauf import load_plan, validate_plan
+        from document_search.test_run import load_plan, validate_plan
 
         load_plan(PLAN)
-        validate_plan(json.loads(PLAN.read_text(encoding='utf-8'))['schritte'])
+        validate_plan(json.loads(PLAN.read_text(encoding='utf-8'))['steps'])
 
     def test_every_plan_step_is_covered(self):
-        from document_search.testlauf_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
 
-        covered = {'rechtschreibung_aufbau', 'begriffe_unveraendert', 'echt_wie_getippt'}
-        for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte']:
-            self.assertTrue(step['aktion'] in covered or step['aktion'] in WIE_GETIPPT_STEPS
-                            or step['aktion'] in SUCHWOERTER_STEPS, step)
+        covered = {'spellcheck_build', 'terms_unchanged', 'real_as_typed'}
+        for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']:
+            self.assertTrue(step['action'] in covered or step['action'] in WIE_GETIPPT_STEPS
+                            or step['action'] in SUCHWOERTER_STEPS, step)
 
 
 class RealStepTests(unittest.TestCase):
-    """``echt_wie_getippt`` with a staged service instead of the NAS (step 17 of test plan 0481).
+    """``real_as_typed`` with a staged service instead of the NAS (step 17 of test plan 0481).
 
     The service reports error 1600 (``search_retry``) and waits for a slot (``nas_slot_wait``) as ``service.py`` and
     ``transport.py`` would do in the job of the search."""
@@ -265,9 +265,9 @@ class RealStepTests(unittest.TestCase):
         ``probe``: every probe; ``nachladen``: pages from the second on in the run with probes). ``slot_wait_ms``:
         wait for a slot per page while loading more."""
         from document_search.diagnostics import event
-        from document_search.testlauf_runde_0460g import _stage_search
-        from document_search.testlauf_suchwoerter import PAGE
-        from document_search.testlauf_wie_getippt import ProbeSearch, real_step, typed_session
+        from document_search.test_run_round_0460g import _stage_search
+        from document_search.test_run_search_words import PAGE
+        from document_search.test_run_as_typed import ProbeSearch, real_step, typed_session
 
         needs_hunspell(self)
         runner = window_runner(self)
@@ -281,7 +281,7 @@ class RealStepTests(unittest.TestCase):
                 if options.get('probe_only'):
                     if 'probe' in retry_in:
                         event('search_retry', offset=offset, code=1600, attempt=1, delay_seconds=0)
-                elif not probes and offset == 0 and 'vergleich' in retry_in:
+                elif not probes and offset == 0 and 'comparison' in retry_in:
                     for attempt in (1, 2):
                         event('search_retry', offset=offset, code=1600, attempt=attempt, delay_seconds=0)
                 elif probes and offset:
@@ -291,9 +291,9 @@ class RealStepTests(unittest.TestCase):
                         event('search_retry', offset=offset, code=1600, attempt=1, delay_seconds=0)
                 return super().search(keyword, mode, offset, cancelled, **options)
 
-        (step,) = plan_steps('echt_wie_getippt', angebot=True)
-        with typed_session(runner, 'echt', liefert=('urlaub',), hits=3 * PAGE) as session:
-            staged = Staged(session['staged'].real, liefert=('urlaub',), dauer_ms=400, hits=3 * PAGE)
+        (step,) = plan_steps('real_as_typed', offer=True)
+        with typed_session(runner, 'real', delivers=('urlaub',), hits=3 * PAGE) as session:
+            staged = Staged(session['staged'].real, delivers=('urlaub',), duration_ms=400, hits=3 * PAGE)
             _stage_search(runner.window.search_flow_part.runtime, staged)
             try:
                 return real_step(runner, step), staged
@@ -301,29 +301,29 @@ class RealStepTests(unittest.TestCase):
                 return str(exc), staged
 
     def test_1600_of_the_comparison_run_is_reported_but_not_counted(self):
-        values, _ = self.run_real(retry_in=('vergleich',))
+        values, _ = self.run_real(retry_in=('comparison',))
         self.assertIsInstance(values, dict, values)
-        self.assertEqual((values['fehler_1600'], values['fehler_1600_vergleich']), (0, 2))
-        self.assertTrue(values['hauptsuche_gleich'])
+        self.assertEqual((values['error_1600'], values['error_1600_comparison']), (0, 2))
+        self.assertTrue(values['main_search_equal'])
 
     def test_1600_of_the_run_with_probes_counts(self):
         for place in ('probe', 'nachladen'):
             with self.subTest(place=place):
-                values, _ = self.run_real(retry_in=('vergleich', place))
+                values, _ = self.run_real(retry_in=('comparison', place))
                 self.assertIsInstance(values, str)
                 self.assertIn('Error 1600 in the run with probes', values)
-                self.assertIn("'fehler_1600_vergleich': 2", values)
+                self.assertIn("'error_1600_comparison': 2", values)
 
     def test_slot_wait_of_a_page_while_probes_run(self):
         values, staged = self.run_real(slot_wait_ms=300)
         self.assertIsInstance(values, dict, values)
-        probes = [(probe['beginn'], probe['ende']) for probe in staged.probes]
+        probes = [(probe['started'], probe['end']) for probe in staged.probes]
         during = [page for page in staged.pages if page['offset']
-                  and any(begin <= page['beginn'] <= end for begin, end in probes)]
+                  and any(begin <= page['started'] <= end for begin, end in probes)]
         self.assertTrue(during, 'loading more pages during the probes')
-        self.assertTrue(values['platz_wartezeit_seiten_ms'])
-        self.assertEqual({page['wartezeit_ms'] for page in values['platz_wartezeit_seiten_ms']}, {300.0})
-        self.assertEqual((values['platz_wartezeit_seite_hoechstens_ms'], values['platz_wartezeit_grenze_ms']),
+        self.assertTrue(values['room_wait_pages_ms'])
+        self.assertEqual({page['wait_ms'] for page in values['room_wait_pages_ms']}, {300.0})
+        self.assertEqual((values['room_wait_page_max_ms'], values['room_wait_limit_ms']),
                          (300.0, 500))
         too_long, _ = self.run_real(slot_wait_ms=700)
         self.assertIsInstance(too_long, str)
@@ -332,19 +332,19 @@ class RealStepTests(unittest.TestCase):
     def test_slot_waits_are_assigned_to_pages_and_probe_time(self):
         """Only jobs ``fetch`` of the run, only waits that fall into the time of the probes, sum per page; probes and
         counting (``native_counts``) do not count as a page."""
-        from document_search.testlauf_wie_getippt import page_slot_waits, split_1600
+        from document_search.test_run_as_typed import page_slot_waits, split_1600
 
         def start(request, kind):
             return dict(event='task_start', request=request, kind=kind)
 
         def wait(request, ms, at):
-            return dict(event='nas_slot_wait', request=request, elapsed_ms=ms, zeit=at)
+            return dict(event='nas_slot_wait', request=request, elapsed_ms=ms, time=at)
 
         records = [start(5, 'fetch'), start(6, 'fetch'), start(7, 'native_counts'), start(-3, 'typed_probe'),
                    wait(5, 200, 10.3), wait(5, 150, 10.6), wait(6, 900, 9.0), wait(6, 400, 11.2),
                    wait(7, 2100, 10.5), wait(-3, 800, 10.4), wait(9, 900, 10.5)]
         self.assertEqual(page_slot_waits(records, 10.0, 11.0),
-                         [dict(request=5, wartezeit_ms=350.0), dict(request=6, wartezeit_ms=400.0)])
+                         [dict(request=5, wait_ms=350.0), dict(request=6, wait_ms=400.0)])
 
         retry = dict(event='search_retry', code=1600)
         records = [start(1, 'fetch'), dict(retry, request=1), start(2, 'fetch'), dict(retry, request=1),
@@ -389,7 +389,7 @@ class RuleTests(unittest.TestCase):
             def search(self, keyword, mode, offset, cancelled, **options):
                 calls.append((keyword, offset, options['size'], options['query_id'], options.get('probe_only')))
                 if self.fail:
-                    raise SearchError('aus')
+                    raise SearchError('off')
                 hits = tuple(SearchHit(name='a.pdf', share_path='/a.pdf', nas_path='/a.pdf', is_dir=False,
                                        extension='pdf', doc_id='a') for _ in range(self.hits))
                 return SearchResults(SearchPage(hits, 99, 0, 1), (None,) * len(hits), keyword, mode)

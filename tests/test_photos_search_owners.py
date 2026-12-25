@@ -27,11 +27,11 @@ def window_runner(case):
 
 class PhotosResultTests(unittest.TestCase):
     def test_two_searches_in_quick_succession_apply_the_second_photos_result(self):
-        from document_search.testlauf_nachtrag_n import photos_two_searches_step
+        from document_search.test_run_addendum_n import photos_two_searches_step
 
         values = photos_two_searches_step(window_runner(self))
         self.assertEqual(values['photos_status'], 'complete')
-        self.assertEqual(values['photos_treffer'], 1)
+        self.assertEqual(values['photos_results'], 1)
         self.assertIn('applied', values['photos_result'])
 
     def test_result_of_the_running_search_is_applied_although_its_identifier_was_lost(self):
@@ -79,11 +79,11 @@ class PhotosResultTests(unittest.TestCase):
 
 class UniversalFailureTests(unittest.TestCase):
     def test_failed_universal_search_with_drive_timeout_finishes_with_notice(self):
-        from document_search.testlauf_nachtrag_n import universal_failure_step
+        from document_search.test_run_addendum_n import universal_failure_step
 
         values = universal_failure_step(window_runner(self))
-        self.assertEqual(values['abschnitt_universal'], 'Universal Search reported error 1600')
-        self.assertEqual(values['knopf'], 'Retry')
+        self.assertEqual(values['section_universal'], 'Universal Search reported error 1600')
+        self.assertEqual(values['button'], 'Retry')
         self.assertEqual(values['drive'], 'limited')
 
     def test_expansions_never_hold_the_search_open(self):
@@ -140,12 +140,12 @@ class SmbOwnerTests(unittest.TestCase):
         close = frozenset({'archiv', 'dokumente', 'fotos', 'musik', 'rechnungen', 'filme'})
         self.assertIsNone(match_owner(windows, {'a': nas, 'c': close}))  # 0.8 against 0.67
 
-    def test_testlauf_step(self):
-        from document_search.testlauf_nachtrag_n import smb_deviations_step
+    def test_test_run_step(self):
+        from document_search.test_run_addendum_n import smb_deviations_step
 
         values = smb_deviations_step()
-        self.assertEqual(values['uebereinstimmung'], 0.8)
-        self.assertEqual(values['ereignisse'], 4)
+        self.assertEqual(values['agreement'], 0.8)
+        self.assertEqual(values['events'], 4)
 
 
 class DriveTimeoutTests(unittest.TestCase):

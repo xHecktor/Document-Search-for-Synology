@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 300
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 300
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

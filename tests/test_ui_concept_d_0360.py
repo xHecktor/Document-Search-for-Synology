@@ -15,7 +15,7 @@ from document_search.config.saved_searches import SavedSearches
 from document_search.data_migration import migrate,copy_verified,backup_file
 from document_search.pdf_audit.cache import AuditCache
 from document_search.search.suggestions import SearchHistory
-from document_search.ui.testlauf_consent import require_permission,ask_permission
+from document_search.ui.test_run_consent import require_permission,ask_permission
 from document_search.errors import ConfigurationError
 
 FIXTURES=Path(__file__).parent/'fixtures/migration'
@@ -59,7 +59,7 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual(config.to_settings()['download_cache_unit'], 'MB')
                 value = round(value * 1024**2 / 1_000_000)
             self.assertEqual(json.loads(json.dumps(config.to_settings()[key])),('auto' if key=='ocr_default_mode' and value in {'missing','mixed'} else value),key)
-        self.assertFalse(config.testlauf_enabled)
+        self.assertFalse(config.test_run_enabled)
         from document_search.ui.main_window import MainWindow
         from document_search.ui.demo import DemoService
         from document_search import diagnostics
@@ -135,11 +135,11 @@ class MigrationTests(unittest.TestCase):
     def test_backup_includes_committed_sqlite_wal_and_never_overwrites_it(self):
         path=self.root/'wal.sqlite';db=sqlite3.connect(path);self.addCleanup(db.close)
         db.execute('PRAGMA journal_mode=WAL');db.execute('CREATE TABLE example(value TEXT)')
-        db.execute("INSERT INTO example VALUES ('synthetisch')");db.commit()
+        db.execute("INSERT INTO example VALUES ('synthetic')");db.commit()
         backup_file(path,database=True)
         backup=path.with_name(path.name+'.v0351.bak');raw=backup.read_bytes()
         copied=sqlite3.connect(backup);self.addCleanup(copied.close)
-        self.assertEqual(copied.execute('SELECT value FROM example').fetchone()[0],'synthetisch')
+        self.assertEqual(copied.execute('SELECT value FROM example').fetchone()[0],'synthetic')
         db.execute("INSERT INTO example VALUES ('später')");db.commit();backup_file(path,database=True)
         self.assertEqual(backup.read_bytes(),raw)
     def test_changed_source_before_verification_is_kept_and_no_marker_written(self):
@@ -149,7 +149,7 @@ class MigrationTests(unittest.TestCase):
             nonlocal calls
             calls+=1
             value=original(root)
-            if calls==3:value['nachtraeglich.txt']=(1,'synthetisch')
+            if calls==3:value['nachtraeglich.txt']=(1,'synthetic')
             return value
         with patch.object(data_migration,'snapshot',side_effect=changed),self.assertRaises(OSError):self.migrate()
         self.assertTrue((self.home/'SDS-Labor').is_dir())
@@ -159,19 +159,19 @@ class ConsentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def test_disabled_declined_and_timed_out_runs_cannot_read_credentials_or_create_service(self):
-        from document_search.testlauf import run_cli
+        from document_search.test_run import run_cli
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);plan=root/'plan.json';plan.write_text('[{"aktion":"suchwort","wert":"synthetisch"}]', encoding='utf-8')
+            root=Path(folder);plan=root/'plan.json';plan.write_text('[{"action":"search_word","value":"synthetisch"}]', encoding='utf-8')
             for enabled,approved in ((False,True),(True,False)):
-                with self.subTest(enabled=enabled),patch('document_search.testlauf.make_service') as factory,patch('document_search.ui.testlauf_consent.ask_permission',return_value=approved) as ask:
-                    self.assertEqual(run_cli(self.app,replace(Config(),testlauf_enabled=enabled),SettingsStore(root/'settings.json'),plan,root/str(enabled)),1)
+                with self.subTest(enabled=enabled),patch('document_search.test_run.make_service') as factory,patch('document_search.ui.test_run_consent.ask_permission',return_value=approved) as ask:
+                    self.assertEqual(run_cli(self.app,replace(Config(),test_run_enabled=enabled),SettingsStore(root/'settings.json'),plan,root/str(enabled)),1)
                     factory.assert_not_called();self.assertEqual(ask.call_count,int(enabled))
         QTimer.singleShot(0,lambda:QApplication.activeModalWidget().reject())
-        with patch('document_search.ui.testlauf_consent.invisible_platform',return_value=''):  # tests run offscreen
+        with patch('document_search.ui.test_run_consent.invisible_platform',return_value=''):  # tests run offscreen
             self.assertFalse(ask_permission())
     def test_real_dialog_has_60_second_deadline_and_defaults_to_no_and_asks_every_run(self):
-        from document_search.ui import testlauf_consent
-        visible=patch.object(testlauf_consent,'invisible_platform',return_value='');visible.start();self.addCleanup(visible.stop)
+        from document_search.ui import test_run_consent
+        visible=patch.object(test_run_consent,'invisible_platform',return_value='');visible.start();self.addCleanup(visible.stop)
         real=QTimer
         class FastTimer:
             def __init__(self,parent):self.timer=real(parent)
@@ -181,26 +181,26 @@ class ConsentTests(unittest.TestCase):
             def start(self,milliseconds):self.requested=milliseconds;self.timer.start(1);seen.append(milliseconds)
             def stop(self):self.timer.stop()
         seen=[]
-        with patch.object(testlauf_consent,'QTimer',FastTimer):self.assertFalse(ask_permission())
+        with patch.object(test_run_consent,'QTimer',FastTimer):self.assertFalse(ask_permission())
         self.assertEqual(seen,[60000])
         defaults=[]
         def accept():
             box=QApplication.activeModalWidget();defaults.append(box.buttons[QMessageBox.StandardButton.No].isDefault());box.choose(QMessageBox.StandardButton.Yes)
         for _ in range(2):
-            QTimer.singleShot(0,accept);require_permission(replace(Config(),testlauf_enabled=True))
+            QTimer.singleShot(0,accept);require_permission(replace(Config(),test_run_enabled=True))
         self.assertEqual(defaults,[True,True])
-        with patch.object(testlauf_consent,'ask_permission',return_value=False),self.assertRaises(ConfigurationError):require_permission(replace(Config(),testlauf_enabled=True))
+        with patch.object(test_run_consent,'ask_permission',return_value=False),self.assertRaises(ConfigurationError):require_permission(replace(Config(),test_run_enabled=True))
 
 class DiagnosisTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def test_rules_roundtrip_and_automatic_diagnosis_without_trial_results(self):
         from document_search.ui.dialogs import SettingsDialog
-        config=Config(dsm_url='https://nas.example.invalid',username='synthetisch')
+        config=Config(dsm_url='https://nas.example.invalid',username='synthetic')
         dialog=SettingsDialog(config);self.addCleanup(dialog.close)
-        self.assertFalse(dialog.testlauf_enabled.isChecked())
-        dialog.testlauf_enabled.setChecked(True);dialog.nas_check_requests.setValue(123);dialog.nas_check_seconds.setValue(456)
-        saved=dialog.collect();self.assertTrue(saved.testlauf_enabled)
+        self.assertFalse(dialog.test_run_enabled.isChecked())
+        dialog.test_run_enabled.setChecked(True);dialog.nas_check_requests.setValue(123);dialog.nas_check_seconds.setValue(456)
+        saved=dialog.collect();self.assertTrue(saved.test_run_enabled)
         self.assertEqual((saved.nas_check_requests,saved.nas_check_seconds),(123,456))
         self.assertEqual(set(dialog.diagnosis_states),{'connection','last_search','dictionary','programs','updates'})
         self.assertFalse(any(button.text().startswith('Messen') for button in dialog.findChildren(__import__('PySide6.QtWidgets',fromlist=['QPushButton']).QPushButton)))

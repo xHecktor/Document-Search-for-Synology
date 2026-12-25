@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "filter_selection",
+      "search_text": ""
+    },
+    {
+      "action": "filter_selection",
+      "search_text": "label",
+      "choose": "labels"
+    },
+    {
+      "action": "filter_selection",
+      "search_text": "format",
+      "choose": "SYNOMDExtension"
+    },
+    {
+      "action": "filter_selection",
+      "search_text": "ordner",
+      "choose": "kind"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_GENERAL}}"
+    },
+    {
+      "action": "mode",
+      "value": "all"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_GENERAL}} OR {{SEARCH_SECOND}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "search_word",
+      "value": "\"{{SEARCH_PHRASE}}\""
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "window"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-suchansicht"
+    }
+  ]
+}

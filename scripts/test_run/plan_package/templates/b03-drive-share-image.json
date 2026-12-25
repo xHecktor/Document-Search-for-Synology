@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_IMAGE_STEM}}"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_IMAGE_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "context_menu",
+      "expected": [
+        "Öffnen",
+        "Herunterladen",
+        "Im Browser anzeigen",
+        "Im Ordner zeigen",
+        "In Synology Drive öffnen",
+        "Kopieren",
+        "Dateiinformationen"
+      ]
+    },
+    {
+      "action": "action",
+      "name": "in_drive"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "timeout_s": 180
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "browser"
+    },
+    {
+      "action": "action",
+      "name": "double_click"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "key": "ctrl"
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "open"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "key": "shift_key"
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "download"
+    },
+    {
+      "action": "action",
+      "name": "double_click"
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "preview"
+    },
+    {
+      "action": "action",
+      "name": "double_click"
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

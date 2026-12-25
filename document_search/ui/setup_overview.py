@@ -77,7 +77,7 @@ class SetupOverview(WorkspaceDialog):
         self.lines[2].set_state('ready' if mappings else 'neutral', SetupOverviewTexts.tr("%n assignment(s)", '', mappings))
         self.lines[3].set_state('ready' if installed else 'neutral', SetupOverviewTexts.tr("%n program(s) present", '', installed))
         for index, available in enumerate((bool(config.dsm_url), bool(accounts), bool(mappings), bool(installed), True)):
-            self.navigation.set_state(index, 'fertig' if available else 'offen')
+            self.navigation.set_state(index, 'done' if available else 'open')
         self.navigation.set_optional(2, True)
         self.navigation.set_optional(3, True)
         if measured is not None:

@@ -12,18 +12,18 @@ import unittest
 from tests.test_user_way_steps import window_runner
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json'
+PLAN = ROOT / 'tests/fixtures/test_plans/0520-content-spellings.json'
 
 
 def steps():
-    return {step['fall']: step for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte']
-            if step['aktion'] == 'schreibweisen_inhalt'}
+    return {step['case']: step for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']
+            if step['action'] == 'spellings_content'}
 
 
 class SelectionAcrossNewSearchTests(unittest.TestCase):
     def run_chain(self, *cases):
         from tests.test_search_words import needs_hunspell
-        from document_search.testlauf_schreibweisen_inhalt import content_step
+        from document_search.test_run_content_spellings import content_step
 
         needs_hunspell(self)
         errors = []
@@ -36,20 +36,20 @@ class SelectionAcrossNewSearchTests(unittest.TestCase):
         plan = steps()
         for case in cases:
             step = plan[case]
-            if case == 'vorschau':
-                step = dict(step, satz='Found as “Zwirbel-quast” (split at end of line).')
+            if case == 'preview':
+                step = dict(step, sentence='Found as “Zwirbel-quast” (split at end of line).')
             content_step(runner, step)
             self.assertEqual([repr(error) for error in errors], [], case)
         return runner
 
     def test_new_search_after_a_kept_selection(self):
-        self.run_chain('wird_gesucht', 'nur_schreibweise')
+        self.run_chain('is_searched', 'only_spelling')
 
     def test_sorting_after_the_preview_step(self):
-        self.run_chain('vorschau', 'andere_sortierung')
+        self.run_chain('preview', 'other_sorting')
 
     def test_selected_rows_contain_only_hits(self):
-        runner = self.run_chain('wird_gesucht')
+        runner = self.run_chain('is_searched')
         window = runner.window
         rows = window.selected_rows()
         self.assertTrue(rows)

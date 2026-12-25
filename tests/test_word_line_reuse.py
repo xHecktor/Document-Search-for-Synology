@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
-from document_search.testlauf_wait import wait_ms
+from document_search.test_run_wait import wait_ms
 from document_search.ui import kit
 from document_search.ui.main.search_words import SearchWords
 

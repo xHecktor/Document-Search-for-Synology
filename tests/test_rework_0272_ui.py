@@ -280,7 +280,7 @@ class NativeStatusViews(unittest.TestCase):
 
 
 class MetadataPlanTests(unittest.TestCase):
-    from tests.test_testlauf_erweiterung import ExtendedUiTests as _fixture
+    from tests.test_test_run_extension import ExtendedUiTests as _fixture
     setUpClass=classmethod(_fixture.setUpClass.__func__)
     setUp=_fixture.setUp
     tearDown=_fixture.tearDown
@@ -293,19 +293,19 @@ class MetadataPlanTests(unittest.TestCase):
         rows=self.add_hits(1,local=True)
         with patch.object(self.service,'preview',side_effect=AssertionError('No document contents')) as preview:
             code,report=self.run_steps([
-                dict(aktion='einstellung',schluessel='preview_visible',wert=False),
-                dict(aktion='markiere_treffer',name=rows[0][0].name)])
+                dict(action='setting',key='preview_visible',value=False),
+                dict(action='mark_results',name=rows[0][0].name)])
         self.assertEqual(code,0,report)
         self.assertFalse(self.window.preview_button.isChecked())
         preview.assert_not_called()
-        self.assertEqual(report['laufzeit']['version'],__import__('document_search').__version__)
+        self.assertEqual(report['runtime']['version'],__import__('document_search').__version__)
 
     def test_targeted_windows_plans_and_visibility_types_are_validated(self):
         from pathlib import Path
         import json
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
         from document_search.errors import ConfigurationError
-        root=Path(__file__).resolve().parents[1]/'tests/fixtures/beispiele/nacharbeit-0272'
+        root=Path(__file__).resolve().parents[1]/'tests/fixtures/examples/rework-0272'
         for path in root.glob('*.json'):validate_plan(json.loads(path.read_text(encoding='utf-8')))
         for value in (0,1,'false',None):
-            with self.assertRaises(ConfigurationError):validate_plan([dict(aktion='einstellung',schluessel='preview_visible',wert=value)])
+            with self.assertRaises(ConfigurationError):validate_plan([dict(action='setting',key='preview_visible',value=value)])

@@ -91,13 +91,13 @@ an action in the same row (`form.add_row(label, field, action)`).
 ## Checkable through the test run
 
 Goal: the lead checks every version on Windows through
-`start.cmd --testlauf` (see `docs/testlauf.md`); the user only starts the plan
+`start.cmd --test-run` (see `docs/test_run.md`); the user only starts the plan
 and confirms the question on the screen.
 
 1. Every new or changed function with a user interface can be reached and measured through the
    test run in the **same task**. If an action is missing, add
-   it: `testlauf_steps.py`, plan validation in `testlauf_validation.py`,
-   documentation in `docs/testlauf.md`, a test like the existing ones.
+   it: `test_run_steps.py`, plan validation in `test_run_validation.py`,
+   documentation in `docs/test_run.md`, a test like the existing ones.
 2. Measurements cover whatever would make an error visible: state and texts,
    geometry (overlap, cut-off, scrolling), duration, image. Exceptions
    and error messages go into the report, not only into `diagnostics.log`.
@@ -109,7 +109,7 @@ and confirms the question on the screen.
    answers it. Test-run actions stay read-only.
 5. Every task names, per part, the test-run action that checks the
    effect; the PR names the plan steps. The lead maintains the plans in
-   `tests/fixtures/pruefplaene/` and evaluates the reports.
+   `tests/fixtures/test_plans/` and evaluates the reports.
 6. Real route: if an error lies on the route
    through the interface (which window with which account, which order
    of typing, Enter and searching, a click on a checkbox), the step takes
@@ -127,7 +127,7 @@ through the test run on real Windows; Codex secures the logic.
 
 1. **No image pairs** if the effect can be checked by a test-run step.
    Codex names the missing step for the plan under
-   `tests/fixtures/pruefplaene/` (a step with `pruefe` or `screenshot`)
+   `tests/fixtures/test_plans/` (a step with `pruefe` or `screenshot`)
    in the PR instead. Image pairs only for windows that no plan
    reaches yet.
 2. **Targeted tests during the work:** only the modules concerned
@@ -135,7 +135,7 @@ through the test run on real Windows; Codex secures the logic.
    path or pattern; unknown names are an error).
 3. **The full run is mandatory** before the commit that finishes the task, with
    `python scripts/run_test_modules.py --jobs auto` (cores, at most 4;
-   modules from `tests/seriell.txt` run one by one afterwards).
+   modules from `tests/serial.txt` run one by one afterwards).
    `--slowest 15` names the slowest modules.
 4. **Quiet output:** successful modules appear as one line;
    failures with full output.

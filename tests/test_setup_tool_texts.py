@@ -11,7 +11,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
-from document_search.testlauf_setup_tool_texts import (
+from document_search.test_run_setup_tool_texts import (
     SAMPLE_VALUES, foreign_key, german_reference, measured_setup_tools, setup_tool_texts,
 )
 
@@ -54,12 +54,12 @@ class SetupToolTextTests(unittest.TestCase):
     def test_pseudo_setup_tool_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_setup_tools()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        clipped = result["abgeschnitten_ohne_tooltip"]
+        self.assertEqual(result["texts_without_brackets"], {})
+        clipped = result["clipped_without_tooltip"]
         # The geometry of the first entries tells a platform font problem from a text problem.
-        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
-        self.assertEqual(result["text_geometrie"], {})
-        self.assertEqual(result["ausserhalb"], [])
+        self.assertEqual(clipped, [], {key: result["text_geometry"].get(key) for key in clipped[:4]})
+        self.assertEqual(result["text_geometry"], {})
+        self.assertEqual(result["outside"], [])
 
     def test_setup_tool_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
@@ -78,8 +78,8 @@ class SetupToolTextTests(unittest.TestCase):
         self.assertEqual(german, set())
 
     def test_window_step_compares_and_checks_the_setup_windows(self):
-        from document_search.testlauf_44_43_a import window_step
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_44_43_a import window_step
+        from document_search.test_run_steps import ExtendedSteps
 
         runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
                                  dialog_error=None, window=None)
@@ -88,15 +88,15 @@ class SetupToolTextTests(unittest.TestCase):
         watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
         watcher.start()
         try:
-            for action in ("textvergleich", "sprachpruefung"):
+            for action in ("text_comparison", "language_check"):
                 with self.subTest(action=action):
-                    window_step(runner, {"aktion": action, "fenster": "einrichtung"})
+                    window_step(runner, {"action": action, "window": "setup"})
                     self.assertIsNone(runner.dialog_error)
                     self.assertEqual(runner.surface_dialogs, set())
         finally:
             watcher.stop()
-        self.assertTrue(runner.extra["unveraendert"])
-        self.assertEqual(runner.extra["texte_ohne_klammern"], {})
+        self.assertTrue(runner.extra["unchanged"])
+        self.assertEqual(runner.extra["texts_without_brackets"], {})
 
 
 class OldToolChecksFileTests(unittest.TestCase):

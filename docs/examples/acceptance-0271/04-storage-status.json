@@ -1,124 +1,124 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch"
+      "action": "search_word",
+      "value": "Synthetisch"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Angeheftet.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-1"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Lokal.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-2"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Online.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-3"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch SMB.pdf",
-      "quelle": "universal",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-4"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Ablage.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-5"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Fremde Freigabe.pdf",
-      "quelle": "drive",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-6"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Synthetisch Unklar.pdf",
-      "quelle": "universal",
-      "ordner_enthaelt": "/Synthetisch"
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
     },
     {
-      "aktion": "kontextmenue"
+      "action": "context_menu"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-7"
     },
     {
-      "aktion": "ansicht",
-      "wert": "kacheln_mittel"
+      "action": "view",
+      "value": "tiles_medium"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-kacheln-mittel"
     },
     {
-      "aktion": "ansicht",
-      "wert": "kacheln_gross"
+      "action": "view",
+      "value": "tiles_large"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "status-kacheln-gross"
     }
   ]

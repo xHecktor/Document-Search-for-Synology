@@ -1,0 +1,1425 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "check",
+      "application_filter": 1,
+      "result_filters_empty": true,
+      "start_without_search_help": true
+    },
+    {
+      "action": "interface",
+      "area": "search_header"
+    },
+    {
+      "action": "screenshot",
+      "name": "00-start"
+    },
+    {
+      "action": "setting",
+      "key": "expand_default",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "urlaub"
+    },
+    {
+      "action": "mode",
+      "value": "all"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "interface",
+      "area": "search_header"
+    },
+    {
+      "action": "search_word",
+      "value": "reise"
+    },
+    {
+      "action": "interface",
+      "area": "search_header"
+    },
+    {
+      "action": "search_word",
+      "value": "sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht sommerurlaub reisebericht dokumentensammlung jahresübersicht"
+    },
+    {
+      "action": "interface",
+      "area": "search_header",
+      "shortened": true
+    },
+    {
+      "action": "search_word",
+      "value": "urlaub"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-suche-fertig"
+    },
+    {
+      "action": "interface",
+      "area": "result_filters"
+    },
+    {
+      "action": "screenshot",
+      "name": "01c-aehnliche-begriffe"
+    },
+    {
+      "action": "setting",
+      "key": "sections",
+      "value": true
+    },
+    {
+      "action": "sort",
+      "column": "name",
+      "descending": false
+    },
+    {
+      "action": "check",
+      "sorted_sections": true
+    },
+    {
+      "action": "section",
+      "source": "universal",
+      "state": "off"
+    },
+    {
+      "action": "screenshot",
+      "name": "01a-abschnitt-eingeklappt"
+    },
+    {
+      "action": "section",
+      "source": "universal",
+      "state": "on"
+    },
+    {
+      "action": "screenshot",
+      "name": "01b-abschnitt-aufgeklappt"
+    },
+    {
+      "action": "setting",
+      "key": "sections",
+      "value": false
+    },
+    {
+      "action": "sort",
+      "column": "name",
+      "descending": true
+    },
+    {
+      "action": "check",
+      "sorted_sections": false
+    },
+    {
+      "action": "setting",
+      "key": "sections",
+      "value": true
+    },
+    {
+      "action": "setting",
+      "key": "load_step",
+      "value": 0
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "reset": true,
+      "from_ms": 1000
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "check",
+      "sorted_sections": true,
+      "loaded_later_pages_min": 2
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "from_ms": 1000
+    },
+    {
+      "action": "sort",
+      "column": "none",
+      "descending": false
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "window"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_reisebericht_2024.pdf",
+      "folder_contains": "Synology_Filter_Testpaket"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 60
+    },
+    {
+      "action": "check",
+      "preview_header": true
+    },
+    {
+      "action": "interface",
+      "area": "file_information"
+    },
+    {
+      "action": "preview_layout",
+      "value": "right",
+      "information": "beside",
+      "width": 600
+    },
+    {
+      "action": "preview_layout",
+      "value": "right",
+      "information": "tabs",
+      "width": 600
+    },
+    {
+      "action": "preview_layout",
+      "value": "right",
+      "information": "auto",
+      "width": 600
+    },
+    {
+      "action": "pdf_search",
+      "word": "urlaub",
+      "forward": 1
+    },
+    {
+      "action": "screenshot",
+      "name": "02-pdf-vorschau"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "action",
+      "name": "in_drive"
+    },
+    {
+      "action": "action",
+      "name": "in_file_station"
+    },
+    {
+      "action": "action",
+      "name": "show_in_folder"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_protokoll.docx",
+      "folder_contains": "Synology_Filter_Testpaket"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 60
+    },
+    {
+      "action": "interface",
+      "area": "file_information"
+    },
+    {
+      "action": "screenshot",
+      "name": "03-docx-vorschau-1"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_reisebericht_2024.pdf",
+      "folder_contains": "Synology_Filter_Testpaket"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 60
+    },
+    {
+      "action": "interface",
+      "area": "file_information"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_protokoll.docx",
+      "folder_contains": "Synology_Filter_Testpaket"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 60
+    },
+    {
+      "action": "interface",
+      "area": "file_information"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-docx-vorschau-2"
+    },
+    {
+      "action": "interface",
+      "area": "divider"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 3
+    },
+    {
+      "action": "screenshot",
+      "name": "05-kacheln"
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "filter_selection",
+      "search_text": ""
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "screenshot",
+      "name": "06-ende"
+    },
+    {
+      "action": "interface",
+      "area": "search_help"
+    },
+    {
+      "action": "interface",
+      "area": "availability",
+      "values": [
+        "synology_pinned",
+        "online"
+      ],
+      "remove": true
+    },
+    {
+      "action": "interface",
+      "area": "storage_locations"
+    },
+    {
+      "action": "interface",
+      "area": "storage_location",
+      "access_kind": "network_share",
+      "nas_folder": "connected",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "network_shares",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "diagnosis"
+    },
+    {
+      "action": "interface",
+      "area": "storage_location",
+      "access_kind": "network_share",
+      "cancellation": true,
+      "nas_folder": "connected",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "network_shares",
+      "cancellation": true,
+      "max_ms": 800
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "interface",
+      "area": "setup_guide",
+      "step": 1
+    },
+    {
+      "action": "interface",
+      "area": "setup_guide",
+      "step": 2
+    },
+    {
+      "action": "interface",
+      "area": "setup_guide",
+      "step": 3
+    },
+    {
+      "action": "interface",
+      "area": "setup_guide",
+      "step": 4
+    },
+    {
+      "action": "interface",
+      "area": "setup_guide",
+      "step": 5
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "setup_guide"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "interface",
+      "area": "main_window",
+      "menu_view": true
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "reset": true,
+      "from_ms": 1000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "connection",
+      "max_ms": 800,
+      "await_preparation": true
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "storage",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "search",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "files",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "processing",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "programs",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "diagnosis",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "my_searches",
+      "tab": "saved"
+    },
+    {
+      "action": "interface",
+      "area": "my_searches",
+      "tab": "history"
+    },
+    {
+      "action": "filter_selection",
+      "search_text": ""
+    },
+    {
+      "action": "interface",
+      "area": "search_conditions"
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_language_models",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_languages",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_downloads",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "abbyy",
+      "max_ms": 2000
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "pdf_check",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "licenses",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "nas_check",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "similar_terms",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "transfers",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "drive_mapping",
+      "max_ms": 800
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": []
+    },
+    {
+      "action": "result_filters",
+      "section": "nas_folder",
+      "values": []
+    },
+    {
+      "action": "result_filters",
+      "section": "availability",
+      "values": []
+    },
+    {
+      "action": "result_filters",
+      "section": "source",
+      "values": []
+    },
+    {
+      "action": "search_help",
+      "state": "open"
+    },
+    {
+      "action": "search_help",
+      "state": "close"
+    },
+    {
+      "action": "dialog",
+      "name": "network_shares"
+    },
+    {
+      "action": "dialog",
+      "name": "add_storage_location"
+    },
+    {
+      "action": "preview_layout",
+      "value": "bottom",
+      "tab": "information"
+    },
+    {
+      "action": "preview_layout",
+      "value": "right",
+      "tab": "document"
+    },
+    {
+      "action": "drag_divider",
+      "divider": "list_preview",
+      "pixel": -60,
+      "steps": 6,
+      "pause_ms": 100
+    },
+    {
+      "action": "drag_divider",
+      "divider": "filter_list",
+      "pixel": 30,
+      "steps": 4,
+      "pause_ms": 100
+    },
+    {
+      "action": "office_sequence",
+      "names": [
+        "urlaub_protokoll.docx",
+        "urlaub_reisebericht_2024.pdf",
+        "urlaub_protokoll.docx"
+      ],
+      "pause_ms": 100
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "pdf_share",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "result_status"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_reisebericht_2024.pdf",
+      "folder_contains": "Synology_Filter_Testpaket"
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 120
+    },
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "transfers",
+      "max_ms": 800
+    },
+    {
+      "action": "cancel_search",
+      "timeout_s": 60
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 300
+    },
+    {
+      "action": "check",
+      "name_contains": "urlaub"
+    },
+    {
+      "action": "interface",
+      "area": "result_status"
+    },
+    {
+      "action": "search_word",
+      "value": "\"urlaub_reisebericht_2024\""
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "check",
+      "name_contains": "urlaub_reisebericht_2024"
+    },
+    {
+      "action": "interface",
+      "area": "result_status"
+    },
+    {
+      "action": "search_word",
+      "value": "urlaub_reisebericht_2024*"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "check",
+      "name_contains": "urlaub_reisebericht_2024"
+    },
+    {
+      "action": "interface",
+      "area": "result_status"
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [
+        "pdf"
+      ],
+      "reset": true
+    },
+    {
+      "action": "search_word",
+      "value": "foto_iso100_f28_72dpi.jpg"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "check",
+      "missing_extension": "pdf"
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "reset": true,
+      "chips_empty": true
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "enter_extension": "doc",
+      "reset": true
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "reset": true,
+      "chips_empty": true
+    },
+    {
+      "action": "check",
+      "name_contains": "foto_iso100_f28_72dpi.jpg"
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 1,
+      "wait_ms": 1000
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 60
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 1,
+      "wait_ms": 1000
+    },
+    {
+      "action": "screenshot",
+      "name": "0400-foto-miniaturen"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "setting",
+      "key": "open_download_confirm_mb",
+      "value": 50
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "open_confirmation",
+      "max_ms": 800
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "reset": true,
+      "chips_empty": true
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [
+        "other"
+      ],
+      "chips_empty": true
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "reset": true,
+      "chips_empty": true
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "result_filters",
+      "section": "file_type",
+      "values": [],
+      "chips_empty": true
+    },
+    {
+      "action": "interface",
+      "area": "result_filters"
+    },
+    {
+      "action": "setting",
+      "key": "sections",
+      "value": true
+    },
+    {
+      "action": "interface",
+      "area": "recycle_bin"
+    },
+    {
+      "action": "setting",
+      "key": "hide_recycle",
+      "value": false
+    },
+    {
+      "action": "interface",
+      "area": "result_filters"
+    },
+    {
+      "action": "interface",
+      "area": "recycle_bin"
+    },
+    {
+      "action": "setting",
+      "key": "sections",
+      "value": false
+    },
+    {
+      "action": "interface",
+      "area": "recycle_bin"
+    },
+    {
+      "action": "setting",
+      "key": "hide_recycle",
+      "value": true
+    },
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": false
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "search_word",
+      "value": "urlaub_nur_nas"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_nur_nas",
+      "source": "universal",
+      "folder_contains": "Synology_Handpruefung_0400_NAS"
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "expected_way": "file_station"
+    },
+    {
+      "action": "mark_results",
+      "name": "urlaub_nur_nas_gross.txt",
+      "source": "universal",
+      "folder_contains": "Synology_Handpruefung_0400_NAS"
+    },
+    {
+      "action": "check",
+      "preview_loading_or_text_start": true
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "expected_way": "cancel"
+    },
+    {
+      "action": "mark_several",
+      "names": [
+        "urlaub_nur_nas_gross.txt",
+        "urlaub_nur_nas_klein.txt"
+      ]
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "expected_way": "cancel"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "reset": true,
+      "from_ms": 1000
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "connection",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "storage_checks"
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "storage",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "search",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "files",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "processing",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "programs",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "diagnosis",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "abbyy",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "drive_mapping",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_downloads",
+      "max_ms": 800,
+      "placement_form": true
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_languages",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "ocr_language_models",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "pdf_check",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "storage_location",
+      "max_ms": 800,
+      "folder_clicks": 3
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "from_ms": 1000
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "connection",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "storage",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "search",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "files",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "processing",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "programs",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "settings",
+      "page": "diagnosis",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ],
+      "maximized": true
+    },
+    {
+      "action": "window_size",
+      "window": "main_window",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "storage_location",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "network_shares",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "pdf_check",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "ocr_languages",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "ocr_downloads",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "abbyy",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "window_size",
+      "window": "licenses",
+      "widths": [
+        1200,
+        900,
+        760,
+        640
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": true,
+      "unreadable_text": true,
+      "max_ms": 800,
+      "placement_form": true,
+      "marking_header": true
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": false,
+      "max_ms": 800,
+      "marking_header": true
+    },
+    {
+      "action": "interface",
+      "area": "storage_log"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall"
+      ],
+      "max": 0,
+      "first_picture_ms": 2000,
+      "from_ms": 1000
+    },
+    {
+      "action": "setting",
+      "key": "preview_local_mb",
+      "value": 1
+    },
+    {
+      "action": "setting",
+      "key": "preview_smb_mb",
+      "value": 2
+    },
+    {
+      "action": "setting",
+      "key": "preview_online_mb",
+      "value": 3
+    },
+    {
+      "action": "setting",
+      "key": "open_download_confirm_mb",
+      "value": 4
+    },
+    {
+      "action": "rework_36",
+      "case": "availability"
+    },
+    {
+      "action": "rework_37_38",
+      "case": "size_limits"
+    },
+    {
+      "action": "rework_37_38",
+      "case": "cache"
+    },
+    {
+      "action": "rework_37_38",
+      "case": "full_cache"
+    },
+    {
+      "action": "rework_37_38",
+      "case": "downloads"
+    },
+    {
+      "action": "rework_36",
+      "case": "pdf_folder"
+    },
+    {
+      "action": "rework_36",
+      "case": "ocr_resume"
+    },
+    {
+      "action": "rework_36",
+      "case": "abbyy_states"
+    },
+    {
+      "action": "rework_36",
+      "case": "programs"
+    },
+    {
+      "action": "rework_41",
+      "case": "network_location_tcp"
+    },
+    {
+      "action": "rework_41",
+      "case": "search_history_old"
+    },
+    {
+      "action": "rework_41",
+      "case": "preview_without_extension"
+    },
+    {
+      "action": "rework_41",
+      "case": "ocr_computing_power"
+    },
+    {
+      "action": "settings_height",
+      "page": "connection"
+    },
+    {
+      "action": "settings_height",
+      "page": "storage"
+    },
+    {
+      "action": "settings_height",
+      "page": "search"
+    },
+    {
+      "action": "settings_height",
+      "page": "files"
+    },
+    {
+      "action": "settings_height",
+      "page": "processing"
+    },
+    {
+      "action": "settings_height",
+      "page": "programs"
+    },
+    {
+      "action": "settings_height",
+      "page": "diagnosis"
+    },
+    {
+      "action": "ocr_reaction"
+    },
+    {
+      "action": "result_filters_5000"
+    },
+    {
+      "action": "manual"
+    },
+    {
+      "action": "terms_unchanged"
+    },
+    {
+      "action": "end"
+    }
+  ]
+}

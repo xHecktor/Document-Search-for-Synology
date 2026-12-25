@@ -3,11 +3,11 @@ import unittest
 from functools import partial
 from unittest.mock import patch
 
-from tests import test_testlauf as fixture
+from tests import test_test_run as fixture
 
 
 def step(action, **values):
-    return dict(aktion=action, **values)
+    return dict(action=action, **values)
 
 
 class MapStartTests(unittest.TestCase):
@@ -16,49 +16,49 @@ class MapStartTests(unittest.TestCase):
     tearDown = fixture.UiScenarioTests.tearDown
 
     def run_steps(self, steps, **kwargs):
-        from document_search import testlauf_karte_start, testlauf_photo_map
+        from document_search import test_run_map_start, test_run_photo_map
 
-        with patch.object(testlauf_karte_start, 'map_start_step',
-                          partial(testlauf_karte_start.map_start_step, verify_webview=False)), \
-                patch.object(testlauf_photo_map, 'map_step',
-                             partial(testlauf_photo_map.map_step, verify_webview=False)), \
+        with patch.object(test_run_map_start, 'map_start_step',
+                          partial(test_run_map_start.map_start_step, verify_webview=False)), \
+                patch.object(test_run_photo_map, 'map_step',
+                             partial(test_run_photo_map.map_step, verify_webview=False)), \
                 patch('document_search.ui.photo_map.embedded_map_available', return_value=False):
             return fixture.UiScenarioTests.run_steps(self, steps, **kwargs)
 
     def test_map_start_defers_webview_and_shows_map_after_first_batch(self):
         saved = self.window.layout_settings.value('result_view')
-        code, report = self.run_steps([step('karten_start')])
+        code, report = self.run_steps([step('map_start')])
         self.assertEqual(code, 0, report)
-        values = report['schritte'][0]['messwerte']
-        self.assertTrue(values['karte_neu'])
-        self.assertEqual(values['kartenpunkte'], 6)
+        values = report['steps'][0]['values']
+        self.assertTrue(values['map_new'])
+        self.assertEqual(values['map_points'], 6)
         self.assertEqual(self.window.tiles.mode, 'compact')
         self.assertEqual(self.window.layout_settings.value('result_view'), saved)
         self.assertFalse(self.window.model.rows)
 
     def test_selection_and_groups_while_search_is_loading(self):
-        code, report = self.run_steps([step('karten_waehrend_suche')])
+        code, report = self.run_steps([step('map_during_search')])
         self.assertEqual(code, 0, report)
-        values = report['schritte'][0]['messwerte']
-        self.assertEqual(values['kartenpunkte_erstes_paket'], 6)
-        self.assertEqual(values['kartenpunkte_ende'], 18)
-        self.assertTrue(values['auswahl_erhalten'] and values['laedt_noch'])
+        values = report['steps'][0]['values']
+        self.assertEqual(values['map_points_first_package'], 6)
+        self.assertEqual(values['map_points_end'], 18)
+        self.assertTrue(values['selection_kept'] and values['still_loading'])
         self.assertFalse(self.window._search_progress.loading)
 
     def test_map_view_step_with_native_menu_and_single_photo(self):
-        code, report = self.run_steps([step('karten_ansicht')], timeout_s=20)
+        code, report = self.run_steps([step('map_view')], timeout_s=20)
         self.assertEqual(code, 0, report)
-        values = report['schritte'][0]['messwerte']
-        self.assertIn('Right of map', values['kartenmenue'])
+        values = report['steps'][0]['values']
+        self.assertIn('Right of map', values['map_menu'])
 
     def test_view_menu_outline_step(self):
-        from document_search.testlauf_sichtung import check_view_menu
+        from document_search.test_run_review import check_view_menu
         view = self.window.application_menus[2]
         view.aboutToShow.emit()
         check_view_menu(view)
 
     def test_suggestions_start_with_all_corrections(self):
-        code, report = self.run_steps([step('vorschlaege_alle_korrekturen')])
+        code, report = self.run_steps([step('suggestions_all_corrections')])
         self.assertEqual(code, 0, report)
 
     def test_map_start_with_tiles_and_narrow_saved_split(self):
@@ -67,10 +67,10 @@ class MapStartTests(unittest.TestCase):
         settings.setValue('photo_map/list_mode', 'tiles_medium')
         settings.setValue('photo_map/list_position', 'right')
         self.window.resize(1200, 800)
-        code, report = self.run_steps([step('karten_start')])
+        code, report = self.run_steps([step('map_start')])
         self.assertEqual(code, 0, report)
-        values = report['schritte'][0]['messwerte']
-        self.assertEqual(values['liste'], 'tiles_medium')
+        values = report['steps'][0]['values']
+        self.assertEqual(values['list'], 'tiles_medium')
         initial = self.window.tiles.mode
         self.window.set_result_view('map', save=False)
         self.window.connection_notice.select_page(self.window.tiles.stack)
@@ -137,27 +137,27 @@ class SpellingStartTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_deferred_spelling_is_resumed_after_sources_ready(self):
-        from document_search.testlauf_nachtrag_l import spelling_start_step
+        from document_search.test_run_addendum_l import spelling_start_step
         values = spelling_start_step()
-        self.assertEqual([word.casefold() for word in values['markierungen']], ['reifn', 'rechung'])
-        self.assertTrue(values['veraltet_verworfen'])
+        self.assertEqual([word.casefold() for word in values['markings']], ['reifn', 'rechung'])
+        self.assertTrue(values['outdated_discarded'])
 
 
     def test_photo_sidebar_groups_and_group_search(self):
-        from document_search.testlauf_nachtrag_l import photo_sidebar_step
+        from document_search.test_run_addendum_l import photo_sidebar_step
         values = photo_sidebar_step()
-        self.assertEqual(values['gruppen'], ['photo_places', 'photo_people', 'photo_tags', 'photo_capture'])
-        self.assertEqual(values['gekuerzt_auf'], 2)
+        self.assertEqual(values['groups'], ['photo_places', 'photo_people', 'photo_tags', 'photo_capture'])
+        self.assertEqual(values['shortened_to'], 2)
 
     def test_sidebar_step_with_photo_groups(self):
-        from document_search.testlauf_0441 import result_filter_sidebar_step
+        from document_search.test_run_0441 import result_filter_sidebar_step
         result_filter_sidebar_step()
 
 
     def test_related_terms_per_word_and_shares(self):
-        from document_search.testlauf_nachtrag_l import mapping_disconnect_step, share_account_step
-        self.assertEqual(share_account_step()['fremd'], '–')  # a foreign connection does not count
-        self.assertEqual(mapping_disconnect_step()['getrennt'], 'X:')
+        from document_search.test_run_addendum_l import mapping_disconnect_step, share_account_step
+        self.assertEqual(share_account_step()['foreign'], '–')  # a foreign connection does not count
+        self.assertEqual(mapping_disconnect_step()['split'], 'X:')
 
 
 class SearchWordsTests(unittest.TestCase):
@@ -167,15 +167,15 @@ class SearchWordsTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_search_words_row_and_menu(self):
-        from document_search.testlauf_nachtrag_l import search_words_step
+        from document_search.test_run_addendum_l import search_words_step
         values = search_words_step()
         # “Rechnung” is in the field as the meant word, “rechung” is searched as well.
-        self.assertEqual(values['gesucht'], 'qy zor reifn (Rechnung OR rechung OR Beleg)')
-        self.assertIn('“Rechnung” (or rechung, Beleg)', values['gesucht_wird'])
+        self.assertEqual(values['searched'], 'qy zor reifn (Rechnung OR rechung OR Beleg)')
+        self.assertIn('“Rechnung” (or rechung, Beleg)', values['searched_for'])
 
     def test_spelling_notice_uses_word_menu(self):
-        from document_search.testlauf_0441 import spelling_notice_step
-        self.assertEqual(spelling_notice_step()['beide_suchen'], 'qy zor (Reifen OR reifn) rechung')
+        from document_search.test_run_0441 import spelling_notice_step
+        self.assertEqual(spelling_notice_step()['both_searches'], 'qy zor (Reifen OR reifn) rechung')
 
     def test_related_section_is_not_in_sidebar(self):
         from document_search.ui.result_filter_panel import ResultFilterPanel
@@ -186,8 +186,8 @@ class SearchWordsTests(unittest.TestCase):
 
 class SmbOwnerTests(unittest.TestCase):
     def test_owner_by_home_listing(self):
-        from document_search.testlauf_nachtrag_l import smb_owner_step
-        self.assertTrue(smb_owner_step()['windows_benutzer_ignoriert'])
+        from document_search.test_run_addendum_l import smb_owner_step
+        self.assertTrue(smb_owner_step()['windows_user_ignored'])
 
     def test_ambiguous_or_unreadable_home_is_unknown(self):
         from document_search.drive.smb_owner import match_owner
@@ -203,28 +203,28 @@ class StorageSwitchTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_mapping_dialog_after_0451d(self):
-        from document_search.testlauf_nachtrag_l import mapping_dialog_step
-        self.assertEqual(mapping_dialog_step()['knopf'], 'Connect (drive Y:) …')
+        from document_search.test_run_addendum_l import mapping_dialog_step
+        self.assertEqual(mapping_dialog_step()['button'], 'Connect (drive Y:) …')
 
     def test_shares_tool_after_0451d(self):
-        from document_search.testlauf_nachtrag_l import shares_tool_step
-        self.assertEqual(shares_tool_step()['zuordnen'][0], '/music')
+        from document_search.test_run_addendum_l import shares_tool_step
+        self.assertEqual(shares_tool_step()['assign'][0], '/music')
 
     def test_storage_page_after_0451d(self):
-        from document_search.testlauf_nachtrag_l import storage_page_step
-        self.assertEqual(storage_page_step()['aktionen'][1], 'logout, manage')
+        from document_search.test_run_addendum_l import storage_page_step
+        self.assertEqual(storage_page_step()['actions'][1], 'logout, manage')
 
     def test_drafts_survive_switch_and_reload(self):
-        from document_search.testlauf_nachtrag_l import storage_switch_step
-        self.assertTrue(storage_switch_step()['beide_konten_gespeichert'])
+        from document_search.test_run_addendum_l import storage_switch_step
+        self.assertTrue(storage_switch_step()['both_accounts_saved'])
 
 
 class PhotosAccountsTests(unittest.TestCase):
     def test_two_accounts_and_contained_failure(self):
-        from document_search.testlauf_nachtrag_l import photos_accounts_step
+        from document_search.test_run_addendum_l import photos_accounts_step
         values = photos_accounts_step()
-        self.assertEqual(values['konten'], 2)
-        self.assertTrue(values['fehler_ort'].startswith('photos/'))
+        self.assertEqual(values['accounts'], 2)
+        self.assertTrue(values['error_place'].startswith('photos/'))
 
 
 class DriveRetryTests(unittest.TestCase):

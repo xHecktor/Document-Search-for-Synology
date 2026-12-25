@@ -94,12 +94,12 @@ def kit_texts():
     split = widgets.SplitButton("search", "Öffnen", parent=holder)
     texts["split.arrow"] = split.arrow.accessibleName()
     texts["split.arrow_tip"] = split.arrow.toolTip()
-    tag = widgets.AccountTag("erika", "blau", "nas1", holder)
+    tag = widgets.AccountTag("erika", "blue", "nas1", holder)
     texts["account_tag"] = tag.accessibleName()
-    tag.set_account("erika", "blau")
+    tag.set_account("erika", "blue")
     texts["account_tag_no_nas"] = tag.accessibleName()
-    texts["account_button"] = widgets.AccountButton("erika", "blau", parent=holder).accessibleName()
-    colors = widgets.ColorChoice("gruen", holder)
+    texts["account_button"] = widgets.AccountButton("erika", "blue", parent=holder).accessibleName()
+    colors = widgets.ColorChoice("green", holder)
     texts["color_choice"] = colors.accessibleName()
     rating = widgets.Rating(3, holder)
     texts["rating.name"] = rating.accessibleName()
@@ -165,14 +165,14 @@ GERMAN = {
     "file_kind.program": "Programm",
     "file_kind.file": "Datei",
     "file_kind.folder": "Ordner",
-    "account_color.blau": "Blau",
-    "account_color.gruen": "Grün",
+    "account_color.blue": "Blau",
+    "account_color.green": "Grün",
     "account_color.orange": "Orange",
-    "account_color.violett": "Violett",
-    "account_color.rot": "Rot",
-    "account_color.tuerkis": "Türkis",
-    "account_color.braun": "Braun",
-    "account_color.grau": "Grau",
+    "account_color.violet": "Violett",
+    "account_color.red": "Rot",
+    "account_color.turquoise": "Türkis",
+    "account_color.brown": "Braun",
+    "account_color.gray": "Grau",
 }
 
 

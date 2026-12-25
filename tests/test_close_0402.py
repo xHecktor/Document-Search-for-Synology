@@ -82,7 +82,7 @@ class Close0402(unittest.TestCase):
             self.assertFalse(Path(folder, 'close-hang.txt').exists())
 
     def test_expected_exit_code_uses_the_defined_byte_of_the_windows_callback(self):
-        from document_search.testlauf_schliessen import expected_close_code
+        from document_search.test_run_closing import expected_close_code
 
         self.assertTrue(expected_close_code(0x12345601, map_case=False, platform='win32'))
         self.assertFalse(expected_close_code(0x12345600, map_case=False, platform='win32'))
@@ -111,18 +111,18 @@ class Close0402(unittest.TestCase):
                     self.assertTrue(any(r['event']=='close_step' and r.get('step')=='reads' and r.get('open_reads')
                                         for r in records),records)
 
-    def test_large_testlauf_report_is_written_only_when_close_ends(self):
+    def test_large_test_run_report_is_written_only_when_close_ends(self):
         from collections import Counter
         from types import SimpleNamespace
         from unittest.mock import patch
-        from document_search.testlauf_report import RunReport
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_report import RunReport
+        from document_search.test_run_steps import ExtendedSteps
 
         for terminal in ('destroy_window', 'close_timeout'):
             with self.subTest(terminal=terminal), tempfile.TemporaryDirectory() as directory:
                 report = RunReport()
                 report.data['payload'] = 'synthetic ' * 430_000
-                runner = SimpleNamespace(report=report, directory=directory, active={'aktion': 'beenden'},
+                runner = SimpleNamespace(report=report, directory=directory, active={'action': 'end'},
                                          pending_failure=False, extra={}, diagnostic_counts=Counter(),
                                          diagnostic_durations={}, diagnostic_events=[])
                 started = time.monotonic()
@@ -136,11 +136,11 @@ class Close0402(unittest.TestCase):
                     ExtendedSteps.record_diagnostic(runner, record)
                     write.assert_called_once_with(directory)
                 self.assertLess(time.monotonic() - started, 8)
-                encoded = Path(directory, 'bericht.json').read_bytes()
+                encoded = Path(directory, 'report.json').read_bytes()
                 self.assertGreater(len(encoded), 4_000_000)
-                self.assertEqual(json.loads(encoded)['bestanden'], terminal == 'destroy_window')
+                self.assertEqual(json.loads(encoded)['passed'], terminal == 'destroy_window')
                 # ok is decided before copying, true without close_timeout.
-                self.assertIs(json.loads(encoded)['schliessen']['ok'], terminal == 'destroy_window')
+                self.assertIs(json.loads(encoded)['close']['ok'], terminal == 'destroy_window')
 
     def test_office_shutdown_kills_an_unresponsive_owned_process_on_posix(self):
         from unittest.mock import Mock,patch

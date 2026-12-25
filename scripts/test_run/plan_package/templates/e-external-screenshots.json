@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "search_word",
+      "value": "{{PHOTO_STEM}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{PHOTO_NAME}}",
+      "source": "universal",
+      "folder_contains": "{{PHOTO_FOLDER_HINT}}"
+    },
+    {
+      "action": "action",
+      "name": "show_in_folder",
+      "run": true
+    },
+    {
+      "action": "desktop_screenshot",
+      "name": "01-explorer-markierung"
+    },
+    {
+      "action": "action",
+      "name": "in_file_station",
+      "run": true
+    },
+    {
+      "action": "desktop_screenshot",
+      "name": "02-file-station"
+    }
+  ]
+}

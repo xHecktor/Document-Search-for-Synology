@@ -37,7 +37,7 @@ class AccountControls(QObject):
         config = self.runtime.config.with_account_settings()
         account = next((item for item in config.accounts if item.id == config.account_id), None)
         if account is None:
-            self.button.set_account(AccountsTexts.tr("No NAS account"), 'grau')
+            self.button.set_account(AccountsTexts.tr("No NAS account"), 'gray')
             self.button.setToolTip(self.window.connection.presentation.text if self.runtime.demo else AccountsTexts.tr("No NAS account"))
         else:
             self.button.set_account(account.name, account.color)

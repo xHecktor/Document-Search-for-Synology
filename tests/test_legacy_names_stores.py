@@ -170,6 +170,20 @@ class StoreTests(unittest.TestCase):
                 self.assertEqual((read(old), read(read(old))), (key, key))
 
 
+class AccountColorTests(unittest.TestCase):
+    def test_settings_of_0470_keep_the_account_colors(self):
+        from document_search.config.legacy_names import ACCOUNT_COLORS
+        from document_search.config.settings import Config
+        from document_search.ui.kit.tokens import ACCOUNT_COLOR_KEYS
+
+        self.assertEqual(set(ACCOUNT_COLORS) | {'orange'}, set(ACCOUNT_COLOR_KEYS))
+        settings = Config(dsm_url='https://nas.example.invalid', username='synthetic').with_account_settings().to_settings()
+        for color, old in ACCOUNT_COLORS.items():
+            row = dict(settings['accounts'][0], color=old)
+            with self.subTest(color=old):
+                self.assertEqual(Config.from_settings(dict(settings, accounts=[row])).accounts[0].color, color)
+
+
 class OldLogTests(unittest.TestCase):
     """Log lines of 0.47.0 stay readable on the diagnosis page."""
 

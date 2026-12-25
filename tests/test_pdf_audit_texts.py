@@ -11,7 +11,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
-from document_search.testlauf_pdf_audit_texts import german_reference, measured_pdf_audit, pdf_audit_texts
+from document_search.test_run_pdf_audit_texts import german_reference, measured_pdf_audit, pdf_audit_texts
 
 
 class PdfAuditTextTests(unittest.TestCase):
@@ -53,14 +53,14 @@ class PdfAuditTextTests(unittest.TestCase):
     def test_pseudo_pdf_audit_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_pdf_audit()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        self.assertEqual(result["ausserhalb"], [])
-        clipped = result["abgeschnitten_ohne_tooltip"]
-        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
+        self.assertEqual(result["texts_without_brackets"], {})
+        self.assertEqual(result["outside"], [])
+        clipped = result["clipped_without_tooltip"]
+        self.assertEqual(clipped, [], {key: result["text_geometry"].get(key) for key in clipped[:4]})
 
     def test_window_step_for_pdf_audit_raises_no_dialog_error(self):
-        from document_search.testlauf_44_43_a import window_step
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_44_43_a import window_step
+        from document_search.test_run_steps import ExtendedSteps
 
         runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
                                  dialog_error=None)
@@ -69,19 +69,19 @@ class PdfAuditTextTests(unittest.TestCase):
         watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
         watcher.start()
         try:
-            for action in ("sprachpruefung", "textvergleich"):
+            for action in ("language_check", "text_comparison"):
                 with self.subTest(action=action):
                     try:
-                        window_step(runner, {"aktion": action, "fenster": "pdfpruefung"})
+                        window_step(runner, {"action": action, "window": "pdf_check"})
                     except AssertionError:
-                        if action == "textvergleich":
+                        if action == "text_comparison":
                             raise
                     self.assertIsNone(runner.dialog_error)
                     self.assertEqual(runner.surface_dialogs, set())
         finally:
             watcher.stop()
-        self.assertTrue(runner.extra["unveraendert"])
-        self.assertEqual(runner.extra["texte_ohne_klammern"], {})
+        self.assertTrue(runner.extra["unchanged"])
+        self.assertEqual(runner.extra["texts_without_brackets"], {})
 
     def test_pdf_audit_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
@@ -110,7 +110,7 @@ class PdfAuditTextTests(unittest.TestCase):
         from pathlib import Path
 
         # Written from the same results with the unchanged export of 8642425f (German texts stored).
-        reference = Path(__file__).resolve().parent / "fixtures" / "texte_de" / "pdfpruefung.csv"
+        reference = Path(__file__).resolve().parent / "fixtures" / "texts_de" / "pdf_audit.csv"
         self.assertEqual(self.export("de").decode("utf-8-sig"), reference.read_bytes().decode("utf-8-sig"))
         self.assertEqual(self.export("de"), reference.read_bytes())
 

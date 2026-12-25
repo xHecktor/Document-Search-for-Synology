@@ -2160,9 +2160,9 @@ class AccountTag(QFrame):
     ``set_account(name, color, nas='')``. For a choice use ``Choice`` with
     ``icons.account_dot``, in the status bar ``AccountButton``.
     """
-    def __init__(self, name='', color='blau', nas='', parent=None):
+    def __init__(self, name='', color='blue', nas='', parent=None):
         super().__init__(parent)
-        self.account, self.name, self.nas = 'grau', '', ''
+        self.account, self.name, self.nas = 'gray', '', ''
         row = QHBoxLayout(self)
         row.setContentsMargins(tokens.SPACE_M, 0, tokens.SPACE_M, 0)
         row.setSpacing(tokens.SPACE_S)
@@ -2179,7 +2179,7 @@ class AccountTag(QFrame):
         return self.label.text()
 
     def set_account(self, name, color, nas=''):
-        self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'grau'
+        self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'gray'
         self.name, self.nas = name, nas
         self.label.setText(name + (f' · {nas}' if nas else ''))
         self.setAccessibleName(KitTexts.tr('Account %1 on %2').replace('%1', name).replace('%2', nas) if nas
@@ -2202,13 +2202,13 @@ class AccountButton(StatusButton):
     as the state is not ``ready`` (signed out, error). Menu as in
     ``StatusButton`` through ``setMenu`` (change account, sign in).
     """
-    def __init__(self, name='', color='blau', state='ready', parent=None):
+    def __init__(self, name='', color='blue', state='ready', parent=None):
         self.account = color
         super().__init__(state, name, parent)
         self.set_account(name, color)
 
     def set_account(self, name, color):
-        self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'grau'
+        self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'gray'
         self.setText(name)
         self.setAccessibleName(KitTexts.tr('Account %1').replace('%1', name))
         self.update()
@@ -2271,7 +2271,7 @@ class ColorChoice(QWidget):
     changed = Signal(str)
     SIZE = 22
 
-    def __init__(self, value='blau', parent=None, *, taken=()):
+    def __init__(self, value='blue', parent=None, *, taken=()):
         super().__init__(parent)
         self.keys = tokens.ACCOUNT_COLOR_KEYS
         self._value = value if value in self.keys else self.keys[0]
@@ -3071,11 +3071,11 @@ class SearchField(TextField):
             window = self.window()
             origin = popup.mapTo(window, popup.rect().topLeft()) if popup.parentWidget() is window else \
                 window.mapFromGlobal(popup.mapToGlobal(popup.rect().topLeft()))
-            rect = {'x': origin.x(), 'y': origin.y(), 'breite': popup.width(), 'hoehe': popup.height()}
+            rect = {'x': origin.x(), 'y': origin.y(), 'width': popup.width(), 'height': popup.height()}
         hint = QTextDocumentFragment.fromHtml(self._hint).toPlainText() if self._hint else ''
-        return {'sichtbar': visible, 'hinweis': hint if visible and popup.hint_shown() else '',
-                'liste': list(self._completions) if visible and self._completions else [],
-                'gewaehlt': self.current_completion() if visible else None, 'lage': rect}
+        return {'visible': visible, 'notice': hint if visible and popup.hint_shown() else '',
+                'list': list(self._completions) if visible and self._completions else [],
+                'chosen': self.current_completion() if visible else None, 'position': rect}
 
     def _rows_shown(self):
         return bool(self._popup_alive() and self._popup.isVisible() and self._popup.rows)
@@ -3683,10 +3683,10 @@ class WordLine(QWidget):
         scope = self.scope
         visible = scope.isVisibleTo(self)
         geometry = scope.geometry()
-        return {'text': scope.text(), 'sichtbar': visible, 'angezeigt': scope.shown_text() if visible else '',
-                'gekuerzt': visible and scope.is_elided(),
-                'lage': {'x': geometry.x(), 'y': geometry.y(), 'breite': geometry.width(), 'hoehe': geometry.height()},
-                'rechts_im_feld': geometry.right() < self.width(), 'tooltip': self.tooltip()}
+        return {'text': scope.text(), 'visible': visible, 'shown': scope.shown_text() if visible else '',
+                'shortened': visible and scope.is_elided(),
+                'position': {'x': geometry.x(), 'y': geometry.y(), 'width': geometry.width(), 'height': geometry.height()},
+                'right_in_field': geometry.right() < self.width(), 'tooltip': self.tooltip()}
 
     def set_scope(self, text):
         self.scope.setText(text)

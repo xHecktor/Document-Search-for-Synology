@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "accounts_inventory"
+    },
+    {
+      "action": "accounts_sessions"
+    },
+    {
+      "action": "accounts_bindings"
+    },
+    {
+      "action": "accounts_open_routes"
+    },
+    {
+      "action": "accounts_browser_profiles"
+    },
+    {
+      "action": "accounts_switch"
+    },
+    {
+      "action": "accounts_search"
+    },
+    {
+      "action": "accounts_reports"
+    },
+    {
+      "action": "photos_mapping"
+    },
+    {
+      "action": "photos_file_information"
+    },
+    {
+      "action": "photos_search"
+    },
+    {
+      "action": "photos_parallel"
+    },
+    {
+      "action": "photos_rights"
+    },
+    {
+      "action": "photos_thumbnail"
+    },
+    {
+      "action": "photos_diff"
+    },
+    {
+      "action": "photos_albums"
+    },
+    {
+      "action": "photos_directory"
+    },
+    {
+      "action": "photos_rating"
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "photos"
+    },
+    {
+      "action": "photos_error_cases"
+    },
+    {
+      "action": "protocol_change_lock"
+    },
+    {
+      "action": "wikdict_read_again"
+    },
+    {
+      "action": "terms_real"
+    },
+    {
+      "action": "spelling_note"
+    },
+    {
+      "action": "spellcheck_start"
+    },
+    {
+      "action": "spellcheck_settings"
+    },
+    {
+      "action": "nas_connection"
+    },
+    {
+      "action": "manage_nas"
+    },
+    {
+      "action": "accounts_storage_locations"
+    },
+    {
+      "action": "previews_filtered"
+    },
+    {
+      "action": "accounts_start"
+    },
+    {
+      "action": "add_account"
+    },
+    {
+      "action": "setup_overview"
+    },
+    {
+      "action": "accounts_view"
+    },
+    {
+      "action": "map_tiles"
+    },
+    {
+      "action": "map_start"
+    },
+    {
+      "action": "map_during_search"
+    },
+    {
+      "action": "map_detach_while_loading"
+    },
+    {
+      "action": "map_view"
+    },
+    {
+      "action": "map_album"
+    },
+    {
+      "action": "result_filters_sidebar"
+    },
+    {
+      "action": "photos_file_pair"
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "photos"
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "accounts"
+    },
+    {
+      "action": "photos_sidebar"
+    },
+    {
+      "action": "separate_mapping"
+    },
+    {
+      "action": "network_share_account"
+    },
+    {
+      "action": "suggestions_all_corrections"
+    },
+    {
+      "action": "search_words"
+    },
+    {
+      "action": "smb_owner"
+    },
+    {
+      "action": "storage_locations_account_switch"
+    },
+    {
+      "action": "storage_locations_page"
+    },
+    {
+      "action": "storage_location_dialog"
+    },
+    {
+      "action": "network_shares_tool"
+    },
+    {
+      "action": "photos_accounts"
+    },
+    {
+      "action": "photos_two_searches"
+    },
+    {
+      "action": "universal_outage"
+    },
+    {
+      "action": "smb_deviations"
+    },
+    {
+      "action": "network_shares_accounts"
+    },
+    {
+      "action": "connect_without_password"
+    },
+    {
+      "action": "suggestion_list_correction"
+    },
+    {
+      "action": "search_words_limited"
+    },
+    {
+      "action": "map_result_filters"
+    },
+    {
+      "action": "search_button_width"
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Plan 0530 with the English interface. Texts are compared only in steps 1 and 15; “buttons”, “click”, “notice” and “footer” stay as in 0530.",
+  "steps": [
+    {
+      "action": "loading",
+      "case": "load_step_setting",
+      "rows_performance": [
+        "Results per load step",
+        "Memory for results"
+      ],
+      "no_longer": [
+        "Drive-Treffergrenze",
+        "Max. Treffer im RAM",
+        "Erste Treffergruppe",
+        "Nachladen"
+      ],
+      "load_step_default": 0,
+      "picture": true
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "results": 9826,
+      "loaded": 1000,
+      "pages": [
+        20,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        80
+      ],
+      "footer": "Ladeschritt fertig",
+      "buttons": [
+        "Nächste 1.000",
+        "Alle laden"
+      ],
+      "picture": true
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "results": 9826,
+      "click": "Nächste 1.000",
+      "loaded": 2000,
+      "same_query_id": true
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "results": 9826,
+      "click": "Alle laden",
+      "loaded": 9826,
+      "buttons": []
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "results": 700,
+      "terms": {
+        "rechnungen": 600
+      },
+      "loaded": 1000,
+      "term_started": true,
+      "click": "Nächste 1.000",
+      "loaded_afterwards": 1300
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "accounts": {
+        "main": 900,
+        "test": 900
+      },
+      "loaded": 1000
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 0,
+      "results": 2500,
+      "loaded": 2500,
+      "buttons": []
+    },
+    {
+      "action": "loading",
+      "case": "load_step",
+      "load_step": 1000,
+      "drive_results": 3000,
+      "drive_loaded": 3000
+    },
+    {
+      "action": "loading",
+      "case": "cancel",
+      "load_step": 1000,
+      "results": 9826,
+      "cancel_after": 420,
+      "footer": "Laden angehalten",
+      "buttons": [
+        "Nächste 1.000",
+        "Alle laden"
+      ]
+    },
+    {
+      "action": "loading",
+      "case": "cancel",
+      "load_step": 0,
+      "results": 9826,
+      "cancel_after": 420,
+      "footer": "Laden angehalten",
+      "buttons": [
+        "Alle laden"
+      ]
+    },
+    {
+      "action": "loading",
+      "case": "cancel",
+      "load_step": 0,
+      "results": 9826,
+      "error_temporary": "Code 1600",
+      "buttons": [
+        "Erneut versuchen"
+      ]
+    },
+    {
+      "action": "loading",
+      "case": "no_scroll",
+      "load_step": 1000,
+      "results": 9826,
+      "scroll_to_end": true,
+      "loaded": 1000
+    },
+    {
+      "action": "loading",
+      "case": "sort_partial",
+      "load_step": 1000,
+      "results": 9826,
+      "sorting": "date",
+      "notice": "Sortiert sind 1.000 von 9.826 Treffern. Alle laden",
+      "loaded": 1000,
+      "picture": true
+    },
+    {
+      "action": "loading",
+      "case": "sort_partial",
+      "load_step": 1000,
+      "results": 9826,
+      "sorting": "relevance",
+      "notice": null
+    },
+    {
+      "action": "loading",
+      "case": "memory_setting",
+      "memory_mb": 16384,
+      "standard_mb": 4096,
+      "display": "enough for about 400.000 results",
+      "input_mb": 1024,
+      "display_afterwards": "enough for about 100.000 results"
+    },
+    {
+      "action": "loading",
+      "case": "memory_setting",
+      "memory_mb": 1024,
+      "standard_mb": 512
+    },
+    {
+      "action": "loading",
+      "case": "memory_limit",
+      "result_memory_mb": 1,
+      "load_step": 0,
+      "results": 9826,
+      "snippets_per_result": 3,
+      "loaded_max": 400,
+      "footer": "unvollständig: Speichergrenze erreicht, Suche eingrenzen",
+      "buttons": []
+    },
+    {
+      "action": "loading",
+      "case": "memory_limit",
+      "result_memory_mb": 1,
+      "drive_results": 3000,
+      "drive_loaded_max": 600
+    },
+    {
+      "action": "loading",
+      "case": "end_nas",
+      "load_step": 0,
+      "results": 9826,
+      "page_fails_from": 4400,
+      "error": "Zeitüberschreitung",
+      "repetitions": 3,
+      "footer": "unvollständig: die NAS liefert nach 4.400 Treffern keine weiteren, Suche eingrenzen",
+      "buttons": [],
+      "picture": true
+    },
+    {
+      "action": "loading",
+      "case": "end_nas",
+      "load_step": 0,
+      "results": 9826,
+      "page_fails_from": 420,
+      "error": "Zeitüberschreitung",
+      "buttons": [
+        "Erneut versuchen"
+      ]
+    },
+    {
+      "action": "loading",
+      "case": "end_nas",
+      "drive_results": 50000,
+      "drive_fails_from": 44000,
+      "drive_footer": "unvollständig: die NAS liefert nach 44.000 Treffern keine weiteren, Suche eingrenzen",
+      "drive_repetitions": 1
+    },
+    {
+      "action": "loading",
+      "case": "migration",
+      "old": {
+        "preload_results": false,
+        "cache_limit": 20000,
+        "drive_max_hits": 9000
+      },
+      "new": {
+        "load_step": 1000
+      },
+      "not_taken_over": [
+        "cache_limit",
+        "drive_max_hits"
+      ]
+    },
+    {
+      "action": "loading",
+      "case": "migration",
+      "old": {
+        "preload_results": true
+      },
+      "new": {
+        "load_step": 0
+      }
+    },
+    {
+      "action": "loading",
+      "case": "cancellation_connection",
+      "request_duration_ms": 30000,
+      "cancel_after_ms": 500,
+      "back_max_ms": 300,
+      "result": "UserCancelled",
+      "room_free": true
+    },
+    {
+      "action": "loading",
+      "case": "cancellation_connection",
+      "close": true,
+      "request_duration_ms": 30000,
+      "ended_max_ms": 1500,
+      "killed": false
+    },
+    {
+      "action": "loading",
+      "case": "footer_narrow",
+      "window_width": 900,
+      "load_step": 1000,
+      "results": 9826,
+      "buttons_visible": true,
+      "overlap": false,
+      "picture": true
+    },
+    {
+      "action": "loading",
+      "case": "memory_measurement",
+      "results": 20000,
+      "snippets_per_result": 3,
+      "deviation_max_factor": 2,
+      "report": true
+    },
+    {
+      "action": "real_loading",
+      "type": "rechnung",
+      "load_step": 1000,
+      "expected_loaded": 1000,
+      "clicks": [
+        "Nächste 1.000",
+        "Alle laden"
+      ],
+      "sorting_afterwards": "date",
+      "picture": true
+    },
+    {
+      "action": "real_loading",
+      "type": "rechnung",
+      "load_step": 0,
+      "without_stop": true
+    }
+  ],
+  "language": "en"
+}

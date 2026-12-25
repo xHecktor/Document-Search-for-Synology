@@ -1,0 +1,101 @@
+""""Share diagnosis" removes personal data by default.
+
+The step creates invented error entries (path, share, file, host, address, e-mail, quoted text), opens the diagnosis
+page and shares twice: without the choice none of these values and no account name may be in the text, with "Share in
+full" the path is in it, and afterwards the choice is off again. The clipboard is restored; the report names only
+counts and true/false values, no values.
+"""
+import re
+from datetime import datetime
+
+# Invented values (catalog tests/invented.txt).
+INVENTED = {
+    'path': r'C:\Users\example\Beispielordner\Muster Rechnung.pdf',
+    'share': r'\\nas-test.example\home\Beispiel\Gartenplan.docx',
+    'nas_path': '/Beispiel/Archiv/Garten',
+    'file': 'Musterliste.xlsx',
+    'host': 'nas-test.example',
+    'address': '192.0.2.44',
+    'email': 'erika@example.com',
+    'text': 'Urlaub Beispielland',
+}
+PLACEHOLDERS = ('[path]', '[file]', '[host]', '[address]', '[e-mail]', '[text]')
+
+
+def invented_errors(username=''):
+    stamp = datetime.now().astimezone().isoformat()
+    reasons = (
+        'Datei ' + INVENTED['path'] + ' konnte nicht gelesen werden.',
+        'Freigabe ' + INVENTED['share'] + ' fehlt; Ordner ' + INVENTED['nas_path'] + ' nicht gefunden.',
+        'Anhang ' + INVENTED['file'] + ' auf ' + INVENTED['host'] + ' (' + INVENTED['address'] + ') abgelehnt.',
+        'Konto ' + INVENTED['email'] + ': Suche „' + INVENTED['text'] + '“ fehlgeschlagen.'
+        + (' Benutzer ' + username + '.' if username else ''),
+    )
+    return [dict(kind='search', exception='SearchError', occurred_at=stamp, area='test run P5',
+                 state='test run', reason=reason, http_status=0) for reason in reasons]
+
+
+def share_diagnosis_step(runner):
+    from PySide6.QtWidgets import QApplication
+    from . import diagnostics
+    from .ui.settings_diagnosis import share_context
+
+    window = runner.window
+    config = getattr(window, 'config', None)
+    username = getattr(config, 'username', '') or ''
+    entries = invented_errors(username)
+    diagnostics.RECENT_ERRORS.extend(entries)
+    clipboard = QApplication.clipboard()
+    before = clipboard.text()
+    dialog = window.prepare_settings('diagnosis')
+    runner.surface_dialogs.add(dialog)
+    dialog.show()
+    result = {}
+
+    def ready():
+        if 'diagnosis' in dialog._page_errors:
+            raise dialog._page_errors['diagnosis']
+        if 'diagnosis' not in dialog._built_pages or dialog._frame_pending or not hasattr(dialog, 'refresh_diagnosis'):
+            return False
+        try:
+            dialog.refresh_diagnosis()
+            if dialog.diagnosis_share_full.isChecked():
+                raise AssertionError('“Share in full” is chosen when the dialog opens.')
+            dialog.diagnosis_share.click()
+            cleaned = clipboard.text()
+            context = share_context(window, config)
+            users = [user for user in context['users'] if len(user) >= 2]
+            leaks = sum(1 for value in INVENTED.values() if value.casefold() in cleaned.casefold())
+            leaks += sum(1 for user in users if re.search(r'(?<![\w\[])' + re.escape(user) + r'(?![\w\]])', cleaned, re.IGNORECASE))
+            missing = [mark for mark in PLACEHOLDERS if mark not in cleaned]
+            dialog.diagnosis_share_full.setChecked(True)
+            dialog.diagnosis_share.click()
+            full = clipboard.text()
+            result.update(
+                diagnosis_cleaned_leaks=leaks,
+                diagnosis_placeholders_missing=len(missing),
+                diagnosis_app_version=cleaned.startswith('App-Version: '),
+                diagnosis_complete_with_path=INVENTED['path'] in full,
+                diagnosis_choice_back=not dialog.diagnosis_share_full.isChecked(),
+                diagnosis_error_lines=dialog.errors_table.rowCount(),
+            )
+            if leaks:
+                raise AssertionError(f'Share diagnosis: {leaks} private values in the cleaned text.')
+            if missing:
+                raise AssertionError('Share diagnosis: placeholders are missing: ' + ', '.join(missing))
+            if not result['diagnosis_complete_with_path']:
+                raise AssertionError('“Share in full” does not contain the path.')
+            if not result['diagnosis_choice_back']:
+                raise AssertionError('“Share in full” stays chosen after sharing.')
+        finally:
+            clipboard.setText(before)
+            for entry in entries:
+                if entry in diagnostics.RECENT_ERRORS:
+                    diagnostics.RECENT_ERRORS.remove(entry)
+            dialog.reject()
+            window.finish_settings(dialog, dialog.result())
+            runner.surface_dialogs.discard(dialog)
+        runner.extra.update(result)
+        return True
+
+    runner.wait_for(ready, 30)

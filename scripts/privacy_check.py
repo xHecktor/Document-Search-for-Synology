@@ -16,10 +16,10 @@ Checks every tracked file under ROOT (``git ls-files``; without git every file):
    whole words only. Used by CI with a secret; the term itself is never printed.
 3. Metadata in binary files: text chunks and EXIF in PNG, EXIF in JPEG, author in PDF and Office files.
 4. Vocabulary of test data: every word (three letters or more) in strings of tests, test-run modules,
-   demo data and fixtures must be listed in ``tests/testwoerter.txt`` (ordinary words) or
-   ``tests/erfunden.txt`` (invented names, places, companies, files, folders, hosts, users). A new word
+   demo data and fixtures must be listed in ``tests/test-words.txt`` (ordinary words) or
+   ``tests/invented.txt`` (invented names, places, companies, files, folders, hosts, users). A new word
    therefore shows up in the diff of the pull request that introduces it. ``--add-words`` appends new
-   words to ``tests/testwoerter.txt``; invented names belong in ``tests/erfunden.txt`` instead.
+   words to ``tests/test-words.txt``; invented names belong in ``tests/invented.txt`` instead.
 
 Output: one line per finding, ``path:line: kind`` (for vocabulary also the word, which is in the
 public diff anyway). Exit code 1 when anything was found.
@@ -57,7 +57,7 @@ TEXT_SUFFIXES = {".py", ".pyw", ".md", ".txt", ".json", ".toml", ".ini", ".cfg",
                  ".cmd", ".bat", ".iss", ".html", ".css", ".js", ".qml", ".csv", ".xml", ".svg", ".gitignore",
                  ".gitattributes", ".lock", ""}
 SKIP_PREFIXES = ("licenses/", "vendor/", "tests/test_privacy_check.py")  # the guard's own test holds samples
-VOCABULARY_FILES = ("tests/testwoerter.txt", "tests/erfunden.txt")
+VOCABULARY_FILES = ("tests/test-words.txt", "tests/invented.txt")
 WORD = re.compile(r"[A-Za-zÄÖÜäöüß]{3,}")
 STRING_TOKENS = {tokenize.STRING} | {t for t in (getattr(tokenize, "FSTRING_MIDDLE", None),) if t}
 COMMENT_TOKENS = STRING_TOKENS | {tokenize.COMMENT}
@@ -75,10 +75,10 @@ def tracked_files(root):
 def is_test_data(path):
     """Files whose strings are test data (names, places, files), not program text."""
     name = path.rsplit("/", 1)[-1]
-    return (path.startswith(("tests/", "scripts/testlauf/", "document_search/testlauf/"))
-            or (path.startswith("document_search/") and name.startswith("testlauf") and path.endswith(".py"))
+    return (path.startswith(("tests/", "scripts/test_run/", "document_search/test_run/"))
+            or (path.startswith("document_search/") and name.startswith("test_run") and path.endswith(".py"))
             or path in ("document_search/ui/demo.py", "document_search/ui/kit/gallery.py",
-                        "scripts/github_bilder.py")) and path not in VOCABULARY_FILES
+                        "scripts/github_images.py")) and path not in VOCABULARY_FILES
 
 
 def python_spans(text, kinds):
@@ -255,7 +255,7 @@ def main(argv):
         print(f"{path}:{number}: {kind}")
     if findings:
         print(f"{len(findings)} finding(s). Replace private values with reserved example values; "
-              "add invented names to tests/erfunden.txt, ordinary words via --add-words.", file=sys.stderr)
+              "add invented names to tests/invented.txt, ordinary words via --add-words.", file=sys.stderr)
     return 1 if findings else 0
 
 

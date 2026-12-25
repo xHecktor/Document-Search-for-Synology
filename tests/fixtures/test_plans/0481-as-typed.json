@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Learning from results: “Use as typed” (S-c). Steps except real_* with a generated dictionary as in 0480 (rechung → Rechnung, unambiguous) and a staged service. No request to the NAS and no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "offer",
+      "type": "angebot rechung",
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "expected_text": "„rechung“ findet Dateien, „Rechnung“ keine.",
+      "probes": 2,
+      "probes_size": 1,
+      "own_query_id": true,
+      "start_after_first_page": true,
+      "picture": true,
+      "no_banner": true,
+      "line_kind": "typo",
+      "line_tooltip": "„rechung“ findet Dateien, „Rechnung“ keine.",
+      "field_unchanged": true,
+      "menu_sentence": "„rechung“ findet Dateien, „Rechnung“ keine.",
+      "menu_notes": {
+        "Rechnung": "findet nichts",
+        "rechung": "findet Dateien"
+      },
+      "menu_action": "Wie getippt nehmen",
+      "not_in_did_you_mean": true
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "click",
+      "type": "angebot rechung",
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "expected_field": "angebot rechung",
+      "marking": false,
+      "own_word": "rechung",
+      "searched_again": true,
+      "offer_afterwards": false,
+      "type_again": "rechung ",
+      "replaced_again": false,
+      "wavy_again": false,
+      "way": "menu"
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "both_deliver",
+      "type": "angebot rechung",
+      "delivers": [
+        "rechung",
+        "Rechnung"
+      ],
+      "offer": false
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "typed_empty",
+      "type": "angebot rechung",
+      "delivers": [
+        "Rechnung"
+      ],
+      "does_not_deliver": [
+        "rechung"
+      ],
+      "offer": false
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "without_results",
+      "type": "angebot rechung",
+      "include_off": true,
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "place": "empty_area",
+      "button": "Wie getippt nehmen",
+      "button_highlighted": true,
+      "picture": true,
+      "sentence": "„rechung“ findet Dateien, „Rechnung“ keine.",
+      "way": "empty_area"
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "self_chosen",
+      "type": "angebot reifn",
+      "choose": [
+        "reifn",
+        "Reifen"
+      ],
+      "delivers": [
+        "reifn"
+      ],
+      "does_not_deliver": [
+        "Reifen"
+      ],
+      "probes": 0,
+      "offer": false
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "probe_error",
+      "type": "angebot rechung",
+      "probe_raises": "Rechnung",
+      "offer": false,
+      "message": false
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "text_changed",
+      "type": "angebot rechung",
+      "probe_duration_ms": 800,
+      "type_meanwhile": " neu",
+      "offer": false,
+      "discarded": true
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "result_filters_priority",
+      "type": "angebot rechung",
+      "include_off": true,
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "result_filters_empty": true,
+      "only_result_filters_message": true
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "no_new_probes",
+      "type": "angebot rechung",
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "afterwards": [
+        "paging",
+        "sort",
+        "result_filters"
+      ],
+      "more_probes": 0
+    },
+    {
+      "action": "as_typed_offer",
+      "case": "no_new_probes",
+      "without_probes": true,
+      "type": "angebot rechung",
+      "delivers": [
+        "rechung"
+      ],
+      "does_not_deliver": [
+        "Rechnung"
+      ],
+      "afterwards": [
+        "paging",
+        "sort",
+        "result_filters"
+      ],
+      "probes": 0,
+      "offer": false
+    },
+    {
+      "action": "as_typed_protection",
+      "way": "selection_remember",
+      "type": "rechung ",
+      "restart": true,
+      "replaced": false,
+      "wavy": false
+    },
+    {
+      "action": "as_typed_protection",
+      "way": "not_as_error",
+      "type": "rechung ",
+      "restart": true,
+      "replaced": false,
+      "wavy": false
+    },
+    {
+      "action": "as_typed_protection",
+      "way": "offer",
+      "type": "rechung ",
+      "restart": true,
+      "replaced": false,
+      "wavy": false
+    },
+    {
+      "action": "as_typed_protection",
+      "way": "only_as_typed",
+      "type": "rechung ",
+      "restart": true,
+      "replaced": true
+    },
+    {
+      "action": "did_you_mean",
+      "search": "reifn",
+      "case": "without_results",
+      "button": "Reifen",
+      "button_highlighted": true,
+      "picture_before_click": true
+    },
+    {
+      "action": "did_you_mean",
+      "search": "reifn",
+      "case": "without_results",
+      "after_as_typed": true,
+      "choose": [
+        "reifn",
+        "reifn"
+      ],
+      "button": "Reifen",
+      "button_highlighted": true,
+      "line_wavy": false
+    },
+    {
+      "action": "did_you_mean",
+      "search": "reifn",
+      "case": "without_results",
+      "after_remembered": true,
+      "did_you_mean": false
+    },
+    {
+      "action": "operator_undo",
+      "text": "angebot rechnung",
+      "word": "rechnung",
+      "commands": [
+        "Ausschließen (NOT)",
+        "Alternative hinzufügen (OR)",
+        "Als Phrase",
+        "Wortanfang (*)"
+      ],
+      "ctrl_z_one_step": true,
+      "ctrl_y": true
+    },
+    {
+      "action": "real_as_typed",
+      "word": "urlaub",
+      "correction_simulated": "qzurlaubqz",
+      "offer": true,
+      "error_1600": false,
+      "main_search_unchanged": true,
+      "offer_max_ms": 1500
+    },
+    {
+      "action": "real_as_typed",
+      "word": "qzurlaubqz",
+      "correction_simulated": "urlaub",
+      "offer": false,
+      "error_1600": false
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

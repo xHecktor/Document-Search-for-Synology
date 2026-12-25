@@ -81,7 +81,7 @@ class SpellingStartStepTests(unittest.TestCase):
 
     def test_step_closes_its_files_after_the_check_finished(self):
         from document_search.search import hunspell
-        from document_search.testlauf_nachtrag_l import spelling_start_step
+        from document_search.test_run_addendum_l import spelling_start_step
 
         if hunspell.library() is None:
             self.skipTest('no suggestion search without libhunspell')
@@ -106,7 +106,7 @@ class SpellingStartStepTests(unittest.TestCase):
 
 
 class SpellingSettledTests(unittest.TestCase):
-    """``begriffe_echt`` (test plan 0440, step 23) and ``rechtschreibung_faelle`` (0470, step 2) measure only once the
+    """``terms_real`` (test plan 0440, step 23) and ``spellcheck_cases`` (0470, step 2) measure only once the
     spelling check is ready."""
 
     def related(self, running, warm):
@@ -118,7 +118,7 @@ class SpellingSettledTests(unittest.TestCase):
             warm_up_running=lambda self: warm[0], wordlist_report=lambda self: {'running': running[0]}))(), polled
 
     def test_waits_for_setup_poll_and_warm_up(self):
-        from document_search.testlauf_rechtschreibung import spelling_settled
+        from document_search.test_run_spellcheck import spelling_settled
 
         running, warm = [True], [True]
         related, polled = self.related(running, warm)
@@ -132,7 +132,7 @@ class SpellingSettledTests(unittest.TestCase):
 
     def test_await_reports_the_state(self):
         from PySide6.QtWidgets import QApplication
-        from document_search.testlauf_rechtschreibung import await_spelling_settled
+        from document_search.test_run_spellcheck import await_spelling_settled
 
         QApplication.instance() or QApplication([])
         related, _ = self.related([True], [False])
@@ -147,7 +147,7 @@ class SpellingSettledTests(unittest.TestCase):
         from types import SimpleNamespace
         from document_search.search import hunspell, spelling_correction, wordlists
         from document_search.search.mythes import SpellingDictionary
-        from document_search.testlauf_vocabulary import fixture_engines, prepared_vocabulary_spelling
+        from document_search.test_run_vocabulary import fixture_engines, prepared_vocabulary_spelling
 
         if hunspell.library() is None:
             self.skipTest('libhunspell is missing')

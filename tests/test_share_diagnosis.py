@@ -8,8 +8,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QDialog
 
 from document_search.api_diagnostics.privacy import share_text
-from document_search.testlauf_45_p import INVENTED, PLACEHOLDERS, invented_errors
-from document_search.testlauf_validation import validate_extended
+from document_search.test_run_45_p import INVENTED, PLACEHOLDERS, invented_errors
+from document_search.test_run_validation import validate_extended
 from document_search.ui.kit import CheckBox, StatusLine, TableWidget
 from document_search.ui.settings_diagnosis import friendly_error, share_diagnosis
 
@@ -75,19 +75,19 @@ class ShareButtonTests(unittest.TestCase):
             self.assertIn(mark, cleaned)
         dialog.diagnosis_share_full.setChecked(True)
         full = share_diagnosis(dialog)
-        self.assertIn(INVENTED["pfad"], full)
+        self.assertIn(INVENTED["path"], full)
         self.assertFalse(dialog.diagnosis_share_full.isChecked())
-        self.assertNotIn(INVENTED["pfad"], share_diagnosis(dialog))
+        self.assertNotIn(INVENTED["path"], share_diagnosis(dialog))
 
 
 class TestRunWiringTests(unittest.TestCase):
     def test_step_is_allowed_dispatched_and_documented(self):
-        validate_extended({"aktion": "diagnose_teilen"})
+        validate_extended({"action": "share_diagnosis"})
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(root, "document_search", "testlauf_actions.py"), encoding="utf-8") as handle:
-            self.assertIn("'diagnose_teilen'", handle.read())
-        with open(os.path.join(root, "docs", "testlauf.md"), encoding="utf-8") as handle:
-            self.assertIn("`diagnose_teilen`", handle.read())
+        with open(os.path.join(root, "document_search", "test_run_actions.py"), encoding="utf-8") as handle:
+            self.assertIn("'share_diagnosis'", handle.read())
+        with open(os.path.join(root, "docs", "test-run.md"), encoding="utf-8") as handle:
+            self.assertIn("`share_diagnosis`", handle.read())
 
 
 if __name__ == "__main__":

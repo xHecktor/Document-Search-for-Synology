@@ -50,7 +50,7 @@ SOURCES = {
 EXPECTED = ROOT / 'tests' / 'data' / 'spelling_expected.json'
 # The prototype code names its reasons in German.
 PROTOTYPE_REASONS = {'bekannt': 'known', 'ungeeignet': 'unsuitable', 'vorschlag': 'suggestion',
-                     'kein_vorschlag': 'no_suggestion'}
+                     'no_suggestion': 'no_suggestion'}
 
 
 def folder():
@@ -83,7 +83,7 @@ def generate():
 
     sys.path.insert(0, str(ROOT))
     sys.path.insert(1, str(ROOT / 'scripts' / 'labor'))
-    import vorschlag_probe as lab
+    import suggestion_probe as lab
     from document_search.search.mythes import discover_spelling
     from document_search.search.vocabulary_index import prepare_indexes
 

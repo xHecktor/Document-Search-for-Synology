@@ -12,7 +12,7 @@ from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
 from document_search.ui.kit import STATE_ROLE
 from document_search.ui.settings_pages import PAGE_KEYS
-from tests import test_kit_testlauf as scenario
+from tests import test_kit_test_run as scenario
 from tests.waiting import wait_for
 
 
@@ -26,33 +26,33 @@ class MaintenanceTests(unittest.TestCase):
     def test_settings_geometry_for_every_page(self):
         for page in PAGE_KEYS:
             with self.subTest(page=page):
-                code, report = self.run_steps([dict(aktion='einstellungen_hoehe', seite=page)])
-                self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
-                values = report['schritte'][0]['messwerte']
-                self.assertTrue(values['abschnitte'])
-                self.assertLessEqual(values['scrollbarer_leerraum_unten'], 40)
+                code, report = self.run_steps([dict(action='settings_height', page=page)])
+                self.assertEqual(code, 0, report['steps'][0].get('error'))
+                values = report['steps'][0]['values']
+                self.assertTrue(values['sections'])
+                self.assertLessEqual(values['scrollable_empty_space_bottom'], 40)
                 if page == 'processing':
-                    rows = [row for form in values['formulare'] for row in form['zeilen']]
+                    rows = [row for form in values['forms'] for row in form['rows']]
                     schedule = next(row for row in rows if row['name'] == 'Schedule')
-                    self.assertGreaterEqual(max(cell['breite'] for cell in schedule['elemente']), 160)
-                    self.assertLess(schedule['hoehe'], 120)
+                    self.assertGreaterEqual(max(cell['width'] for cell in schedule['elements']), 160)
+                    self.assertLess(schedule['height'], 120)
 
     def test_storage_geometry_waits_for_deferred_layout(self):
-        from document_search import testlauf_0421
+        from document_search import test_run_0421
 
-        measure = testlauf_0421.settings_height
+        measure = test_run_0421.settings_height
         samples = []
 
         def measure_layout(host):
             geometry = measure(host)
             if not samples:
-                geometry['scrollbarer_leerraum_unten'] = 74
+                geometry['scrollable_empty_space_bottom'] = 74
             samples.append(geometry)
             return geometry
 
-        with patch.object(testlauf_0421, 'settings_height', side_effect=measure_layout):
-            code, report = self.run_steps([dict(aktion='einstellungen_hoehe', seite='storage')])
-        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
+        with patch.object(test_run_0421, 'settings_height', side_effect=measure_layout):
+            code, report = self.run_steps([dict(action='settings_height', page='storage')])
+        self.assertEqual(code, 0, report['steps'][0].get('error'))
         self.assertGreaterEqual(len(samples), 3)
         self.assertEqual(samples[-2], samples[-1])
 
@@ -145,12 +145,12 @@ class MaintenanceTests(unittest.TestCase):
             inventory = window.storage.inventory
             inventory.refresh(window.service, Event())
             self.assertFalse(inventory.due(window.config))
-            code, report = self.run_steps([dict(aktion='oberflaeche', bereich='speicherpruefungen')])
+            code, report = self.run_steps([dict(action='interface', area='storage_checks')])
 
-        step = report['schritte'][0]
-        self.assertEqual(code, 0, step.get('fehler'))
-        self.assertEqual(step['messwerte']['speicherpruefungen'], [1, 1, 1])
-        self.assertEqual(step['messwerte']['speicherinventuren'], [1, 1, 1])
+        step = report['steps'][0]
+        self.assertEqual(code, 0, step.get('error'))
+        self.assertEqual(step['values']['storage_checks'], [1, 1, 1])
+        self.assertEqual(step['values']['memory_inventories'], [1, 1, 1])
         self.assertEqual(locations.call_count, 2)
         self.assertFalse(inventory.due(window.config))
         self.assertIsNone(window.settings_dialog)
@@ -159,25 +159,25 @@ class MaintenanceTests(unittest.TestCase):
         from PySide6.QtGui import QDesktopServices
         from document_search import i18n
 
-        code, report = self.run_steps([dict(aktion='trefferfilter_5000')])
-        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
-        self.assertEqual(report['schritte'][0]['messwerte']['treffer'], [2500, 5000])
+        code, report = self.run_steps([dict(action='result_filters_5000')])
+        self.assertEqual(code, 0, report['steps'][0].get('error'))
+        self.assertEqual(report['steps'][0]['values']['results'], [2500, 5000])
 
         docs = 'https://github.com/xHecktor/Document-Search-for-Synology/blob/main/docs'
         for language, folder in (('de', 'handbuch'), ('en', 'manual')):
             with self.subTest(language=language), \
                     patch.object(i18n, 'interface_language', return_value=language), \
                     patch.object(QDesktopServices, 'openUrl') as browser:
-                code, report = self.run_steps([dict(aktion='handbuch')])
-                step = report['schritte'][0]
-                self.assertEqual(code, 0, step.get('fehler'))
-                self.assertEqual(step['messwerte']['ziel_url'], f'{docs}/{folder}/README.md')
-                self.assertFalse(report['externe_aktionen'][0]['ausgefuehrt'])
+                code, report = self.run_steps([dict(action='manual')])
+                step = report['steps'][0]
+                self.assertEqual(code, 0, step.get('error'))
+                self.assertEqual(step['values']['target_url'], f'{docs}/{folder}/README.md')
+                self.assertFalse(report['external_actions'][0]['executed'])
                 browser.assert_not_called()
 
     def test_startup_is_measured_to_first_paint(self):
-        from document_search.testlauf_report import RunReport
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_report import RunReport
+        from document_search.test_run_steps import ExtendedSteps
 
         self.app.processEvents()
         painted = self.window.first_paint_at
@@ -195,11 +195,11 @@ class MaintenanceTests(unittest.TestCase):
         startup = dict(event='ui_stall', elapsed_ms=1400, frames='feature.py:_mod_uses_pyside:150')
         late = dict(event='ui_stall', elapsed_ms=1000, frames='main_window.py:__init__:23')
         runner.startup_stalls = [(True, startup)]
-        step = {'start_ohne_suchhilfe': True}
+        step = {'start_without_search_help': True}
         runner.check_extended(step)
-        self.assertEqual(runner.extra['fensteraufbau_ms'], 2500)
-        self.assertEqual(runner.extra['startimporte_ms'], 3200)
-        self.assertEqual(runner.extra['start_gesamt_ms'], 6278)
+        self.assertEqual(runner.extra['window_build_ms'], 2500)
+        self.assertEqual(runner.extra['start_imports_ms'], 3200)
+        self.assertEqual(runner.extra['start_total_ms'], 6278)
         runner.startup_stalls.append((False, late))
         with self.assertRaisesRegex(AssertionError, 'UI stall'):
             runner.check_extended(step)
@@ -217,12 +217,12 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_preview_splitter_restoration_on_current_scale(self):
         code, report = self.run_steps([
-            dict(aktion='oberflaeche', bereich='pdf_pruefung', vorschau=False, hoechstens_ms=60000),
+            dict(action='interface', area='pdf_check', preview=False, max_ms=60000),
         ])
-        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
-        values = report['schritte'][0]['messwerte']
-        self.assertTrue(values['wiederhergestellt']['vorschau_sichtbar'])
-        self.assertTrue(all(abs(value) <= 1 for value in values['teilung_delta_bildschirmpixel'].values()))
+        self.assertEqual(code, 0, report['steps'][0].get('error'))
+        values = report['steps'][0]['values']
+        self.assertTrue(values['restored']['preview_visible'])
+        self.assertTrue(all(abs(value) <= 1 for value in values['division_delta_screen_pixels'].values()))
 
     def test_ten_page_ocr_acceptance(self):
         from document_search.ocr.discovery import find_tool
@@ -231,18 +231,18 @@ class MaintenanceTests(unittest.TestCase):
             self.skipTest('Tesseract is unavailable')
         # The acceptance runner has a short deadline for normal GUI fixtures.
         # Reuse the real asynchronous runner with an OCR-specific deadline.
-        from document_search.testlauf import Testlauf
+        from document_search.test_run import TestRun
 
-        self.runner = Testlauf(self.window, [dict(aktion='ocr_reaktion')], self.root / 'ocr-report')
+        self.runner = TestRun(self.window, [dict(action='ocr_reaction')], self.root / 'ocr-report')
         codes = []
         self.runner.finished.connect(codes.append)
         self.runner.start()
         deadline = monotonic() + 75
         while not codes and monotonic() < deadline:
             QTest.qWait(20)
-        records = self.runner.report.data['schritte']
-        self.assertEqual(codes, [0], [record.get('fehler') for record in records])
-        if records[0].get('uebersprungen'):
-            self.skipTest(records[0]['messwerte']['grund'])
-        self.assertEqual(records[0]['messwerte']['ocr_seiten'], list(range(1, 11)))
-        self.assertIn('write', {step['phase'] for step in records[0]['messwerte']['ocr_flow_step']})
+        records = self.runner.report.data['steps']
+        self.assertEqual(codes, [0], [record.get('error') for record in records])
+        if records[0].get('skipped'):
+            self.skipTest(records[0]['values']['reason'])
+        self.assertEqual(records[0]['values']['ocr_pages'], list(range(1, 11)))
+        self.assertIn('write', {step['phase'] for step in records[0]['values']['ocr_flow_step']})

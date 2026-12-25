@@ -1,0 +1,9 @@
+values.private.json
+werte.privat.json
+generated/
+generiert/
+reports/
+reports/
+run-*/
+lauf-*/
+__pycache__/

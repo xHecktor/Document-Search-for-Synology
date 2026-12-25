@@ -16,7 +16,7 @@ from document_search.ocr.discovery import probe
 from document_search.ocr.engine import file_timeout, process_pdf
 from document_search.pdf_audit.analyzer import PdfResult, analyze
 from document_search.pdf_audit.readability import is_unreadable, unusable_character
-from document_search.testlauf_pdf_fixtures import add_invoice_attachment, graphics_examples, special_examples, unreadable_pdf
+from document_search.test_run_pdf_fixtures import add_invoice_attachment, graphics_examples, special_examples, unreadable_pdf
 from document_search.ui.pdf_audit_marks import default_pages
 from document_search.ui.ocr_decision import ocr_decision, permissions_for
 from tests.ocr_fixtures import pdf
@@ -378,7 +378,7 @@ class ReadabilityTests(TestCase):
     def test_comparison_ignores_ordinary_text_and_reports_missing_tesseract(self):
         from unittest.mock import patch
         from document_search.pdf_audit.comparison import compare_results
-        from document_search.testlauf_pdf_fixtures import mismatched_pdf
+        from document_search.test_run_pdf_fixtures import mismatched_pdf
 
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -396,7 +396,7 @@ class ReadabilityTests(TestCase):
 
     def test_automatic_comparison_marks_mismatch_and_keeps_additional_image_text_as_hint(self):
         from document_search.pdf_audit.cache import AuditCache
-        from document_search.testlauf_pdf_fixtures import mismatched_pdf, partial_image_text_pdf
+        from document_search.test_run_pdf_fixtures import mismatched_pdf, partial_image_text_pdf
         from document_search.ui.pdf_audit_workers import FileAuditThread
 
         config = replace(Config(), ocr_engine='tesseract', ocr_languages='eng',
@@ -466,7 +466,7 @@ class ReadabilityTests(TestCase):
 
         def runner(command, *args, **kwargs):
             commands.append(command)
-            raise ConfigurationError('abgebrochen')
+            raise ConfigurationError('canceled')
         with TemporaryDirectory() as folder:
             source = unreadable_pdf(Path(folder) / 'broken.pdf')
             process_pdf(source, Path(folder), replace(config, ocr_engine='paddleocr'), paddle, Event(),

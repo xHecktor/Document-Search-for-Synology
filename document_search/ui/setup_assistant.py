@@ -27,7 +27,7 @@ def step_titles():
     return (SetupAssistantTexts.tr("Connection"), SetupAssistantTexts.tr("Sign-in"), SetupAssistantTexts.tr("Storage locations"), SetupAssistantTexts.tr("Programs"), SetupAssistantTexts.tr("Done"))
 
 
-STEP_TONES = {'fertig': 'ready', 'warnung': 'warning', 'offen': 'neutral'}
+STEP_TONES = {'done': 'ready', 'warning': 'warning', 'open': 'neutral'}
 
 
 class SetupAssistant(WorkspaceDialog):
@@ -242,7 +242,7 @@ class SetupAssistant(WorkspaceDialog):
 
     @property
     def completed_steps(self):
-        return {index for index in range(5) if self.navigation.state(index) == 'fertig'}
+        return {index for index in range(5) if self.navigation.state(index) == 'done'}
 
     def refresh(self):
         index=self.stack.currentIndex();busy=self.pending is not None
@@ -252,11 +252,11 @@ class SetupAssistant(WorkspaceDialog):
         errors = any(program['failed'] for program in programs.values())
         selected_programs = any(program['selected'] for program in programs.values())
         states = (
-            'warnung' if self.connection_failed else 'fertig' if self.connection_checked else 'offen',
-            'warnung' if self.login_failed else 'fertig' if self.logged_in else 'offen',
-            'warnung' if 'error' in mapped else 'fertig' if 'ready' in mapped else 'offen',
-            'warnung' if errors else 'fertig' if installed else 'offen',
-            'fertig' if self.connection_checked and self.logged_in else 'offen',
+            'warning' if self.connection_failed else 'done' if self.connection_checked else 'open',
+            'warning' if self.login_failed else 'done' if self.logged_in else 'open',
+            'warning' if 'error' in mapped else 'done' if 'ready' in mapped else 'open',
+            'warning' if errors else 'done' if installed else 'open',
+            'done' if self.connection_checked and self.logged_in else 'open',
         )
         for number, state in enumerate(states):
             self.navigation.set_state(number, state)

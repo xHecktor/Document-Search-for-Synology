@@ -118,27 +118,27 @@ class SearchFieldTests(unittest.TestCase):
         self.assertFalse(self.transport.requests)
 
     def test_operator_help_action_reads_the_displayed_examples(self):
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
         expected = ['ODER(Rechnung; Quittung)', 'NICHT(Entwurf)', 'UND(Strom; Gas)']
-        plan = validate_plan([dict(aktion='operatoren_hilfe', muster=expected)])
+        plan = validate_plan([dict(action='operators_help', pattern=expected)])
         runner = SimpleNamespace(window=self.window, extra={})
-        action(runner, plan['schritte'][0])
-        self.assertTrue(runner.extra['sichtbar'])
+        action(runner, plan['steps'][0])
+        self.assertTrue(runner.extra['visible'])
         # The plan names the German examples; the English help shows the examples of the same rows.
         shown = ['OR(invoice; receipt)', 'NOT(draft)', 'AND(electricity; gas)']
-        self.assertTrue(set(shown) <= set(runner.extra['muster']))
-        self.assertTrue(set(shown) <= set(runner.extra['einfuegen']))
-        self.assertIn('The previous notation', runner.extra['hinweis'])
+        self.assertTrue(set(shown) <= set(runner.extra['pattern']))
+        self.assertTrue(set(shown) <= set(runner.extra['paste']))
+        self.assertIn('The previous notation', runner.extra['notice'])
         self.assertFalse(self.window.search_help_popup().isVisible())
         self.assertFalse(self.transport.requests)
 
     def test_help_insert_counts_as_placeholder(self):
-        """“term” from the search help is an inserted placeholder as from the context menu; ``operatoren_hilfe``
+        """“term” from the search help is an inserted placeholder as from the context menu; ``operators_help``
         reports the ranges with ``platzhalter``."""
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
         field = self.window.search_input
         field.setText('Urlaub')
@@ -146,21 +146,21 @@ class SearchFieldTests(unittest.TestCase):
         field.insert_pattern('Begriff', 'Begriff')
         self.assertEqual((field.text(), field.inserted_spans()), ('Urlaub Begriff', [(7, 14)]))
         expected = ['ODER(Rechnung; Quittung)']
-        plan = validate_plan([dict(aktion='operatoren_hilfe', muster=expected, platzhalter=[[0, 7]])])
+        plan = validate_plan([dict(action='operators_help', pattern=expected, wildcard=[[0, 7]])])
         runner = SimpleNamespace(window=self.window, extra={})
-        action(runner, plan['schritte'][0])
+        action(runner, plan['steps'][0])
         # The plan measures the German placeholder "Begriff"; in English the first row inserts "term".
-        self.assertEqual((runner.extra['feld'], runner.extra['platzhalter']), ('term', [[0, 4]]))
+        self.assertEqual((runner.extra['field'], runner.extra['wildcard']), ('term', [[0, 4]]))
         self.assertEqual(field.text(), 'Urlaub Begriff')
         self.assertFalse(self.window.search_help_popup().isVisible())
-        bad = dict(aktion='operatoren_hilfe', muster=expected, platzhalter=[[3, 1]])
+        bad = dict(action='operators_help', pattern=expected, wildcard=[[3, 1]])
         with self.assertRaises(Exception):
             validate_plan([bad])
         self.assertFalse(self.transport.requests)
 
     def test_operator_argument_action_tracks_the_innermost_call(self):
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
         self.window.activateWindow()
         QTest.qWaitForWindowActive(self.window)
@@ -175,28 +175,28 @@ class SearchFieldTests(unittest.TestCase):
             ('OR(Rechnung; Angebot)', '', '', ''),
         ):
             with self.subTest(prefix=prefix, suffix=suffix):
-                step = dict(aktion='operatoren_argument', suchtext=prefix + suffix, cursor=len(prefix),
-                            funktion=function, fett=bold)
-                action(runner, validate_plan([step])['schritte'][0])
-                self.assertEqual(runner.extra['sichtbar'], bool(function))
+                step = dict(action='operators_argument', search_text=prefix + suffix, cursor=len(prefix),
+                            function=function, bold=bold)
+                action(runner, validate_plan([step])['steps'][0])
+                self.assertEqual(runner.extra['visible'], bool(function))
         self.assertEqual(self.window.search_input.text(), '')
         self.assertFalse(self.transport.requests)
 
     def test_operator_argument_action_brings_the_window_to_front(self):
         from unittest import mock
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
-        step = validate_plan([dict(aktion='operatoren_argument', suchtext='ODER(a; ', cursor=8,
-                                   funktion='ODER', fett='[Word2]')])['schritte'][0]
+        step = validate_plan([dict(action='operators_argument', search_text='ODER(a; ', cursor=8,
+                                   function='ODER', bold='[Word2]')])['steps'][0]
         other = QWidget()
         other.show()
         other.activateWindow()
         QTest.qWaitForWindowActive(other)
         runner = SimpleNamespace(window=self.window, extra={})
         action(runner, step)
-        self.assertTrue(runner.extra['aktiv'])
-        self.assertEqual(runner.extra['funktion'], 'ODER')
+        self.assertTrue(runner.extra['active'])
+        self.assertEqual(runner.extra['function'], 'ODER')
         other.close()
 
         runner = SimpleNamespace(window=self.window, extra={})
@@ -204,63 +204,63 @@ class SearchFieldTests(unittest.TestCase):
                 mock.patch.object(self.window, 'activateWindow'):
             with self.assertRaisesRegex(AssertionError, 'The app window is not in the foreground'):
                 action(runner, step)
-        self.assertFalse(runner.extra['aktiv'])
-        self.assertNotIn('funktion', runner.extra)
+        self.assertFalse(runner.extra['active'])
+        self.assertNotIn('function', runner.extra)
         self.assertEqual(self.window.search_input.text(), '')
 
     def run_line_step(self, **values):
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
         runner = SimpleNamespace(window=self.window, extra={})
-        action(runner, validate_plan([values])['schritte'][0])
+        action(runner, validate_plan([values])['steps'][0])
         return runner.extra
 
     def test_formula_line_keeps_words_clickable(self):
-        values = self.run_line_step(aktion='operatoren_formel', suchtext='Strom (Rechnung OR Angebot) -Entwurf 2024',
-                                    formel='Strom · OR(Rechnung; Angebot) · NOT(Entwurf) · 2024',
-                                    woerter=['Strom', 'Rechnung', 'Angebot', 'Entwurf', '2024'])
+        values = self.run_line_step(action='operators_formula', search_text='Strom (Rechnung OR Angebot) -Entwurf 2024',
+                                    formula='Strom · OR(Rechnung; Angebot) · NOT(Entwurf) · 2024',
+                                    words=['Strom', 'Rechnung', 'Angebot', 'Entwurf', '2024'])
         # Function name as ``function``, “(” as a piece of its own.
-        self.assertEqual(values['sichtbar'][:4], ['Strom', '·', 'OR', '('])
-        nested = self.run_line_step(aktion='operatoren_formel', suchtext='ODER(Rechnung Strom; NICHT(Entwurf))',
-                                    formel='OR(AND(Rechnung; Strom); NOT(Entwurf))')
-        self.assertEqual(nested['woerter'], ['Rechnung', 'Strom', 'Entwurf'])
-        self.assertFalse(nested['gekuerzt'])
+        self.assertEqual(values['visible'][:4], ['Strom', '·', 'OR', '('])
+        nested = self.run_line_step(action='operators_formula', search_text='ODER(Rechnung Strom; NICHT(Entwurf))',
+                                    formula='OR(AND(Rechnung; Strom); NOT(Entwurf))')
+        self.assertEqual(nested['words'], ['Rechnung', 'Strom', 'Entwurf'])
+        self.assertFalse(nested['shortened'])
         self.assertEqual(self.window.search_input.text(), '')
         self.assertFalse(self.transport.requests)
 
     def test_long_formula_stops_after_two_lines_with_tooltip(self):
         text = ' '.join(f'ODER(Rechnung{i}; Angebot{i})' for i in range(14))
-        values = self.run_line_step(aktion='operatoren_umbruch', suchtext=text, gekuerzt=True)
-        self.assertEqual(values['zeilen'], 2)
+        values = self.run_line_step(action='operators_wrap', search_text=text, shortened=True)
+        self.assertEqual(values['rows'], 2)
         self.assertTrue(values['tooltip'].startswith('OR(Rechnung0; Angebot0) · OR(Rechnung1'))
-        self.assertLess(len(values['woerter']), 28)
-        short = self.run_line_step(aktion='operatoren_umbruch', suchtext='ODER(a; b)', gekuerzt=False)
-        self.assertEqual((short['zeilen'], short['tooltip']), (1, ''))
+        self.assertLess(len(values['words']), 28)
+        short = self.run_line_step(action='operators_wrap', search_text='ODER(a; b)', shortened=False)
+        self.assertEqual((short['rows'], short['tooltip']), (1, ''))
 
     def test_pair_and_legacy_operators_are_highlighted(self):
-        values = self.run_line_step(aktion='operatoren_paar', suchtext='ODER(a; "b c") OR d', cursor=5,
-                                    paar=[[4, 5], [13, 14]], alte_operatoren=[[15, 17]])
-        self.assertEqual(values['platzhalter'], [])
-        quotes = self.run_line_step(aktion='operatoren_paar', suchtext='ODER(a; "b c")', cursor=9,
-                                    paar=[[8, 9], [12, 13]])
-        self.assertEqual(quotes['alte_operatoren'], [])
-        self.run_line_step(aktion='operatoren_paar', suchtext='ODER(a; b', cursor=5, paar=[])
+        values = self.run_line_step(action='operators_pair', search_text='ODER(a; "b c") OR d', cursor=5,
+                                    pair=[[4, 5], [13, 14]], old_operators=[[15, 17]])
+        self.assertEqual(values['wildcard'], [])
+        quotes = self.run_line_step(action='operators_pair', search_text='ODER(a; "b c")', cursor=9,
+                                    pair=[[8, 9], [12, 13]])
+        self.assertEqual(quotes['old_operators'], [])
+        self.run_line_step(action='operators_pair', search_text='ODER(a; b', cursor=5, pair=[])
         self.assertFalse(self.window.search_input.highlights('pair'))
 
     def test_placeholders_are_marked_and_never_searched(self):
-        values = self.run_line_step(aktion='operatoren_platzhalter', suchtext='ODER(Rechnung; [Wort2]; …) Wort1',
-                                    platzhalter=[[15, 22], [24, 25], [27, 32]], formel='OR(Rechnung)',
-                                    woerter=['Rechnung'])
-        self.assertEqual((values['anfrage'], values['gesucht']), ('Rechnung', ['Rechnung']))
-        only = self.run_line_step(aktion='operatoren_platzhalter', suchtext='ODER(Wort1; [Wort2])',
-                                  platzhalter=[[5, 10], [12, 19]], formel='')
-        self.assertEqual(only['fehler'], 'Replace placeholders with search terms')
+        values = self.run_line_step(action='operators_wildcard', search_text='ODER(Rechnung; [Wort2]; …) Wort1',
+                                    wildcard=[[15, 22], [24, 25], [27, 32]], formula='OR(Rechnung)',
+                                    words=['Rechnung'])
+        self.assertEqual((values['request'], values['searched']), ('Rechnung', ['Rechnung']))
+        only = self.run_line_step(action='operators_wildcard', search_text='ODER(Wort1; [Wort2])',
+                                  wildcard=[[5, 10], [12, 19]], formula='')
+        self.assertEqual(only['error'], 'Replace placeholders with search terms')
         self.assertFalse(self.transport.requests)
 
     def test_operator_error_action_reads_mark_and_result_heading(self):
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_44_o2 import action
+        from document_search.test_run import validate_plan
+        from document_search.test_run_44_o2 import action
 
         runner = SimpleNamespace(window=self.window, extra={})
         for text, message, marker in (
@@ -270,11 +270,11 @@ class SearchFieldTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 start = text.index(marker)
-                step = dict(aktion='operatoren_fehler', suchtext=text, meldung=message,
-                            bereich=[start, start + 1])
-                action(runner, validate_plan([step])['schritte'][0])
-                self.assertEqual(runner.extra['markierungen'], [[start, start + 1]])
-                self.assertEqual(runner.extra['wellig'], [])
+                step = dict(action='operators_error', search_text=text, message=message,
+                            area=[start, start + 1])
+                action(runner, validate_plan([step])['steps'][0])
+                self.assertEqual(runner.extra['markings'], [[start, start + 1]])
+                self.assertEqual(runner.extra['wavy'], [])
                 self.assertFalse(self.window.search_input.highlights('error'))
                 self.assertNotEqual(self.window.results_heading.pane_header.detail.text(), 'nicht gesucht')
         self.assertFalse(self.transport.requests)
@@ -323,7 +323,7 @@ class SearchFieldTests(unittest.TestCase):
             ('"offen', '"offen"', 'Closing quotation mark added'),
         ):
             with self.subTest(text=text):
-                from document_search.testlauf_44_o2 import show_text
+                from document_search.test_run_44_o2 import show_text
                 show_text(self.window, text)
                 self.assertTrue(self.window.search_button.isEnabled())
                 # Green behind the formula instead of a line of its own.

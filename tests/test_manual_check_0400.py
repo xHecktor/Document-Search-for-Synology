@@ -11,7 +11,7 @@ from document_search.errors import ConfigurationError
 from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters
 from document_search.ui.result_filter_panel import ResultFilterPanel
-from tests.test_testlauf import UiScenarioTests as Scenario
+from tests.test_test_run import UiScenarioTests as Scenario
 from tests.waiting import wait_for
 
 
@@ -70,7 +70,7 @@ class OpeningTests(unittest.TestCase):
         window = self.window
         window.resize(760, 560)
         window.connection_button.set_status('ready', 'Heimnetz verbunden')
-        window.account_controls.button.set_account('Synthetisches Konto mit langem Namen', 'blau')
+        window.account_controls.button.set_account('Synthetisches Konto mit langem Namen', 'blue')
         self.app.processEvents()
         footer = window.status_footer
         controls = (window.transfers.button, window.account_controls.button)
@@ -96,13 +96,13 @@ class OpeningTests(unittest.TestCase):
     def test_folder_without_mapping_records_file_station_and_visible_notice(self):
         hit=replace(self.hit('synthetic-folder'),is_dir=True)
         self.add_hits(hit)
-        code,report=self.run_steps([dict(aktion='markiere_treffer',name=hit.name),
-            dict(aktion='aktion',name='oeffnen',erwarteter_weg='file_station')])
-        self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
-        values=report['schritte'][-1]['messwerte']
-        self.assertEqual(values['weg'],'file_station')
-        self.assertIn('Folder is not connected as a drive',values['statuszeile'])
-        self.assertFalse(any(e['ausgefuehrt'] for e in report['externe_aktionen']))
+        code,report=self.run_steps([dict(action='mark_results',name=hit.name),
+            dict(action='action',name='open',expected_way='file_station')])
+        self.assertEqual(code,0,[(r['action'],r.get('error')) for r in report['steps']])
+        values=report['steps'][-1]['values']
+        self.assertEqual(values['way'],'file_station')
+        self.assertIn('Folder is not connected as a drive',values['status_line'])
+        self.assertFalse(any(e['executed'] for e in report['external_actions']))
 
     def test_large_remote_file_cancels_real_kit_question_before_acquisition(self):
         self.enterContext(using_region("de_DE"))
@@ -110,12 +110,12 @@ class OpeningTests(unittest.TestCase):
         metadata=SimpleNamespace(size=hit.size,modified=hit.modified)
         with patch.object(self.service,'file_station',return_value=Mock(info=Mock(return_value=metadata))), \
              patch.object(self.service,'obtain_file') as acquire:
-            code,report=self.run_steps([dict(aktion='markiere_treffer',name=hit.name),
-                dict(aktion='aktion',name='oeffnen',erwarteter_weg='abbrechen')])
-        self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
-        values=report['schritte'][-1]['messwerte'];self.assertEqual(values['weg'],'abbrechen')
-        self.assertIn('51,0 MB',values['dialoge'][0]['text'])
-        self.assertIn(hit.name,values['dialoge'][0]['text']);acquire.assert_not_called()
+            code,report=self.run_steps([dict(action='mark_results',name=hit.name),
+                dict(action='action',name='open',expected_way='cancel')])
+        self.assertEqual(code,0,[(r['action'],r.get('error')) for r in report['steps']])
+        values=report['steps'][-1]['values'];self.assertEqual(values['way'],'cancel')
+        self.assertIn('51,0 MB',values['dialogs'][0]['text'])
+        self.assertIn(hit.name,values['dialogs'][0]['text']);acquire.assert_not_called()
         self.assertFalse(self.window.files.pending_actions);self.assertFalse(self.window.files.confirming)
 
     def test_file_station_is_available_even_above_the_hard_download_limit(self):
@@ -133,15 +133,15 @@ class OpeningTests(unittest.TestCase):
     def test_unmapped_folder_batch_uses_file_station_for_both_folders(self):
         a=replace(self.hit('folder-a'),is_dir=True);b=replace(self.hit('folder-b'),is_dir=True)
         self.add_hits(a,b)
-        code,report=self.run_steps([dict(aktion='markiere_mehrere',namen=[a.name,b.name]),
-            dict(aktion='aktion',name='oeffnen',erwarteter_weg='file_station')])
-        self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
-        events=report['schritte'][-1]['messwerte']['oeffnungen']
-        self.assertEqual(len(events),2);self.assertTrue(all(e['art']=='browser' and not e['ausgefuehrt'] for e in events))
+        code,report=self.run_steps([dict(action='mark_several',names=[a.name,b.name]),
+            dict(action='action',name='open',expected_way='file_station')])
+        self.assertEqual(code,0,[(r['action'],r.get('error')) for r in report['steps']])
+        events=report['steps'][-1]['values']['openings']
+        self.assertEqual(len(events),2);self.assertTrue(all(e['kind']=='browser' and not e['executed'] for e in events))
 
     def test_batch_file_station_failure_is_visible(self):
         a=self.hit('a.txt');b=self.hit('b.txt');self.add_hits(a,b)
-        code,report=self.run_steps([dict(aktion='markiere_mehrere',namen=[a.name,b.name])])
+        code,report=self.run_steps([dict(action='mark_several',names=[a.name,b.name])])
         self.assertEqual(code,0)
         with patch('document_search.ui.open_confirmation.confirm_remote_open',return_value='file_station'), \
              patch.object(self.window.drive,'file_station',side_effect=ConfigurationError('Synthetischer Browserfehler')):
@@ -155,13 +155,13 @@ class OpeningTests(unittest.TestCase):
         a=self.hit('synthetic-a.txt',31_000_000);b=self.hit('synthetic-b.txt',31_000_000)
         self.add_hits(a,b)
         with patch.object(self.service,'drive_download') as acquire:
-            code,report=self.run_steps([dict(aktion='markiere_mehrere',namen=[a.name,b.name]),
-                dict(aktion='aktion',name='oeffnen',erwarteter_weg='abbrechen')])
-        self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
-        text=report['schritte'][-1]['messwerte']['dialoge'][0]['text']
+            code,report=self.run_steps([dict(action='mark_several',names=[a.name,b.name]),
+                dict(action='action',name='open',expected_way='cancel')])
+        self.assertEqual(code,0,[(r['action'],r.get('error')) for r in report['steps']])
+        text=report['steps'][-1]['values']['dialogs'][0]['text']
         self.assertIn('2 selected file(s)',text);self.assertIn('62,0 MB',text)
-        self.assertEqual(report['schritte'][-1]['messwerte']['oeffnen_rueckfrage']['bekannte_bytes'],62_000_000)
-        acquire.assert_not_called();self.assertFalse(report.get('externe_aktionen'))
+        self.assertEqual(report['steps'][-1]['values']['open_confirmation']['known_bytes'],62_000_000)
+        acquire.assert_not_called();self.assertFalse(report.get('external_actions'))
 
     def test_threshold_and_file_station_choice_without_download(self):
         from document_search.ui.open_confirmation import confirm_remote_open
@@ -178,10 +178,10 @@ class OpeningTests(unittest.TestCase):
         target=self.root/'local-synthetic.txt';target.write_text('Synthetic content', encoding='utf-8')
         with patch.object(self.service,'obtain_file',return_value=ResolvedPath(str(target),True,Availability.CACHED)) as acquire, \
              patch('document_search.ui.open_confirmation.MessageDialog') as dialog:
-            code,report=self.run_steps([dict(aktion='markiere_treffer',name=hit.name),dict(aktion='aktion',name='oeffnen')])
-        self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
+            code,report=self.run_steps([dict(action='mark_results',name=hit.name),dict(action='action',name='open')])
+        self.assertEqual(code,0,[(r['action'],r.get('error')) for r in report['steps']])
         acquire.assert_called_once();dialog.assert_not_called()
-        self.assertTrue(report['schritte'][-1]['messwerte']['oeffnungen'])
+        self.assertTrue(report['steps'][-1]['values']['openings'])
 
     def test_late_open_error_is_visible_and_does_not_clear_current_action(self):
         self.window.action_id=987
@@ -209,38 +209,38 @@ class OpeningTests(unittest.TestCase):
         self.assertTrue(self.window.status.isVisible())
 
     def test_information_measurement_waits_for_layout_and_still_rejects_real_overlap(self):
-        stable=dict(zeilen=[dict(name='synthetic',rechteck={},vollstaendig=True)],
-            zeilen_ueberlappung=[],seitenfeld=dict(abstand_links=4))
-        changing=dict(stable,zeilen_ueberlappung=[('NAS-Ordner','Windows-Ordner')])
-        with patch('document_search.testlauf_surface.metadata_geometry',side_effect=[changing,stable,stable]) as measure:
-            code,report=self.run_steps([dict(aktion='oberflaeche',bereich='dateiinformationen')])
-        self.assertEqual(code,0,report['schritte'][0].get('fehler'))
+        stable=dict(rows=[dict(name='synthetic',rectangle={},complete=True)],
+            rows_overlap=[],page_field=dict(distance_left=4))
+        changing=dict(stable,rows_overlap=[('NAS-Ordner','Windows-Ordner')])
+        with patch('document_search.test_run_surface.metadata_geometry',side_effect=[changing,stable,stable]) as measure:
+            code,report=self.run_steps([dict(action='interface',area='file_information')])
+        self.assertEqual(code,0,report['steps'][0].get('error'))
         self.assertEqual(measure.call_count,3)
-        self.assertTrue(report['schritte'][0]['messwerte']['layout_stabil'])
-        with patch('document_search.testlauf_surface.metadata_geometry',return_value=changing):
-            code,report=self.run_steps([dict(aktion='oberflaeche',bereich='dateiinformationen')])
+        self.assertTrue(report['steps'][0]['values']['layout_stable'])
+        with patch('document_search.test_run_surface.metadata_geometry',return_value=changing):
+            code,report=self.run_steps([dict(action='interface',area='file_information')])
         self.assertEqual(code,1)
-        self.assertIn('overlaps',report['schritte'][0]['fehler']['meldung'])
+        self.assertIn('overlaps',report['steps'][0]['error']['message'])
 
     def test_confirmation_is_inspectable_without_nas_and_filter_reset_asserts_empty_chips(self):
         before=list(self.backend.calls)
-        code,report=self.run_steps([dict(aktion='oberflaeche',bereich='fenster_pruefen',name='oeffnen_rueckfrage')])
-        self.assertEqual(code,0,report['schritte'][0].get('fehler'))
-        values=report['schritte'][0]['messwerte']
-        self.assertEqual(values['weg'],'abbrechen');self.assertEqual(values['fremde_bedienelemente'],0)
-        self.assertEqual(values['rueckfrage_knoepfe'],['Download and open','Show in File Station','Cancel'])
+        code,report=self.run_steps([dict(action='interface',area='check_windows',name='open_confirmation')])
+        self.assertEqual(code,0,report['steps'][0].get('error'))
+        values=report['steps'][0]['values']
+        self.assertEqual(values['way'],'cancel');self.assertEqual(values['foreign_controls'],0)
+        self.assertEqual(values['confirmation_buttons'],['Download and open','Show in File Station','Cancel'])
         self.assertEqual(self.backend.calls,before)
         self.window.filters.restore(ResultFilters(name_none='synthetic'))
-        code,report=self.run_steps([dict(aktion='trefferfilter',abschnitt='dateityp',werte=[],zuruecksetzen=True,chips_leer=True)])
-        self.assertEqual(code,0,report['schritte'][0].get('fehler'))
-        self.assertEqual(report['schritte'][0]['messwerte']['chips'],[])
+        code,report=self.run_steps([dict(action='result_filters',section='file_type',values=[],reset=True,chips_empty=True)])
+        self.assertEqual(code,0,report['steps'][0].get('error'))
+        self.assertEqual(report['steps'][0]['values']['chips'],[])
 
     def test_confirmation_is_closed_even_when_recording_its_picture_fails(self):
         def fail_picture(*args,**kwargs):raise OSError('synthetic recording failure')
-        with patch('document_search.testlauf_kit_surface.KitSurfaceSteps.surface_picture',new=fail_picture):
-            code,report=self.run_steps([dict(aktion='oberflaeche',bereich='fenster_pruefen',name='oeffnen_rueckfrage')])
+        with patch('document_search.test_run_kit_surface.KitSurfaceSteps.surface_picture',new=fail_picture):
+            code,report=self.run_steps([dict(action='interface',area='check_windows',name='open_confirmation')])
         self.assertEqual(code,1)
-        self.assertIn('synthetic recording failure',report['schritte'][0]['fehler']['meldung'])
+        self.assertIn('synthetic recording failure',report['steps'][0]['error']['message'])
         self.assertIsNone(self.app.activeModalWidget())
 
 

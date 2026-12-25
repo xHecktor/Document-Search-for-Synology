@@ -115,7 +115,7 @@ def run_probes(service, plans, cancelled):
 class TypedOffers:
     """Mixin for ``RelatedFlow`` (after ``MeantWords``): probes, offer, "Use as typed"."""
 
-    typed_probes_enabled = True  # test run ``echt_wie_getippt``: comparison search without probes
+    typed_probes_enabled = True  # test run ``real_as_typed``: comparison search without probes
 
     def typed_state(self):
         state = self.__dict__.get('_typed_state')

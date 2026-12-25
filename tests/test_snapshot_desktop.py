@@ -1,6 +1,6 @@
 """Text snapshots on the real Windows desktop, inside a used application.
 
-The test run steps "textvergleich" and "sprachpruefung" run in the running
+The test run steps "text_comparison" and "language_check" run in the running
 application of a user: main window open, searched and filtered before,
 German Windows region, Windows font rendering (DirectWrite, Segoe UI). The CI
 tests otherwise run with ``QT_QPA_PLATFORM=offscreen``. This test starts its own
@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Display scales of the process and the windows measured with each: 100 % with every window, 150 %
 # with the windows of the Hint finding (125 % gave the same 303 and 6 findings before the fix; one
 # scaled probe keeps the module well within its time limit).
-SCALES = {"1": ("hauptfenster", "filterleiste", "suchbedingungen"),
-          "1.5": ("filterleiste", "suchbedingungen")}
+SCALES = {"1": ("main_window", "filter_bar", "search_conditions"),
+          "1.5": ("filter_bar", "search_conditions")}
 
 
 def run_probe(scale, windows, directory):
@@ -64,15 +64,15 @@ def findings(report):
     result = {}
     for name, window in report["windows"].items():
         found = {}
-        if window["textvergleich"] and large:
-            found["textvergleich"] = window["textvergleich"]
-        defects = {key: value for key, value in window["sprachpruefung"].items()
-                   if large or key != "ausserhalb"}
+        if window["text_comparison"] and large:
+            found["text_comparison"] = window["text_comparison"]
+        defects = {key: value for key, value in window["language_check"].items()
+                   if large or key != "outside"}
         if defects:
-            clipped = defects.get("abgeschnitten_ohne_tooltip", [])
-            found["sprachpruefung"] = dict(defects, text_geometrie=_summary(
-                {key: window["text_geometrie"][key] for key in clipped if key in window["text_geometrie"]}))
-        for key in ("ausnahmen", "oberflaechenfehler"):
+            clipped = defects.get("clipped_without_tooltip", [])
+            found["language_check"] = dict(defects, text_geometry=_summary(
+                {key: window["text_geometry"][key] for key in clipped if key in window["text_geometry"]}))
+        for key in ("exceptions", "interface_errors"):
             if window[key]:
                 found[key] = [{field: value for field, value in error.items() if field != "traceback"}
                               for error in window[key]]

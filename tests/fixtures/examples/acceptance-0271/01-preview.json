@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "search_word",
+      "value": "Synthetisch"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Foto.jpg",
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
+    },
+    {
+      "action": "preview_loading"
+    },
+    {
+      "action": "screenshot",
+      "name": "foto-geladen"
+    },
+    {
+      "action": "check",
+      "nas_call_count": {
+        "api": "SYNO.SynologyDrive.Files",
+        "method": "download",
+        "comparison": "max",
+        "value": 1
+      }
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Foto.jpg",
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
+    },
+    {
+      "action": "preview_loading"
+    },
+    {
+      "action": "check",
+      "nas_call_count": {
+        "api": "SYNO.SynologyDrive.Files",
+        "method": "download",
+        "comparison": "equal",
+        "value": 0
+      }
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch PDF.pdf",
+      "source": "drive",
+      "folder_contains": "/shared-with-me/Synthetisch"
+    },
+    {
+      "action": "preview_loading"
+    },
+    {
+      "action": "pdf_search",
+      "word": "Anchor",
+      "forward": 1,
+      "back": 1
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "open"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "browser"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "download"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "preview"
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "key": "ctrl",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "action",
+      "name": "double_click",
+      "key": "shift_key",
+      "results": {
+        "name": "Synthetisch PDF.pdf",
+        "source": "drive",
+        "folder_contains": "/shared-with-me/Synthetisch"
+      }
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Operators and the spelling check: German and English forms of UND/AND, ODER/OR, NICHT/NOT and parentheses are treated the same by the spelling check (S-a, S-b) and by the spellings (S-d, S-e). Operators are neither marked nor replaced and start no spellings. Lowercase und, oder, nicht, and, or, not are words, not operators (as in Lucene); they do not switch off spellings (steps 20 to 24). Generated dictionary as in 0480, staged service. No request to the NAS and no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung ODER angebot ",
+      "expected_field": "Rechnung ODER angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung OR angebot ",
+      "expected_field": "Rechnung OR angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung UND angebot ",
+      "expected_field": "Rechnung UND angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung AND angebot ",
+      "expected_field": "Rechnung AND angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung NICHT angebot ",
+      "expected_field": "Rechnung NICHT angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung NOT angebot ",
+      "expected_field": "Rechnung NOT angebot ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "search_words_replace",
+      "type": "(rechung ODER angebot) NICHT entwurf ",
+      "expected_field": "(Rechnung ODER angebot) NICHT entwurf ",
+      "unclear": [],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast OR grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast ODER grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast AND grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast UND grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast NOT grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast NICHT grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "(zwirbelquast ODER grünzwirbel) NICHT entwurf",
+      "words": []
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast ODER grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast NICHT grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast UND grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast OR grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast oder grünzwirbel",
+      "words": [
+        "zwirbelquast",
+        "grünzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast und grünzwirbel",
+      "words": [
+        "zwirbelquast",
+        "grünzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast not grünzwirbel",
+      "words": [
+        "zwirbelquast",
+        "grünzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_variants",
+      "search": "zwirbelquast nicht grünzwirbel",
+      "words": [
+        "zwirbelquast",
+        "grünzwirbel",
+        "nicht"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast oder grünzwirbel",
+      "words": [
+        "zwirbelquast",
+        "grünzwirbel"
+      ]
+    }
+  ]
+}

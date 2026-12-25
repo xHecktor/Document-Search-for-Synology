@@ -16,7 +16,7 @@ from tests.test_translation_guard import WORD, german
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = ROOT / "tests/german_index.json"
 # Written for developers or in German on purpose: test run, API diagnosis, gallery of the kit.
-SKIPPED = ("testlauf", "api_diagnostics", "gallery")
+SKIPPED = ("test_run", "api_diagnostics", "gallery")
 MORE_WORDS = frozenset("""
     abfrage abfragen abgelaufen abgelehnt abgemeldet abgeschlossen abgleich ablage abnahme abrufe abschnitt
     abschnitte abweichen aktiviert aktualisiere aktuell analysierbar andere anderer anders anfordern anfrage

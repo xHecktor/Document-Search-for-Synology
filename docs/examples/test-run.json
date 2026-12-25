@@ -1,54 +1,54 @@
 {
   "version": 1,
-  "bei_fehler": "abbrechen",
-  "schritte": [
+  "on_error": "cancel",
+  "steps": [
     {
-      "aktion": "einstellung",
-      "schluessel": "include_drive_shared",
-      "wert": true
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
     },
     {
-      "aktion": "suchwort",
-      "wert": "Beispiel"
+      "action": "search_word",
+      "value": "Beispiel"
     },
     {
-      "aktion": "modus",
-      "wert": "all"
+      "action": "mode",
+      "value": "all"
     },
     {
-      "aktion": "filter_hinzufuegen",
-      "feld": "SYNOMDExtension",
+      "action": "add_filter",
+      "field": "SYNOMDExtension",
       "operator": "exact",
-      "wert": "pdf"
+      "value": "pdf"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 120
     },
     {
-      "aktion": "pruefe",
-      "name_enthaelt": "Beispiel.pdf"
+      "action": "check",
+      "name_contains": "Beispiel.pdf"
     },
     {
-      "aktion": "markiere_treffer",
+      "action": "mark_results",
       "name": "Beispiel.pdf",
-      "quelle": "universal"
+      "source": "universal"
     },
     {
-      "aktion": "vorschau_laden",
+      "action": "preview_loading",
       "timeout_s": 120
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "01-beispiel-vorschau"
     },
     {
-      "aktion": "oberflaeche",
-      "bereich": "suchhilfe"
+      "action": "interface",
+      "area": "search_help"
     }
   ]
 }

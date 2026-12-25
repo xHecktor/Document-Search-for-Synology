@@ -25,7 +25,7 @@ EXCLUDED = {
     "document_search/ui/kit/gallery.py": "developer gallery of kit elements (python -m), not shipped or reachable in the app",
 }
 
-# German literals: an umlaut or ß, or one of these words (each listed in tests/testwoerter.txt).
+# German literals: an umlaut or ß, or one of these words (each listed in tests/test-words.txt).
 UMLAUT = re.compile(r"[äöüÄÖÜß]")
 GERMAN_WORDS = frozenset("""
     aber abgebrochen abbrechen abgeschaltet abgewiesen aktualisieren aktuelle alle als alten angemeldet
@@ -182,7 +182,7 @@ def scan():
     invalid = []
     widgets = ELEMENTS | kit_names(ROOT) | {"MessageDialog", "about_dialog", "add_row"}
     for path in [ROOT / "main.py", *sorted((ROOT / "document_search").rglob("*.py"))]:
-        if path.name.startswith("testlauf") and path.parent == ROOT / "document_search":
+        if path.name.startswith("test_run") and path.parent == ROOT / "document_search":
             continue
         relative = path.relative_to(ROOT).as_posix()
         if relative in EXCLUDED:
@@ -214,7 +214,7 @@ class TranslationGuardTests(unittest.TestCase):
         self.assertEqual(found, [], "\n".join(found))
 
     def test_german_words_are_catalogued_test_words(self):
-        words = set((ROOT / "tests/testwoerter.txt").read_text(encoding="utf-8").split())
+        words = set((ROOT / "tests/test-words.txt").read_text(encoding="utf-8").split())
         self.assertEqual((GERMAN_WORDS | _SEARCH_GERMAN_WORDS) - words, set())
 
     def test_german_literals_in_raise_and_report_modules_are_counted(self):

@@ -4,7 +4,7 @@ from document_search.search.expansion import SearchVariant
 from document_search.search.nas_query import NasQuery
 from document_search.ui.kit import CheckRow, Link
 from document_search.ui.related_terms_panel import RelatedTermsPanel
-from tests.test_testlauf import UiScenarioTests as Scenario
+from tests.test_test_run import UiScenarioTests as Scenario
 
 
 class RelatedFilterTests(unittest.TestCase):
@@ -16,21 +16,21 @@ class RelatedFilterTests(unittest.TestCase):
     def test_filter_inspection_checks_column_alignment_without_related_section(self):
         # “Similar terms” is no longer in the sidebar but in the menu of each word of the line “Search words”.
         from document_search.ui.kit import Section
-        self.run_steps([dict(aktion='suchwort',wert='Rechnung'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3)])
+        self.run_steps([dict(action='search_word',value='Rechnung'),dict(action='search'),dict(action='wait_until',timeout_s=3)])
         self.window.expand_check.setChecked(True)
         self.app.processEvents()
         self.window.search_flow_part.related.preview_timer.stop()
         panel=self.window.filters
-        code,report=self.run_steps([dict(aktion='oberflaeche',bereich='trefferfilter')])
-        self.assertEqual(code,0,{k:v for k,v in report['schritte'][0]['messwerte'].items() if k in ('zeilen','ueberschriften','spalten_buendig','abschnitte_buendig','kaestchen_buendig')})
-        values=report['schritte'][0]['messwerte']
-        self.assertTrue(all(values[k] for k in ('kaestchen_buendig','spalten_buendig','abschnitte_buendig')))
-        self.assertFalse([r for r in values['zeilen'] if r['schluessel']=='related_section'])
+        code,report=self.run_steps([dict(action='interface',area='result_filters')])
+        self.assertEqual(code,0,{k:v for k,v in report['steps'][0]['values'].items() if k in ('rows','headings','columns_flush','sections_flush','box_flush')})
+        values=report['steps'][0]['values']
+        self.assertTrue(all(values[k] for k in ('box_flush','columns_flush','sections_flush')))
+        self.assertFalse([r for r in values['rows'] if r['key']=='related_section'])
         # A shifted section must produce a failing report, not silently pass.
         section=panel.types_section
         self.assertTrue(section.isVisibleTo(panel))
         section.layout().setContentsMargins(12,8,0,8)
-        code,report=self.run_steps([dict(aktion='oberflaeche',bereich='trefferfilter')])
+        code,report=self.run_steps([dict(action='interface',area='result_filters')])
         self.assertEqual(code,1)
 
     def test_related_section_stays_hidden_before_first_results(self):

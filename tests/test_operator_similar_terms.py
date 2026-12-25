@@ -8,15 +8,15 @@ from document_search.search.expansion import (SearchExpansionPlanner, dictionary
                                               expansion_words)
 from document_search.search.nas_query import NasQuery
 from document_search.search.query import compile_query
-from document_search.testlauf_44_o3 import MENU, SYNTHETIC, action, expanded_text, plan_terms
-from document_search.testlauf import validate_plan
+from document_search.test_run_44_o3 import MENU, SYNTHETIC, action, expanded_text, plan_terms
+from document_search.test_run import validate_plan
 
 
 GROUPS = {'Vertrag': ['Kontrakt'], 'Angebot': ['Offerte'], 'Entwurf': ['Skizze']}
 
 
 def planned(text, groups=GROUPS, **options):
-    from document_search.testlauf_44_o3 import StagedDictionary
+    from document_search.test_run_44_o3 import StagedDictionary
 
     options.setdefault('dictionary', StagedDictionary())
     planner = SearchExpansionPlanner([[word, *terms] for word, terms in groups.items()], **options)
@@ -217,26 +217,26 @@ class WindowMenuTests(unittest.TestCase):
 
         runner = window_runner(self, dictionary=True)
         runner.window.expand_check.setChecked(True)
-        step = validate_plan([dict(aktion=MENU, suchtext='ODER(Rechnung; Angebot)', wort='Rechnung',
-                                   begriffe_mindestens=0, zahl='')])['schritte'][0]
+        step = validate_plan([dict(action=MENU, search_text='ODER(Rechnung; Angebot)', word='Rechnung',
+                                   terms_min=0, number='')])['steps'][0]
         action(runner, step)
-        self.assertEqual((runner.extra['zahl_am_wort'], runner.extra['zahl_ohne_operatoren']), ('', ''))
+        self.assertEqual((runner.extra['number_at_word'], runner.extra['number_without_operators']), ('', ''))
         with self.assertRaises(AssertionError):
-            action(runner, dict(step, zahl='+1'))
+            action(runner, dict(step, number='+1'))
         with self.assertRaises(ConfigurationError):
-            validate_plan([dict(step, zahl='zwei')])
+            validate_plan([dict(step, number='zwei')])
 
 
-class TestlaufTests(unittest.TestCase):
+class TestRunTests(unittest.TestCase):
     def test_synthetic_action_measures_terms_per_word(self):
-        step = validate_plan([dict(aktion=SYNTHETIC, suchtext='ODER(Vertrag; Angebot) NICHT(Entwurf)',
-                                   begriffe=GROUPS, erwartet={'Vertrag': ['Kontrakt'], 'Angebot': ['Offerte'],
-                                                              'Entwurf': []}, weggelassen=0)])['schritte'][0]
+        step = validate_plan([dict(action=SYNTHETIC, search_text='ODER(Vertrag; Angebot) NICHT(Entwurf)',
+                                   terms=GROUPS, expected={'Vertrag': ['Kontrakt'], 'Angebot': ['Offerte'],
+                                                              'Entwurf': []}, left_out=0)])['steps'][0]
         runner = SimpleNamespace(extra={})
         action(runner, step)
-        self.assertEqual(runner.extra['gesucht'], {'Vertrag': ['Kontrakt'], 'Angebot': ['Offerte']})
+        self.assertEqual(runner.extra['searched'], {'Vertrag': ['Kontrakt'], 'Angebot': ['Offerte']})
         with self.assertRaises(AssertionError):
-            action(runner, dict(step, erwartet={'Entwurf': ['Skizze']}))
+            action(runner, dict(step, expected={'Entwurf': ['Skizze']}))
 
     def test_staged_dictionary_has_only_the_plan_terms(self):
         # “Rechnung” does not additionally bring in the bundled term “Rechnungsbeleg”.
@@ -247,17 +247,17 @@ class TestlaufTests(unittest.TestCase):
         import json
         from pathlib import Path
 
-        plan = json.loads((Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0600-operatoren-funktion.json')
+        plan = json.loads((Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0600-operator-functions.json')
                           .read_text(encoding='utf-8'))
-        steps = validate_plan(plan['schritte'][43:49])['schritte']
-        self.assertTrue(all(step['aktion'] == SYNTHETIC for step in steps))
+        steps = validate_plan(plan['steps'][43:49])['steps']
+        self.assertTrue(all(step['action'] == SYNTHETIC for step in steps))
         for number, step in enumerate(steps, 44):
-            with self.subTest(schritt=number):
+            with self.subTest(step=number):
                 runner = SimpleNamespace(extra={}, report=SimpleNamespace(remember_private_inputs=lambda *_: None))
                 action(runner, step)
 
     def test_live_action_compares_with_plain_words(self):
-        from document_search.testlauf_44_o3 import LIVE, StagedDictionary, StagedStore
+        from document_search.test_run_44_o3 import LIVE, StagedDictionary, StagedStore
 
         def planner():
             return SearchExpansionPlanner(store=StagedStore({'Rechnung': ['Beleg']}), dictionary=StagedDictionary())
@@ -266,13 +266,13 @@ class TestlaufTests(unittest.TestCase):
         window = SimpleNamespace(_runtime=SimpleNamespace(expansion_planner=planner, service=service))
         runner = SimpleNamespace(window=window, extra={},
                                  report=SimpleNamespace(remember_private_inputs=lambda *_: None))
-        action(runner, validate_plan([dict(aktion=LIVE, suchtext='ODER(Rechnung; Angebot)')])['schritte'][0])
-        self.assertEqual(runner.extra['begriffe'], {'Rechnung': 1, 'Angebot': 0})
-        self.assertEqual(runner.extra['begriffe_ohne_operatoren'], runner.extra['begriffe'])
+        action(runner, validate_plan([dict(action=LIVE, search_text='ODER(Rechnung; Angebot)')])['steps'][0])
+        self.assertEqual(runner.extra['terms'], {'Rechnung': 1, 'Angebot': 0})
+        self.assertEqual(runner.extra['terms_without_operators'], runner.extra['terms'])
 
     def test_validation_rejects_missing_dictionary(self):
         with self.assertRaises(ConfigurationError):
-            validate_plan([dict(aktion=SYNTHETIC, suchtext='ODER(a; b)', erwartet={})])
+            validate_plan([dict(action=SYNTHETIC, search_text='ODER(a; b)', expected={})])
 
     def test_expanded_text_uses_or_per_word(self):
         _, _, variants = plan_terms('ODER(Vertrag; Angebot)', GROUPS)

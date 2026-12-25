@@ -37,7 +37,7 @@ class PdfAuditUiTests(unittest.TestCase):
             dialog.settings.sync()
 
     def test_mark_header_ignores_old_width_and_keeps_accessible_column_name(self):
-        from document_search.testlauf_sichtung import check_mark_header, mark_header_data
+        from document_search.test_run_review import check_mark_header, mark_header_data
         from document_search.ui.pdf_audit_marks import MARK_COLUMN, FILE_COLUMN
 
         with tempfile.TemporaryDirectory() as directory:

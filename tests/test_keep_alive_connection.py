@@ -212,7 +212,7 @@ class KeepAliveTests(unittest.TestCase):
                                         cancelled=cancelled) as response:
                     response.read()
             except UserCancelled:
-                outcome['abgebrochen'] = True
+                outcome['canceled'] = True
 
         thread = threading.Thread(target=read)
         thread.start()
@@ -220,7 +220,7 @@ class KeepAliveTests(unittest.TestCase):
         cancelled.set()
         thread.join(3)
         self.assertFalse(thread.is_alive())
-        self.assertTrue(outcome.get('abgebrochen'))
+        self.assertTrue(outcome.get('canceled'))
         self.assertEqual(transport_module._pool(transport.pool_key).idle, [])
         self.server.delay = 0
         self.server.release.set()
@@ -271,7 +271,7 @@ class KeepAliveTests(unittest.TestCase):
         self.assertEqual(states, ['new', 'reused', 'reused'])
         self.assertTrue(all('latency_ms' in values for name, values in events if name == 'nas_connection'))
 
-    def test_testlauf_report_records_new_and_held_connections(self):
+    def test_test_run_report_records_new_and_held_connections(self):
         transport = self.transport()
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
         self.assertEqual(transport.last_connection['kind'], 'new')
@@ -280,18 +280,18 @@ class KeepAliveTests(unittest.TestCase):
         self.assertIsInstance(transport.last_connection['setup_ms'], float)
 
     def test_report_sums_connections_per_kind(self):
-        from document_search.testlauf_report import RecordedTransport, RunReport
+        from document_search.test_run_report import RecordedTransport, RunReport
         published = []
         report = RunReport(publish=published.append)
         recorded = RecordedTransport(self.transport(), report, account_id='konto-a')
         for _ in range(3):
             recorded.post({'api': 'SYNO.API.Info', 'method': 'query', 'version': '1', 'query': 'all'})
         report.write('.')  # with publish nothing is written
-        kinds = [row['verbindung']['art'] for row in published[0]['nas_aufrufe']]
-        self.assertEqual(kinds, ['neu', 'gehalten', 'gehalten'])
-        summary = published[0]['netzwerk_verbindungen']
-        self.assertEqual((summary['neu']['anzahl'], summary['gehalten']['anzahl']), (1, 2))
-        self.assertIn('aufbau_ms_mittel', summary['gehalten'])
+        kinds = [row['connection']['kind'] for row in published[0]['nas_calls']]
+        self.assertEqual(kinds, ['new', 'reused', 'reused'])
+        summary = published[0]['network_connections']
+        self.assertEqual((summary['new']['count'], summary['reused']['count']), (1, 2))
+        self.assertIn('build_ms_mean', summary['reused'])
 
 
 if __name__ == '__main__':

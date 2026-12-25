@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QLabel, QMenu, QWidget
 
 from document_search import diagnostics, i18n
 from document_search.ui import workers
-from document_search.testlauf_main_window_texts import (
+from document_search.test_run_main_window_texts import (
     german_reference, main_window_texts, measured_main_window,
 )
 from tests.text_snapshot import widget_texts
@@ -55,9 +55,9 @@ class MainWindowTextTests(unittest.TestCase):
     def test_pseudo_main_window_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_main_window()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        self.assertEqual(result["text_geometrie"], {})
-        self.assertEqual(result["ausserhalb"], [])
+        self.assertEqual(result["texts_without_brackets"], {})
+        self.assertEqual(result["text_geometry"], {})
+        self.assertEqual(result["outside"], [])
 
     def test_main_window_source_texts_are_english(self):
         with i18n.using_language(self.app, None):

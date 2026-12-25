@@ -229,7 +229,7 @@ class TestModuleRunner(unittest.TestCase):
                 "class Example(unittest.TestCase):\n"
                 "    def test_order(self):\n"
                 f"        with open({str(order)!r}, 'a') as stream: stream.write({name!r} + '\\n')\n", encoding="utf-8")
-        (self.root / "tests/seriell.txt").write_text("# Grund\ntest_b_seriell.py  # misst Zeiten\n", encoding="utf-8")
+        (self.root / "tests/serial.txt").write_text("# Grund\ntest_b_seriell.py  # misst Zeiten\n", encoding="utf-8")
         result = self.run_fixture("--jobs", "2")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(order.read_text(encoding='utf-8').splitlines()[-1], "test_b_seriell.py")
@@ -288,6 +288,6 @@ class ShardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "tests").mkdir()
-            (root / "tests/ci-dauer.txt").write_text("\n".join(["# note", "test_a.py 12.5", "test_b.py x", "broken", ""]), encoding="utf-8")
+            (root / "tests/ci-durations.txt").write_text("\n".join(["# note", "test_a.py 12.5", "test_b.py x", "broken", ""]), encoding="utf-8")
             self.assertEqual(runner.known_durations(root), {"test_a.py": 12.5})
         self.assertTrue(runner.known_durations(Path(runner.ROOT)))

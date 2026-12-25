@@ -247,13 +247,13 @@ class SetupTests(unittest.TestCase):
         (self.root / 'main.py').touch()
         (self.root / 'document_search').mkdir()
         self.marker.write_text(hashlib.sha256(self.lock.read_bytes()).hexdigest(), encoding='ascii')
-        responses = [subprocess.CompletedProcess([], 0), subprocess.CompletedProcess([], 1, '', 'synthetisch')]
+        responses = [subprocess.CompletedProcess([], 0), subprocess.CompletedProcess([], 1, '', 'synthetic')]
         stream = io.StringIO()
         with patch.object(bootstrap, 'run_process', side_effect=responses) as run, redirect_stdout(stream):
             self.assertEqual(bootstrap.prepare_environment(self.root, updated=True), self.python)
         self.assertEqual(run.call_args.args[0][1:], ['-m', 'compileall', '-q', 'main.py', 'document_search'])
         self.assertEqual(stream.getvalue(), '')
-        self.assertIn('synthetisch', (self.root / '.cache/bootstrap.log').read_text(encoding='utf-8'))
+        self.assertIn('synthetic', (self.root / '.cache/bootstrap.log').read_text(encoding='utf-8'))
 
     def test_failed_install_does_not_mark_dependencies_ready(self):
         with patch.object(bootstrap.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)):
@@ -282,7 +282,7 @@ class SetupTests(unittest.TestCase):
                 self.assertEqual(bootstrap.main(["--update", "--prepare-only"]), 0)
                 update.assert_called_once_with(self.root)
 
-    def test_windows_testlauf_attaches_to_console_for_both_argument_forms(self):
+    def test_windows_test_run_attaches_to_console_for_both_argument_forms(self):
         from contextlib import nullcontext
         from types import SimpleNamespace
 
@@ -295,7 +295,7 @@ class SetupTests(unittest.TestCase):
               patch.object(bootstrap, 'environment_ready', return_value=False),
               patch.object(bootstrap, 'run_process', return_value=subprocess.CompletedProcess([], 0)) as run,
               redirect_stdout(io.StringIO())):
-            for arguments in (['--testlauf', 'plan.json'], ['--testlauf=plan.json']):
+            for arguments in (['--test-run', 'plan.json'], ['--test-run=plan.json']):
                 self.assertEqual(bootstrap.main(arguments), 0)
                 self.assertEqual(run.call_args.args[0][0], str(python))
                 self.assertTrue(run.call_args.kwargs['gui'])
@@ -303,7 +303,7 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0][0], str(python.with_name('pythonw.exe')))
 
     def test_windows_measured_start_uses_console_python(self):
-        """``--measure-start`` needs stdout (measuring lines): python.exe as with ``--testlauf``."""
+        """``--measure-start`` needs stdout (measuring lines): python.exe as with ``--test-run``."""
         from contextlib import nullcontext
         from types import SimpleNamespace
 

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": ""
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}"
+      ]
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "check",
+      "name_contains": "{{TEXT_NAME}}"
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}",
+        "{{LABEL_B}}"
+      ],
+      "link": "or"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}",
+        "{{LABEL_B}}"
+      ],
+      "link": "and"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_C}}",
+        "{{LABEL_D}}"
+      ],
+      "link": "or"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    }
+  ]
+}

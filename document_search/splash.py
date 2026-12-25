@@ -49,7 +49,7 @@ TEXTS = {
     'window': 'Building window …',
 }
 # Without a main window (check jobs) or switched off explicitly: no splash screen.
-WITHOUT = ('--testlauf', '--no-splash', legacy_names.SPLASH_OFF_OPTION, '--self-test', '--verify-dsm-cases',
+WITHOUT = ('--test-run', legacy_names.TEST_RUN_OPTION, '--no-splash', legacy_names.SPLASH_OFF_OPTION, '--self-test', '--verify-dsm-cases',
            '--benchmark-dsm-cases', '--prepare-only', '--help', '-h')
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -11,7 +11,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
-from document_search.testlauf_settings_texts import (
+from document_search.test_run_settings_texts import (
     SAMPLE_VALUES, foreign_key, german_reference, measured_settings, settings_texts,
 )
 
@@ -54,12 +54,12 @@ class SettingsTextTests(unittest.TestCase):
     def test_pseudo_settings_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_settings()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        clipped = result["abgeschnitten_ohne_tooltip"]
+        self.assertEqual(result["texts_without_brackets"], {})
+        clipped = result["clipped_without_tooltip"]
         # The geometry of the first entries tells a platform font problem from a text problem.
-        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
-        self.assertEqual(result["text_geometrie"], {})
-        self.assertEqual(result["ausserhalb"], [])
+        self.assertEqual(clipped, [], {key: result["text_geometry"].get(key) for key in clipped[:4]})
+        self.assertEqual(result["text_geometry"], {})
+        self.assertEqual(result["outside"], [])
 
     def test_settings_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
@@ -79,8 +79,8 @@ class SettingsTextTests(unittest.TestCase):
         self.assertEqual(german, set())
 
     def test_window_step_compares_and_checks_the_settings_window(self):
-        from document_search.testlauf_44_43_a import window_step
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_44_43_a import window_step
+        from document_search.test_run_steps import ExtendedSteps
 
         runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
                                  dialog_error=None, window=None)
@@ -89,15 +89,15 @@ class SettingsTextTests(unittest.TestCase):
         watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
         watcher.start()
         try:
-            for action in ("textvergleich", "sprachpruefung"):
+            for action in ("text_comparison", "language_check"):
                 with self.subTest(action=action):
-                    window_step(runner, {"aktion": action, "fenster": "einstellungen"})
+                    window_step(runner, {"action": action, "window": "settings"})
                     self.assertIsNone(runner.dialog_error)
                     self.assertEqual(runner.surface_dialogs, set())
         finally:
             watcher.stop()
-        self.assertTrue(runner.extra["unveraendert"])
-        self.assertEqual(runner.extra["texte_ohne_klammern"], {})
+        self.assertTrue(runner.extra["unchanged"])
+        self.assertEqual(runner.extra["texts_without_brackets"], {})
 
     def test_values_stored_by_earlier_versions_are_read(self):
         self.enterContext(i18n.using_region("de_DE"))

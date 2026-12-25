@@ -111,21 +111,21 @@ class PopupTests(unittest.TestCase):
         field.set_hint('ODER(Wort1; <b>[Wort2]</b>; …)')
         settle()
         state = field.popup_state()
-        self.assertTrue(state['sichtbar'])
-        self.assertEqual(state['hinweis'], 'ODER(Wort1; [Wort2]; …)')
-        self.assertEqual(state['liste'], [])
+        self.assertTrue(state['visible'])
+        self.assertEqual(state['notice'], 'ODER(Wort1; [Wort2]; …)')
+        self.assertEqual(state['list'], [])
         self.assertEqual(window.geometry(), before, 'field, line below it and window unchanged')
         popup = field.popup()
         self.assertIs(popup.parentWidget(), window.root, 'child of the window, not in the layout')
         self.assertEqual(window.root.layout().indexOf(popup), -1)
-        position = state['lage']
+        position = state['position']
         self.assertGreaterEqual(position['y'], field.geometry().bottom(), 'below the field')
         self.assertTrue(popup.geometry().intersects(window.below.geometry()), 'covers the content below it')
         cursor_x = field.mapTo(window.root, QPoint(int(field.text_x(len(field.text()))), 0)).x()
         self.assertAlmostEqual(position['x'] + popup.PAD_X, cursor_x, delta=2, msg='text starts at the cursor')
         field.set_hint('')
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'])
+        self.assertFalse(field.popup_state()['visible'])
         self.assertEqual(window.geometry(), before)
 
     def test_hint_anchor_overrides_cursor(self):
@@ -134,7 +134,7 @@ class PopupTests(unittest.TestCase):
         field.set_hint('ODER(Wort1; <b>[Wort2]</b>; …)', anchor=6)
         settle()
         anchor_x = field.mapTo(window.root, QPoint(int(field.text_x(6)), 0)).x()
-        self.assertAlmostEqual(field.popup_state()['lage']['x'] + field.popup().PAD_X, anchor_x, delta=2)
+        self.assertAlmostEqual(field.popup_state()['position']['x'] + field.popup().PAD_X, anchor_x, delta=2)
 
     def test_completion_keyboard_up_down_enter(self):
         window = Window(self, 'Strom O')
@@ -147,8 +147,8 @@ class PopupTests(unittest.TestCase):
         field.set_completions(['ODER', 'ODER2'], 6, 7, suffix='(')
         settle()
         state = field.popup_state()
-        self.assertEqual(state['liste'], ['ODER', 'ODER2'])
-        self.assertEqual(state['gewaehlt'], 'ODER')
+        self.assertEqual(state['list'], ['ODER', 'ODER2'])
+        self.assertEqual(state['chosen'], 'ODER')
         QTest.keyClick(field, Qt.Key.Key_Down)
         self.assertEqual(field.current_completion(), 'ODER2')
         QTest.keyClick(field, Qt.Key.Key_Down)
@@ -163,7 +163,7 @@ class PopupTests(unittest.TestCase):
         self.assertEqual(chosen, ['ODER'])
         self.assertEqual(returned, [], 'Enter only chooses, it does not search')
         self.assertEqual(field.completions(), [])
-        self.assertFalse(field.popup_state()['sichtbar'])
+        self.assertFalse(field.popup_state()['visible'])
         field.undo()
         self.assertEqual(field.text(), 'Strom O', 'Ctrl+Z undoes the insertion')
 
@@ -193,15 +193,15 @@ class PopupTests(unittest.TestCase):
         settle()
         QTest.keyClick(field, Qt.Key.Key_Escape)
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'])
+        self.assertFalse(field.popup_state()['visible'])
         self.assertEqual(fired, [], 'Esc belongs to the box')
         field.set_completions(['UND'], 0, 1, suffix='(')
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'stays closed until the next change')
+        self.assertFalse(field.popup_state()['visible'], 'stays closed until the next change')
         QTest.keyClicks(field, 'N')
         field.set_completions(['UND'], 0, 2, suffix='(')
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'])
+        self.assertTrue(field.popup_state()['visible'])
         QTest.keyClick(field, Qt.Key.Key_Escape)
         QTest.keyClick(field, Qt.Key.Key_Escape)
         settle()
@@ -266,8 +266,8 @@ class PopupTests(unittest.TestCase):
         field.set_completions(['NICHT'], 5, 6, suffix='(')
         settle()
         state = field.popup_state()
-        self.assertEqual(state['hinweis'], 'ODER(Wort1; [Wort2]; …)')
-        self.assertEqual(state['liste'], ['NICHT'])
+        self.assertEqual(state['notice'], 'ODER(Wort1; [Wort2]; …)')
+        self.assertEqual(state['list'], ['NICHT'])
         popup = field.popup()
         row_y = popup._rows_top() + popup.row_height() // 2
         QTest.mouseClick(popup, Qt.MouseButton.LeftButton, pos=QPoint(popup.PAD_X + 2, row_y))
@@ -281,13 +281,13 @@ class PopupTests(unittest.TestCase):
         field = window.field
         field.set_hint('ODER(<b>Wort1</b>; [Wort2]; …)')
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'])
+        self.assertTrue(field.popup_state()['visible'])
         app.sendEvent(field, _focus_event(False))
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'])
+        self.assertFalse(field.popup_state()['visible'])
         app.sendEvent(field, _focus_event(True))
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'])
+        self.assertTrue(field.popup_state()['visible'])
 
     def test_popup_follows_theme(self):
         window = Window(self, 'ODER(')
@@ -312,11 +312,11 @@ class PopupTests(unittest.TestCase):
             self.skipTest('focus change not available on this platform')
         field.set_hint('ODER(<b>Wort1</b>)')
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'no box without focus')
+        self.assertFalse(field.popup_state()['visible'], 'no box without focus')
         field.popup_needs_focus = False
         field.refresh_popup()
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'])
+        self.assertTrue(field.popup_state()['visible'])
 
     def test_hint_text_follows_field_theme_not_window(self):
         """Gallery on Windows: dark subtree in a light window, the text was invisible."""
@@ -358,10 +358,10 @@ class PopupTests(unittest.TestCase):
         field.setCursorPosition(7)
         field.set_completions(['NICHT'], 6, 7, suffix='(')
         settle()
-        before = field.popup_state()['lage']
+        before = field.popup_state()['position']
         panel.move(150, 120)
         settle()
-        after = field.popup_state()['lage']
+        after = field.popup_state()['position']
         self.assertEqual((after['x'] - before['x'], after['y'] - before['y']), (150, 120))
         field.set_completions([])
         settle()
@@ -385,16 +385,16 @@ class PopupTests(unittest.TestCase):
         self.addCleanup(area.deleteLater)
         field.set_hint('ODER(<b>Wort1</b>)')
         settle()
-        before = field.popup_state()['lage']['y']
+        before = field.popup_state()['position']['y']
         area.verticalScrollBar().setValue(100)
         settle()
-        self.assertEqual(before - field.popup_state()['lage']['y'], 100)
+        self.assertEqual(before - field.popup_state()['position']['y'], 100)
         area.verticalScrollBar().setValue(600)
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'field scrolled away: no box over other areas')
+        self.assertFalse(field.popup_state()['visible'], 'field scrolled away: no box over other areas')
         area.verticalScrollBar().setValue(100)
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'], 'scrolled back: there again')
+        self.assertTrue(field.popup_state()['visible'], 'scrolled back: there again')
 
     def test_standalone_field_uses_frameless_window(self):
         field = kit.SearchField('ODER(')
@@ -408,7 +408,7 @@ class PopupTests(unittest.TestCase):
         popup = field.popup()
         self.assertTrue(popup.isWindow())
         self.assertTrue(popup.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus)
-        self.assertTrue(field.popup_state()['sichtbar'])
+        self.assertTrue(field.popup_state()['visible'])
 
 
 def _focus_event(inside):
@@ -532,10 +532,10 @@ class ScopeEllipsisTests(unittest.TestCase):
         line.set_scope('nur im Namen · nur Synology Drive, Für mich freigegeben, Team-Ordner, Fotos, Archiv')
         settle()
         state = line.scope_state()
-        self.assertTrue(state['sichtbar'])
-        self.assertTrue(state['gekuerzt'])
-        self.assertTrue(state['angezeigt'].endswith('…'))
-        self.assertTrue(state['rechts_im_feld'])
+        self.assertTrue(state['visible'])
+        self.assertTrue(state['shortened'])
+        self.assertTrue(state['shown'].endswith('…'))
+        self.assertTrue(state['right_in_field'])
         image = line.scope.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
         background = QColor(image.pixel(0, 0))
         right = [x for x in range(image.width()) for y in range(image.height())

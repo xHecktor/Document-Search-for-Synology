@@ -11,10 +11,10 @@ from PySide6.QtTest import QTest
 from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.ui.result_filter_panel import ResultFilterPanel
-from tests import test_testlauf as fixture
+from tests import test_test_run as fixture
 
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0400-handpruefung.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0400-manual-check.json'
 
 
 class ReviewFollowupTests(unittest.TestCase):
@@ -24,24 +24,24 @@ class ReviewFollowupTests(unittest.TestCase):
     run_steps = fixture.UiScenarioTests.run_steps
 
     def test_view_actions_survive_plan_windows_filter_preview_and_close(self):
-        from document_search.testlauf import load_plan
-        from document_search.testlauf_sichtung import check_view_menu
-        from document_search.testlauf_widgets import menu_data
+        from document_search.test_run import load_plan
+        from document_search.test_run_review import check_view_menu
+        from document_search.test_run_widgets import menu_data
         from document_search.ui.exceptions import report
 
-        steps = load_plan(PLAN)['schritte']
+        steps = load_plan(PLAN)['steps']
         windows = []
         for step in steps[99:110]:
-            windows.append({key: value for key, value in step.items() if key != 'hoechstens_ms'})
+            windows.append({key: value for key, value in step.items() if key != 'max_ms'})
         windows.extend((
-            dict(aktion='suchwort', wert='Beispiel'),
-            dict(aktion='suchen'),
-            dict(aktion='warten_bis', zustand='fertig'),
-            dict(aktion='trefferfilter', abschnitt='dateityp', werte=['pdf']),
-            dict(aktion='sortieren', spalte='name', absteigend=True),
-            dict(aktion='markiere_treffer', name='Beispiel.pdf'),
-            dict(aktion='vorschau_laden'),
-            dict(aktion='beenden'),
+            dict(action='search_word', value='Beispiel'),
+            dict(action='search'),
+            dict(action='wait_until', state='done'),
+            dict(action='result_filters', section='file_type', values=['pdf']),
+            dict(action='sort', column='name', descending=True),
+            dict(action='mark_results', name='Beispiel.pdf'),
+            dict(action='preview_loading'),
+            dict(action='end'),
         ))
         w = self.window
         post = self.backend.post
@@ -64,24 +64,24 @@ class ReviewFollowupTests(unittest.TestCase):
             check_view_menu(w.application_menus[2])
             menu_data(w.application_menus[2])
             gc.collect()
-            code, result = self.run_steps(windows, policy='weiter')
-            self.assertEqual(code, 0, [step.get('fehler') for step in result['schritte'] if not step['ok']])
+            code, result = self.run_steps(windows, policy='continue')
+            self.assertEqual(code, 0, [step.get('error') for step in result['steps'] if not step['ok']])
         self.assertEqual(exceptions, [])
 
     def test_setup_plan_handles_a_missing_program_selection(self):
-        from document_search.testlauf import load_plan
+        from document_search.test_run import load_plan
 
         self.window.layout_settings.setValue('setup/programs', None)
-        steps = load_plan(PLAN)['schritte'][79:85]
-        code, result = self.run_steps(steps, policy='weiter')
-        self.assertEqual(code, 0, [step.get('fehler') for step in result['schritte']])
-        self.assertTrue(all(step['messwerte']['schritt_zustaende']['Programme'] == 'offen'
-                            for step in result['schritte']))
+        steps = load_plan(PLAN)['steps'][79:85]
+        code, result = self.run_steps(steps, policy='continue')
+        self.assertEqual(code, 0, [step.get('error') for step in result['steps']])
+        self.assertTrue(all(step['values']['step_states']['Programme'] == 'open'
+                            for step in result['steps']))
 
     def test_startup_and_normal_completion_ignore_stored_extensions(self):
         from document_search.ui.main_window import MainWindow
-        from document_search.testlauf import make_service
-        from document_search.testlauf_report import RunReport
+        from document_search.test_run import make_service
+        from document_search.test_run_report import RunReport
         from tests.fakes import MemoryStore
 
         original = self.window

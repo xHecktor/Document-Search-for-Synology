@@ -12,7 +12,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import i18n
-from document_search.testlauf_filter_bar_texts import (
+from document_search.test_run_filter_bar_texts import (
     filter_bar_texts, foreign_texts, german_reference, measured_filter_bar,
 )
 
@@ -50,12 +50,12 @@ class FilterBarTextTests(unittest.TestCase):
     def test_pseudo_filter_bar_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_filter_bar()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        clipped = result["abgeschnitten_ohne_tooltip"]
+        self.assertEqual(result["texts_without_brackets"], {})
+        clipped = result["clipped_without_tooltip"]
         # The geometry of the first entries tells a platform font problem from a text problem.
-        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
-        self.assertEqual(result["text_geometrie"], {})
-        self.assertEqual(result["ausserhalb"], [])
+        self.assertEqual(clipped, [], {key: result["text_geometry"].get(key) for key in clipped[:4]})
+        self.assertEqual(result["text_geometry"], {})
+        self.assertEqual(result["outside"], [])
 
     def test_filter_bar_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
@@ -75,8 +75,8 @@ class FilterBarTextTests(unittest.TestCase):
         self.assertEqual(german, set())
 
     def test_window_step_compares_and_checks_the_filter_bar(self):
-        from document_search.testlauf_44_43_a import window_step
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_44_43_a import window_step
+        from document_search.test_run_steps import ExtendedSteps
 
         runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
                                  dialog_error=None, window=None)
@@ -85,15 +85,15 @@ class FilterBarTextTests(unittest.TestCase):
         watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
         watcher.start()
         try:
-            for action in ("textvergleich", "sprachpruefung"):
+            for action in ("text_comparison", "language_check"):
                 with self.subTest(action=action):
-                    window_step(runner, {"aktion": action, "fenster": "filterleiste"})
+                    window_step(runner, {"action": action, "window": "filter_bar"})
                     self.assertIsNone(runner.dialog_error)
                     self.assertEqual(runner.surface_dialogs, set())
         finally:
             watcher.stop()
-        self.assertTrue(runner.extra["unveraendert"])
-        self.assertEqual(runner.extra["texte_ohne_klammern"], {})
+        self.assertTrue(runner.extra["unchanged"])
+        self.assertEqual(runner.extra["texts_without_brackets"], {})
 
 
 if __name__ == "__main__":

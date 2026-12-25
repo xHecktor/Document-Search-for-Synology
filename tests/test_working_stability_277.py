@@ -14,8 +14,8 @@ from document_search.search.result_filters import ResultFilters
 from document_search.search.models import SearchPage,SearchHit
 from document_search.search.service import SearchResults
 from document_search.ui.workers import Task
-from tests import test_testlauf_erweiterung as acceptance
-from tests.test_testlauf_erweiterung import step
+from tests import test_test_run_extension as acceptance
+from tests.test_test_run_extension import step
 from tests import test_optional_ocr as ocr_fixture
 
 
@@ -30,22 +30,22 @@ class SelectionAndDownloads(unittest.TestCase):
         own=self.add_hits(1);drive=self.add_hits(2,source='drive')
         self.window.proxy.set_sections(True);self.window.proxy.collapsed={'universal','drive'};self.window.proxy.rebuild()
         self.window.apply_filters(ResultFilters(name_all='Beispiel'))
-        refs=[dict(name=own[0][0].name,quelle='universal'),*[dict(name=h.name,quelle='drive') for h,p in drive]]
-        code,report=self.run_steps([step('markiere_mehrere',treffer=refs)])
+        refs=[dict(name=own[0][0].name,source='universal'),*[dict(name=h.name,source='drive') for h,p in drive]]
+        code,report=self.run_steps([step('mark_several',results=refs)])
         self.assertEqual(code,0,report);self.assertEqual(len(self.window.selected_rows()),3)
         self.assertFalse(self.window.filter_timer.isActive())
 
     def test_missing_ambiguous_and_filtered_references_have_distinct_private_safe_reasons(self):
         rows=self.add_hits(1,source='drive');name=rows[0][0].name
-        code,report=self.run_steps([step('markiere_treffer',name='Synthetisch fehlt')])
-        self.assertEqual(code,1);self.assertIn('not loaded',report['schritte'][0]['fehler']['meldung'])
+        code,report=self.run_steps([step('mark_results',name='Synthetisch fehlt')])
+        self.assertEqual(code,1);self.assertIn('not loaded',report['steps'][0]['error']['message'])
         self.window.model.append_rows([(replace(rows[0][0],share_path='/synthetic/other/'+name,doc_id='drive:other'),None)])
-        code,report=self.run_steps([step('markiere_treffer',name=name,quelle='drive')])
-        self.assertEqual(code,1);self.assertIn('ambiguous',report['schritte'][0]['fehler']['meldung'])
+        code,report=self.run_steps([step('mark_results',name=name,source='drive')])
+        self.assertEqual(code,1);self.assertIn('ambiguous',report['steps'][0]['error']['message'])
         self.window.apply_filters(ResultFilters(extensions='pdf'))
-        code,report=self.run_steps([step('markiere_treffer',name=name,quelle='drive')])
-        self.assertEqual(code,1);self.assertIn('excluded by the result filters',report['schritte'][0]['fehler']['meldung'])
-        self.assertNotIn(name,report['schritte'][0]['fehler']['meldung'])
+        code,report=self.run_steps([step('mark_results',name=name,source='drive')])
+        self.assertEqual(code,1);self.assertIn('excluded by the result filters',report['steps'][0]['error']['message'])
+        self.assertNotIn(name,report['steps'][0]['error']['message'])
 
     def test_two_downloads_write_distinct_files_and_recomputed_digests(self):
         rows=self.add_hits(2,source='drive');payloads={h.name:('Synthetischer Inhalt '+str(i)).encode() for i,(h,p) in enumerate(rows)}
@@ -54,13 +54,13 @@ class SelectionAndDownloads(unittest.TestCase):
             target=Path(self.window.config.download_directory)/hit.name;target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(payloads[hit.name]);return target
         with patch.object(self.window.files,'prepare',side_effect=prepare),patch.object(self.service,'download_to_folder',side_effect=export):
-            code,report=self.run_steps([step('markiere_mehrere',treffer=[dict(name=h.name,quelle='drive') for h,p in rows]),step('aktion',name='herunterladen')])
+            code,report=self.run_steps([step('mark_several',results=[dict(name=h.name,source='drive') for h,p in rows]),step('action',name='download')])
         self.assertEqual(code,0,report)
-        values=report['schritte'][-1]['messwerte'];self.assertTrue(values['datenpruefung'])
-        self.assertEqual(len(values['heruntergeladen']),2)
-        for file in values['heruntergeladen']:
+        values=report['steps'][-1]['values'];self.assertTrue(values['data_check'])
+        self.assertEqual(len(values['downloaded']),2)
+        for file in values['downloaded']:
             self.assertEqual(file['sha256'],hashlib.sha256(payloads[file['name']]).hexdigest())
-            self.assertEqual(file['groesse'],len(payloads[file['name']]))
+            self.assertEqual(file['size'],len(payloads[file['name']]))
 
     def test_one_failed_transfer_is_a_failed_report_even_if_another_file_exists(self):
         rows=self.add_hits(2,source='drive')
@@ -68,8 +68,8 @@ class SelectionAndDownloads(unittest.TestCase):
             if hit.name==rows[1][0].name:raise ConfigurationError('Synthetic transfer failed.')
             target=Path(self.window.config.download_directory)/hit.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b'synthetic');return target
         with patch.object(self.window.files,'prepare',return_value=(None,9,True)),patch.object(self.service,'download_to_folder',side_effect=export):
-            code,report=self.run_steps([step('markiere_mehrere',treffer=[dict(name=h.name,quelle='drive') for h,p in rows]),step('aktion',name='herunterladen')])
-        self.assertEqual(code,1);self.assertFalse(report['bestanden']);self.assertNotIn('datenpruefung',report['schritte'][-1]['messwerte'])
+            code,report=self.run_steps([step('mark_several',results=[dict(name=h.name,source='drive') for h,p in rows]),step('action',name='download')])
+        self.assertEqual(code,1);self.assertFalse(report['passed']);self.assertNotIn('data_check',report['steps'][-1]['values'])
 
     def test_old_generation_and_closed_window_never_dispatch_queued_fetch(self):
         w=self.window

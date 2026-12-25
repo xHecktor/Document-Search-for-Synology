@@ -34,8 +34,8 @@ class PrivacyCheckTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
             found = privacy_check.check(root, add_words=add)
-            vocabulary = (root / "tests/testwoerter.txt").read_text(encoding="utf-8") \
-                if (root / "tests/testwoerter.txt").exists() else ""
+            vocabulary = (root / "tests/test-words.txt").read_text(encoding="utf-8") \
+                if (root / "tests/test-words.txt").exists() else ""
             return sorted(found), vocabulary
 
     def test_reserved_example_values_pass(self):
@@ -76,10 +76,10 @@ class PrivacyCheckTests(unittest.TestCase):
 
     def test_new_words_in_test_data_need_a_list(self):
         files = {"tests/test_a.py": "def test_x():\n    search('Rechnung Zwirbelquast')\n",
-                 "tests/erfunden.txt": "zwirbelquast\n"}
+                 "tests/invented.txt": "zwirbelquast\n"}
         found, _ = self.run_check(files)
         self.assertEqual(found, [("tests/test_a.py", 2, "new_word rechnung")])
-        found, vocabulary = self.run_check({**files, "tests/testwoerter.txt": "search\n"}, add=True)
+        found, vocabulary = self.run_check({**files, "tests/test-words.txt": "search\n"}, add=True)
         self.assertEqual(found, [])
         self.assertEqual(vocabulary.split(), ["rechnung", "search"])
 

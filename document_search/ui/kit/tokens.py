@@ -143,31 +143,31 @@ ATTENTION_PRESSED = '#6b4b00'    # Area while pressed
 # stays readable in light and dark mode. The order is the default for new
 # accounts. Contrast to the card area at least 3:1 each.
 ACCOUNT_COLORS = (
-    ('blau', 'Blue', '#1f6fb2', '#7fb8ee'),
-    ('gruen', 'Green', '#2b7a3d', '#86d69a'),
+    ('blue', 'Blue', '#1f6fb2', '#7fb8ee'),
+    ('green', 'Green', '#2b7a3d', '#86d69a'),
     ('orange', 'Orange', '#b85c00', '#ffb366'),
-    ('violett', 'Violet', '#7445a8', '#c4a2f0'),
-    ('rot', 'Red', '#b3261e', '#ff9e94'),
-    ('tuerkis', 'Turquoise', '#00747a', '#6fd6d6'),
-    ('braun', 'Brown', '#7a5230', '#d6b08a'),
-    ('grau', 'Gray', '#5c6670', '#b8c2cc'),
+    ('violet', 'Violet', '#7445a8', '#c4a2f0'),
+    ('red', 'Red', '#b3261e', '#ff9e94'),
+    ('turquoise', 'Turquoise', '#00747a', '#6fd6d6'),
+    ('brown', 'Brown', '#7a5230', '#d6b08a'),
+    ('gray', 'Gray', '#5c6670', '#b8c2cc'),
 )
 ACCOUNT_COLOR_KEYS = tuple(key for key, *_ in ACCOUNT_COLORS)
 
 
 def account_color(widget, key):
-    """Colour of an account for light/dark; an unknown key gives ``grau``."""
+    """Colour of an account for light/dark; an unknown key gives ``gray``."""
     entry = next((item for item in ACCOUNT_COLORS if item[0] == key), ACCOUNT_COLORS[-1])
     return QColor(entry[3] if is_dark(widget) else entry[2])
 
 
 def account_color_name(key):
     names = {
-        'blau': KitTexts.tr('Blue'), 'gruen': KitTexts.tr('Green'), 'orange': KitTexts.tr('Orange'),
-        'violett': KitTexts.tr('Violet'), 'rot': KitTexts.tr('Red'), 'tuerkis': KitTexts.tr('Turquoise'),
-        'braun': KitTexts.tr('Brown'), 'grau': KitTexts.tr('Gray'),
+        'blue': KitTexts.tr('Blue'), 'green': KitTexts.tr('Green'), 'orange': KitTexts.tr('Orange'),
+        'violet': KitTexts.tr('Violet'), 'red': KitTexts.tr('Red'), 'turquoise': KitTexts.tr('Turquoise'),
+        'brown': KitTexts.tr('Brown'), 'gray': KitTexts.tr('Gray'),
     }
-    return names.get(key, names['grau'])
+    return names.get(key, names['gray'])
 
 
 def next_account_color(used):

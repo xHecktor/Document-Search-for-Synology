@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "Synthetisch AND Dokument"
+    },
+    {
+      "action": "label",
+      "names": [
+        "Synthetisch Grün",
+        "Synthetisch Blau"
+      ],
+      "link": "or"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "screenshot",
+      "name": "kennzeichnung-oder"
+    },
+    {
+      "action": "label",
+      "names": [
+        "Synthetisch Grün",
+        "Synthetisch Blau"
+      ],
+      "link": "and"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "screenshot",
+      "name": "kennzeichnung-und"
+    },
+    {
+      "action": "label",
+      "ids": []
+    },
+    {
+      "action": "add_filter",
+      "field": "SYNOMDAcquisitionMake",
+      "operator": "contains",
+      "value": "Synthetisch"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "incomplete",
+      "reason_contains": "nicht",
+      "timeout_s": 600
+    }
+  ]
+}
