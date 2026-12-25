@@ -3808,6 +3808,7 @@ loadinglabel
 loadstate
 localappdata
 locales
+localhost
 locally
 lockern
 locks
@@ -4898,8 +4899,8 @@ prototype
 prove
 provide
 provided
-provisioning
 provides
+provisioning
 prozent
 prozess
 prozessbaums
@@ -5909,6 +5910,7 @@ structural
 structurally
 struktur
 strukturänderung
+stubbed
 studentin
 studentinnen
 stufe
@@ -6098,6 +6100,7 @@ takte
 takten
 takts
 talb
+talk
 tam
 tamil
 tamilisch
@@ -6259,6 +6262,7 @@ throttling
 through
 throughout
 throughput
+throwaway
 tibetisch
 ticked
 tief
