@@ -57,6 +57,18 @@ class SettingsApplyTests(unittest.TestCase):
         always = {'save', 'logging', 'status.setText', 'window.account_controls.refresh', 'hide'}
         return [name for name, _, _ in self.log.mock_calls if name not in always and '__' not in name]
 
+    def test_visible_settings_show_the_asked_page(self):
+        for page, shown in (('credentials', 'connection'), ('abbyy', 'programs'), ('storage', 'storage')):
+            with self.subTest(page):
+                self.dialogs.settings_dialog = dialog = Mock()
+                dialog.isVisible.return_value = True
+                dialog.extra_components.keys = ['abbyy']
+                with patch.object(self.flow, 'apply_storage_account') as account:
+                    self.flow.edit_settings(page)
+                self.assertEqual(account.called, page == 'storage')
+                dialog.tabs.set_page.assert_called_once_with(shown)
+                dialog.activateWindow.assert_called_once_with()
+
     def status(self):
         return self.log.status.setText.call_args.args[0]
 

@@ -100,6 +100,12 @@ class SideTests(ProbeCase):
         self.assertEqual((result["reason"], self.validator.stop_reason), ("session_expired",) * 2)
 
 
+class DamagedAnswerTests(ProbeCase):
+    def test_an_entry_that_is_no_object_is_an_invalid_value_and_does_not_end_the_check(self):
+        result = self.side(([row("a"), "damaged", None], 3), ([], 3))
+        self.assertEqual((result["anchor_returned"], result["missing_values"], result["hits"]), (True, 2, 3))
+
+
 class PageTests(ProbeCase):
     def measured(self, *pages, require_end=None):
         self.pages = list(pages)
