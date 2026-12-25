@@ -99,17 +99,24 @@ class FolderChoices(FacetChoices):
             self.excluded_folders={path for path in self.excluded_folders if not path.startswith('/'+key+'/')}
         self.update_states()
 
+    def share_state(self,key):
+        inside='/'+key+'/'
+        if key in self.selected_shares:
+            partial=any(path.startswith(inside) for path in self.excluded_folders)
+            return Qt.CheckState.PartiallyChecked if partial else Qt.CheckState.Checked
+        partial=any(path.startswith(inside) for path in self.selected_folders)
+        return Qt.CheckState.PartiallyChecked if partial else Qt.CheckState.Unchecked
+    def folder_state(self,path):
+        def within(roots):return any(path==root or path.startswith(root+'/') for root in roots)
+        def above(roots):return any(root.startswith(path+'/') for root in roots)
+        if within(self.excluded_folders):return Qt.CheckState.Unchecked
+        if path.split('/')[1] in self.selected_shares or within(self.selected_folders):
+            return Qt.CheckState.PartiallyChecked if above(self.excluded_folders) else Qt.CheckState.Checked
+        return Qt.CheckState.PartiallyChecked if above(self.selected_folders) else Qt.CheckState.Unchecked
     def update_states(self):
-        for key,box in self.checkboxes.items():
-            state=Qt.CheckState.PartiallyChecked if key in self.selected_shares and any(path.startswith('/'+key+'/') for path in self.excluded_folders) else Qt.CheckState.Checked if key in self.selected_shares else Qt.CheckState.PartiallyChecked if any(path.startswith('/'+key+'/') for path in self.selected_folders) else Qt.CheckState.Unchecked
-            self.set_state(box, state)
-        for prefix,group in self.groups.items():
-            for path,box in group.checkboxes.items():
-                covered=path.split('/')[1] in self.selected_shares or any(path==root or path.startswith(root+'/') for root in self.selected_folders)
-                excluded=any(path==root or path.startswith(root+'/') for root in self.excluded_folders)
-                partial=any(root.startswith(path+'/') for root in self.excluded_folders)
-                state=Qt.CheckState.Unchecked if excluded else Qt.CheckState.PartiallyChecked if covered and partial else Qt.CheckState.Checked if covered else Qt.CheckState.PartiallyChecked if any(root.startswith(path+'/') for root in self.selected_folders) else Qt.CheckState.Unchecked
-                self.set_state(box, state)
+        for key,box in self.checkboxes.items():self.set_state(box, self.share_state(key))
+        for group in self.groups.values():
+            for path,box in group.checkboxes.items():self.set_state(box, self.folder_state(path))
 
     @staticmethod
     def set_state(box, state):
