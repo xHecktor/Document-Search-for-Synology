@@ -1,6 +1,6 @@
+"""In-memory metadata cache; Qt only requests cells needed for display."""
 import posixpath
 from bisect import bisect_left, bisect_right
-"""In-memory metadata cache; Qt only requests cells needed for display."""
 from .theme import LABEL_FALLBACK_COLOR
 from .kit.table import GROUP_ROLE
 from .icons import result_icon_spec, section_icon

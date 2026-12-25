@@ -1,5 +1,5 @@
-from .shortcut_catalog import key as shortcut_key
 """Application menus sharing the same operations as buttons and result menus."""
+from .shortcut_catalog import key as shortcut_key
 
 from .theme import set_enabled
 from document_search import __version__, external, i18n

@@ -1,4 +1,4 @@
-"""AuditScan: fixed inputs for one application task group."""
+"""PDF check: choose folders, scan, load the last result and export."""
 """Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 

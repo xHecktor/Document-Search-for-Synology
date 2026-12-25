@@ -1,4 +1,4 @@
-"""AuditOcr: fixed inputs for one application task group."""
+"""OCR of the marked files of the PDF check: check, confirm, run and show results."""
 """Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 

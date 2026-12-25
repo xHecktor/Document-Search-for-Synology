@@ -1,5 +1,5 @@
-from .shortcut_catalog import key as shortcut_key
 """One action list for both the Tools menu and header button."""
+from .shortcut_catalog import key as shortcut_key
 from PySide6.QtCore import QObject
 
 

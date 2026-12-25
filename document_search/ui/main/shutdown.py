@@ -1,4 +1,4 @@
-"""Shutdown: fixed inputs for one application task group."""
+"""Close the main window: stop requests, save the state and wait for running work."""
 
 
 from PySide6.QtWidgets import QDialog

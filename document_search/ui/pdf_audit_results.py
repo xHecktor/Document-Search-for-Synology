@@ -1,4 +1,4 @@
-"""AuditResults: fixed inputs for one application task group."""
+"""Result table of the PDF check: marks, menus and opening files."""
 """Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 

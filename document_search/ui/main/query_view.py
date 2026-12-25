@@ -1,7 +1,7 @@
+"""Search widget construction with explicit configuration and callback inputs."""
 from ..kit import Section, tokens
 from ..kit import Button
 from ..shortcut_catalog import key as shortcut_key
-"""Search widget construction with explicit configuration and callback inputs."""
 from dataclasses import dataclass
 from typing import Any,Callable
 from PySide6.QtCore import QObject

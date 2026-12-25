@@ -1,4 +1,4 @@
-"""AuxiliaryWindows: fixed inputs for one application task group."""
+"""Windows opened from the main window: similar terms, NAS check and setup; Office preview warm-up."""
 
 
 from ... import diagnostics

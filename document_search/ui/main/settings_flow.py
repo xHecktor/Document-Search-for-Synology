@@ -1,4 +1,4 @@
-"""SettingsFlow: fixed inputs for one application task group."""
+"""Open the settings, apply what changed and check the affected programs again."""
 
 
 from ..theme import set_enabled

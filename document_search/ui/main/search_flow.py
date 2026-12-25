@@ -1,5 +1,5 @@
+"""Start and stop the main search; connects paging, presentation, related terms and actions."""
 from dataclasses import replace
-"""Search generations, paging, counts and task lifecycle orchestration."""
 from ..theme import set_enabled
 from PySide6.QtCore import QTimer, QObject, Signal
 from PySide6.QtWidgets import QWidget

@@ -1,4 +1,4 @@
-"""WorkspaceActions: fixed inputs for one application task group."""
+"""Keyboard focus, Esc, preview details and layout reset of the main window."""
 
 
 from PySide6.QtWidgets import QApplication

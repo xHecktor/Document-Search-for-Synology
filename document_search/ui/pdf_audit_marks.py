@@ -1,5 +1,5 @@
-from .shortcut_catalog import matches
 """Persistent OCR marks are independent of table focus and selection."""
+from .shortcut_catalog import matches
 from PySide6.QtCore import Qt,Slot,QEvent,QObject,QSize
 from PySide6.QtWidgets import QHeaderView,QStyleOptionButton,QStyle
 from .kit import tokens

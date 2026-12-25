@@ -1,5 +1,5 @@
-from .shortcut_catalog import key as shortcut_key
 """Canonical file actions, shared by the menu bar and result context menu."""
+from .shortcut_catalog import key as shortcut_key
 from PySide6.QtCore import Qt, QObject
 from dataclasses import dataclass
 from typing import Callable
