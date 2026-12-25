@@ -93,31 +93,17 @@ class AuxiliaryWindows:
 
     def open_setup_assistant(self, selected=(), *, step=0, inspect_only=False):
         from ..setup_assistant import SetupAssistant
-        from ..setup_overview import SetupOverview
         from shiboken6 import isValid
 
-        owner = self.controls.dialog_parent
-        config = self.runtime.config
-        complete = bool(config.dsm_url and config.username and (
-            owner.layout_settings.value('setup/completed', False, type=bool) or
-            (owner.last_connection_check is not None and owner.connection.presentation.state == 'connected')
-        ))
-        if complete and not step and not selected and not inspect_only:
-            overview = getattr(self.dialogs, 'setup_overview', None)
-            if overview is None or not isValid(overview) or overview.closed:
-                overview = SetupOverview(owner)
-                self.dialogs.setup_overview = overview
-            overview.show()
-            overview.raise_()
-            overview.activateWindow()
-            return overview
+        if not step and not selected and not inspect_only and self.setup_complete():
+            return self.open_setup_overview()
         dialog = getattr(self.dialogs, 'setup_assistant', None)
-        if dialog is not None and isValid(dialog) and (not dialog.closed) and (not inspect_only):
+        if dialog is not None and isValid(dialog) and not dialog.closed and not inspect_only:
             if selected:
                 for key, box in dialog.boxes.items():
                     box.setChecked(key in selected)
             if step and dialog.pending is None:
-                dialog.go_to(step if self.runtime.config.dsm_url and self.runtime.config.username else 0, force=True)
+                dialog.go_to(step if self.connection_configured() else 0, force=True)
             dialog.show()
             dialog.raise_()
             dialog.activateWindow()
@@ -128,6 +114,29 @@ class AuxiliaryWindows:
         dialog.show()
         dialog.raise_()
         return dialog
+
+    def connection_configured(self):
+        return bool(self.runtime.config.dsm_url and self.runtime.config.username)
+
+    def setup_complete(self):
+        """Finished in the assistant, or signed in without it."""
+        owner = self.controls.dialog_parent
+        return self.connection_configured() and (
+            owner.layout_settings.value('setup/completed', False, type=bool)
+            or owner.last_connection_check is not None and owner.connection.presentation.state == 'connected')
+
+    def open_setup_overview(self):
+        from ..setup_overview import SetupOverview
+        from shiboken6 import isValid
+
+        overview = getattr(self.dialogs, 'setup_overview', None)
+        if overview is None or not isValid(overview) or overview.closed:
+            overview = SetupOverview(self.controls.dialog_parent)
+            self.dialogs.setup_overview = overview
+        overview.show()
+        overview.raise_()
+        overview.activateWindow()
+        return overview
 
     def open_setup_extras(self, selected=()):
         return self.controls.entry_open_setup_assistant(selected, step=3)

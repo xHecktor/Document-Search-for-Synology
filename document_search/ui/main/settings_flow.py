@@ -16,6 +16,8 @@ from typing import Any
 
 
 
+# Pages that other parts of the app name differently.
+PAGE_OF = {'components': 'programs', 'abbyy': 'programs'}
 # Settings each program depends on; after a change the program is checked again.
 PROGRAM_FIELDS = {
     'libreoffice': ('office_executable',),
@@ -151,7 +153,7 @@ class SettingsFlow:
         current = self.dialogs.settings_dialog
         if current is not None and current.isVisible():
             if page:
-                current.tabs.set_page({'components': 'programs', 'abbyy': 'programs'}.get(page, page))
+                current.tabs.set_page(PAGE_OF.get(page, page))
             if page == 'storage':
                 self.apply_storage_account(current)
             current.raise_()
@@ -161,15 +163,11 @@ class SettingsFlow:
         self.controls.entry_finish_settings(dialog, dialog.exec())
 
     def prepare_settings(self, page=None):
+        """The settings with the present values, on ``page``; the dialog is built once and reused."""
         import time
         started = time.perf_counter()
-        from shiboken6 import isValid
         from ..settings_session import reload_values
-        dialog = self.cached_dialog
-        if dialog is None or not isValid(dialog):
-            dialog = SettingsDialog(self.runtime.config, self.controls.dialog_parent,defer_build=True)
-            self.cached_dialog = dialog
-            self.dialogs.cached_settings_dialog = dialog
+        dialog = self.settings_window()
         from ..latency import OpenMeasurement
         OpenMeasurement(dialog,'settings',started)
         dialog._settings_open_started=started
@@ -182,58 +180,69 @@ class SettingsFlow:
         reload_values(dialog, self.runtime.config)
         if getattr(self.runtime.service, 'drive_available', None) is False and 'search' in dialog._built_pages:
             dialog.drive_status.setText(SettingsFlowTexts.tr("Unavailable on this NAS"))
-        if page:
-            dialog.tabs.set_page({'components': 'programs', 'abbyy': 'programs', 'credentials': 'connection'}.get(page, page))
-            if page == 'storage':
-                self.apply_storage_account(dialog)
-        else:
-            from ..settings_pages import request_page
-            request_page(dialog,dialog.tabs.stack.currentWidget().property('pageKey'))
-        if page == 'credentials':
-            QTimer.singleShot(0, dialog, lambda: dialog.tabs.stack.currentWidget().ensureWidgetVisible(dialog.credentials))
-        if page == 'abbyy' and hasattr(dialog, 'extra_components'):
-            dialog.extra_components.table.setCurrentCell(dialog.extra_components.keys.index('abbyy'), 0)
+        self.open_page(dialog, page)
         self.dialogs.settings_dialog = dialog
         if not dialog.__dict__.get('_session_bound'):
             dialog._session_bound = True
-            dialog.opened.connect(lambda: QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog)))
-            def storage_shown(key):
-                # A page whose contents still follow in steps reports itself with ``page_ready``.
-                if (key == 'storage' and key in dialog._built_pages
-                        and dialog.tabs.stack.currentWidget() is dialog._page_hosts[key]):
-                    QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog))
-            dialog.tabs.page_changed.connect(storage_shown)
-            dialog.page_ready.connect(lambda key: storage_shown(key) if dialog.isVisible() else None)
-            dialog.forget_device_requested.connect(self.controls.entry_settings_forget_device)
-            dialog.update_requested.connect(self.controls.check_updates)
-            dialog.mapping_suggestions_requested.connect(self.controls.entry_mapping_suggestions)
-            dialog.nas_folder_requested.connect(self.services.storage.browse)
-            dialog.mapping_check_requested.connect(self.controls.entry_test_mapping)
-            dialog.github_token_requested.connect(self.controls.save_github_access)
-            dialog.shortcut_requested.connect(self.controls.create_shortcut)
-            dialog.logs_requested.connect(self.controls.open_logs)
-            dialog.office_probe_requested.connect(self.controls.probe_office)
-            dialog.office_install_requested.connect(self.controls.install_office)
+            self.connect_dialog(dialog)
         self.controls.update_tool_controls()
-        if not dialog.__dict__.get('_actions_bound'):
-            dialog._actions_bound = True
-            dialog.history_clear_requested.connect(self.controls.clear_history)
-            dialog.ocr_probe_requested.connect(self.controls.probe_ocr)
-            dialog.audit_cache_clear_requested.connect(self.controls.clear_audit_cache)
         if self.tool_state.update_state:
             self.controls.show_update_state(self.tool_state.update_state)
         if self.tool_state.update_id is not None and 'programs' in dialog._built_pages:
             set_enabled(dialog.update_check_button, False, SettingsFlowTexts.tr("Check for updates first; wait while checking or installing."))
             dialog.refresh()
-
-        def check(config):
-            service = self.runtime.service_factory(config)
-            self.controls.start('connection', lambda event: service.check_connection())
-        if not dialog.__dict__.get('_connection_bound'):
-            dialog._connection_bound = True
-            dialog.connection_requested.connect(check)
         dialog._storage_check_pending = True
         return dialog
+
+    def settings_window(self):
+        from shiboken6 import isValid
+        dialog = self.cached_dialog
+        if dialog is None or not isValid(dialog):
+            dialog = SettingsDialog(self.runtime.config, self.controls.dialog_parent,defer_build=True)
+            self.cached_dialog = dialog
+            self.dialogs.cached_settings_dialog = dialog
+        return dialog
+
+    def open_page(self, dialog, page):
+        if not page:
+            from ..settings_pages import request_page
+            request_page(dialog,dialog.tabs.stack.currentWidget().property('pageKey'))
+            return
+        dialog.tabs.set_page('connection' if page == 'credentials' else PAGE_OF.get(page, page))
+        if page == 'storage':
+            self.apply_storage_account(dialog)
+        if page == 'credentials':
+            QTimer.singleShot(0, dialog, lambda: dialog.tabs.stack.currentWidget().ensureWidgetVisible(dialog.credentials))
+        if page == 'abbyy' and hasattr(dialog, 'extra_components'):
+            dialog.extra_components.table.setCurrentCell(dialog.extra_components.keys.index('abbyy'), 0)
+
+    def connect_dialog(self, dialog):
+        dialog.opened.connect(lambda: QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog)))
+        def storage_shown(key):
+            # A page whose contents still follow in steps reports itself with ``page_ready``.
+            if (key == 'storage' and key in dialog._built_pages
+                    and dialog.tabs.stack.currentWidget() is dialog._page_hosts[key]):
+                QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog))
+        dialog.tabs.page_changed.connect(storage_shown)
+        dialog.page_ready.connect(lambda key: storage_shown(key) if dialog.isVisible() else None)
+        dialog.forget_device_requested.connect(self.controls.entry_settings_forget_device)
+        dialog.update_requested.connect(self.controls.check_updates)
+        dialog.mapping_suggestions_requested.connect(self.controls.entry_mapping_suggestions)
+        dialog.nas_folder_requested.connect(self.services.storage.browse)
+        dialog.mapping_check_requested.connect(self.controls.entry_test_mapping)
+        dialog.github_token_requested.connect(self.controls.save_github_access)
+        dialog.shortcut_requested.connect(self.controls.create_shortcut)
+        dialog.logs_requested.connect(self.controls.open_logs)
+        dialog.office_probe_requested.connect(self.controls.probe_office)
+        dialog.office_install_requested.connect(self.controls.install_office)
+        dialog.history_clear_requested.connect(self.controls.clear_history)
+        dialog.ocr_probe_requested.connect(self.controls.probe_ocr)
+        dialog.audit_cache_clear_requested.connect(self.controls.clear_audit_cache)
+        dialog.connection_requested.connect(self.check_connection)
+
+    def check_connection(self, config):
+        service = self.runtime.service_factory(config)
+        self.controls.start('connection', lambda event: service.check_connection())
 
     def check_storage_on_open(self, dialog):
         if (self.dialogs.settings_dialog is not dialog or not dialog.isVisible()

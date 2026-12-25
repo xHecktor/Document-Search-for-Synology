@@ -506,14 +506,8 @@
  "document_search/ui/latency.py:StallWatchdog.watch": {
   "max": 27
  },
- "document_search/ui/main/auxiliary_windows.py:AuxiliaryWindows.open_setup_assistant": {
-  "max": 23
- },
  "document_search/ui/main/search_flow.py:SearchFlow.execute_query": {
   "max": 22
- },
- "document_search/ui/main/settings_flow.py:SettingsFlow.prepare_settings": {
-  "max": 23
  },
  "document_search/ui/mapping_dialog.py:MappingDialog.completed": {
   "max": 24
