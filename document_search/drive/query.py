@@ -78,6 +78,77 @@ class Translation:
     warnings: tuple = ()
 
 
+def _extension(operator, value):
+    if operator == "synology":
+        kinds = dict(dir="folder", file="file", document="document", image="image", audio="audio", video="video")
+        if value in kinds:
+            return ("leaf", dict(file_type=kinds[value]))
+        if not value.startswith("type:"):
+            return None
+        value = value[5:]
+    elif operator != "exact":
+        return None
+    endings = list(dict.fromkeys(v.lstrip(".").casefold() for v in re.split(r"[,;\s]+", value) if v))
+    choices = tuple(("leaf", dict(file_type="custom", custom_file_type=ending)) for ending in endings)
+    return choices[0] if len(choices) == 1 else ("or", *choices)
+
+
+def _owner(operator, value, directory):
+    if operator not in {"exact", "synology"}:
+        return None
+    users = (directory or {}).get("users", ())
+    users = [user if isinstance(user, dict) else dict(name=user[0], uid=user[1]) for user in users]
+    names = {str(user.get("name")) for user in users if str(user.get("uid")) == value and user.get("name")}
+    if len(names) != 1:
+        return None
+    return ("leaf", dict(owner="custom", custom_owner=dict(type="user", name=names.pop())))
+
+
+def _interval(row, warnings):
+    match = re.fullmatch(r"\[([0-9.*]+) TO ([0-9.*]+)\]", encode(row).get("value", ""))
+    if not match:
+        return None
+    if row["field"] == "SYNOMDFSSize":
+        result, lower, upper = {}, "min_size", "max_size"
+    else:
+        warnings.append(DriveQueryTexts.tr("Folders: the Drive index can differ from the displayed date"))
+        result = dict(time="created_time" if row["field"] == "SYNOMDFSCreationDate" else "modified_time")
+        lower, upper = "start_date", "end_date"
+    for key, number, rounding in ((lower, match[1], ROUND_CEILING), (upper, match[2], ROUND_FLOOR)):
+        if number != "*":
+            result[key] = int(Decimal(number).to_integral_value(rounding=rounding))
+    if "time" in result:
+        result.setdefault("start_date", 0)
+        result.setdefault("end_date", 2147483647)
+    return ("leaf", result)
+
+
+def _condition(row, directory, unsupported, warnings):
+    """The tree of one condition; what Drive does not know is named in ``unsupported`` and stays empty."""
+    if "group" in row:
+        if row.get("negated"):
+            unsupported.append(DriveQueryTexts.tr("excluded NAS group"))
+            return ("leaf", {})
+        return ("or", *(_condition(dict(member), directory, unsupported, warnings) for member in row["group"]))
+    field, operator = row["field"], row["operator"]
+    result = None
+    if field not in SUPPORTED or operator == "not_between":
+        pass
+    elif operator == "is_not":
+        positive_row = dict(row, operator="exact" if field == "SYNOMDExtension" else "synology")
+        result = ("not", _condition(positive_row, directory, unsupported, warnings))
+    elif field == "SYNOMDExtension":
+        result = _extension(operator, row["value"])
+    elif field == "SYNOMDOwnerUserID":
+        result = _owner(operator, row["value"], directory)
+    else:
+        result = _interval(row, warnings)
+    if result is None:
+        unsupported.append(field_name(field))
+        return ("leaf", {})
+    return result
+
+
 def translate(query, directory=None):
     query = unified(query)
     warnings, unsupported = [], []
@@ -87,124 +158,93 @@ def translate(query, directory=None):
         unsupported.append(DriveQueryTexts.tr("search field expression with a colon"))
     if any((query.content_all, query.content_any, query.content_none, query.content_phrase)):
         unsupported.append(DriveQueryTexts.tr("older separate content conditions"))
-    def condition(row):
-        if "group" in row:
-            if row.get("negated"):
-                unsupported.append(DriveQueryTexts.tr("excluded NAS group"))
-                return ("leaf", {})
-            return ("or", *(condition(dict(member)) for member in row["group"]))
-        field, operator, value = row["field"], row["operator"], row["value"]
-        def unsupported_row():
-            unsupported.append(field_name(field))
-            return ("leaf", {})
-        if field not in SUPPORTED or operator == "not_between":
-            return unsupported_row()
-        if operator == "is_not":
-            positive_row = dict(row, operator="exact" if field == "SYNOMDExtension" else "synology")
-            return ("not", condition(positive_row))
-        if field == "SYNOMDExtension":
-            if operator == "synology":
-                kinds = dict(dir="folder", file="file", document="document", image="image", audio="audio", video="video")
-                if value in kinds:
-                    return ("leaf", dict(file_type=kinds[value]))
-                if value.startswith("type:"):
-                    value = value[5:]
-                else:
-                    return unsupported_row()
-            elif operator != "exact":
-                return unsupported_row()
-            endings = list(dict.fromkeys(v.lstrip(".").casefold() for v in re.split(r"[,;\s]+", value) if v))
-            choices = tuple(("leaf", dict(file_type="custom", custom_file_type=ending)) for ending in endings)
-            return choices[0] if len(choices) == 1 else ("or", *choices)
-        if field == "SYNOMDOwnerUserID":
-            if operator not in {"exact", "synology"}:
-                return unsupported_row()
-            users = (directory or {}).get("users", ())
-            users = [user if isinstance(user, dict) else dict(name=user[0], uid=user[1]) for user in users]
-            names = {str(user.get("name")) for user in users if str(user.get("uid")) == value and user.get("name")}
-            if len(names) != 1:
-                return unsupported_row()
-            return ("leaf", dict(owner="custom", custom_owner=dict(type="user", name=names.pop())))
-        wire = encode(row)
-        match = re.fullmatch(r"\[([0-9.*]+) TO ([0-9.*]+)\]", wire.get("value", ""))
-        if not match:
-            return unsupported_row()
-        result = {}
-        if field == "SYNOMDFSSize":
-            lower, upper = "min_size", "max_size"
-        else:
-            warnings.append(DriveQueryTexts.tr("Folders: the Drive index can differ from the displayed date"))
-            result["time"] = "created_time" if field == "SYNOMDFSCreationDate" else "modified_time"
-            lower, upper = "start_date", "end_date"
-        for key, number, rounding in ((lower, match[1], ROUND_CEILING), (upper, match[2], ROUND_FLOOR)):
-            if number != "*":
-                result[key] = int(Decimal(number).to_integral_value(rounding=rounding))
-        if field != "SYNOMDFSSize":
-            result.setdefault("start_date", 0)
-            result.setdefault("end_date", 2147483647)
-        return ("leaf", result)
-    conditions = [condition(thaw(row)) for row in query.extra_criteria]
+    conditions = [_condition(thaw(row), directory, unsupported, warnings) for row in query.extra_criteria]
     if query.kind != "all":
         conditions.append(("leaf", dict(file_type="folder" if query.kind == "directories" else "file")))
     return Translation(tree, tuple(conditions), tuple(dict.fromkeys(unsupported)), tuple(dict.fromkeys(warnings)))
 
 
+class _Algebra:
+    """Answer a tree of words and conditions with as few requests as possible; equal ones are sent once."""
+
+    def __init__(self, api, base, options):
+        self.api, self.base, self.options = api, base, options
+        self.answers, self.failures = {}, []
+
+    def fetch(self, keyword, filters):
+        values = dict(self.base, **filters, keyword=keyword)
+        key = json.dumps(values, sort_keys=True, ensure_ascii=False)
+        if key not in self.answers:
+            result = self.api.search_pages(values, **self.options)
+            if not result.complete:
+                self.failures.append(result)
+            self.answers[key] = {hit.doc_id: hit for hit in result.hits}
+        return self.answers[key]
+
+    def text(self, tree, filters, anchor=""):
+        """``anchor`` holds the words that every result needs; an exclusion is taken away from them."""
+        if not has_not(tree):
+            return self.fetch(combine_text(anchor, positive(tree) or ""), filters)
+        if tree[0] == "not":
+            return _without(self.fetch(anchor, filters), self.text(tree[1], filters, anchor))
+        if tree[0] == "and":
+            narrowed = combine_text(anchor, positive(tree) or "")
+            return _common(self.text(tree[1], filters, narrowed), self.text(tree[2], filters, narrowed))
+        return self.text(tree[1], filters, anchor) | self.text(tree[2], filters, anchor)
+
+    def conditions(self, tree, remaining, filters):
+        if not remaining:
+            return self.text(tree, filters)
+        (kind, *members), *tail = remaining
+        if kind == "leaf":
+            more = dict(filters, **members[0])
+            # Conflicting dimensions need intersection, never overwrite a filter.
+            if _conflicts(filters, members[0]):
+                return _common(self.conditions(tree, tail, filters), self.conditions(tree, tail, more))
+            return self.conditions(tree, tail, more)
+        if kind == "not":
+            return _without(self.conditions(tree, tail, filters), self.conditions(tree, [*members, *tail], filters))
+        result = {}
+        for member in members:
+            result.update(self.conditions(tree, [member, *tail], filters))
+        return result
+
+
+def _common(left, right):
+    return {key: value for key, value in left.items() if key in right}
+
+
+def _without(left, right):
+    return {key: value for key, value in left.items() if key not in right}
+
+
+def _conflicts(filters, more):
+    return any(key in filters and filters[key] != value for key, value in more.items())
+
+
+def _is_single_request(translation):
+    if has_not(translation.tree):
+        return False
+    combined = {}
+    for kind, *members in translation.conditions:
+        if kind != "leaf" or _conflicts(combined, members[0]):
+            return False
+        combined.update(members[0])
+    return True
+
+
 def execute(api, translation, base, *, max_hits=None, progress=None, max_requests=100, stop=None):
     if translation.unsupported:
         return DriveResult((), False, DriveQueryTexts.tr("The “%1” filters are unavailable in Drive, results hidden").replace("%1", ", ".join(translation.unsupported)))
-    cache, reasons, codes, kinds = {}, [], [], []
-    def fetch(keyword, filters):
-        values = dict(base, **filters, keyword=keyword)
-        key = json.dumps(values, sort_keys=True, ensure_ascii=False)
-        if key not in cache:
-            result = api.search_pages(values, max_hits=max_hits, progress=progress if direct else None, stop=stop)
-            if not result.complete:
-                reasons.append(result.reason)
-                codes.append(result.code)
-                kinds.append(result.kind)
-            cache[key] = {hit.doc_id: hit for hit in result.hits}
-        return cache[key]
-    def intersect(left, right):
-        return {key: value for key, value in left.items() if key in right}
-    def eval_text(tree, filters, anchor=""):
-        if not has_not(tree):
-            return fetch(combine_text(anchor, positive(tree) or ""), filters)
-        if tree[0] == "not":
-            left = fetch(anchor, filters)
-            right = eval_text(tree[1], filters, anchor)
-            return {key: value for key, value in left.items() if key not in right}
-        if tree[0] == "and":
-            narrowed = combine_text(anchor, positive(tree) or "")
-            return intersect(eval_text(tree[1], filters, narrowed), eval_text(tree[2], filters, narrowed))
-        return eval_text(tree[1], filters, anchor) | eval_text(tree[2], filters, anchor)
-    def eval_conditions(remaining, filters):
-        if not remaining:
-            return eval_text(translation.tree, filters)
-        node, *tail = remaining
-        if node[0] == "leaf":
-            # Conflicting dimensions need intersection, never overwrite a filter.
-            if any(k in filters and filters[k] != v for k, v in node[1].items()):
-                return intersect(eval_conditions(tail, filters), eval_conditions(tail, dict(filters, **node[1])))
-            return eval_conditions(tail, dict(filters, **node[1]))
-        if node[0] == "not":
-            left = eval_conditions(tail, filters)
-            right = eval_conditions([node[1], *tail], filters)
-            return {key: value for key, value in left.items() if key not in right}
-        result = {}
-        for member in node[1:]:
-            result.update(eval_conditions([member, *tail], filters))
-        return result
-    direct = not has_not(translation.tree) and all(node[0] == "leaf" for node in translation.conditions)
-    combined = {}
-    for node in translation.conditions:
-        if node[0] == "leaf":
-            direct = direct and not any(k in combined and combined[k] != v for k, v in node[1].items())
-            combined.update(node[1])
+    # Pages can only be shown early if nothing is taken away from them afterwards.
+    algebra = _Algebra(api, base, dict(max_hits=max_hits, stop=stop,
+                                       progress=progress if _is_single_request(translation) else None))
     with api.request_budget(max_requests):
-        rows = eval_conditions(list(translation.conditions), {})
-    hits = tuple(rows.values())
+        hits = tuple(algebra.conditions(translation.tree, list(translation.conditions), {}).values())
+    reasons = [failure.reason for failure in algebra.failures]
     if max_hits is not None and len(hits) > max_hits:
         reasons.append(DriveQueryTexts.tr("result limit reached, narrow the search"))
         hits = hits[:max_hits]
-    return DriveResult(hits, not reasons, "; ".join(dict.fromkeys(reasons)), next((code for code in codes if code is not None), None),
-                       next((kind for kind in kinds if kind), ""))
+    return DriveResult(hits, not reasons, "; ".join(dict.fromkeys(reasons)),
+                       next((failure.code for failure in algebra.failures if failure.code is not None), None),
+                       next((failure.kind for failure in algebra.failures if failure.kind), ""))
