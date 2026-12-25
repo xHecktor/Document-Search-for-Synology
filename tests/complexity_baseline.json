@@ -74,9 +74,6 @@
  "document_search/api_diagnostics/transport.py:ObservedTransport._call": {
   "max": 44
  },
- "document_search/component_lifecycle.py:execute_removal": {
-  "max": 22
- },
  "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
  },
@@ -84,7 +81,7 @@
   "max": 42
  },
  "document_search/downloads.py:DownloadStore.fetch": {
-  "max": 33
+  "max": 29
  },
  "document_search/drive/api.py:DriveApi.download": {
   "max": 21
@@ -103,15 +100,6 @@
  },
  "document_search/external_tools.py:OfficeProvider.execute": {
   "max": 22
- },
- "document_search/installer_updates.py:_open": {
-  "max": 25
- },
- "document_search/installer_updates.py:check": {
-  "max": 24
- },
- "document_search/installer_updates.py:download": {
-  "max": 21
  },
  "document_search/language_session.py:restore": {
   "max": 23
@@ -255,19 +243,13 @@
   "max": 70
  },
  "document_search/storage_status.py:storage_diagnosis": {
-  "max": 44
+  "max": 25
  },
  "document_search/storage_status.py:storage_status": {
   "max": 31
  },
- "document_search/text_snapshot.py:widget_texts": {
-  "max": 51
- },
  "document_search/tool_processes.py:native_run": {
   "max": 21
- },
- "document_search/tool_proofs.py:fingerprint": {
-  "max": 25
  },
  "document_search/ui/abbyy_task_form.py:AbbyyTaskForm._present": {
   "max": 25

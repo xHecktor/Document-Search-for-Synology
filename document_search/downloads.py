@@ -367,6 +367,15 @@ class DownloadStore:
         if used() > target:
             raise ConfigurationError(lambda: DownloadsTexts.tr("Not enough space could be freed in the cache."))
 
+    def _legacy_manifest(self, source, identity, legacy_identity):
+        """A copy stored under an earlier form of the key or under the earlier identity of the file."""
+        legacy = self._manifest(self.root / self.legacy_key(source, identity), legacy=True)
+        if legacy_identity and legacy_identity != identity:
+            legacy = legacy or self._manifest(self.root / self.key(source, legacy_identity))
+            if legacy is None:
+                legacy = self._manifest(self.root / self.legacy_key(source, legacy_identity), legacy=True)
+        return legacy
+
     def fetch(self, source, identity, name, size, modified, loader, cancelled, *, nas_folder='', make_space=False, legacy_identity=None):
         key=self.key(source,identity)
         with entry_lock(self.root,key,cancelled):
@@ -375,12 +384,7 @@ class DownloadStore:
             if current: return current
             folder=self.root/key
             previous = self._manifest(folder)
-            legacy = self._manifest(self.root / self.legacy_key(source, identity), legacy=True)
-            if legacy_identity and legacy_identity != identity:
-                old_key = self.key(source, legacy_identity)
-                legacy = legacy or self._manifest(self.root / old_key)
-                if legacy is None:
-                    legacy = self._manifest(self.root / self.legacy_key(source, legacy_identity), legacy=True)
+            legacy = self._legacy_manifest(source, identity, legacy_identity)
             reusable = previous or legacy
             same = (reusable and size is not None and modified not in (None, '')
                     and reusable.get('nas_size') == size and reusable.get('modified') == str(modified))

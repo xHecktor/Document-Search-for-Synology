@@ -3,7 +3,6 @@ import hashlib
 import json
 import http.client
 import os
-import socket
 import time
 from pathlib import Path
 import re
@@ -45,7 +44,17 @@ def save_token(value,store=None):
     store.write(TOKEN_KEY,value)
 
 
-def _open(url,*,access='',binary=False,redirects=1):
+def _is_newer(version):
+    return tuple(map(int,version.split('.')))>tuple(map(int,__version__.split('.')))
+
+
+def _is_asset_storage(url):
+    parts=urllib.parse.urlsplit(url)
+    return (parts.scheme=='https' and parts.hostname=='release-assets.githubusercontent.com'
+            and not parts.username and not parts.password)
+
+
+def _allowed_address(url):
     try:
         parsed=urllib.parse.urlsplit(url)
         port=parsed.port
@@ -57,6 +66,11 @@ def _open(url,*,access='',binary=False,redirects=1):
         raise SearchError(lambda: InstallerUpdatesTexts.tr("Unsupported update address."))
     if parsed.hostname=='api.github.com' and not (parsed.path=='/repos/'+REPOSITORY or parsed.path.startswith('/repos/'+REPOSITORY+'/')):
         raise SearchError(lambda: InstallerUpdatesTexts.tr("Update access is limited to this repository."))
+    return parsed
+
+
+def _open(url,*,access='',binary=False,redirects=1):
+    parsed=_allowed_address(url)
     headers={'Accept':'application/octet-stream' if binary else 'application/vnd.github+json','User-Agent':'SynologyDocumentSearch/'+__version__}
     if access and parsed.hostname=='api.github.com': headers['Authorization']='Bearer '+access
     opener=urllib.request.build_opener(NoRedirect())
@@ -65,8 +79,7 @@ def _open(url,*,access='',binary=False,redirects=1):
         if binary and error.code in {301,302,303,307,308}:
             target=(error.headers or {}).get('Location',''); error.close()
             # GitHub bearer credentials never follow a redirect to asset storage.
-            target_parts=urllib.parse.urlsplit(target)
-            if redirects>0 and target_parts.scheme=='https' and target_parts.hostname=='release-assets.githubusercontent.com' and not target_parts.username and not target_parts.password:
+            if redirects>0 and _is_asset_storage(target):
                 return _open(target,binary=True,redirects=redirects-1)
             raise SearchError(lambda: InstallerUpdatesTexts.tr("Unsupported update redirect.")) from None
         raise
@@ -135,43 +148,47 @@ def _checksum(asset,name,access,cancelled=None):
     return matches[0]
 
 
+def _connection_state(error):
+    if isinstance(error,urllib.error.URLError):error=error.reason
+    return 'timeout' if isinstance(error,TimeoutError) else 'offline'
+
+
+def _state_without_release():
+    """Releases/latest answers 404 both for an inaccessible repository and for one without a published release."""
+    try:
+        with _open(BASE,access=token()) as response:
+            repository=json.loads(_read_limited(response,2*1024*1024))
+        visible=isinstance(repository,dict) and str(repository.get('full_name','')).casefold()==REPOSITORY.casefold()
+        return 'no_release' if visible else 'incomplete'
+    except urllib.error.HTTPError as failure:
+        denied=failure.code in {401,403,404}
+        failure.close()
+        return 'private' if denied else 'offline'
+    except OSError as failure:return _connection_state(failure)
+    except (ValueError,SearchError,http.client.HTTPException):return 'incomplete'
+
+
+def _refused_state(error,*,release_found):
+    code=error.code
+    limited=code==429 or code==403 and error.headers and error.headers.get('X-RateLimit-Remaining')=='0'
+    error.close()
+    if limited:return 'rate_limited'
+    if code==404:return 'incomplete' if release_found else _state_without_release()
+    return 'private' if code in {401,403} else 'offline'
+
+
 def check():
+    """State of the check and the new version, if there is one."""
     version=None
     try:
         version,release=latest()
-        if tuple(map(int,version.split('.')))<=tuple(map(int,__version__.split('.'))):
-            return 'current',''
+        if not _is_newer(version):return 'current',''
         name,installer,checks=_assets(release,version)
         _checksum(checks,name,token())
         return 'available',version
-    except urllib.error.HTTPError as error:
-        code=error.code
-        limited=code==429 or code==403 and error.headers and error.headers.get('X-RateLimit-Remaining')=='0'
-        error.close()
-        if limited:return 'rate_limited',''
-        if code==404:
-            if version is not None:return 'incomplete',''
-            # Releases/latest uses the same 404 for an inaccessible repo and
-            # an accessible repository which has no published release.
-            try:
-                with _open(BASE,access=token()) as response:
-                    repository=json.loads(_read_limited(response,2*1024*1024))
-                visible=isinstance(repository,dict) and str(repository.get('full_name','')).casefold()==REPOSITORY.casefold()
-                return ('no_release','') if visible else ('incomplete','')
-            except urllib.error.HTTPError as failure:
-                denied=failure.code in {401,403,404}
-                failure.close()
-                return ('private','') if denied else ('offline','')
-            except (TimeoutError,socket.timeout):return 'timeout',''
-            except urllib.error.URLError as failure:
-                return ('timeout','') if isinstance(failure.reason,(TimeoutError,socket.timeout)) else ('offline','')
-            except OSError:return 'offline',''
-            except (ValueError,SearchError,http.client.HTTPException):return 'incomplete',''
-        return ('private','') if code in {401,403} else ('offline','')
-    except (TimeoutError,socket.timeout):return 'timeout',''
-    except urllib.error.URLError as error:
-        return ('timeout','') if isinstance(error.reason,(TimeoutError,socket.timeout)) else ('offline','')
-    except (OSError,http.client.HTTPException):return 'offline',''
+    except urllib.error.HTTPError as error:return _refused_state(error,release_found=version is not None),''
+    except OSError as error:return _connection_state(error),''
+    except http.client.HTTPException:return 'offline',''
     except (ValueError,SearchError,AttributeError,TypeError):return 'incomplete',''
 
 
@@ -181,6 +198,35 @@ def _asset_url(asset):
     return url
 
 
+def _receive(installer,access,output,cancelled):
+    """Write the installer to the open file; returns its size and checksum."""
+    digest=hashlib.sha256()
+    count=0
+    with _open(_asset_url(installer),access=access,binary=True) as source:
+        read=source.read1 if isinstance(source,http.client.HTTPResponse) else source.read
+        while True:
+            if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
+            block=read(65536)
+            if not block:break
+            count+=len(block)
+            if count>MAX_INSTALLER:raise SearchError(lambda: InstallerUpdatesTexts.tr("Installer exceeds the size limit."))
+            digest.update(block)
+            output.write(block)
+    return count,digest.hexdigest()
+
+
+def _move_to_free_name(temporary,directory,name):
+    """Never replace an existing file; a taken name gets a number."""
+    for index in range(1,1001):
+        target=directory/(name if index==1 else Path(name).stem+f' ({index}).exe')
+        try:
+            if os.name=='nt':os.rename(temporary,target)
+            else:os.link(temporary,target)
+            return target
+        except FileExistsError:continue
+    raise SearchError(lambda: InstallerUpdatesTexts.tr("Too many installers with the same name in the update folder."))
+
+
 def download(cancelled,directory,*,expected_version=None):
     temporary=None
     try:
@@ -188,7 +234,7 @@ def download(cancelled,directory,*,expected_version=None):
         version,release=latest()
         if expected_version is not None and version!=expected_version:
             raise SearchError(lambda: InstallerUpdatesTexts.tr("The offered release has changed. Check for updates again."))
-        if tuple(map(int,version.split('.')))<=tuple(map(int,__version__.split('.'))):
+        if not _is_newer(version):
             raise SearchError(lambda: InstallerUpdatesTexts.tr("No newer installer release available."))
         name,installer,checks=_assets(release,version)
         access=token()
@@ -197,35 +243,17 @@ def download(cancelled,directory,*,expected_version=None):
         directory.mkdir(parents=True,exist_ok=True)
         from .download_lock import unsafe
         if unsafe(directory):raise SearchError(lambda: InstallerUpdatesTexts.tr("Invalid update folder."))
-        digest=hashlib.sha256()
-        count=0
         with tempfile.NamedTemporaryFile(dir=directory,prefix='download-',suffix='.part',delete=False) as output:
             temporary=Path(output.name)
-            with _open(_asset_url(installer),access=access,binary=True) as source:
-                read=source.read1 if isinstance(source,http.client.HTTPResponse) else source.read
-                while True:
-                    if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
-                    block=read(65536)
-                    if not block:break
-                    count+=len(block)
-                    if count>MAX_INSTALLER:raise SearchError(lambda: InstallerUpdatesTexts.tr("Installer exceeds the size limit."))
-                    digest.update(block)
-                    output.write(block)
+            count,checksum=_receive(installer,access,output,cancelled)
             output.flush()
             os.fsync(output.fileno())
         if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
         if count==0:
             raise SearchError(lambda: InstallerUpdatesTexts.tr("The installer is empty."))
-        if digest.hexdigest().lower()!=expected:
+        if checksum!=expected:
             raise SearchError(lambda: InstallerUpdatesTexts.tr("Installer checksum does not match. The file is not run."))
-        for index in range(1,1001):
-            target=directory/(name if index==1 else Path(name).stem+f' ({index}).exe')
-            try:
-                if os.name=='nt':os.rename(temporary,target)
-                else:os.link(temporary,target)
-                return target
-            except FileExistsError:continue
-        raise SearchError(lambda: InstallerUpdatesTexts.tr("Too many installers with the same name in the update folder."))
+        return _move_to_free_name(temporary,directory,name)
     except SearchError:raise
     except (OSError,ValueError,KeyError,StopIteration,AttributeError,TypeError,http.client.HTTPException):
         raise SearchError(lambda: InstallerUpdatesTexts.tr("The installer could not be downloaded safely.")) from None
