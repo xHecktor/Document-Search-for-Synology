@@ -223,126 +223,147 @@ class ToolUpdates(QObject):
             self.checked_bindings[key]=binding
         if operation=='abbyy_check':
             self.states[key],self.abbyy_tasks=value
-            self.changed.emit();return
-        if operation=='inventory':
-            callback,baseline=self.custom_callbacks.pop(identifier)
-            info,rows=value
-            self.model_inventories[key]=tuple(rows)
-            try:
-                import json,os,tempfile
-                from dataclasses import asdict
-                self.inventory_file.parent.mkdir(parents=True,exist_ok=True)
-                descriptor,name=tempfile.mkstemp(prefix='model-inventory-',dir=self.inventory_file.parent)
-                try:
-                    with os.fdopen(descriptor,'w',encoding='utf-8') as output:json.dump({engine:[asdict(row) for row in items] for engine,items in self.model_inventories.items()},output,ensure_ascii=False)
-                    os.replace(name,self.inventory_file)
-                finally:
-                    from pathlib import Path
-                    Path(name).unlink(missing_ok=True)
-            except (OSError,ValueError,TypeError):pass
-            self.states[key]=info
-            if info.functional:self.function_bindings[key]=self.binding(key)
-            self.changed.emit();callback(rows)
-            return
-        if operation=='custom':
+            self.changed.emit()
+        elif operation=='inventory':self.inventory_completed(identifier,key,*value)
+        elif operation=='custom':
             self.active.pop(key,None)
             callback,baseline=self.custom_callbacks.pop(identifier)
             self.states[key]=baseline
             self.changed.emit()
             callback(value)
-            return
-        if operation=='prepare_remove':
-            provider,plan=value
-            self.active.pop(key,None)
-            self.states[key]=plan.info;self.changed.emit()
-            if plan.method=='windows':
-                from .. import external
-                from PySide6.QtCore import QUrl
-                external.open_url(QUrl('ms-settings:appsfeatures'))
-                return
-            #: %1 is the program and its version, %2 explains what is removed.
-            text=ToolUpdateTexts.tr("%1\n\n%2\n\nThe active OCR engine is reset to Automatic after the removal is verified. Uninstall now?").replace('%2',message_text(plan.explanation)).replace('%1',NAMES[key]+' '+(plan.info.version or ToolUpdateTexts.tr("(version unknown)")))
-            if MessageBox.question(self.action_parent(key),ToolUpdateTexts.tr("Confirm uninstallation"),text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
-            if binding!=self.binding(key) or self.closing or self.window.closing:return
-            from ..component_lifecycle import execute_removal
-            event=threading.Event()
-            self.submit(key,'remove',lambda unused,progress:execute_removal(provider,plan,event,progress),cancel_event=event)
-            return
-        if operation=='prepare':
-            provider,plan=value
-            self.active.pop(key,None)
-            self.states[key]=plan.info
-            self.changed.emit()
-            selected_languages=None
-            if key in {'tesseract','ocrmypdf','paddleocr'} and plan.info.installed is False and not has_action(plan.info,'install_uv') and not getattr(task,'preserve_languages',False):
-                selected_languages=self.select_install_languages(key)
-                if not selected_languages:return
-                provider.config=replace(provider.config,ocr_languages=selected_languages)
-                plan=replace(plan,config=provider.config)
-            #: %1 is the program.
-            explanation=message_text(plan.explanation) or ToolUpdateTexts.tr("%1 is set up through the confirmed package manager in version %2.").replace('%2',plan.info.available).replace('%1',NAMES[key])
-            office=ToolUpdateTexts.tr("LibreOffice is installed under Program Files; Windows may ask for administrator rights.")+' ' if key=='libreoffice' else ''
-            #: %1 explains the setup, %2 is an extra note for LibreOffice or empty.
-            text=ToolUpdateTexts.tr("%1 %2Internet access and possibly administrator rights are needed. The package and source terms are accepted. Your own documents stay untouched. Please cancel a Windows setup already started there; canceling here stops further steps. Continue now?").replace('%2',office).replace('%1',explanation)
-            #: %1 is the program.
-            answer=MessageBox.question(self.action_parent(key),ToolUpdateTexts.tr("Set up %1").replace('%1',NAMES[key]),text,
-                MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)
-            if answer!=MessageBox.StandardButton.Yes or self.closing or self.window.closing:
-                self.states[key]=replace(plan.info,**state_key('not_started'))
-                self.changed.emit()
-                return
-            if binding!=self.binding(key):
-                self.states[key]=replace(plan.info,**state_key('settings_changed'));self.changed.emit();return
-            event=threading.Event()
-            job=self.submit(key,'install',lambda unused,progress:provider.execute(plan,event,progress),cancel_event=event)
-            if job is not None:
-                self.jobs[job].initial_info=plan.info
-                self.jobs[job].selected_languages=selected_languages
-            return
-        if operation=='install' and key=='tesseract' and has_status(value,'confirm_languages'):
+        elif operation=='prepare_remove':self.removal_prepared(key,binding,*value)
+        elif operation=='prepare':self.setup_prepared(key,binding,*value,preserve_languages=getattr(task,'preserve_languages',False))
+        elif operation=='install' and key=='tesseract' and has_status(value,'confirm_languages'):
             self.states[key]=value;self.active.pop(key,None);self.changed.emit()
             selected=getattr(task,'selected_languages',None)
             self.install_languages(selected or self.window.config.ocr_languages,default_after=selected)
+        else:self.program_checked(key,operation,binding,value,task)
+
+    def inventory_completed(self,identifier,key,info,rows):
+        callback,_=self.custom_callbacks.pop(identifier)
+        self.model_inventories[key]=tuple(rows)
+        self.store_inventories()
+        self.states[key]=info
+        if info.functional:self.function_bindings[key]=self.binding(key)
+        self.changed.emit();callback(rows)
+
+    def store_inventories(self):
+        """Only a cache for the next start: a failed write is no error for the user."""
+        import json,os,tempfile
+        from dataclasses import asdict
+        from pathlib import Path
+        try:
+            self.inventory_file.parent.mkdir(parents=True,exist_ok=True)
+            descriptor,name=tempfile.mkstemp(prefix='model-inventory-',dir=self.inventory_file.parent)
+            try:
+                with os.fdopen(descriptor,'w',encoding='utf-8') as output:json.dump({engine:[asdict(row) for row in items] for engine,items in self.model_inventories.items()},output,ensure_ascii=False)
+                os.replace(name,self.inventory_file)
+            finally:Path(name).unlink(missing_ok=True)
+        except (OSError,ValueError,TypeError):pass
+
+    def removal_prepared(self,key,binding,provider,plan):
+        self.active.pop(key,None)
+        self.states[key]=plan.info;self.changed.emit()
+        if plan.method=='windows':
+            from .. import external
+            from PySide6.QtCore import QUrl
+            external.open_url(QUrl('ms-settings:appsfeatures'))
             return
+        #: %1 is the program and its version, %2 explains what is removed.
+        text=ToolUpdateTexts.tr("%1\n\n%2\n\nThe active OCR engine is reset to Automatic after the removal is verified. Uninstall now?").replace('%2',message_text(plan.explanation)).replace('%1',NAMES[key]+' '+(plan.info.version or ToolUpdateTexts.tr("(version unknown)")))
+        if not self.user_agrees(key,ToolUpdateTexts.tr("Confirm uninstallation"),text):return
+        if binding!=self.binding(key) or self.closing or self.window.closing:return
+        from ..component_lifecycle import execute_removal
+        event=threading.Event()
+        self.submit(key,'remove',lambda unused,progress:execute_removal(provider,plan,event,progress),cancel_event=event)
+
+    def setup_prepared(self,key,binding,provider,plan,*,preserve_languages):
+        self.active.pop(key,None)
+        self.states[key]=plan.info
+        self.changed.emit()
+        selected_languages=None
+        if key in {'tesseract','ocrmypdf','paddleocr'} and plan.info.installed is False and not has_action(plan.info,'install_uv') and not preserve_languages:
+            selected_languages=self.select_install_languages(key)
+            if not selected_languages:return
+            provider.config=replace(provider.config,ocr_languages=selected_languages)
+            plan=replace(plan,config=provider.config)
+        #: %1 is the program.
+        explanation=message_text(plan.explanation) or ToolUpdateTexts.tr("%1 is set up through the confirmed package manager in version %2.").replace('%2',plan.info.available).replace('%1',NAMES[key])
+        office=ToolUpdateTexts.tr("LibreOffice is installed under Program Files; Windows may ask for administrator rights.")+' ' if key=='libreoffice' else ''
+        #: %1 explains the setup, %2 is an extra note for LibreOffice or empty.
+        text=ToolUpdateTexts.tr("%1 %2Internet access and possibly administrator rights are needed. The package and source terms are accepted. Your own documents stay untouched. Please cancel a Windows setup already started there; canceling here stops further steps. Continue now?").replace('%2',office).replace('%1',explanation)
+        #: %1 is the program.
+        title=ToolUpdateTexts.tr("Set up %1").replace('%1',NAMES[key])
+        if not self.user_agrees(key,title,text) or self.closing or self.window.closing:
+            self.states[key]=replace(plan.info,**state_key('not_started'))
+            self.changed.emit()
+            return
+        if binding!=self.binding(key):
+            self.states[key]=replace(plan.info,**state_key('settings_changed'));self.changed.emit();return
+        event=threading.Event()
+        job=self.submit(key,'install',lambda unused,progress:provider.execute(plan,event,progress),cancel_event=event)
+        if job is not None:
+            self.jobs[job].initial_info=plan.info
+            self.jobs[job].selected_languages=selected_languages
+
+    def user_agrees(self,key,title,text):
+        yes,no=MessageBox.StandardButton.Yes,MessageBox.StandardButton.No
+        return MessageBox.question(self.action_parent(key),title,text,yes|no,no)==yes
+
+    def program_checked(self,key,operation,binding,value,task):
+        """Result of a check, a function check, an installation or a removal."""
         if operation=='check':
-            baseline=getattr(task,'baseline_info',None)
-            if baseline and baseline.functional and self.function_bindings.get(key)==binding and value.validated and (value.path,value.version,value.languages)==(baseline.path,baseline.version,baseline.languages) and has_status(value,'present','current','update_available','update_unknown'):
-                value=replace(value,functional=True,ready_languages=baseline.ready_languages,function_checked_at=baseline.function_checked_at or baseline.checked_at)
-        if operation in {'function','install','model_install'} and value.functional:value=replace(value,function_checked_at=stamp())
+            value=self.with_earlier_proof(key,binding,value,getattr(task,'baseline_info',None))
+        installed=operation in {'install','model_install'}
+        if (operation=='function' or installed) and value.functional:value=replace(value,function_checked_at=stamp())
         self.states[key]=value
         if key in self.manual_pending and value.installed and value.functional:self.manual_pending.discard(key)
-        if operation in {'install','model_install'} and value.functional and value.installed:
-            from ..component_lifecycle import remember_install
-            try:remember_install(value,getattr(task,'initial_info',ToolInfo(key)))
-            except (OSError,ValueError,SearchError):pass
-            changes=dict(value.settings) if value.settings else ({'office_executable':value.path} if key=='libreoffice' else {})
-            if getattr(task,'selected_languages',None):changes['ocr_languages']=task.selected_languages
-            allowed={'ghostscript_executable','office_executable','ocr_executable','tesseract_executable','ocr_tessdata','paddle_runtime','ocr_languages'}
-            if not set(changes)<=allowed:return
-            config=replace(self.window.config,**changes)
-            try:
-                self.window.settings_store.save(config)
-                self.window.config=config
-                self.window.service.config=config
-                self.sync_settings(changes)
-            except OSError:
-                self.states[key]=replace(value,message=note('path_not_saved'))
+        if installed and value.functional and value.installed and not self.store_installation(key,value,task):return
         if operation=='remove' and (value.installed is False or key=='paddleocr' and value.settings==(('paddle_runtime',''),)):
-            changes={}
-            field={'libreoffice':'office_executable','tesseract':'tesseract_executable','ocrmypdf':'ocr_executable','paddleocr':'paddle_runtime'}.get(key)
-            if field:changes[field]=''
-            if self.window.config.ocr_engine==key:changes['ocr_engine']='auto'
-            config=replace(self.window.config,**changes)
-            try:
-                self.window.settings_store.save(config);self.window.config=config;self.window.service.config=config
-                self.sync_settings(changes)
-                if changes.get('ocr_engine')=='auto':
-                    self.states[key]=replace(value,message=note('engine_reset',value.message))
-            except OSError:self.states[key]=replace(value,message=note('removed_unsaved'))
+            self.store_removal(key,value)
         if value.functional:self.function_bindings[key]=self.binding(key)
         if value.functional and operation in {'check','function','install','model_install'}:
             self.proofs.remember(value,self.window.config)
         self.changed.emit()
+
+    def with_earlier_proof(self,key,binding,value,baseline):
+        """A check of the same program keeps the result of the last function check."""
+        same=(baseline and baseline.functional and self.function_bindings.get(key)==binding and value.validated
+              and (value.path,value.version,value.languages)==(baseline.path,baseline.version,baseline.languages)
+              and has_status(value,'present','current','update_available','update_unknown'))
+        if not same:return value
+        return replace(value,functional=True,ready_languages=baseline.ready_languages,function_checked_at=baseline.function_checked_at or baseline.checked_at)
+
+    def store_installation(self,key,value,task):
+        """``False`` if the installation wants to change other settings than its own."""
+        from ..component_lifecycle import remember_install
+        try:remember_install(value,getattr(task,'initial_info',ToolInfo(key)))
+        except (OSError,ValueError,SearchError):pass
+        changes=dict(value.settings) if value.settings else ({'office_executable':value.path} if key=='libreoffice' else {})
+        if getattr(task,'selected_languages',None):changes['ocr_languages']=task.selected_languages
+        allowed={'ghostscript_executable','office_executable','ocr_executable','tesseract_executable','ocr_tessdata','paddle_runtime','ocr_languages'}
+        if not set(changes)<=allowed:return False
+        if not self.store_settings(changes):
+            self.states[key]=replace(value,message=note('path_not_saved'))
+        return True
+
+    def store_removal(self,key,value):
+        field={'libreoffice':'office_executable','tesseract':'tesseract_executable','ocrmypdf':'ocr_executable','paddleocr':'paddle_runtime'}.get(key)
+        changes={field:''} if field else {}
+        if self.window.config.ocr_engine==key:changes['ocr_engine']='auto'
+        if not self.store_settings(changes):
+            self.states[key]=replace(value,message=note('removed_unsaved'))
+        elif 'ocr_engine' in changes:
+            self.states[key]=replace(value,message=note('engine_reset',value.message))
+
+    def store_settings(self,changes):
+        config=replace(self.window.config,**changes)
+        try:self.window.settings_store.save(config)
+        except OSError:return False
+        self.window.config=config
+        self.window.service.config=config
+        self.sync_settings(changes)
+        return True
 
     def sync_settings(self,changes):
         """Refresh untouched draft fields without replacing the user's other edits."""
