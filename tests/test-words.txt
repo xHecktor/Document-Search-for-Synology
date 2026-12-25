@@ -1547,6 +1547,7 @@ differ
 different
 differently
 differenz
+differing
 differs
 digests
 digital
@@ -4758,6 +4759,7 @@ precedence
 precedes
 precheck
 predecessor
+prefer
 prefers
 prefetch
 prefilled
