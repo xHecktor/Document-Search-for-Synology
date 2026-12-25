@@ -129,11 +129,7 @@ def atomic_replace(staging, source):
         raise ctypes.WinError(ctypes.get_last_error())
 
 
-def replace_original(source, output, snapshot, identity, cancelled, *, recycle=True, recycler=None, authorize_write=None, origin=None):
-    from ..pdf_audit.cache import signature
-    source, output, snapshot = map(Path, (source, output, snapshot))
-    from .recycle import availability
-    recycle = recycle and (recycler is not None or availability(source)[0])
+def _check_replaceable(source):
     if source.is_symlink() or source.parent.resolve() != source.resolve().parent:
         raise ConfigurationError(OcrReplacementTexts.tr("Links must not be replaced."))
     info = source.stat(follow_symlinks=False)
@@ -143,6 +139,50 @@ def replace_original(source, output, snapshot, identity, cancelled, *, recycle=T
     # ACL failures there are detected by creating the staging/backup files.
     if os.name != "nt" and not source.parent.stat().st_mode & 0o222:
         raise ConfigurationError(OcrReplacementTexts.tr("No write permission in the target folder; no replacement."))
+
+
+def _write_journal(journal, state, mode):
+    with journal.open(mode, encoding="utf-8") as stream:
+        json.dump(state, stream)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def _recycle_backup(backup, source, original_hash, candidate, recycler, cancelled, authorize_write):
+    """Move the original to the recycle bin; returns its place there, or the backup if that fails.
+
+    Keep the durable .bak until the destination is proved. A shell API may report success while
+    permanently deleting.
+    """
+    if recycler is None:
+        from .recycle import recycle_original
+        recycler = recycle_original
+    try:
+        copy_file(backup, candidate, cancelled, acl_source=backup)
+        if digest(candidate) != original_hash:
+            raise ConfigurationError(OcrReplacementTexts.tr("Recycle bin copy not confirmed."))
+        if authorize_write is not None:
+            from .recycle import recycle_root
+            if (root := recycle_root(source)) is not None:
+                authorize_write(root)
+        location = recycler(candidate, source)
+        target = Path(location)
+        if not target.is_file() or digest(target) != original_hash:
+            raise ConfigurationError(OcrReplacementTexts.tr("Recycle bin entry not verified."))
+        backup.unlink()
+        return location
+    except (OSError, ConfigurationError, UserCancelled):
+        return str(backup)
+    finally:
+        candidate.unlink(missing_ok=True)
+
+
+def replace_original(source, output, snapshot, identity, cancelled, *, recycle=True, recycler=None, authorize_write=None, origin=None):
+    from ..pdf_audit.cache import signature
+    source, output, snapshot = map(Path, (source, output, snapshot))
+    from .recycle import availability
+    recycle = recycle and (recycler is not None or availability(source)[0])
+    _check_replaceable(source)
     if authorize_write is not None:
         authorize_write(source.parent)
     original_hash = digest(snapshot)
@@ -153,11 +193,9 @@ def replace_original(source, output, snapshot, identity, cancelled, *, recycle=T
     backup = source.with_name(source.name+".pre-ocr-"+transaction+".bak")
     state = dict(source=str(source), backup=str(backup), original_sha256=original_hash,
                  output_sha256=output_hash, phase="prepared")
-    exchange_attempted = False
     if origin:
         state['origin'] = origin
-    backup_created = False
-    backup_verified = False
+    exchange_attempted = backup_created = False
     def created_backup():
         nonlocal backup_created
         backup_created = True
@@ -173,16 +211,12 @@ def replace_original(source, output, snapshot, identity, cancelled, *, recycle=T
                 raise ConfigurationError(OcrReplacementTexts.tr("The provided OCR output is not unchanged."))
             shutil.copystat(source, staging, follow_symlinks=False)
             preserve_acl(source, staging)
-            with journal.open("x", encoding="utf-8") as stream:
-                json.dump(state, stream)
-                stream.flush()
-                os.fsync(stream.fileno())
+            _write_journal(journal, state, "x")
             if cancelled.is_set():
                 raise UserCancelled()
             copy_file(snapshot, backup, cancelled, acl_source=source, on_created=created_backup)
             if digest(backup) != original_hash:
                 raise ConfigurationError(OcrReplacementTexts.tr("The backup could not be confirmed; no replacement."))
-            backup_verified = True
             shutil.copystat(source, backup, follow_symlinks=False)
             preserve_acl(source, backup)
             sync_directory(source.parent)
@@ -199,38 +233,14 @@ def replace_original(source, output, snapshot, identity, cancelled, *, recycle=T
             # A durable journal and the original backup survive an interrupted job.
             try:
                 sync_directory(source.parent)
-                state["phase"] = "committed"
-                with journal.open("w", encoding="utf-8") as stream:
-                    json.dump(state, stream)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+                _write_journal(journal, state | {"phase": "committed"}, "w")
             except OSError:
                 pass  # Commit already happened; never report an unchanged original.
             try:
+                location = str(backup)
                 if recycle:
-                    if recycler is None:
-                        from .recycle import recycle_original
-                        recycler=recycle_original
-                    # Keep the durable .bak until the destination is proved. A
-                    # shell API may report success while permanently deleting.
-                    candidate=source.parent/('.sds-recycle-'+transaction+'.bak')
-                    try:
-                        copy_file(backup,candidate,cancelled,acl_source=backup)
-                        if digest(candidate)!=original_hash:raise ConfigurationError(OcrReplacementTexts.tr("Recycle bin copy not confirmed."))
-                        if authorize_write is not None:
-                            from .recycle import recycle_root
-                            if (root := recycle_root(source)) is not None:
-                                authorize_write(root)
-                        location=recycler(candidate,source)
-                        target=Path(location)
-                        if not target.is_file() or digest(target)!=original_hash:
-                            raise ConfigurationError(OcrReplacementTexts.tr("Recycle bin entry not verified."))
-                        backup.unlink()
-                    except (OSError,ConfigurationError,UserCancelled):
-                        location=str(backup)
-                    finally:
-                        candidate.unlink(missing_ok=True)
-                else:location=str(backup)
+                    candidate = source.parent / (".sds-recycle-" + transaction + ".bak")
+                    location = _recycle_backup(backup, source, original_hash, candidate, recycler, cancelled, authorize_write)
                 journal.unlink(missing_ok=True)
                 sync_directory(source.parent)
                 return location,''
@@ -238,10 +248,9 @@ def replace_original(source, output, snapshot, identity, cancelled, *, recycle=T
                 raise ReplacementUnconfirmed(backup,journal) from error
     finally:
         staging.unlink(missing_ok=True)
-        if backup_created and not backup_verified:
-            backup.unlink(missing_ok=True)
         if not exchange_attempted:
-            if backup_created:backup.unlink(missing_ok=True)
+            if backup_created:
+                backup.unlink(missing_ok=True)
             # Keep the journal too if an OS exchange reported an uncertain state.
             journal.unlink(missing_ok=True)
 
