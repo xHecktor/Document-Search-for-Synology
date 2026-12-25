@@ -4434,6 +4434,7 @@ paginiert
 paginierung
 paintable
 pak
+paket
 pakete
 paketen
 paketnamen
