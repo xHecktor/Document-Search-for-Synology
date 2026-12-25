@@ -577,19 +577,41 @@ class Setup:
         self.thread = None
         self.started = None
         self.finished_at = None
-        self.states = {}
-        for code, item in self.jobs:
-            self.states[code] = dict(language=item.language, state='waiting' if code in SOURCES else 'no_list',
-                                     percent=0.0, phase='', size=0, message='', duration_s=None, path='',
-                                     full=full_list(code))
+        self.lock = threading.Lock()
+        self.added = list(self.jobs)  # not yet taken by the thread; ``extend`` adds languages found later
+        self.busy = False
+        self.states = {code: self.new_state(code, item) for code, item in self.jobs}
+
+    @staticmethod
+    def new_state(code, item):
+        return dict(language=item.language, state='waiting' if code in SOURCES else 'no_list',
+                    percent=0.0, phase='', size=0, message='', duration_s=None, path='', full=full_list(code))
+
+    def extend(self, jobs):
+        """Take over languages found later without stopping the build. ``False``: a known language is gone or has
+        other files, so only a new ``Setup`` fits."""
+        jobs = list(jobs)
+        files = {code: (item.dictionary, item.affix) for code, item in jobs}
+        if any(files.get(code) != (item.dictionary, item.affix) for code, item in self.jobs):
+            return False
+        known = self.states
+        extra = [(code, item) for code, item in jobs if code not in known]
+        self.states = {code: known.get(code) or self.new_state(code, item) for code, item in jobs}
+        self.jobs = jobs
+        with self.lock:
+            self.added += extra
+            idle = bool(extra) and not self.busy
+        if idle:
+            self.start()
+        return True
 
     def target(self, code, item):
         return engine_path(self.cache, code, item.dictionary, item.affix, list_path(self.base, code))
 
-    def plan(self):
+    def plan(self, jobs=None):
         """Report finished languages at once (without building); returns those still open."""
         pending = []
-        for code, item in self.jobs:
+        for code, item in self.jobs if jobs is None else jobs:
             if code not in SOURCES:
                 continue
             path = self.target(code, item) if list_ready(self.base, code) else None
@@ -609,7 +631,9 @@ class Setup:
                      message='')
 
     def start(self):
-        self.started = time.monotonic()
+        if self.started is None:
+            self.started = time.monotonic()
+        self.busy = True
         self.thread = threading.Thread(target=self.run, name='wordlist-setup', daemon=True)
         self.thread.start()
         return self
@@ -621,48 +645,57 @@ class Setup:
         self.cancelled.set()
 
     def run(self):
-        from .hunspell import library
         try:
-            pending = self.plan()
-            if pending and library() is None:
-                for code, _ in pending:
-                    self.states[code].update(state='error', message=WordlistTexts.tr("Hunspell is missing; nothing can be built without it."))
-                return
-            for code, item in pending:
-                if self.cancelled.is_set():
-                    return
-                state = self.states[code]
-                begin = time.monotonic()
-                try:
-                    if not list_ready(self.base, code) or digest(list_path(self.base, code)) != SOURCES[code][1]:
-                        state.update(state='loading', phase='download', percent=0.0)
-                        if self.download(self.base, code, self.cancelled) is None:
-                            return
-                    target = self.target(code, item)
-                    if not target.is_file():
-                        state.update(state='building', phase='build', percent=0.0)
-
-                        def report(phase, percent, state=state):
-                            state.update(phase=phase, percent=percent)
-
-                        job = dict(code=code, dictionary=str(item.dictionary), affix=str(item.affix),
-                                   source=str(list_path(self.base, code)), target=str(target))
-                        if self.builder(job, self.cancelled, report) is None:
-                            state.update(state='waiting', phase='', percent=0.0)
-                            return
-                    self.ready(code, target, round(time.monotonic() - begin, 1))
-                    for old in self.cache.glob(f'symspell-{code}-*.sqlite3'):
-                        if old != target:
-                            try:
-                                with _engines_lock:
-                                    _retire_engine(old.resolve())
-                                    old.unlink(missing_ok=True)
-                            except OSError:
-                                pass
-                except Exception as error:  # noqa: BLE001 - message on the page "Programs and updates"
-                    state.update(state='error', phase='', message=str(error)[:300] or type(error).__name__)
+            while True:
+                with self.lock:
+                    jobs, self.added = self.added, []
+                    if not jobs or self.cancelled.is_set():
+                        self.busy = False
+                        return
+                self.build(jobs)
         finally:
             self.finished_at = time.monotonic()
+
+    def build(self, jobs):
+        from .hunspell import library
+        pending = self.plan(jobs)
+        if pending and library() is None:
+            for code, _ in pending:
+                self.states[code].update(state='error', message=WordlistTexts.tr("Hunspell is missing; nothing can be built without it."))
+            return
+        for code, item in pending:
+            if self.cancelled.is_set():
+                return
+            state = self.states[code]
+            begin = time.monotonic()
+            try:
+                if not list_ready(self.base, code) or digest(list_path(self.base, code)) != SOURCES[code][1]:
+                    state.update(state='loading', phase='download', percent=0.0)
+                    if self.download(self.base, code, self.cancelled) is None:
+                        return
+                target = self.target(code, item)
+                if not target.is_file():
+                    state.update(state='building', phase='build', percent=0.0)
+
+                    def report(phase, percent, state=state):
+                        state.update(phase=phase, percent=percent)
+
+                    job = dict(code=code, dictionary=str(item.dictionary), affix=str(item.affix),
+                               source=str(list_path(self.base, code)), target=str(target))
+                    if self.builder(job, self.cancelled, report) is None:
+                        state.update(state='waiting', phase='', percent=0.0)
+                        return
+                self.ready(code, target, round(time.monotonic() - begin, 1))
+                for old in self.cache.glob(f'symspell-{code}-*.sqlite3'):
+                    if old != target:
+                        try:
+                            with _engines_lock:
+                                _retire_engine(old.resolve())
+                                old.unlink(missing_ok=True)
+                        except OSError:
+                            pass
+            except Exception as error:  # noqa: BLE001 - message on the page "Programs and updates"
+                state.update(state='error', phase='', message=str(error)[:300] or type(error).__name__)
 
     def ready_paths(self):
         return {code: Path(state['path']) for code, state in self.states.items()

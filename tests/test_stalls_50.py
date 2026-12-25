@@ -733,8 +733,45 @@ class SmallPointsTests(StallTests):
             self.assertTrue(first.cancelled.is_set())
             second = related.wordlist_setup()
             jobs.append(('en', SimpleNamespace(language='en', dictionary='en.dic', affix='en.aff', indexed_path='')))
+            self.assertIs(related.start_wordlists(restart=False), second)
+            self.assertEqual(list(window._runtime.dictionary.wordlist_states), ['de', 'en'])
+            jobs[0] = ('de', SimpleNamespace(**{**vars(item), 'dictionary': 'other.dic'}))
             self.assertIsNot(related.start_wordlists(restart=False), second)
             related.stop_wordlists()
+
+    def test_languages_found_later_join_the_running_build(self):
+        from types import SimpleNamespace
+        from document_search.search import wordlists
+        started, release, built = threading.Event(), threading.Event(), []
+
+        def build(job, cancelled, report):
+            built.append(job['code'])
+            started.set()
+            release.wait(10)
+            Path(job['target']).parent.mkdir(parents=True, exist_ok=True)
+            Path(job['target']).write_bytes(b'x')
+            return True
+
+        def item(code):
+            for end in ('dic', 'aff'):
+                (self.root / f'{code}.{end}').write_text(code, encoding='utf-8')
+            return code, SimpleNamespace(language=code, dictionary=self.root / f'{code}.dic', affix=self.root / f'{code}.aff')
+
+        with patch.object(wordlists, 'list_ready', return_value=True), patch.object(wordlists, 'digest', lambda path: ''), \
+                patch.dict(wordlists.SOURCES, {code: ('', '') for code in ('de', 'en', 'fr')}), \
+                patch('document_search.search.hunspell.library', return_value=object()), \
+                patch.object(wordlists.Setup, 'target', lambda setup, code, _: self.root / 'cache' / f'symspell-{code}-1.sqlite3'):
+            german, english, french = item('de'), item('en'), item('fr')
+            setup = wordlists.Setup(self.root, self.root / 'cache', [german], builder=build).start()
+            self.assertTrue(started.wait(10))
+            self.assertTrue(setup.extend([german, english]))
+            release.set()
+            setup.thread.join(10)
+            self.assertEqual((built, setup.summary()), (['de', 'en'], (2, 2)))
+            self.assertTrue(setup.extend([german, english, french]))  # the first thread has ended
+            setup.thread.join(10)
+            self.assertEqual((built, setup.summary()), (['de', 'en', 'fr'], (3, 3)))
+            self.assertFalse(setup.extend([english, french]))
 
     def test_style_is_set_only_once(self):
         """``setStyle`` goes through all widgets; an earlier window deleted meanwhile crashed Qt."""
