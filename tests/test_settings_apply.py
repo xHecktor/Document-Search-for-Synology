@@ -62,8 +62,10 @@ class SettingsApplyTests(unittest.TestCase):
             with self.subTest(page):
                 self.dialogs.settings_dialog = dialog = Mock()
                 dialog.isVisible.return_value = True
-                dialog.extra_components.keys, dialog._built_pages = ['abbyy'], ()
-                self.flow.edit_settings(page)
+                dialog.extra_components.keys = ['abbyy']
+                with patch.object(self.flow, 'apply_storage_account') as account:
+                    self.flow.edit_settings(page)
+                self.assertEqual(account.called, page == 'storage')
                 dialog.tabs.set_page.assert_called_once_with(shown)
                 dialog.activateWindow.assert_called_once_with()
 
