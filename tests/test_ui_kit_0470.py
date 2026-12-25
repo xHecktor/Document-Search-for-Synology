@@ -103,6 +103,26 @@ class CheckMenuChoiceTests(unittest.TestCase):
         self.assertEqual(menu.choice('meant'), 'Rechnung')
         QTest.qWait(20)
 
+    def test_an_open_menu_shows_all_entries_that_arrive_later(self):
+        menu, anchor = self.menu()
+        screen = QApplication.primaryScreen().availableGeometry()
+        menu.popup(QPoint(screen.right() - 60, screen.bottom() - 60))
+        self.addCleanup(menu.close)
+        QTest.qWait(20)
+        rows = int(screen.height() * 0.8 / menu.actionGeometry(menu.actions()[-1]).height())
+
+        def fill(target):
+            target.add_caption('W' * 5)
+            for number in range(rows):
+                target.add_check(f'Reihe {number}', f'term:{number}')
+
+        menu.set_tail(anchor, fill)
+        QTest.qWait(20)
+        self.assertGreater(menu.sizeHint().height(), screen.height() * 2 // 3)
+        self.assertLessEqual(menu.sizeHint().height(), screen.height())
+        self.assertEqual(menu.size(), menu.sizeHint())
+        self.assertTrue(screen.contains(menu.geometry()))
+
     def test_committed_includes_choice(self):
         menu, _ = self.menu()
         results = []

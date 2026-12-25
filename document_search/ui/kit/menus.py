@@ -157,7 +157,18 @@ class CheckMenu(QMenu):
                 self._opened.pop(key, None)
             item.deleteLater()
         fill(self)
-        self.adjustSize()
+        self._fit_entries()
+
+    def _fit_entries(self):
+        """Size and place of the open menu after a change of its entries. ``adjustSize`` would
+        stop at two thirds of the screen and cut off wide or long menus."""
+        size = self.sizeHint()
+        screen = self.screen().availableGeometry()
+        self.resize(size.boundedTo(screen.size()))
+        if self.isVisible():
+            corner = self.geometry()
+            self.move(max(screen.left(), min(self.x(), screen.right() + 1 - corner.width())),
+                      max(screen.top(), min(self.y(), screen.bottom() + 1 - corner.height())))
 
     def _paint_box(self, action):
         """Check box as an icon, drawn by the kit: Windows 11 draws
@@ -247,7 +258,7 @@ class CheckMenu(QMenu):
         fill(self)
         for item in following:
             self.addAction(item)
-        self.adjustSize()
+        self._fit_entries()
 
     def _more_at(self, action):
         data = action.data() if action is not None else None
