@@ -1138,6 +1138,7 @@ chose
 chv
 cids
 cidtogidmap
+ciminstance
 citty
 claim
 claimed
@@ -1251,6 +1252,7 @@ crew
 crowded
 crw
 ctrl
+currentdiskqueuelength
 currently
 currentversion
 cursorstelle
@@ -3624,6 +3626,7 @@ loadinglabel
 loadstate
 localappdata
 locales
+localhost
 locally
 lockern
 locks
@@ -4173,6 +4176,7 @@ noserror
 notation
 nother
 nothing
+notin
 notiz
 notizen
 nots
@@ -4488,7 +4492,13 @@ peakworkingsetsize
 pef
 pem
 per
+percentdisktime
+percentprocessortime
 perf
+perfdisk
+perfformatteddata
+perfos
+perfproc
 permanently
 persisch
 persistence
@@ -4520,6 +4530,7 @@ photovoltaikanlage
 php
 phrasen
 phrases
+physicaldisk
 physischer
 pianistin
 pianistinnen
@@ -5636,6 +5647,7 @@ structural
 structurally
 struktur
 strukturänderung
+stubbed
 studentin
 studentinnen
 stufe
@@ -5812,6 +5824,7 @@ takte
 takten
 takts
 talb
+talk
 tam
 tamil
 tamilisch
@@ -5968,6 +5981,7 @@ throttled
 throttling
 through
 throughput
+throwaway
 tibetisch
 ticked
 tief
