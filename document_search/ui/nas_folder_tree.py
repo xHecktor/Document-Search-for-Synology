@@ -120,10 +120,23 @@ class NasFolderTree(TreeWidget):
         self.select_path(selected);self.present_connections(self.connection_rows,loading=self.windows_loading)
     def failed(self,identifier,kind,text,expired):
         if not self.closed and identifier in self.pending:self.pending.pop(identifier);self.error.emit(text)
+    @staticmethod
+    def connection_text(connection,direct,loading):
+        """Only the route ("Z:", "through Z:", "–"), no user name; with the state of the connection."""
+        from ..drive.windows_shares import share_root
+        if loading:return NasFolderTreeTexts.tr("checking …"),None
+        if connection is None:return '–',None
+        #: %1 drive letter or network path of the connection that contains the folder.
+        if not direct:return NasFolderTreeTexts.tr("through %1").replace('%1',connection.local or share_root(connection.remote)),None
+        if connection.connected:return connection.local or NasFolderTreeTexts.tr("without drive"),'ready'
+        # "W: not connected"; without a drive letter, no path.
+        if not connection.local:return NasFolderTreeTexts.tr("not connected"),'error'
+        #: %1 drive letter.
+        return NasFolderTreeTexts.tr("%1 not connected").replace('%1',connection.local),'error'
     def present_connections(self,rows,*,loading=False,foreign=None):
         """``foreign``: server name → user of another account; such
         connections do not count as "Connected" for this account."""
-        from ..drive.windows_shares import matching_connection,server_of,share_root
+        from ..drive.windows_shares import matching_connection,server_of
         self.connection_rows=tuple(rows);self.windows_loading=loading
         if foreign is not None:self.foreign={key.casefold():value for key,value in foreign.items()}
         # Connections of another account do not count for "In Windows" either.
@@ -137,20 +150,11 @@ class NasFolderTree(TreeWidget):
             path=item.data(0,Qt.ItemDataRole.UserRole)
             connection,target=matching_connection(path,own)
             direct=bool(connection and ('/'+'/'.join(connection.remote.strip('\\').split('\\')[1:])).casefold()==path.casefold())
-            state=None
-            # Only the route ("Z:", "through Z:", "–"), no user name.
-            if loading:text=NasFolderTreeTexts.tr("checking …")
-            elif connection is None:text='–';state=None
-            #: %1 drive letter or network path of the connection that contains the folder.
-            elif not direct:text=NasFolderTreeTexts.tr("through %1").replace('%1',connection.local or share_root(connection.remote))
-            # "W: not connected"; without a drive letter, no path.
-            #: %1 drive letter.
-            elif not connection.connected:text=NasFolderTreeTexts.tr("%1 not connected").replace('%1',connection.local) if connection.local else NasFolderTreeTexts.tr("not connected");state='error'
-            else:text=connection.local or NasFolderTreeTexts.tr("without drive");state='ready'
+            text,state=self.connection_text(connection,direct,loading)
             item.setText(1,text);item.setData(1,STATE_ROLE,state)
             item.setData(1,Qt.ItemDataRole.ForegroundRole,QBrush(tokens.palette(self).color('muted')) if connection and not direct else None)
             item.setToolTip(1,connection.remote if connection else NasFolderTreeTexts.tr("Not connected"))
-            font=item.font(0);font.setBold(bool(direct and connection.connected and state!='warning'));item.setFont(0,font)
+            font=item.font(0);font.setBold(bool(direct and connection.connected));item.setFont(0,font)
 
     def drop_foreign_paths(self,own):
         wanted=set()
