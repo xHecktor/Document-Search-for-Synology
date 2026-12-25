@@ -11,9 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plan: [0430-task-41, 0440-task-42, 0470-spellcheck, 0480-search-words, 0481-as-typed, 0490-spellings, 0520-content-spellings, 0540-painting, 0550-match, 0560-operators]
+        plan: [0470-spellcheck, 0540-painting]
+        machine: [1, 2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -29,19 +32,19 @@ jobs:
           Get-ChildItem "$office\share\extensions" -Name
           "SDS_OFFICE=$office\program\soffice.exe" >> $env:GITHUB_ENV
           Set-Culture de-DE
-      - name: Plan
+      - name: Old and new code alternately
         shell: pwsh
         env:
           PYTHONIOENCODING: utf-8
-          QT_QPA_PLATFORM: windows
+          QT_QPA_PLATFORM: offscreen
         run: |
-          python -m tests.gesamt_probe ${{ matrix.plan }}.json build/a
-          $code = $LASTEXITCODE
-          if ($code -ne 0) {
-            Write-Host '---- Zweiter Versuch ----'
-            # Without a desktop the window gets its full size (the runner screen is 1024 x 768).
-            $env:QT_QPA_PLATFORM = 'offscreen'; $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
-            python -m tests.gesamt_probe ${{ matrix.plan }}.json build/b
-            $code = $LASTEXITCODE
-          }
-          exit $code
+          $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
+          git worktree add ../old origin/main
+          git worktree add ../new origin/feature/52-clean-interface
+          Copy-Item tests/gesamt_probe.py ../old/tests/; Copy-Item tests/gesamt_probe.py ../new/tests/
+          foreach ($i in 1..3) { foreach ($v in 'old','new') {
+            Push-Location ../$v
+            Write-Host "RUN $v $i"
+            python -m tests.gesamt_probe ${{ matrix.plan }}.json build/$i 2>&1 | ForEach-Object { "$v $i | $_" }
+            Pop-Location } }
+          exit 0
