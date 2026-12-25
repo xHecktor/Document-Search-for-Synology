@@ -452,8 +452,32 @@ class PdfAuditDialog(WorkspaceDialog):
         self.sections[2].set_expanded(self.height() >= 620)
 
     def show_details(self, *args):
+        """Refresh titles, counts, the start row and the preview after any change of marks or options."""
         indices = self.table.selectionModel().selectedRows()
         marked=self.model.marked_results();pages=sum(len(self.model.pages_for(result)) for result in marked)
+        self.show_section_titles(len(marked), pages)
+        whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
+        custom=any(self.model.marks.get(result.path) is not None for result in marked)
+        if hasattr(self,'whole_file_hint'):
+            self.whole_file_hint.setText(AuditDialogTexts.tr("ABBYY processes whole files. The adjusted page selection is not applied.") if whole and custom else '')
+            self.whole_file_hint.setVisible(whole and custom)
+        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', count_pages(pages))
+                                  .replace('%2', count_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
+        self.run_results.update_check_count()
+        if hasattr(self,'mark_all'):self.mark_all.setToolTip(AuditDialogTexts.tr("Mark all %Ln shown PDF(s)", "", self.proxy.rowCount()))
+        self.show_start_row(marked, pages)
+        from .replacement_policy import show_backup_description
+        replacing=bool(self.ocr_destination.currentData())
+        self.recycle_original.setVisible(replacing);self.recycle_reason.setVisible(False)
+        if replacing:
+            show_backup_description(self.recycle_original, (result.path for result in marked), self.backup_availability)
+        if self.run_results.active():
+            return
+        if not indices:self.page_preview.show_result(None);return
+        result=self.selected()
+        if result is not None:self.page_preview.show_result(result)
+
+    def show_section_titles(self, files, pages):
         engine={None:AuditDialogTexts.tr("Default"),'auto':AuditDialogTexts.tr("Automatic"),'paddleocr':'PaddleOCR','tesseract':'Tesseract','abbyy':'ABBYY'}[self.ocr_engine.currentData()]
         values=[engine,self.ocr_mode.currentText(),
                 AuditDialogTexts.tr("Replace original") if self.ocr_destination.currentData() else AuditDialogTexts.tr("OCR copy")]
@@ -461,7 +485,7 @@ class PdfAuditDialog(WorkspaceDialog):
         if hasattr(self,'exchange'):
             ready=sum(bool(job['ready']) for job in self.exchange.jobs)
             if ready:values.append(AuditDialogTexts.tr("%n external job(s) ready", "", ready))
-        self.sections[2].set_title(AuditDialogTexts.tr("OCR · %1 · %2").replace('%2', count_pages(pages)).replace('%1', count_pdfs(len(marked))))
+        self.sections[2].set_title(AuditDialogTexts.tr("OCR · %1 · %2").replace('%2', count_pages(pages)).replace('%1', count_pdfs(files)))
         self.sections[2].toggle.setToolTip(' · '.join(values))
         roots=[self.roots.item(index).text() for index in range(self.roots.count())]
         folders=', '.join(Path(root).name for root in roots[:2])+(' …' if len(roots)>2 else '')
@@ -472,15 +496,8 @@ class PdfAuditDialog(WorkspaceDialog):
             shown = datetime_text(stamp) if isinstance(stamp, datetime) else stamp
             title += [count_pdfs(len(self.model.rows)), shown]
         self.sections[0].set_title(' · '.join(title))
-        whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
-        custom=any(self.model.marks.get(result.path) is not None for result in marked)
-        if hasattr(self,'whole_file_hint'):
-            self.whole_file_hint.setText(AuditDialogTexts.tr("ABBYY processes whole files. The adjusted page selection is not applied.") if whole and custom else '')
-            self.whole_file_hint.setVisible(whole and custom)
-        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', count_pages(pages))
-                                  .replace('%2', count_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
-        self.run_results.update_check_count()
-        if hasattr(self,'mark_all'):self.mark_all.setToolTip(AuditDialogTexts.tr("Mark all %Ln shown PDF(s)", "", self.proxy.rowCount()))
+
+    def show_start_row(self, marked, pages):
         pdf_count = count_pdfs(len(marked))
         page_count = count_pages(pages)
         self.ocr_button.setText(AuditDialogTexts.tr("Start OCR (%1, %2)").replace('%2', page_count).replace('%1', pdf_count))
@@ -496,27 +513,19 @@ class PdfAuditDialog(WorkspaceDialog):
         self.ocr_start_row.note.setText(note.replace('%3', str(unreadable)).replace('%2', page_count).replace('%1', pdf_count))
         self.ocr_start_row.note.setVisible(bool(marked))
         if hasattr(self,'placement') and marked and self.placement.source!=Path(marked[0].path):self.placement.set_source(marked[0].path)
-        preparing = hasattr(self, 'auditOcr') and self.auditOcr.preparing
-        if not marked:
-            reason = AuditDialogTexts.tr("First mark PDFs for this action.")
-        elif not pages and not any(result.protection in {'password', 'certificate'} for result in marked):
-            reason = (AuditDialogTexts.tr("All marked PDFs are already searchable") if all(result.status == 'text' for result in marked)
-                      else AuditDialogTexts.tr("None of the marked pages is selected for this OCR method."))
-        elif self.worker or preparing:
-            reason = AuditDialogTexts.tr("A check or OCR processing is running.")
-        else:
-            reason = self.placement.error.text() if hasattr(self, 'placement') else ''
+        reason = self.start_refusal(marked, pages)
         set_enabled(self.ocr_button, not reason, reason)
-        from .replacement_policy import show_backup_description
-        replacing=bool(self.ocr_destination.currentData())
-        self.recycle_original.setVisible(replacing);self.recycle_reason.setVisible(False)
-        if replacing:
-            show_backup_description(self.recycle_original, (result.path for result in marked), self.backup_availability)
-        if self.run_results.active():
-            return
-        if not indices:self.page_preview.show_result(None);return
-        result=self.selected()
-        if result is not None:self.page_preview.show_result(result)
+
+    def start_refusal(self, marked, pages):
+        """Why OCR cannot start now; empty if it can."""
+        if not marked:
+            return AuditDialogTexts.tr("First mark PDFs for this action.")
+        if not pages and not any(result.protection in {'password', 'certificate'} for result in marked):
+            return (AuditDialogTexts.tr("All marked PDFs are already searchable") if all(result.status == 'text' for result in marked)
+                    else AuditDialogTexts.tr("None of the marked pages is selected for this OCR method."))
+        if self.worker or hasattr(self, 'auditOcr') and self.auditOcr.preparing:
+            return AuditDialogTexts.tr("A check or OCR processing is running.")
+        return self.placement.error.text() if hasattr(self, 'placement') else ''
 
     @Slot(str)
     def request_ocr_password(self, path):

@@ -521,9 +521,6 @@
  "document_search/ui/pdf_audit_build.py:build": {
   "max": 26
  },
- "document_search/ui/pdf_audit_dialog.py:PdfAuditDialog.show_details": {
-  "max": 41
- },
  "document_search/ui/pdf_audit_exchange.py:ExchangePanel.export": {
   "max": 22
  },
