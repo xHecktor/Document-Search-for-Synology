@@ -56,12 +56,12 @@ class TermGroup:
 
 
 def _word(term):
-    from .related_terms import valid_word
+    from .word_forms import valid_word
     return valid_word(term)
 
 
 def _phrase(term):
-    from .related_terms import valid_word
+    from .word_forms import valid_word
     return isinstance(term, str) and 0 < len(term) <= 80 and all(valid_word(piece) for piece in term.split())
 
 
@@ -94,7 +94,7 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
 
     ``extra_own``: further own terms (defaults without a term store)."""
     from .document_languages import DocumentLanguages
-    from .related_terms import word_forms
+    from .word_forms import word_forms
 
     if dictionary is not None and data is None:
         data = dictionary.word_data(word)

@@ -299,9 +299,6 @@
  "document_search/search/models.py:SearchHit.from_payload": {
   "max": 33
  },
- "document_search/search/related_terms.py:_plural_forms": {
-  "max": 30
- },
  "document_search/search/service.py:DocumentService.drive_search": {
   "max": 21
  },
@@ -313,6 +310,9 @@
  },
  "document_search/search/term_groups.py:term_groups": {
   "max": 26
+ },
+ "document_search/search/word_forms.py:_plural_forms": {
+  "max": 30
  },
  "document_search/search_benchmark.py:benchmark": {
   "max": 71

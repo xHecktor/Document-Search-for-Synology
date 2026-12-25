@@ -161,7 +161,7 @@ class SearchVariant:
 
 def expansion_words(query):
     """Words eligible for related-term lookups, in query order."""
-    from .related_terms import valid_word
+    from .word_forms import valid_word
 
     expression = parse_expression(query.text, dates=True)
     if query.syntax == 'boolean' or any(item.blocking for item in expression.diagnostics):
@@ -248,7 +248,7 @@ class PlanningTerms:
         return self.entries.get(word.casefold(), {'added': (), 'excluded': ()})
 
     def choice(self, word, term):
-        from .related_terms import TermsStore
+        from .terms_store import TermsStore
 
         return self.choices.get(TermsStore.term_key(word, term))
 

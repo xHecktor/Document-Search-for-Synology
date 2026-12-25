@@ -175,7 +175,7 @@ class SessionManager:
         except (OSError,ValueError,TypeError,AttributeError):pass
     def save_keepalive(self):
         if self.keepalive_policy_path:
-            from ..search.related_terms import atomic_json
+            from ..search.terms_store import atomic_json
             try:atomic_json(self.keepalive_policy_path,{'blocked':self.keepalive_blocked})
             except OSError:
                 from .. import diagnostics
