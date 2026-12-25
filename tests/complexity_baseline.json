@@ -612,7 +612,7 @@
   "max": 46
  },
  "document_search/ui/result_facet_view.py:ResultFacetView.set_facets": {
-  "max": 43
+  "max": 27
  },
  "document_search/ui/result_filter_chips.py:update_chips": {
   "max": 37
