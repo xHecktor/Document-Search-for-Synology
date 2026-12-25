@@ -71,20 +71,15 @@ class ProcessingTasks(QWidget):
       if signature is not None and self.signature is not None and signature!=self.signature and self.owner is not None:self.owner.tool_updates.check('abbyy',updates=False)
       self.signature=signature
      submit(self,'abbyy_task_metadata',lambda cancelled:task_metadata_signature(rows),ready,lambda text:setattr(self,'_polling',False))
-    def refresh(self):
-     if self.owner is None or not hasattr(self.owner,'tool_updates'):return
-     rows=list(self.owner.tool_updates.abbyy_tasks)
-     if rows!=self.rows:self.signature=None
-     self.rows=rows;default=self.default_name
-     # The signature is read by poll() in the pool, never during page construction.
-     if default not in {task.name for task in self.rows}:
-      chosen=next((task.name for task in self.rows if task.valid),'')
-      if chosen:
-       self.default_name=chosen;default=chosen
-       self.dialog.config=replace(self.dialog.config,abbyy_task_name=chosen)
-       self.owner.tool_updates.select_abbyy_task(chosen)
-       self.notice.setText(ProcessingTaskTexts.tr("First readable task saved as the default."))
-     self.table.blockSignals(True)
+    def choose_first_task(self):
+     chosen=next((task.name for task in self.rows if task.valid),'')
+     if chosen:
+      self.default_name=chosen
+      self.dialog.config=replace(self.dialog.config,abbyy_task_name=chosen)
+      self.owner.tool_updates.select_abbyy_task(chosen)
+      self.notice.setText(ProcessingTaskTexts.tr("First readable task saved as the default."))
+
+    def fill_table(self,default):
      self.table.setRowCount(len(self.rows))
      for row,task in enumerate(self.rows):
       for column,value in enumerate((task.name,task.state,'')):
@@ -93,6 +88,16 @@ class ProcessingTasks(QWidget):
        if column==2:item.setTextAlignment(Qt.AlignmentFlag.AlignCenter);item.setToolTip(ProcessingTaskTexts.tr("Default task") if task.name==default or len(self.rows)==1 else ProcessingTaskTexts.tr("Use as default"))
       self.table.item(row,2).setData(Qt.ItemDataRole.CheckStateRole,Qt.CheckState.Checked if task.name==default or len(self.rows)==1 else Qt.CheckState.Unchecked)
      if self.rows and self.table.currentRow()<0:self.table.setCurrentCell(next((i for i,task in enumerate(self.rows) if task.name==default),0),0)
+
+    def refresh(self):
+     if self.owner is None or not hasattr(self.owner,'tool_updates'):return
+     rows=list(self.owner.tool_updates.abbyy_tasks)
+     if rows!=self.rows:self.signature=None
+     self.rows=rows
+     # The signature is read by poll() in the pool, never during page construction.
+     if self.default_name not in {task.name for task in self.rows}:self.choose_first_task()
+     self.table.blockSignals(True)
+     self.fill_table(self.default_name)
      self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(5,len(self.rows)))*34);self.table.blockSignals(False);self.show_task(self.table.currentRow() if self.table.currentRow()>=0 else 0)
     def show_task(self,row):
      task=self.rows[row] if 0<=row<len(self.rows) else None;state=self.owner.tool_updates.states.get('abbyy') if self.owner and hasattr(self.owner,'tool_updates') else None
