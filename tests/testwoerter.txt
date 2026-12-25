@@ -3626,6 +3626,7 @@ loadinglabel
 loadstate
 localappdata
 locales
+localhost
 locally
 lockern
 locks
@@ -5639,6 +5640,7 @@ structural
 structurally
 struktur
 strukturänderung
+stubbed
 studentin
 studentinnen
 stufe
@@ -5815,6 +5817,7 @@ takte
 takten
 takts
 talb
+talk
 tam
 tamil
 tamilisch
@@ -5971,6 +5974,7 @@ throttled
 throttling
 through
 throughput
+throwaway
 tibetisch
 ticked
 tief
