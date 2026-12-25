@@ -1,6 +1,31 @@
 """Recorded place of an error text (``fixtures/texts_de/error_texts.json``) and the function that raises it now."""
 
 MOVED = {
+    'document_search/config/settings:Config.from_settings #2': 'document_search/config/settings:Config._read_accounts',
+    'document_search/config/settings:Config.from_settings #3':
+        'document_search/config/settings:Config._read_accounts #2',
+    'document_search/config/settings:Config.from_settings #4':
+        'document_search/config/settings:Config.from_settings #2',
+    'document_search/config/settings:Config._from_flat #4': 'document_search/config/settings:_check_choices',
+    'document_search/config/settings:Config._from_flat #5': 'document_search/config/settings:_download_rules',
+    'document_search/config/settings:Config._from_flat #6': 'document_search/config/settings:_download_rules #2',
+    'document_search/config/settings:Config._from_flat #7': 'document_search/config/settings:_download_rules #3',
+    'document_search/config/settings:Config._from_flat #8': 'document_search/config/settings:_download_rules #4',
+    'document_search/config/settings:Config._from_flat #9': 'document_search/config/settings:Config._from_flat #4',
+    'document_search/config/settings:Config._from_flat #10': 'document_search/config/settings:Config._from_flat #5',
+    'document_search/config/settings:Config._from_flat #11': 'document_search/config/settings:_search_languages',
+    'document_search/config/settings:Config._from_flat #12': 'document_search/config/settings:_search_languages #2',
+    'document_search/config/settings:Config._from_flat.web_access': 'document_search/config/settings:_web_access',
+    'document_search/preview/reader:read_document_bytes #3': 'document_search/preview/reader:_read_open',
+    'document_search/preview/reader:read_document_bytes #4': 'document_search/preview/reader:_read_open #2',
+    'document_search/preview/reader:read_document_bytes #5': 'document_search/preview/reader:_read_open #3',
+    'document_search/preview/reader:read_document_bytes #6': 'document_search/preview/reader:_read_open #4',
+    'document_search/preview/reader:read_document_bytes #7': 'document_search/preview/reader:read_document_bytes #3',
+    'document_search/preview/reader:read_document_bytes #8': 'document_search/preview/reader:read_document_bytes #4',
+    'document_search/preview/reader:read_document_bytes #9': 'document_search/preview/reader:read_document_bytes #5',
+    'document_search/preview/reader:read_preview #3': 'document_search/preview/reader:_document_text',
+    'document_search/preview/reader:read_preview #4': 'document_search/preview/reader:_document_text #2',
+    'document_search/preview/reader:read_preview #5': 'document_search/preview/reader:read_preview #3',
     'document_search/search/filters:Filters.criteria': 'document_search/search/filters:Filters._file_clauses',
     'document_search/search/filters:Filters.criteria #2': 'document_search/search/filters:Filters._file_clauses #2',
     'document_search/search/result_filters:ResultFilters.__post_init__':

@@ -80,9 +80,6 @@
  "document_search/api_diagnostics/transport.py:ObservedTransport._call": {
   "max": 44
  },
- "document_search/auth/credential_metadata.py:describe": {
-  "max": 30
- },
  "document_search/component_lifecycle.py:execute_removal": {
   "max": 22
  },
@@ -239,15 +236,6 @@
  "document_search/pdf_audit/page_graphics.py:page_graphics": {
   "max": 27
  },
- "document_search/preview/reader.py:read_document_bytes": {
-  "max": 33
- },
- "document_search/preview/reader.py:read_preview": {
-  "max": 23
- },
- "document_search/preview/tabular.py:parse_table": {
-  "max": 25
- },
  "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
   "max": 21
  },
@@ -298,9 +286,6 @@
  },
  "document_search/text_snapshot.py:widget_texts": {
   "max": 51
- },
- "document_search/thumbnails/source.py:load_thumbnail": {
-  "max": 24
  },
  "document_search/tool_processes.py:native_run": {
   "max": 21
