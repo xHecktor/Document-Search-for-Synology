@@ -251,12 +251,6 @@
  "document_search/pdf_audit/page_graphics.py:page_graphics": {
   "max": 27
  },
- "document_search/photos/albums.py:AlbumIndex.refresh": {
-  "max": 22
- },
- "document_search/photos/inventory.py:PhotoInventory.inferred": {
-  "max": 26
- },
  "document_search/preview/batch.py:execute": {
   "max": 26
  },

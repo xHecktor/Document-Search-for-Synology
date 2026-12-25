@@ -27,6 +27,20 @@ def album_pages(api, suffix, method, version, **parameters):
     raise ProtocolError(lambda: AlbumsTexts.tr("Synology Photos exceeds the limit of album pages."))
 
 
+def album_value(source, row):
+    return row.get('id' if source == 'album_id' else source)
+
+
+def album_key(source, row):
+    """Key of an album in the index, or None for an unusable row."""
+    name, value = row.get('name'), album_value(source, row)
+    if not isinstance(name, str) or not name:
+        return None
+    if source == 'album_id':
+        return f'album:{value}' if type(value) is int else None
+    return 'shared:' + sha256(value.encode()).hexdigest() if isinstance(value, str) and value else None
+
+
 class AlbumIndex:
     def __init__(self, cache):
         self.cache = cache
@@ -54,30 +68,18 @@ class AlbumIndex:
             ):
                 for row in album_pages(api, suffix, method, version):
                     api.check_cancelled()
-                    value = row.get('id' if source == 'album_id' else source)
-                    name = row.get('name')
-                    if not isinstance(name, str) or not name or (
-                            type(value) is not int if source == 'album_id' else not isinstance(value, str) or not value):
+                    key = album_key(source, row)
+                    if key is None:
                         continue
-                    key = f'album:{value}' if source == 'album_id' else 'shared:' + sha256(value.encode()).hexdigest()
+                    name = row['name']
                     revision = json.dumps([row.get('version'), row.get('item_count'), shared])
                     retained.add(key)
                     if row.get('version') is not None and current.get(key) == revision:
                         with db:
                             db.execute('UPDATE albums SET name=? WHERE album=?', (name, key))
                         continue
-                    try:
-                        members = tuple(self.read_members(api, source, value, shared))
-                    except UserCancelled:
-                        raise
-                    except ApiError as error:
-                        if error.code == 950 and row.get('type') == 'condition':
-                            members = ()
-                        else:
-                            diagnostics.event('photos_album_skipped', code=error.code)
-                            continue
-                    except SearchError:
-                        diagnostics.event('photos_album_skipped')
+                    members = self.usable_members(api, source, row, shared)
+                    if members is None:
                         continue
                     with db:
                         db.execute('INSERT OR REPLACE INTO albums VALUES (?, ?, ?)', (key, name, revision))
@@ -89,6 +91,20 @@ class AlbumIndex:
                     db.execute('DELETE FROM album_members WHERE album=?', (key,))
                     db.execute('DELETE FROM albums WHERE album=?', (key,))
         self.checked = monotonic()
+
+    def usable_members(self, api, source, row, shared):
+        """Photos of an album; None if they cannot be read and the album is skipped."""
+        try:
+            return tuple(self.read_members(api, source, album_value(source, row), shared))
+        except UserCancelled:
+            raise
+        except ApiError as error:
+            if error.code == 950 and row.get('type') == 'condition':
+                return ()
+            diagnostics.event('photos_album_skipped', code=error.code)
+        except SearchError:
+            diagnostics.event('photos_album_skipped')
+        return None
 
     def read_members(self, api, source, value, shared):
         for row in album_pages(api, 'Browse.Item', 'list', 7, **{source: value}):
