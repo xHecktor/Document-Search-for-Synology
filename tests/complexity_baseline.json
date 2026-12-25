@@ -458,14 +458,8 @@
  "document_search/ui/facet_choices.py:FacetChoices.sync": {
   "max": 22
  },
- "document_search/ui/file_actions.py:FileActions.act": {
-  "max": 79
- },
  "document_search/ui/file_actions.py:FileActions.perform": {
-  "max": 47
- },
- "document_search/ui/file_actions.py:FileActions.update_path": {
-  "max": 27
+  "max": 26
  },
  "document_search/ui/filter_picker.py:FilterPicker.narrow": {
   "max": 26
