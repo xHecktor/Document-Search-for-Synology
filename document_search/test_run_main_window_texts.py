@@ -243,7 +243,7 @@ def measured_main_window():
 
 
 # User input, names and the symbols embedded in the word line are data.
-_SAMPLE_VALUES = {"tester", "hold", "error", "Rechnung", "Rechnung +1  ￼", "?"}
+_SAMPLE_VALUES = {"English", "Deutsch", "tester", "hold", "error", "Rechnung", "Rechnung +1  ￼", "?"}
 
 
 def pseudo_defects(states):
