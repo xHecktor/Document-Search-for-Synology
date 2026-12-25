@@ -1,4 +1,5 @@
-"""Temporary for task 50: which import blocks a computer that has not read the files yet."""
+"""Temporary for task 50: which widget takes long the first time its size is asked for."""
+import os
 import subprocess
 import sys
 import unittest
@@ -6,44 +7,67 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE = '''
-import sys, threading, time
-loads = []
-getattr(sys, "add" "audit" "hook")(lambda name, values: name in ("import", "open", "subprocess.Popen")
-                 and loads.append((time.perf_counter(), threading.current_thread().name, name, str(values[0])[-60:])))
-from importlib import import_module
-from document_search.ui.main_window import MainWindow
-from document_search.ui.main import search_preload
-begin = time.perf_counter()
+import sys, time, os
+sys.path.insert(0, "scripts")
+import measure_ui
+from document_search.ui.kit import layout
+from PySide6.QtWidgets import QWidget, QLabel, QAbstractButton
+active = [False]
+original = layout.Section.sizeHint
+seen = set()
 
-def work():
-    for group in ("SEARCH_PREVIEW_MODULES", "SETTINGS_MODULES", "AUDIT_MODULES"):
-        for name in getattr(search_preload, group):
+def probe(section):
+    if active[0]:
+        for widget in reversed(section.findChildren(QWidget)):
+            if id(widget) in seen:
+                continue
+            seen.add(id(widget))
             start = time.perf_counter()
-            import_module(name)
+            widget.ensurePolished()
+            middle = time.perf_counter()
+            QWidget.sizeHint(widget) if not isinstance(widget, (QLabel, QAbstractButton)) else widget.sizeHint()
             used = time.perf_counter() - start
-            if used > .03:
-                print(f"import {round((start - begin) * 1000)} {round(used * 1000)} ms {group} {name}")
+            if used > .015:
+                text = widget.text() if hasattr(widget, "text") and callable(widget.text) else ""
+                font = widget.font()
+                print("COLD", round(used * 1000), "ms, first part", round((middle - start) * 1000), type(widget).__name__,
+                      font.family(), font.pointSizeF(), font.pixelSize(), int(font.weight()), font.italic(),
+                      [hex(ord(sign)) for sign in text if ord(sign) > 127], len(text), flush=True)
+    start = time.perf_counter()
+    result = original(section)
+    if active[0] and time.perf_counter() - start > .03:
+        print("COLD rest", round((time.perf_counter() - start) * 1000), "ms", flush=True)
+    return result
 
-thread = threading.Thread(target=work, name="work")
-thread.start()
-last = time.perf_counter()
-while thread.is_alive():
-    time.sleep(.005)
-    now = time.perf_counter()
-    if now - last > .05:
-        print(f"gap {round((last - begin) * 1000)} {round((now - last) * 1000)} ms after", [entry[1:] for entry in loads if entry[0] < last][-2:],
-              "during", [(round((entry[0] - last) * 1000), *entry[1:]) for entry in loads if last <= entry[0] <= now][:12])
-    last = now
+layout.Section.sizeHint = probe
+run = measure_ui.Loop.run
+steps = []
+
+def counted(self, action, **values):
+    steps.append(1)
+    active[0] = len(steps) == 3
+    result = run(self, action, **values)
+    if len(steps) == 3:
+        print("COLD step", result, flush=True)
+        os._exit(0)
+    return result
+
+measure_ui.Loop.run = counted
+measure_ui.measure()
 '''
 
 
 class Cold(unittest.TestCase):
-    def test_imports(self):
-        done = subprocess.run([sys.executable, '-c', CODE], cwd=ROOT, capture_output=True, text=True, timeout=300)
-        print(flush=True)
-        for line in done.stdout.splitlines():
-            print('MEASURE cold', line, flush=True)
-        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+    def test_sizes(self):
+        environment = dict(os.environ, QT_QPA_PLATFORM='windows' if sys.platform == 'win32' else 'offscreen')
+        environment.pop('QT_QPA_FONTDIR', None)
+        for turn in range(3):
+            done = subprocess.run([sys.executable, '-c', CODE], cwd=ROOT, env=environment, capture_output=True,
+                                  text=True, encoding='utf-8', errors='replace', timeout=300)
+            print(flush=True)
+            for line in done.stdout.splitlines():
+                print('MEASURE', turn, line, flush=True)
+            self.assertEqual(done.returncode, 0, done.stderr[-1500:])
 
 
 if __name__ == '__main__':
