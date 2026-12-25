@@ -161,9 +161,3 @@ def compare(first, second):
 def export(report, path, kind="json"):
     from .reports import write_report
     write_report(report, path, kind if kind in {"json", "csv", "html"} else "json")
-
-
-def export_filter_csv(report, path):
-    """Compatibility entry point; all exports share the closed public schema."""
-    from .reports import write_report
-    write_report(report, path, "csv")
