@@ -355,7 +355,7 @@ class LinkTests(unittest.TestCase):
             ('C:\\a\\b', {}, 'C:\\a\\b'), ('C:\\a\\..\\b', {}, 'C:\\b'), ('C:\\a\\b', {'C:\\a\\b': self.CLOUD}, 'C:\\a\\b'),
             ('C:\\a\\b\\c', {'C:\\a\\b': 'D:\\x'}, 'D:\\x\\c'), ('C:\\a\\b', {'C:\\a': 'x'}, 'C:\\x\\b'),
             ('C:\\a\\b', {'C:\\a': '\\\\?\\D:\\x'}, 'D:\\x\\b'),
-            ('C:\\a\\b', {'C:\\a': '\\\\?\\UNC\\nas.example\\x'}, '\\\\nas.example\\x\\b'),
+            ('C:\\a\\b', {'C:\\a': '\\\\?\\UNC' + r'\nas.example\x'}, r'\\nas.example\x\b'),
         ):
             with self.subTest(links):
                 self.assertEqual(self.resolve(path, links), expected)
