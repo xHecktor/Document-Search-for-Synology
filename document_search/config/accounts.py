@@ -90,7 +90,7 @@ class Account:
     file_station_web_access: str = 'dsm'
     network_servers: tuple[str, ...] = ()
     network_not_this_nas: tuple[str, ...] = ()
-    # Runde nach 0460g (5c): Windows-Verbindungen (Freigabe, Laufwerk), die beim Programmstart verbunden werden.
+    # Windows connections (share, drive) that are connected when the app starts.
     share_autoconnect: tuple[tuple[str, str], ...] = ()
 
     @property

@@ -37,7 +37,7 @@ def run_case(runner, case):
         def writable(function, path, _):
             os.chmod(path, stat.S_IWRITE)
             function(path)
-        shutil.rmtree(root, onexc=writable)  # Reste früherer Läufe mit anderer Schrittnummer
+        shutil.rmtree(root, onexc=writable)  # leftovers of earlier runs with another step number
     root.mkdir()
     with testlauf_work():
         actions[case](runner, root)
@@ -73,7 +73,7 @@ def availability_case(runner, root):
         set_filters(replace(filters.__class__(), availability='online'))
         box = panel.availability.checkboxes['online']
         if not visible():
-            raise AssertionError('Der synthetische Online-Treffer ist vor dem Wechsel ausgeblendet.')
+            raise AssertionError('The synthetic online result is hidden before the change.')
         window.files.update_path(hit, local)
         window.refresh_facets()
         before = measure('teilweise' if box.checkState() == Qt.CheckState.PartiallyChecked else 'falsch')
@@ -86,7 +86,7 @@ def availability_case(runner, root):
                             nach_wechsel=before, nach_klick=after)
         if (not before['sichtbar'] or before['filter_zustand'] != 'teilweise' or before['zaehler'] != 0
                 or after['sichtbar'] or after['filter_zustand'] != 'an'):
-            raise AssertionError('Speicherstatus muss den Zähler, aber den Filter erst nach Klick aktualisieren.')
+            raise AssertionError('The storage state must update the counter, but the filter only after a click.')
     finally:
         model.clear()
         model.append_rows(saved)
@@ -106,11 +106,11 @@ def limits_case(runner, root):
     try:
         matrix = settings.findChild(MatrixForm)
         if matrix is None:
-            raise AssertionError('Die Größengrenzentabelle fehlt.')
+            raise AssertionError('The table of size limits is missing.')
         settings.open_online_external_mb.set_limit(1)
         settings.preview_online_external_mb.set_limit(5)
         if settings.preview_online_external_mb.limit() != 1:
-            raise AssertionError('Die Vorschaugrenze kann über die Öffnen-Grenze steigen.')
+            raise AssertionError('The preview limit can rise above the limit for opening.')
         rules_before = (settings.download_cache_mb.limit(), settings.download_keep_days.currentData(),
                         settings.doubleclick_action.currentData())
         restore = next(button for button in settings.findChildren(Button)
@@ -120,9 +120,9 @@ def limits_case(runner, root):
                        settings.doubleclick_action.currentData())
         fields = {key: getattr(settings, key).limit() for key in FILE_LIMIT_DEFAULTS}
         if fields != FILE_LIMIT_DEFAULTS or rules_after != rules_before:
-            raise AssertionError('Standard wiederherstellen muss nur die Größengrenzentabelle zurücksetzen.')
+            raise AssertionError('Restore default must reset only the table of size limits.')
         if settings.download_keep_days.findText(SettingsLanguageTexts.tr('Never')) < 0:
-            raise AssertionError('Die Löschfrist „Nie“ fehlt.')
+            raise AssertionError('The retention period “Never” is missing.')
         runner.extra['groessengrenzen'] = fields
     finally:
         settings.reject()
@@ -137,7 +137,7 @@ def limits_case(runner, root):
     service.cached_file = lambda *_: None
 
     def unexpected(*args, **kwargs):
-        raise AssertionError('Über der Vorschaugrenze wurde Dateiinhalt angefordert.')
+        raise AssertionError('File content was requested above the preview limit.')
     service.remote_file = unexpected
     rows = {
         'lokal': ResolvedPath(str(path), True, Availability.LOCAL),
@@ -164,14 +164,14 @@ def limits_case(runner, root):
         previews['lokal'] = preview(ResolvedPath(str(local), True, Availability.LOCAL),
                                     replace(hit, name=local.name, size=local.stat().st_size)).online
         if previews != {'smb': True, 'nur_online': True, 'nur_nas': True, 'lokal': False}:
-            raise AssertionError('Die Extern-Grenzen müssen SMB und Nur online begrenzen.')
+            raise AssertionError('The limits for remote connections must restrict SMB and Online only.')
         service.network_home = True
         service.config = replace(service.config, open_download_confirm_mb=0)
         stopped = preview(None, replace(hit, size=400_000)).online
         runner.extra.update(vorschaugrenzen=previews, heimnetz_oeffnen_0=stopped,
                             verbindungsknopf=window.connection_button.text())
         if not stopped:
-            raise AssertionError('Öffnen bei 0 MB muss auch die automatische Vorschau sperren.')
+            raise AssertionError('Opening at 0 MB must block the automatic preview too.')
     finally:
         window.network_location.set_latency(previous)
 
@@ -220,11 +220,12 @@ def network_case(runner, root):
                 unknown_tooltip = window.connection_button.toolTip()
         tooltip = window.connection_button.toolTip()
         if scopes != [None, True, True, False, False] or not tooltip or not unknown_tooltip:
-            raise AssertionError('Verbindungsknopf zeigt die gemessene Netzlage nicht richtig (Schwellen 25/30/20 ms).')
+            raise AssertionError('The connection button does not show the measured network location correctly'
+                                 ' (thresholds 25/30/20 ms).')
         if states != ['ready'] * len(samples):
-            raise AssertionError('Der Verbindungspunkt muss bei beiden Netzlagen grün sein.')
+            raise AssertionError('The connection dot must be green for both network locations.')
         if connected != [address] * 20 or endpoints != [('synthetisch.invalid', 5001, socket.SOCK_STREAM)] * 4:
-            raise AssertionError('TCP-Messung verwendet nicht den konfigurierten Host und Port.')
+            raise AssertionError('The TCP measurement does not use the configured host and port.')
         quiet, started = location.quiet, location.started
         task = location.task
         try:
@@ -234,7 +235,7 @@ def network_case(runner, root):
         finally:
             location.quiet = quiet
         if not delayed:
-            raise AssertionError('Die erste Messung muss bis zum ruhigen Start warten.')
+            raise AssertionError('The first measurement must wait until the start has settled.')
         runner.extra.update(verbindungsknopf=texts, tooltip=tooltip, tooltip_unbekannt=unknown_tooltip,
                             tcp_verbindungen=len(connected), erste_messung_verschoben=delayed,
                             latency_ms=round(location.latency, 1))
@@ -278,16 +279,16 @@ def history_case(runner, root):
         popup.setCurrentIndex(window.completer.completionModel().index(0, 0))
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
         if starts != ['Synthetisch'] or window.prepared_query().criteria() != NasQuery.from_dict(original['nas_query']).criteria():
-            raise AssertionError('Enter im Suchfeld hat den Verlaufseintrag übernommen.')
+            raise AssertionError('Enter in the search field took over the history entry.')
         window.open_search_history()
         window.accept_suggestion(window.completer.completionModel().index(0, 0))
         from dataclasses import replace as _with
-        # Teil R7: ohne sichtbaren Knopf „Ähnliche Begriffe“ lädt der Verlauf mit expand=True.
+        # Without a visible button "Similar terms" the history loads with expand=True.
         expected = unified(stored_query)
         if not getattr(window.config, 'related_button_visible', True):
             expected = _with(expected, expand=True)
         if window.filters.values() != ResultFilters() or window.prepared_query() != expected:
-            raise AssertionError('Der Verlauf muss den NAS-Filter behalten und alte Trefferfilter bereinigen.')
+            raise AssertionError('The history must keep the NAS filter and clean up old result filters.')
         runner.extra.update(suchtext=window.search_input.text(), nas_endung='pdf',
                             trefferfilter_bereinigt=True, enter_uebernommen=starts)
     finally:
@@ -313,14 +314,14 @@ def text_preview_case(runner, root):
         service.resolver = SimpleNamespace(validated=lambda _: (route, None))
         preview = service.preview(hit, Event())
         if preview.kind != 'text' or len(preview.content) != MAX_TEXT or preview.notice != text_prefix_notice(hit.size):
-            raise AssertionError('Der Dateianfang fehlt in der lokalen oder SMB-Vorschau.')
+            raise AssertionError('The start of the file is missing in the local or SMB preview.')
         data['lokal' if local else 'smb'] = preview.notice
     path.write_bytes(b'\0' + b'Binaer')
     from .preview.reader import ReaderTexts
 
     binary = service.preview(replace(hit, size=path.stat().st_size), Event())
     if binary.kind != 'message' or binary.online or binary.content != ReaderTexts.tr("No preview for this file type"):
-        raise AssertionError('Binärdatei ohne Endung muss den Dateityp-Hinweis anzeigen.')
+        raise AssertionError('A binary file without an extension must show the hint about the file type.')
     runner.extra.update(vorschauen=data, binaer=binary.content)
 
 
@@ -336,7 +337,7 @@ def full_cache_case(runner, root):
     answer = confirm_remote_open(runner.window, (hit,), hit.size, space=room, file_station=False)
     runner.extra.update(antwort=answer, belegt_bytes=room.used, dateien=len(store.entries(verify=False)))
     if answer != 'cancel' or not runner.extra.get('oeffnen_abgebrochen') or len(store.entries(verify=False)) != 1:
-        raise AssertionError('Die gemeinsame Rückfrage muss vor dem Laden abbrechen können.')
+        raise AssertionError('The shared question must allow canceling before the download.')
 
 
 def cache_case(runner, root):
@@ -352,13 +353,13 @@ def cache_case(runner, root):
         settings.open_download_cache.click()
         actual = window.download_history
         if actual is None or not actual.isVisible() or actual.windowTitle() != DownloadHistoryTexts.tr("Cache"):
-            raise AssertionError('„Dateien anzeigen …“ öffnet den Zwischenspeicher nicht.')
+            raise AssertionError('“Show files …” does not open the cache.')
         actual.close()
         menu = window.application_menus[0]
         menu.aboutToShow.emit()
         entries = [item.text() for item in menu.actions()]
         if not {'downloads', 'download_cache'} <= {item.data() for item in menu.actions()}:
-            raise AssertionError('Im Datei-Menü fehlen Downloads oder Zwischenspeicher.')
+            raise AssertionError('Downloads or cache are missing in the File menu.')
     finally:
         settings.reject()
         window.finish_settings(settings, settings.result())
@@ -383,14 +384,14 @@ def cache_case(runner, root):
         dialog.showMaximized()
         QApplication.processEvents()
         if not dialog.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint or dialog.table.height() < normal:
-            raise AssertionError('Die Tabelle muss im maximierbaren Zwischenspeicher mitwachsen.')
+            raise AssertionError('The table must grow with the cache window, which can be maximized.')
         before = dialog.usage.text()
         menu = [action.text() for action in dialog.delete_menu.actions()]
         # Each entry names the space used afterwards, in any interface language.
         from .ui.download_history import DownloadHistoryTexts
         afterwards = DownloadHistoryTexts.tr('%1 (afterwards %2)').split('%2')[0].split('(')[-1].strip()
         if len(menu) != 5 or any(afterwards not in text for text in menu):
-            raise AssertionError('Das Löschen-Menü benötigt fünf Einträge mit Belegung danach.')
+            raise AssertionError('The Delete menu needs five entries with the usage afterwards.')
         dialog.table.selectRow(1)
         dialog.delete_menu.actions()[0].trigger()
         dialog.delete_menu.actions()[1].trigger()
@@ -398,7 +399,7 @@ def cache_case(runner, root):
         runner.extra.update(dateimenue=entries, loeschen=menu, vorher=before, danach=dialog.usage.text(),
                             dateien=after, fuellbalken=dialog.progress.value(), maximierbar=True)
         if after != ['Heute.txt'] or store.disk_usage() != 4:
-            raise AssertionError('Auswahl und Frist haben die falschen Dateien gelöscht.')
+            raise AssertionError('Selection and retention period deleted the wrong files.')
     finally:
         dialog.close()
         runner.surface_dialogs.discard(dialog)
@@ -442,9 +443,9 @@ def downloads_case(runner, root):
             maximized = bool(downloads.dialog.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint)
             try:
                 if len(labels) != 4 or not all(labels) or not downloads.cancel_all.isVisible():
-                    raise AssertionError('Im Downloadfenster fehlen Spalten oder „Alle abbrechen“.')
+                    raise AssertionError('Columns or “Cancel all” are missing in the download window.')
                 if not all(actions) or not maximized or table.height() < initial:
-                    raise AssertionError('Download-Aktionen oder Maximierung fehlen.')
+                    raise AssertionError('Download actions or maximizing are missing.')
             except AssertionError:
                 manager.cancel(active)
                 downloads.dialog.close()
@@ -457,13 +458,13 @@ def downloads_case(runner, root):
             return False
         downloads.refresh()
         if downloads.cancel_all.isVisible():
-            raise AssertionError('„Alle abbrechen“ muss nach Abschluss ausgeblendet sein.')
+            raise AssertionError('“Cancel all” must be hidden after completion.')
         downloads.dialog.close()
         downloads.show()
         retained = any(row.identifier in (active, finished) for row in downloads.display_rows)
         downloads.dialog.close()
         if retained:
-            raise AssertionError('Fertige und abgebrochene Downloads müssen beim Schließen verschwinden.')
+            raise AssertionError('Completed and canceled downloads must disappear on closing.')
         runner.extra.update(measurements, bereinigt=True)
         return True
 
@@ -512,7 +513,7 @@ def audit_folder_case(runner, root):
         expected = sorted(runner.report.clean(paths))
         if (len(actions) != 2 or any(action['art'] != 'explorer' or sorted(action['ziel']) != expected
                                      or action['ausgefuehrt'] for action in actions)):
-            raise AssertionError('Beide PDF-Ordneraktionen müssen beide Dateien an Explorer melden.')
+            raise AssertionError('Both PDF folder actions must pass both files to Explorer.')
 
 
 def recovery_case(runner, root):
@@ -545,14 +546,14 @@ def recovery_case(runner, root):
         if (file_progress(2, 2, '') not in dialog.status.text()
                 or page_progress(3, 4, False) not in dialog.status.text()
                 or dialog.progress.value() != 1 or dialog.progress.maximum() != 2):
-            raise AssertionError('Die interne OCR muss den Datei-, Seiten- und Gesamtfortschritt anzeigen.')
+            raise AssertionError('The internal OCR must show the file, page and total progress.')
         runner.extra.update(ocr_fortsetzen=recovery.resume.text(), offene_dateien=recovery.pending,
                             verwerfen=not recovery.discard.isHidden(), aufraeumen=not recovery.clean.isHidden(),
                             zwischendateien=[str(item.path) for item in recovery.files])
         if (len(entries) != 1 or entries[0][0] != pending or recovery.pending != 1
                 or recovery.resume.isHidden() or recovery.discard.isHidden() or recovery.clean.isHidden()
                 or [item.path for item in recovery.files] != [temporary] or not protected.is_file()):
-            raise AssertionError('OCR-Wiederaufnahme oder Schutz der Sicherung weicht ab.')
+            raise AssertionError('OCR resuming or the protection of the backup differs.')
 
 
 def abbyy_case(runner, root):
@@ -590,7 +591,7 @@ def abbyy_case(runner, root):
         if (set(statuses.values()) != {'waiting', 'processing', 'ready', 'error'} or len(set(states.values())) != 4
                 or dialog.exchange.abbyy_progress.value() != 1 or dialog.exchange.abbyy_progress.maximum() != 4
                 or not dialog.exchange.check_now.isEnabled()):
-            raise AssertionError('ABBYY muss vier Zustände und den Rückgabe-Fortschritt zeigen.')
+            raise AssertionError('ABBYY must show four states and the return progress.')
 
 
 def programs_case(runner, root):
@@ -610,7 +611,7 @@ def programs_case(runner, root):
             runner.extra.update(setup_data(dialog))
             if (runner.extra['schritt_zustaende']['Programme'] != 'fertig'
                     or any(item['installationskaestchen'] for item in runner.extra['programme'])):
-                raise AssertionError('Vorhandene Programme brauchen einen fertigen Schritt ohne Installationskästchen.')
+                raise AssertionError('Existing programs need a completed step without an installation checkbox.')
         finally:
             dialog.close()
     finally:
@@ -618,7 +619,7 @@ def programs_case(runner, root):
 
 
 def capacity_case(runner, root):
-    """Einstellungen → Rechenleistung: PC-Werte, Empfehlung, Speicherbedarf, Dauer."""
+    """Settings → Computing power: values of the PC, recommendation, memory needed, duration."""
     from .ocr.capacity import recommended
     from .ui.settings_processing import SettingsProcessingTexts
     window = runner.window
@@ -634,16 +635,16 @@ def capacity_case(runner, root):
         runner.extra.update(kerne=cores, arbeitsspeicher_mb=memory, empfehlung=first,
                             dauer=settings.ocr_duration.text(), pc=settings.ocr_system_label.text())
         if not cores or not memory or settings.ocr_system_label.text() != system:
-            raise AssertionError('Kerne oder Arbeitsspeicher wurden nicht ermittelt.')
+            raise AssertionError('Cores or memory were not determined.')
         if first != expected or combo.count() != max(cores, 1) + 1:
-            raise AssertionError(f'Auswahl gleichzeitiger Seiten weicht ab: {first}, {combo.count()} Einträge.')
+            raise AssertionError(f'The choice of simultaneous pages differs: {first}, {combo.count()} entries.')
         combo.setCurrentIndex(combo.findData(1))
         one_page = SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', 1).split('%1')[0]
         if not settings.ocr_parallel_help.text().startswith(one_page):
-            raise AssertionError('Der Speicherbedarf folgt der Auswahl nicht.')
+            raise AssertionError('The memory requirement does not follow the choice.')
         duration = SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").split('%1')[1].split('%2')[0]
         if duration not in settings.ocr_duration.text():
-            raise AssertionError('Die voraussichtliche Dauer fehlt.')
+            raise AssertionError('The estimated duration is missing.')
     finally:
         settings.reject()
         window.finish_settings(settings, settings.result())

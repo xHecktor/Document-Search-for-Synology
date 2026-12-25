@@ -93,7 +93,7 @@ class SettingsNavigation(QWidget):
         try:self.page_requested.emit(key)
         finally:_opening.reset(token)
         host=self.stack.widget(index)
-        measurement=OpenMeasurement(host.viewport() if hasattr(host,'viewport') else host,'einstellungen/'+key,started)
+        measurement=OpenMeasurement(host.viewport() if hasattr(host,'viewport') else host,'settings/'+key,started)
         built=self.window().__dict__.get('_built_pages')
         if built is not None and key not in built:measurement.pending.add('page:'+key)
         for task in tasks:measurement.track(task)

@@ -57,8 +57,8 @@ def field_name(field):
 
 
 NOT_PREFIX = "* && "
-# Fields indexed as one term per value: "enthält" needs wildcards (live
-# 18.10.2026, filter test 1.3.0: "125" found nothing, "*125*" the right files).
+# Fields indexed as one term per value: "contains" needs wildcards (measured live
+# with filter test 1.3.0: "125" found nothing, "*125*" the right files).
 # "/" is escaped; unescaped it may start a regular expression in Lucene.
 WILDCARD_CONTAINS = frozenset({"SYNOMDExposureTimeString"})
 
@@ -83,7 +83,7 @@ def operators_for(field):
     )
 
 
-# Meanings offered in menus (brief 0.12.0, 3.4): users choose a meaning, the
+# Meanings offered in menus: users choose a meaning, the
 # encoder operator stays an implementation detail. Each entry:
 # (key, label, encoder operator). "last_days" is a range relative to today,
 # computed when the search is sent.
@@ -108,21 +108,21 @@ PRESENTED_OPERATORS = {
         ("atmost", lambda: CriteriaTexts.tr("at most"), "atmost"),
     ),
     # Aperture and exposure are text on the NAS ("f/2.8", "1/125"); live,
-    # "kleiner" compared as text. Only "ist" is offered, the rest under "Erweitert".
+    # "less than" compared as text. Only "is" is offered, the rest under "Advanced".
     "choice": (("is", lambda: CriteriaTexts.tr("is"), "synology"),),
     "text": (
         ("contains", lambda: CriteriaTexts.tr("contains"), "contains"),
         ("is", lambda: CriteriaTexts.tr("is exactly"), "synology"),
         ("not", lambda: CriteriaTexts.tr("does not contain"), "not"),
     ),
-    # Like the Synology UI: its categories first, own endings second (round 2, 3.5).
+    # Like the Synology UI: its categories first, own endings second.
     "extensions": (
         ("category", lambda: CriteriaTexts.tr("is (Synology category)"), "synology"),
         ("one_of", lambda: CriteriaTexts.tr("Specific extensions …"), "exact"),
     ),
     "identity": (("is", lambda: CriteriaTexts.tr("is"), "synology"),),
 }
-# Size, duration and DPI use Synology's rounded ±5 % comparison as "ungefähr".
+# Size, duration and DPI use Synology's rounded ±5 % comparison as "about".
 _APPROXIMATE = {"SYNOMDFSSize", "SYNOMDDurationSecond"} | {
     "SYNOMDResolutionWidthDPI",
     "SYNOMDResolutionHeightDPI",
@@ -157,7 +157,7 @@ def presented_operators(field):
 
 
 def presented_key(condition):
-    """Menu entry of a stored condition, or None when only "Erweitert" has it."""
+    """Menu entry of a stored condition, or None when only "Advanced" has it."""
     if condition.get("relative_days"):
         return "last_days"
     for key, _label, operator in _presented_entries(condition["field"]):
@@ -166,7 +166,7 @@ def presented_key(condition):
     return None
 
 
-# Groups of the "+ Filter" menu (3.3), by key. Every field appears in exactly one
+# Groups of the "+ Filter" menu, by key. Every field appears in exactly one
 # group apart from "frequent".
 FIELD_GROUPS = (
     (
@@ -231,7 +231,7 @@ def relative_range(days, today=None):
     return (today - timedelta(days=days - 1)).isoformat(), today.isoformat()
 
 
-# OR group across fields (brief 0.12.0, 3.7): native compound with 1 to 8
+# OR group across fields: native compound with 1 to 8
 # plain clauses, confirmed live on 17.10.2026 for date/text, size/extension
 # and text/text. Groups hold plain conditions only; no nesting.
 MAX_GROUP = 8
@@ -415,8 +415,8 @@ def encode(condition):
         if operator == "contains" and field in WILDCARD_CONTAINS:
             encoded = "*" + encoded.replace("/", "\\/").strip("*") + "*"
         if operator == "not":
-            # Live 17.10.2026: a clause with only "!wert" returned no hits at all
-            # (Lucene answers purely negative queries empty). "* && !wert" was
+            # Measured live: a clause with only "!value" returned no hits at all
+            # (Lucene answers purely negative queries empty). "* && !value" was
             # confirmed with positive and negative probe. Saved searches keep
             # their condition; only this sent form changes.
             encoded = NOT_PREFIX + "!" + encoded

@@ -67,7 +67,7 @@ class OcrStack(QStackedWidget):
 class PdfAuditDialog(WorkspaceDialog):
     from .latency import measured_open
 
-    @measured_open('pdf_pruefung')
+    @measured_open('pdf_audit')
     def __init__(self,cache_path,settings,parent=None,*,config=None,defer_build=False):
         super().__init__(parent)
         from .pdf_audit_state import AuditState
@@ -348,8 +348,8 @@ class PdfAuditDialog(WorkspaceDialog):
             self._height_drag['height']=self.sections[1].height();self._height_drag['y']=self._height_drag['point'].y();self._height_drag['scroll']=bar.value()
 
     def eventFilter(self,watched,event):
-        if (self.__dict__.get('_build_complete') and watched is self.workspace_scroll.viewport()
-                and event.type() == QEvent.Type.Resize):
+        if (event.type() == QEvent.Type.Resize and self.__dict__.get('_build_complete')
+                and watched is self.workspace_scroll.viewport()):
             self.fit_visible_steps()
         if watched is getattr(self,'result_height_handle',None):
             if event.type()==QEvent.Type.MouseButtonDblClick:

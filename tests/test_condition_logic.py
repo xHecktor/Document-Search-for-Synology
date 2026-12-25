@@ -1,4 +1,4 @@
-"""Hints for filters that cannot match or change nothing (round 3, phase 6)."""
+"""Hints for filters that cannot match or change nothing."""
 
 import unittest
 from datetime import date
@@ -48,7 +48,7 @@ class RedundancyTests(unittest.TestCase):
         )
 
     def test_relative_days_are_resolved_against_today(self):
-        last_week = day("range", relative_days="7")  # 12.10. to 18.10.
+        last_week = day("range", relative_days="7")  # 12 October to 18 October
         self.assertEqual(len(redundancy([last_week, day("atmost", "2026-10-01")], TODAY)), 1)
         self.assertEqual(redundancy([last_week, day("atmost", "2026-10-15")], TODAY), [])
 

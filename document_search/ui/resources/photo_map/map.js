@@ -84,7 +84,7 @@ map.zoomControl.getContainer().append(fitButton);
 const tools = element("div", "map-tools");
 const followButton = button(text("follow"), () => emit("follow", {enabled: !controlState.follow}));
 const cropButton = button(text("crop"), () => emit("crop", {enabled: !controlState.crop}));
-// Teil L10: ⋯ öffnet das native Menü „Ansicht › Karte“ (kein HTML-Menü am WebView-Rand).
+// ⋯ opens the native menu "View › Map" (no HTML menu at the edge of the web view).
 const moreButton = button("⋯", () => {
     const box = moreButton.getBoundingClientRect();
     emit("menu", {right: box.right, bottom: box.bottom});
@@ -99,7 +99,7 @@ const loadingLabel = element("span");
 const progressBar = element("progress");
 const noLocation = button("", () => emit("without_location"));
 const contact = button(text("contact"), () => emit("tile_settings"));
-// Teil P8: keine Fotos mit Ort für die aktuellen Trefferfilter – die Karte bleibt bedienbar.
+// No photos with a location for the current result filters: the map stays usable.
 const emptyLabel = element("span", "map-empty");
 mapInfo.append(emptyLabel, loadingLabel, progressBar, noLocation, contact);
 control("bottomleft", mapInfo);
@@ -136,7 +136,7 @@ function updateControls(state) {
     pressed(followButton, state.follow);
     pressed(cropButton, state.crop);
     const [loaded, total] = state.progress;
-    // Teil R4: ohne bekannte Gesamtzahl kein „von …“, Fortschritt unbestimmt.
+    // Without a known total there is no "of …" and the progress is indeterminate.
     loadingLabel.textContent = total ? text("loading_total", loaded, total) : text("loading", loaded);
     loadingLabel.hidden = progressBar.hidden = !state.loading;
     if (total) {
@@ -224,7 +224,7 @@ function render() {
             } else if (toggle) {
                 emit("select", {ids: [point.id], toggle});
             } else {
-                // Teil L11: Einzelfoto wie eine Gruppe mit einem Foto (Liste gefiltert, Foto gewählt).
+                // Single photo like a group with one photo (list filtered, photo selected).
                 emit("photo", {ids: [point.id]});
             }
         });
@@ -383,7 +383,7 @@ window.photoMap = {
         scheduleRender();
     },
     bounds: currentBounds,
-    // Testlauf (0460c): sichtbare Texte der Kartenhinweise.
+    // Test run: visible texts of the map hints.
     labels() {
         return {empty: emptyLabel.hidden ? "" : emptyLabel.textContent,
                 loading: loadingLabel.hidden ? "" : loadingLabel.textContent,

@@ -1,4 +1,4 @@
-"""Filter dialog as structure: rows and framed OR groups (round 3)."""
+"""Filter dialog as structure: rows and framed OR groups."""
 
 import os
 

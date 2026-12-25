@@ -24,7 +24,7 @@ class TileTests(TestCase):
         fixture.UiTests.setUp(self)
         self.wait(lambda:not self.window.jobs)
         self.window.preview_button.setChecked(False)
-        self.window.tiles.cache=ThumbnailCache(Path(self.directory.name)/'Miniaturen')
+        self.window.tiles.cache=ThumbnailCache(Path(self.directory.name)/'thumbnails')
         self.loader=patch('document_search.ui.tiles.load_thumbnail',return_value=None)
         self.load=self.loader.start()
         self.addCleanup(self.loader.stop)

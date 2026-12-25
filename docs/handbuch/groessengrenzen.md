@@ -1,11 +1,11 @@
 # Größengrenzen und Zwischenspeicher
 
-[English](../manual/groessengrenzen.md)
+[English](../manual/size-limits.md)
 
 Die App lädt nie ungefragt große Datenmengen über das Netz. Wie groß „groß“ ist,
 stellst du unter **Einstellungen → Dateien und Downloads** ein.
 
-![Einstellungen Größengrenzen](../bilder/einstellungen-dateien.png)
+![Einstellungen Größengrenzen](../images/settings-files.png)
 
 ## Heimnetz und extern
 

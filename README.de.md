@@ -9,7 +9,7 @@ Universal Search. Du tippst ein Wort, siehst sofort alle passenden Dateien von d
 NAS, schaust in die Vorschau und öffnest das Dokument mit einem Doppelklick, egal
 ob es lokal liegt, über Synology Drive synchronisiert wird oder nur auf der NAS.
 
-![Hauptfenster mit Suche nach „Rechnung“, Trefferliste und PDF-Vorschau](docs/bilder/hauptfenster.png)
+![Hauptfenster mit Suche nach „Rechnung“, Trefferliste und PDF-Vorschau](docs/images/main-window.png)
 
 ## Warum?
 
@@ -38,7 +38,7 @@ Die PDF-Prüfung findet PDFs ohne Text, etwa eingescannte Verträge, und macht s
 per OCR durchsuchbar. Das geht mit Tesseract direkt in der App oder über einen
 vorhandenen ABBYY-FineReader-Hot-Folder. Das Original bleibt auf Wunsch erhalten.
 
-![PDF-Prüfung mit gescannten Verträgen und Seitenvorschau](docs/bilder/pdf-pruefung.png)
+![PDF-Prüfung mit gescannten Verträgen und Seitenvorschau](docs/images/pdf-check.png)
 
 ### Trefferfilter, Meine Suchen und Synology Drive
 
@@ -60,7 +60,7 @@ einer Karte zeigen.
 Wie groß darf eine Datei sein, bevor die App fragt? Im Heimnetz anders als
 unterwegs. Die App erkennt selbst, wo du gerade bist.
 
-![Einstellungen für Größengrenzen im Heimnetz und extern](docs/bilder/einstellungen-dateien.png)
+![Einstellungen für Größengrenzen im Heimnetz und extern](docs/images/settings-files.png)
 
 ## In drei Schritten startklar
 
@@ -73,7 +73,7 @@ unterwegs. Die App erkennt selbst, wo du gerade bist.
    Benutzerkonto. Das Passwort liegt sicher in der Windows-Anmeldeinformationsverwaltung.
 3. **Suchen.** Alles Weitere steht im [Handbuch](docs/handbuch/README.md).
 
-![Einrichtungshilfe beim ersten Start](docs/bilder/einrichtungshilfe.png)
+![Einrichtungshilfe beim ersten Start](docs/images/setup-assistant.png)
 
 Optional ordnet die Einrichtungshilfe NAS-Ordner deinen Windows-Ordnern zu und
 richtet Zusatzprogramme wie LibreOffice (Office-Vorschau) oder Tesseract (OCR) ein,
@@ -113,4 +113,4 @@ Lizenz: [MIT](LICENSE). Synology, DSM und Universal Search sind Marken der
 Synology Inc. Dieses Projekt ist unabhängig und nicht mit Synology verbunden.
 
 <sub>Alle Bilder zeigen erfundene Beispieldaten. Neu erzeugen mit
-`python scripts/github_bilder.py docs/bilder`.</sub>
+`python scripts/github_bilder.py docs/images`.</sub>

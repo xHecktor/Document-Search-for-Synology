@@ -1,23 +1,19 @@
-"""Run a Testlauf plan without NAS inside the calling process, for tests only (task 48).
+"""Run a test plan without NAS inside the calling process, for tests only.
 
-``run_plan`` runs one plan whose steps need no NAS (``sprachpruefung``,
-``textvergleich``, ``sprachneustart``, ``zeichnen``) through the same runner as
-``start.cmd --testlauf``: ``run_cli`` builds the main window with ``DemoService``
-and the ``Testlauf`` runner writes ``bericht.json`` into the report folder; the
-diagnosis events of the run go to ``diagnostics.log`` in the same folder.
+``run_plan`` runs one plan whose steps need no NAS (``sprachpruefung``, ``textvergleich``, ``sprachneustart``,
+``zeichnen``) through the same runner as ``start.cmd --testlauf``: ``run_cli`` builds the main window with
+``DemoService`` and the ``Testlauf`` runner writes ``bericht.json`` into the report folder; the diagnosis events of
+the run go to ``diagnostics.log`` in the same folder.
 
-It has no command-line switch, no environment variable and no other way in from
-outside: ``main.py`` does not import it, and the frozen application refuses it.
-The consent of ``run_cli`` is unchanged. Inside ``run_plan`` the on-screen
-question is answered with yes, which is only allowed because the plan is
-checked first: a plan with a single step that needs the NAS is refused before
-anything starts, and the configuration has no account.
+It has no command-line switch, no environment variable and no other way in from outside: ``main.py`` does not import
+it, and the frozen application refuses it. The consent of ``run_cli`` is unchanged. Inside ``run_plan`` the on-screen
+question is answered with yes, which is only allowed because the plan is checked first: a plan with a single step
+that needs the NAS is refused before anything starts, and the configuration has no account.
 
-Isolation as in ``snapshot_isolation.isolated()``: the profile folders, the
-program folders and ``PATH`` point to an empty temporary folder, the settings
-file lies there, the layout stores of the kit and of earlier versions are files
-of that folder, and the Windows registry and the network are refused. Nothing is
-written into the profile of the computer; everything is as before afterwards.
+Isolation as in ``snapshot_isolation.isolated()``: the profile folders, the program folders and ``PATH`` point to an
+empty temporary folder, the settings file lies there, the layout stores of the kit and of earlier versions are files
+of that folder, and the Windows registry and the network are refused. Nothing is written into the profile of the
+computer; everything is as before afterwards.
 """
 
 from contextlib import ExitStack, contextmanager
@@ -42,7 +38,7 @@ def _scale_text(scale):
 
 
 def _application(scale):
-    """The Testlauf application of this process, created with ``QT_SCALE_FACTOR`` set to ``scale``."""
+    """The test-run application of this process, created with ``QT_SCALE_FACTOR`` set to ``scale``."""
     from PySide6.QtWidgets import QApplication
 
     wanted = _scale_text(scale)

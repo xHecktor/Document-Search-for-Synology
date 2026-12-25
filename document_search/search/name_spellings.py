@@ -1,17 +1,17 @@
-"""Abnahme S-d (Entwurf suchwoerter-0452f): Schreibweisen im Dateinamen, ohne Qt.
+"""Spellings in the filename, without Qt.
 
-Punkt 2: Welche Wörter. Nur bei Suchtext ohne Operatoren (gleiche Regel wie
-``expansion.py``: kein NOT, OR, AND, keine Klammern, kein ``*``, ``?``, ``!``, ``|``, ``&``, ``+``);
-je Wort ab 5 Buchstaben, nicht in Anführungszeichen, ohne Ziffern, kein Datumswort. Es gilt das
-Wort, wie es gesucht wird (nach Regel C oder „Gemeint“), nicht seine ähnlichen Begriffe.
-Höchstens drei Wörter, die längsten.
+Which words. Only for search text without operators (same rule as
+``expansion.py``: no NOT, OR, AND, no parentheses, no ``*``, ``?``, ``!``, ``|``, ``&``, ``+``);
+each word from 5 letters, not in quotation marks, without digits, not a date word. What counts is
+the word as it is searched (after automatic correction or "Did you mean"), not its similar terms.
+At most three words, the longest ones.
 
-Punkt 3: Varianten je Wort. Buchstabe fehlt, zwei Nachbarn vertauscht, Buchstabe doppelt,
-Nachbartaste (QWERTZ), wie das Laborskript ``index_varianten.py``; erster Buchstabe fest, ohne
-Anfänge des Worts, ohne das Wort selbst. Dazu Umlaute umgeschrieben in beide Richtungen
-(ä/ae, ö/oe, ü/ue, ß/ss), nicht mit den übrigen Arten zusammen. Kein Wörterbuchfilter.
+Variants per word. Letter missing, two neighbors swapped, letter doubled, neighboring
+key (QWERTZ); the first letter is fixed, without beginnings of the word and
+without the word itself. In addition umlauts rewritten in both directions
+(ä/ae, ö/oe, ü/ue, ß/ss), not combined with the other kinds. No dictionary filter.
 
-Punkte 4 und 5: Anfrage der Variantensuche, Übernahme der Treffer (Punkt 9 zählt ab S-e ohne Feldangabe).
+Also here: the query of the variant search and taking over its results.
 """
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ NEIGHBOURS = _neighbours()
 
 
 def spelling_words(text, exact_terms=()):
-    """Punkt 2: Wörter für die Variantensuche, höchstens drei, die längsten (bei gleicher Länge
-    alphabetisch). Leer bei Operatoren im Text."""
+    """Words for the variant search, at most three, the longest ones (alphabetical at the same
+    length). Empty if the text contains operators."""
     expression = parse_expression(text or '', dates=True)
     if expression.has_operators:
         return []
@@ -58,7 +58,7 @@ def spelling_words(text, exact_terms=()):
 
 
 def _umlauts(word):
-    """Umlaute umgeschrieben in beide Richtungen: je Stelle einzeln und alle zusammen."""
+    """Umlauts rewritten in both directions: each position alone and all together."""
     result = set()
     for umlaut, spelled in UMLAUTS:
         for source, target in ((umlaut, spelled), (spelled, umlaut)):
@@ -71,7 +71,7 @@ def _umlauts(word):
 
 
 def spelling_variants(word):
-    """Punkt 3: Varianten eines Wortes (klein geschrieben, sortiert)."""
+    """Variants of a word (lower case, sorted)."""
     word = unicodedata.normalize('NFC', word).lower()
     typos = set()
     for index in range(len(word)):
@@ -88,7 +88,7 @@ def spelling_variants(word):
 
 
 def variant_value(variants):
-    """Wert der Bedingung: ``(v1 OR v2 …)``."""
+    """Value of the condition: ``(v1 OR v2 …)``."""
     return '(' + ' OR '.join(variants) + ')'
 
 
@@ -97,19 +97,19 @@ def variant_clause(variants):
 
 
 def plan_for(text, exact_terms=()):
-    """``{Wort: [Varianten]}`` in der Reihenfolge der Wörter aus Punkt 2."""
+    """``{word: [variants]}`` in the order of ``spelling_words``."""
     return {word: spelling_variants(word) for word in spelling_words(text, exact_terms)}
 
 
 def matching_variant(name, variants):
-    """Punkt 5: die Variante, die im Dateinamen steht (ohne Rücksicht auf Groß- und
-    Kleinschreibung), die längste zuerst; sonst ``''``."""
+    """The variant that is in the filename (ignoring case), the longest
+    first; otherwise ``''``."""
     folded = unicodedata.normalize('NFC', name or '').lower()
     return next((value for value in sorted(variants, key=lambda item: (-len(item), item)) if value in folded), '')
 
 
 def remove_word(text, word):
-    """Suchtext ohne das Wort (Punkt 4: Suchwort der Variantensuche = die übrigen Wörter)."""
+    """Search text without the word (the variant search searches for the other words)."""
     folded = word.casefold()
     pieces = [token.raw for token in parse_expression(text or '').tokens
               if token.kind != 'WORD' or token.raw.casefold() != folded]
@@ -117,8 +117,8 @@ def remove_word(text, word):
 
 
 class ClauseQuery:
-    """Anfrage wie ``query`` mit zusätzlicher Bedingung (Punkt 4) oder anderem Suchtext (S-e, Punkt 3).
-    Alles Übrige reicht sie an ``query`` weiter."""
+    """Query like ``query`` with an additional condition or another search text (spellings in the content).
+    Passes everything else on to ``query``."""
 
     def __init__(self, query, *, clause=None, search_text=None):
         self._query = query
@@ -140,8 +140,8 @@ class ClauseQuery:
 
 
 def variant_query(query, word, variants):
-    """Punkt 4: Anfrage der Variantensuche für ``word``: übrige Wörter mit ihren Begriffen (bei nur
-    einem Wort leer), Suchfilter unverändert, dazu die Bedingung auf ``SYNOMDSearchFileName``."""
+    """Query of the variant search for ``word``: other words with their terms (empty if there is
+    only one word), search filters unchanged, plus the condition on ``SYNOMDSearchFileName``."""
     from dataclasses import replace
 
     terms = tuple((key, values) for key, values in query.word_terms if key.casefold() != word.casefold())

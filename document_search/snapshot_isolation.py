@@ -19,7 +19,7 @@ empty CI computer:
   Windows) are empty files of the snapshot;
 - network connections and the Windows registry are refused;
 - diagnosis events go to a temporary log, the real log is not written;
-- new tasks are not announced to task observers such as the Testlauf runner
+- new tasks are not announced to task observers such as the test run
   (``TASK_EVENTS``), so the errors of invented windows do not reach its report;
 - dates and numbers use the German region of the references;
 - the searches of a snapshot keep their own load reports (``search_load``): the

@@ -1,4 +1,4 @@
-"""Windows-Prüfung 0.42.0: Glyphnamen als unlesbarer Text, Verlauf per Mausklick."""
+"""Windows check of 0.42.0: glyph names as unreadable text, history by mouse click."""
 import io
 import os
 import tempfile
@@ -15,8 +15,8 @@ from document_search.pdf_audit.readability import is_unreadable, unusable_fracti
 
 
 def glyph_name_pdf(lines):
-    """Seite wie bei mPDF/FPDI: Text in einem Formularobjekt, Schrift mit
-    Glyphnamen „/Gnn“ statt Zeichenzuordnung, kein ``/ToUnicode``."""
+    """Page as from mPDF/FPDI: text in a form object, font with glyph names “/Gnn” instead of a character mapping, no
+    ``/ToUnicode``."""
     writer = PdfWriter()
     page = writer.add_blank_page(595, 842)
     differences = ArrayObject([NumberObject(32)] + [NameObject(f'/G{code}') for code in range(32, 127)])
@@ -106,7 +106,7 @@ class WorkerTests(unittest.TestCase):
     def test_duration_is_measured_per_route_and_scaled_by_workers(self):
         from document_search.ocr import timing
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'ocr-dauer.json'
+            target = Path(directory) / 'ocr-times.json'
             self.assertEqual(timing.per_page('tesseract', 'overlay', target), (timing.DEFAULT_SECONDS, False))
             timing.record('tesseract', 'overlay', 14, 27.0, 7, target)
             seconds, measured = timing.per_page('tesseract', 'overlay', target)
@@ -119,10 +119,10 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(timing.duration_text(30), 'about 30 s')
 
     def test_second_record_with_the_same_file_time_is_read(self):
-        """Teil W5: Windows vergibt zwei schnellen Speicherungen oft dieselbe Änderungszeit."""
+        """Windows often gives two quick saves the same modification time."""
         from document_search.ocr import timing
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'ocr-dauer.json'
+            target = Path(directory) / 'ocr-times.json'
             timing.record('tesseract', 'overlay', 14, 27.0, 7, target)
             first = target.stat().st_mtime_ns
             self.assertAlmostEqual(timing.per_page('tesseract', 'overlay', target)[0], 13.5)

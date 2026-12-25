@@ -27,7 +27,7 @@ class PackagingTests(unittest.TestCase):
                                  "tests/fixtures/legacy-searches-v061.json",
                                  "tests/fixtures/legacy-searches-v071.json"):
                     self.assertIn(required, names)
-                # Werkstattdateien (ziehen nicht ins öffentliche Repo): nur prüfen, wo sie vorhanden sind.
+                # Workshop files (not part of the public repo): check only where they exist.
                 for workshop in ("docs/native-reference-template.json",
                                  "docs/screenshots/nas-conditions.png",
                                  "docs/images/ui-ocr-overhaul/hauptfenster-demo.png",

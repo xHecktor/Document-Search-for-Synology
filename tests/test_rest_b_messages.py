@@ -1,4 +1,4 @@
-"""Messages outside windows of task 43 part B6 in German and English.
+"""Messages outside windows in German and English.
 
 Workers and stores keep keys or English source texts; the GUI translates them at display time.
 Old German values in existing files and objects are still read.
@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from document_search import i18n
-from document_search.auth.states import LEGACY_STATES, state_code
+from document_search.auth.states import SESSION_STATES, state_code
 from document_search.errors import ConfigurationError, SearchError
 from document_search.search.related_terms import TermsStore
 from document_search.ui.main.connection import connection_presentation, session_code
@@ -70,7 +70,7 @@ class RestBMessagesTest(unittest.TestCase):
 
         self.assertEqual(state_code("connected"), "connected")
         self.assertEqual(state_code("unbekannt"), "signed_out")
-        for german, key in LEGACY_STATES.items():
+        for german, key in SESSION_STATES.items():
             self.assertEqual(session_code(SimpleNamespace(state=german)), key)
         manager = SessionManager.__new__(SessionManager)
         manager.state = "Verbunden"
@@ -109,12 +109,12 @@ class RestBMessagesTest(unittest.TestCase):
                          ("Sichtbarkeit nicht geprüft", "Visibility not checked"))
 
     def test_start_screen_steps(self):
-        from document_search import startbild
-        from document_search.ui.startbild_fenster import step_text
+        from document_search import splash
+        from document_search.ui.splash_window import step_text
 
-        self.assertEqual(startbild.TEXTE["laden"], "Loading program parts …")
-        self.assertEqual(both(lambda: step_text("laden")), ("Programmteile laden …", "Loading program parts …"))
-        self.assertEqual(both(lambda: step_text("uebernehmen")),
+        self.assertEqual(splash.TEXTS["load"], "Loading program parts …")
+        self.assertEqual(both(lambda: step_text("load")), ("Programmteile laden …", "Loading program parts …"))
+        self.assertEqual(both(lambda: step_text("take_over")),
                          ("Einstellungen übernehmen …", "Taking over settings …"))
         self.assertIsNone(step_text("Alter Schritttext"))
 

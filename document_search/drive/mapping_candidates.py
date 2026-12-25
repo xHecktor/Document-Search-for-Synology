@@ -18,4 +18,4 @@ def candidates(prefix,local_mappings,locations,connections):
     local=max(matches,key=lambda item:item[0])[1] if matches else ''
     row,display=matching_connection(prefix,[r for r in connections if r.connected])
     remote=row.remote+display[len(row.local or row.remote):] if row else ''
-    return dict(Lokal=(local,local),SMB=(remote,display))
+    return dict(local=(local,local),SMB=(remote,display))

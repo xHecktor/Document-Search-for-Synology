@@ -1,4 +1,4 @@
-"""Synthetic account, sign-in and storage settings shared by the test suite and Testlauf.
+"""Synthetic account, sign-in and storage settings shared by the test suite and the test run.
 
 The snapshot covers the account list (empty, several accounts with a disabled
 account and an expired session), the add-account assistant on each step with
@@ -64,7 +64,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -106,7 +106,7 @@ class _Sessions:
         self.signed_out = False
 
     def keepalive_state(self):
-        # Interface of task 43 D2b: a key and the interval, worded by the settings window.
+        # A key and the interval, worded by the settings window.
         return "active", 300
 
     def retry_keepalive(self):
@@ -448,7 +448,7 @@ def _settings(context, config, page, *, controls=True):
                 dialog.tabs.set_page(page)
                 if page == "connection":
                     # The address check starts 500 ms after the address changes. On a slow machine it
-                    # would run during a capture ("Wird geprüft"); the snapshot starts it explicitly.
+                    # would run during a capture ("Checking"); the snapshot starts it explicitly.
                     dialog.connection_timer.setInterval(24 * 3600 * 1000)
                 dialog.show()
                 wait_ms(25)
@@ -473,7 +473,7 @@ def _settings(context, config, page, *, controls=True):
 
 
 def _page(dialog, key):
-    """The page of ``key``; on the connection page without the section for all NAS (task 43 D2b)."""
+    """The page of ``key``; on the connection page without the section for all NAS."""
     host = dialog._page_hosts[key]
     if key == "connection":
         from .ui.kit import Section
@@ -1018,18 +1018,18 @@ def _connect_results(context, accounts, dialog, host, connection):
             _swap(accounts, "read_windows", lambda: None):
         accounts.access_table.selectRow(server_row)
         accounts.connect_selected()
-        jobs.run(share_autoconnect=[dict(ergebnis="ohne_kennwort", konto="Synthetic B")])
+        jobs.run(share_autoconnect=[dict(result="without_password", account="Synthetic B")])
         capture("storage_connect_without_password", host)
         share_autoconnect.reset()
         try:
-            share_autoconnect.record_failure(connection.remote, connection.local, WindowsShareError(53), source="knopf",
+            share_autoconnect.record_failure(connection.remote, connection.local, WindowsShareError(53), source="button",
                                              now=datetime(2026, 3, 5, 8, 30))
             accounts.connect_selected()
-            jobs.run(share_autoconnect=[dict(ergebnis="fehlgeschlagen", konto="Synthetic B")])
+            jobs.run(share_autoconnect=[dict(result="failed", account="Synthetic B")])
             capture("storage_connect_failed", host)
             share_autoconnect.reset()
             accounts.connect_selected()
-            jobs.run(share_autoconnect=[dict(ergebnis="fehlgeschlagen", konto="Synthetic B")])
+            jobs.run(share_autoconnect=[dict(result="failed", account="Synthetic B")])
             capture("storage_connect_failed_unknown", host)
         finally:
             share_autoconnect.reset()
@@ -1078,7 +1078,7 @@ _FIXTURE_TEXT = re.compile(
     r"[\d\s/%,.:·—–×()\[\]+-]+|→|…|￼)"
 )
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
-# Texts of the settings pages that belong to task 43 D2b (settings_pages.py, settings_structure.py);
+# Texts of the settings pages from settings_pages.py and settings_structure.py;
 # they share the connection and storage pages and are converted there.
 OTHER_PARTS = frozenset({
     "Die Verbindung wird nach einer Änderung der Adresse automatisch geprüft.",

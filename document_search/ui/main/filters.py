@@ -215,7 +215,7 @@ class FiltersController(QObject):
             self.controls.nas_filters.active_editor = None
 
     def adopt_nas_filter(self, equivalent):
-        """A facet or older local filter becomes a NAS chip (3.6a)."""
+        """A facet or older local filter becomes a NAS chip."""
         if 'kind' in equivalent:
             self.controls.nas_filters.set_kind(equivalent['kind'])
         else:

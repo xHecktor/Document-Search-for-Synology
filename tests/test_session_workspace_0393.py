@@ -47,7 +47,7 @@ class SessionWorkspaceTests(unittest.TestCase):
   columns.reset();self.app.processEvents();self.assertFalse(columns.user_sized)
   w.expand_check.setChecked(True);self.app.processEvents();self.assertFalse(columns.user_sized)
   w.expand_check.setChecked(False);self.app.processEvents();self.assertFalse(columns.user_sized)
-  columns._dragging=True;w.table.setColumnWidth(1,123);columns._dragging=False;self.assertTrue(columns.user_sized)  # Ziehen mit der Maus nachstellen
+  columns._dragging=True;w.table.setColumnWidth(1,123);columns._dragging=False;self.assertTrue(columns.user_sized)  # reproduce dragging with the mouse
   w.expand_check.setChecked(True);self.app.processEvents();self.assertEqual(w.table.columnWidth(1),123)
  def test_three_headers_and_splitters_keep_geometry_after_75_hits(self):
   f=self.fixture();w=f.window;w.resize(1680,1000)

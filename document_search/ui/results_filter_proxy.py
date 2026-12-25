@@ -1,4 +1,4 @@
-"""Gefilterte und sortierte Treffer (innerer Proxy von ``ResultsProxy``)."""
+"""Filtered and sorted results (inner proxy of ``ResultsProxy``)."""
 from PySide6.QtCore import QSortFilterProxyModel, Qt, Slot
 
 from ..search.result_filters import ResultFilters
@@ -62,13 +62,13 @@ class ResultSortKeys:
         return hit.variant_index, value
 
 
-CONTENT_PREFIX = 'inhalt:'
+CONTENT_PREFIX = 'content:'
 
 
 def spelling_key(hit):
-    """Schlüssel im Trefferfilter „Schreibweise“: '' = wie gesucht, Schreibweise aus S-d oder
-    ``inhalt:<Art>`` (Abnahme S-e, Punkt 7)."""
-    if hit.spelling and hit.spelling_source == 'inhalt':
+    """Key in the "Spelling" result filter: '' = as searched, a spelling from filenames or
+    ``content:<kind>``."""
+    if hit.spelling and hit.spelling_source == 'content':
         return CONTENT_PREFIX + hit.spelling
     return hit.spelling
 
@@ -80,8 +80,8 @@ class FilteredResultsProxy(QSortFilterProxyModel):
         # NAS conditions applied locally to a completely loaded set (fast path).
         self.nas_predicate = None
         self.excluded_variants=set()
-        # Abnahme S-d, Punkt 7: Haken im Trefferfilter „Schreibweise im Dateinamen“
-        # ('' = „wie gesucht“); leer = alles.
+        # Checkboxes in the "Spelling" result filter
+        # ('' = "as searched"); empty = everything.
         self.spelling_choice = frozenset()
         self.availability_at_filter = {}
         self._keys = None

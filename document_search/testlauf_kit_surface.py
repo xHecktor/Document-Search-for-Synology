@@ -35,7 +35,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 if not measurement.painted or measurement.pending:return False
                 self.extra.update(opening_data(dialog,step) or {})
                 assert_opening(self.extra,measurement.name,step)
-            elif 'hoechstens_ms' in step:raise AssertionError(area+': Öffnungsmessung fehlt.')
+            elif 'hoechstens_ms' in step:raise AssertionError(area+': the opening measurement is missing.')
             if settings is dialog and step.get('bereich')=='einstellungen' and step.get('seite')=='processing':
                 from .ui.latency import opening_values
                 if not click:
@@ -43,13 +43,13 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 if click['phase']=='connection':
                     if 'connection' not in settings._built_pages:return False
                     values=opening_values(settings._page_hosts['connection'].viewport())
-                    if 'erstes_bild_ms' not in values:return False
+                    if 'first_picture_ms' not in values:return False
                     settings.tabs.set_page('processing');click['phase']='paint';return False
                 page=settings._page_hosts['processing'].viewport()
                 values=opening_values(page)
-                if 'erstes_bild_ms' not in values:return False
-                self.extra['klick_ms']=values['erstes_bild_ms']
-                if self.extra['klick_ms']>150:raise AssertionError(f'Dokumentenverarbeitung: Klick {self.extra["klick_ms"]:.2f} ms, höchstens 150 ms.')
+                if 'first_picture_ms' not in values:return False
+                self.extra['klick_ms']=values['first_picture_ms']
+                if self.extra['klick_ms']>150:raise AssertionError(f'Document processing: click {self.extra["klick_ms"]:.2f} ms, at most 150 ms.')
             target=focus() if callable(focus) else focus or dialog
             if area == 'pdf_freigabe':
                 from .ui.kit import Section
@@ -61,7 +61,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 attachments = OcrDecisionTexts.tr("Attachments (%Ln PDF(s))", "", 1)
                 if (protected not in sections or attachments not in sections
                         or choice != 'overlay'):
-                    raise AssertionError('Gemeinsame OCR-Rückfrage oder empfohlene Vorauswahl fehlt.')
+                    raise AssertionError('The shared OCR question or the recommended preselection is missing.')
             if step.get('ablageformular'):
                 from .testlauf_sichtung import check_placement_form, placement_form_data
                 self.extra['ablageformular'] = placement_form_data(target)
@@ -71,10 +71,10 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 geometry=settings._surface_first_frame.measure()
                 if geometry is None:return False
                 self.extra.update(geometry)
-                if geometry['verschiebung']>2:raise AssertionError('Einstellungen verschieben sich nach dem ersten Bild um mehr als 2 px.')
+                if geometry['verschiebung']>2:raise AssertionError('The settings move by more than 2 px after the first picture.')
                 previous=getattr(self,'_settings_left',{})
                 key=(settings.width(),settings.font().pointSizeF())
-                if key in previous and previous[key]!=geometry['inhalt_links']:raise AssertionError('Einstellungsseiten haben unterschiedliche linke Inhaltskanten.')
+                if key in previous and previous[key]!=geometry['inhalt_links']:raise AssertionError('The settings pages have different left content edges.')
                 previous[key]=geometry['inhalt_links'];self._settings_left=previous
             self.extra.update(bild=self.surface_picture(target,area),
                 dauer_ms=round((time.perf_counter()-(started or time.perf_counter()))*1000,2))
@@ -117,7 +117,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
             self.dialog_inspector=inspect
             w.result_status.details_button.click()
             if self.dialog_inspector:
-                self.dialog_inspector=None;raise AssertionError('Ergebnisdetails wurden nicht geöffnet.')
+                self.dialog_inspector=None;raise AssertionError('The result details were not opened.')
         elif area=='hauptfenster':
             def ready():
                 if step.get('menue_ansicht'):
@@ -152,7 +152,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                         open_settings()
                         return False
                     if elapsed >= 15:
-                        raise TimeoutError('Die Einstellungsseiten sind nach 15 s nicht vorgebaut.')
+                        raise TimeoutError('The settings pages are not prebuilt after 15 s.')
                     return False
 
                 self.wait_for(prebuilt, 16)
@@ -160,7 +160,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 open_settings()
         elif area=='meine_suchen':
             dialog=w.manage_saved_searches('history' if step['reiter']=='verlauf' else 'saved')
-            if dialog is None:raise AssertionError('Meine Suchen wurde nicht geöffnet.')
+            if dialog is None:raise AssertionError('My searches was not opened.')
             self.inspect_dialog(dialog,area,started=started)
         elif area=='suchbedingungen':
             def inspect(dialog):
@@ -168,7 +168,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
             self.dialog_inspector=inspect
             w.edit_all_filters()
             if self.dialog_inspector:
-                self.dialog_inspector=None;raise AssertionError('Suchbedingungen wurden nicht geöffnet.')
+                self.dialog_inspector=None;raise AssertionError('The search conditions were not opened.')
         elif area=='fenster_pruefen':
             name=step['name'];settings=None;focus=None
             if name == 'einrichtungshilfe':
@@ -183,7 +183,7 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 hit=SearchHit('Synthetische NAS-Datei.txt','/Synthetisch/Datei.txt','',False,size=size)
                 self.extra['weg']=confirm_remote_open(w, (hit,), size, unknown_sizes=int(limit is None))
                 if self.extra['weg']!='cancel' or not self.extra.get('oeffnen_abgebrochen'):
-                    raise AssertionError('Die Öffnen-Rückfrage wurde nicht geprüft und abgebrochen.')
+                    raise AssertionError('The question before opening was not checked and canceled.')
                 self.extra['weg']='abbrechen'
                 return
             if name in ('ocr_sprachen','ocr_ablage','abbyy'):

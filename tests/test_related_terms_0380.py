@@ -72,7 +72,7 @@ class RelatedLogicTests(unittest.TestCase):
    self.assertEqual(planned[1].related_word,'Beleg')
    self.assertIn('Rechnungen',[v.related_word for v in planned])
    self.assertEqual(len(planner.plan(NasQuery(text='"Rechnung"',expand=True))),1)
-   # Auftrag 44 O3 (1): Ausdrücke werden im Baum erweitert, nur noch Phrasen bleiben unverändert.
+   # Expressions are expanded in the tree, only phrases stay unchanged.
    ored=planner.plan(NasQuery(text='Rechnung OR Beleg',expand=True))
    self.assertIn('Rechnungen OR Beleg',[v.query.text for v in ored[1:]])
 
@@ -84,7 +84,7 @@ class RelatedUiTests(unittest.TestCase):
   w=composition(self)
   self.assertEqual(w.expand_check.text(),'Related terms')
   self.assertFalse(any('Ähnliche' in a.text() for a in w.mode.menu_.actions()))
-  # Teil R7: ausgeblendet und dauerhaft an; gemerkt wird der Zustand weiter, wenn er sich ändert.
+  # Hidden and always on; the state is still remembered when it changes.
   self.assertTrue(w.expand_check.isChecked());self.assertTrue(w.expand_check.isHidden())
   w.expand_check.setChecked(False);w.expand_check.setChecked(True);self.assertTrue(w.layout_settings.value('search/related',False,type=bool))
  def test_overlap_counts_all_terms_and_hiding_keeps_original_matches(self):
@@ -116,11 +116,11 @@ class RelatedAcceptanceTests(unittest.TestCase):
   from unittest.mock import patch
   fixture=UiTests();fixture.app=self.app;fixture.setUp();self.addCleanup(fixture.tearDown)
   w=fixture.window;flow=w.search_flow_part
-  w.expand_check.setChecked(False)  # Hinweis nur mit zurückgeholtem, ausgeschaltetem Knopf (Teil R7)
+  w.expand_check.setChecked(False)  # hint only with the button brought back and switched off
   fixture.transport.responses=[page([hit('Original.pdf',share='/home/Drive/Original.pdf')])]
   fixture.search('Rechnung')
   query=w.search_state.active.query
-  # Teil M2, Punkt 4: keine Probesuche, nur „Nur <n> Treffer ·“ mit Link.
+  # No trial search, only “Only <n> results ·” with a link.
   kinds=[]
   with patch.object(w.service,'search') as search,patch.object(flow.related,'related_task',side_effect=lambda *a,**k:kinds.append(a)):
    SearchFlow.maybe_probe_related(flow)

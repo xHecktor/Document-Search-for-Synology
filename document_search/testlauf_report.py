@@ -32,6 +32,67 @@ READS = {
     ("SYNO.SynologyDrive.Labels", "list"),
 }
 READS |= PHOTO_READS
+# Names of the app in the report: connection of a NAS call.
+CONNECTION_NAMES = {'kind': 'art', 'new': 'neu', 'reused': 'gehalten', 'setup_ms': 'aufbau_ms',
+                    'sent_again': 'neu_gesendet'}
+# Fields of ``storage_diagnosis`` in the report key ``speicherstatus``.
+STORAGE_NAMES = {'local_route_verified': 'lokaler_weg_verifiziert', 'sync_mode': 'synchronisationsmodus',
+                 'evidence_method': 'nachweis_methode', 'sync_evidence': 'synchronisationsnachweis',
+                 'cloud_syncroot_verified': 'cloud_syncroot_verifiziert', 'api_readable': 'api_lesbar',
+                 'smb_verified': 'smb_verifiziert', 'app_cache_valid': 'app_cache_gueltig'}
+
+
+def storage_report(diagnosis):
+    values = {STORAGE_NAMES.get(key, key): value for key, value in diagnosis.items()}
+    return dict(values, quelle=diagnosis['source'])
+
+
+# Names of the application and the names the report (``bericht.json``) uses for them.
+REPORT_NAMES = {
+    # Counters (``observations.count``).
+    'cache_memory': 'cache_speicher', 'cache_disk': 'cache_datentraeger', 'windows_thumbnail': 'windows_miniatur',
+    'thumbnail_unavailable_404': 'miniatur_nicht_verfuegbar_404',
+    'result_filters_rebuilt': 'trefferfilter_neu_aufgebaut',
+    'search_bar_measured_again': 'suchleiste_neu_gemessen',
+    'image_cleared_before_replacement': 'bild_vor_ersatz_geleert', 'tile_first_visible': 'kachel_erstmals_sichtbar',
+    'local_tile_request': 'lokale_kachel_anfrage', 'tile_request': 'kachel_anfrage',
+    # Parts of loading the result table (``ui.result_load_metrics``) and their values.
+    'model_insert': 'modell_einfuegen', 'model_reset': 'modell_reset', 'proxy_insert': 'proxy_einfuegen',
+    'proxy_sort': 'proxy_sortieren', 'proxy_projection': 'proxy_projektion',
+    'header_minimum_widths': 'kopf_mindestbreiten', 'column_layout': 'spalten_layout',
+    'column_content_width': 'spalten_inhaltsbreite', 'view_layout': 'ansicht_layout',
+    'view_geometry': 'ansicht_geometrie', 'sections': 'abschnitte', 'section_spans': 'abschnitt_spannen',
+    'paint': 'zeichnen', 'facets': 'facetten', 'facets_photos': 'facetten_photos', 'facets_places': 'facetten_orte',
+    'calls': 'aufrufe', 'total_ms': 'summe_ms',
+    # Opening a window (``ui.latency``) and the trace of the interface (``ui.activity``).
+    'build_ms': 'aufbau_ms', 'first_picture_ms': 'erstes_bild_ms', 'loading_ms': 'nachladen_ms',
+    'width': 'breite', 'height': 'hoehe', 'number': 'nummer',
+    # Question before opening files (``ui.open_confirmation``).
+    'files': 'dateien', 'known_bytes': 'bekannte_bytes', 'unknown_sizes': 'unbekannte_groessen',
+    'limits_mb': 'grenzen_mb', 'limit_mb': 'grenze_mb', 'cache_full': 'zwischenspeicher_voll',
+}
+
+
+# Sections of the result list (``ResultsProxy.section_titles``).
+SECTION_NAMES = {'recycle_bin': 'papierkorb', 'spellings_in_names': 'schreibweisen',
+                 'spellings_in_content': 'schreibweisen_inhalt'}
+# States of the preview; reports and plans use the German names.
+PREVIEW_STATES = {'empty': 'leer', 'loading': 'laden', 'loaded': 'geladen', 'notice': 'hinweis', 'error': 'fehler'}
+
+
+def preview_state(preview):
+    state = getattr(preview, 'preview_state', 'empty')
+    return PREVIEW_STATES.get(state, state)
+
+
+def report_names(values):
+    """The same values under the names of the report."""
+    return {REPORT_NAMES.get(key, key): value for key, value in values.items()}
+
+
+def stall_rows(records):
+    """Stall events (``ui_stall``) for the report, which calls their kind ``art``."""
+    return [{'art' if key == 'kind' else key: value for key, value in record.items()} for record in records]
 
 
 def secret_key(key):
@@ -111,7 +172,7 @@ class RunReport:
 
     def exception(self, error):
         from .errors import SessionExpired
-        message = "Sitzung abgelaufen, neu anmelden" if isinstance(error, SessionExpired) else str(error)
+        message = "Session expired, sign in again" if isinstance(error, SessionExpired) else str(error)
         return self.clean(dict(typ=type(error).__name__, meldung=message,
                                traceback="".join(traceback.format_exception(type(error), error, error.__traceback__))))
 
@@ -125,7 +186,7 @@ class RunReport:
                 group=groups.setdefault(row.get('zeitgruppe','metadaten'),dict(aufrufe=0,summe_ms=0))
                 group['aufrufe']+=1;group['summe_ms']+=row.get('dauer_ms',0)
             self.data['netzwerk_zeitgruppen']=groups
-            # Auftrag 44 N: wie oft eine Verbindung neu aufgebaut oder gehalten wurde, mit Aufbauzeit.
+            # How often a connection was newly set up or kept, with the time to set it up.
             connections={}
             for row in self.data['nas_aufrufe']:
                 connection=row.get('verbindung')
@@ -174,7 +235,7 @@ class RecordedTransport:
         self.report.remember_secrets(parameters)
         api, method = parameters.get("api"), parameters.get("method")
         if (api, method) not in READS:
-            raise ConfigurationError("Dieser API-Aufruf ist im lesenden Testlauf nicht freigegeben.")
+            raise ConfigurationError("This API call is not allowed in a read-only test run.")
         from .diagnostics import REQUEST
         from . import external
         captured=external.permission.get()
@@ -196,10 +257,11 @@ class RecordedTransport:
         record['zeitgruppe']=('miniatur' if 'Thumbnail' in api or record['methode']=='get_thumbnail' else 'suche' if api.endswith('.Search') or api=='SYNO.SynologyDrive.Files' and record['methode']=='search' else 'metadaten')
         record["dauer_ms"] = round((time.monotonic() - started) * 1000, 3)
         record["http_status"] = getattr(self.inner, "last_http_status", None)
-        # Auftrag 44 N: neue oder gehaltene Verbindung und Zeit bis zum Senden (Verbindungsaufbau je Anfrage).
+        # New or kept connection and time until sending (connection setup per request).
         connection = getattr(self.inner, "last_connection", None)
         if isinstance(connection, dict):
-            record["verbindung"] = dict(connection)
+            record["verbindung"] = {CONNECTION_NAMES.get(key, key): CONNECTION_NAMES.get(value, value)
+                                    for key, value in connection.items()}
         if error is not None:
             record["fehler"] = self.report.exception(error)
             record["dsm_code"] = getattr(error, "code", None)

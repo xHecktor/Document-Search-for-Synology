@@ -177,7 +177,7 @@ class NasEditorTests(unittest.TestCase):
             dialog.buttons.button(QDialogButtonBox.StandardButton.Reset),
             Qt.MouseButton.LeftButton,
         )
-        # Treffertyp is a normal editor row now. Legacy content/syntax fields
+        # The result type is a normal editor row now. Legacy content/syntax fields
         # and fixed terms remain unchanged outside this metadata editor.
         self.assertEqual(
             dialog.query(),

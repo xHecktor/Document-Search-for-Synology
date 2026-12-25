@@ -1,4 +1,4 @@
-"""Date fields follow the system region, their placeholder letters the interface language (task 43 D1, 6d)."""
+"""Date fields follow the system region, their placeholder letters the interface language."""
 
 import os
 import unittest

@@ -1,4 +1,4 @@
-"""Teil W7: Der Windows-Build enthält keine Qt-Module, die nur unter GPL 3 stehen."""
+"""The Windows build contains no Qt modules that are only available under GPL 3."""
 
 from pathlib import Path
 import runpy

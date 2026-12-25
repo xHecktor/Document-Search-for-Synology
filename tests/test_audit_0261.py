@@ -6,7 +6,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
-from document_search.downloads import DownloadStore, clean_legacy_downloads
+from document_search.downloads import DownloadStore, MARKER, clean_legacy_downloads
 from document_search.api.client import DsmClient
 from document_search.auth.session import Session
 from document_search.drive.api import DriveApi
@@ -110,7 +110,7 @@ class StorageHardeningTests(unittest.TestCase):
         path=folder/name;path.write_bytes(b'first')
         entry=dict(scope=scope,source=source,identity=identity,name=name,nas_name=name,size=5,nas_size=5,
                    modified='1',loaded=time.time(),sha256=hashlib.sha256(b'first').hexdigest())
-        (folder/'eintrag.json').write_text(json.dumps(entry),encoding='utf-8')
+        (folder/MARKER).write_text(json.dumps(entry),encoding='utf-8')
         return path
 
     def test_parallel_processes_different_profiles_keep_both_copies(self):
@@ -153,7 +153,7 @@ class StorageHardeningTests(unittest.TestCase):
 
     def test_matching_legacy_migrates_without_download_foreign_or_missing_scope_stay(self):
         old=self.legacy('profile-a')
-        loader=Mock(side_effect=AssertionError('Verifizierte Altkopie reicht'))
+        loader=Mock(side_effect=AssertionError('a verified old copy is enough'))
         new=self.fetch(name='Neu ä.txt',loader=loader)
         self.assertEqual(new.name,'Neu ä.txt')
         self.assertEqual(new.read_bytes(),b'first')
@@ -171,13 +171,13 @@ class StorageHardeningTests(unittest.TestCase):
         old_scope=hashlib.sha256(b'https://nas.example.invalid\0synthetisch').hexdigest()
         old=self.legacy(old_scope)
         store=DownloadStore(self.root,scope=account_scope('https://nas.example.invalid','synthetisch'),legacy_scopes=(old_scope,))
-        self.fetch(store,loader=Mock(side_effect=AssertionError('Kein Download')))
+        self.fetch(store,loader=Mock(side_effect=AssertionError('no download')))
         self.assertFalse(old.exists())
 
     def test_corrupt_manifest_symlink_missing_and_same_size_tampering_fail_closed(self):
         import stat
         path=self.fetch()
-        current=self.root/self.store.key('drive','synthetic-id')/'eintrag.json'
+        current=self.root/self.store.key('drive','synthetic-id')/MARKER
         saved=current.read_bytes()
         self.store._index[self.store.key('drive','synthetic-id')]=dict(path='synthetic-foreign',scope='profile-a')
         self.assertEqual(self.store.peek('drive','synthetic-id',5,'1'),path)
@@ -229,7 +229,7 @@ class StorageHardeningTests(unittest.TestCase):
     def test_cancel_before_manifest_publish_preserves_previous_file_and_pointer(self):
         old=self.fetch()
         original=self.store._write_manifest
-        pointer=self.root/self.store.key('drive','synthetic-id')/'eintrag.json'
+        pointer=self.root/self.store.key('drive','synthetic-id')/MARKER
         previous=pointer.read_bytes()
         def update(path,value):
             if path!=pointer and value.get('pending') is False: self.event.set()
@@ -303,7 +303,7 @@ class StorageHardeningTests(unittest.TestCase):
 
     def test_closing_cleanup_does_not_hash_files_on_gui_thread(self):
         self.fetch()
-        with patch('document_search.downloads.file_digest',side_effect=AssertionError('Kein Datei-Hash beim Schließen')):
+        with patch('document_search.downloads.file_digest',side_effect=AssertionError('no file hash on close')):
             self.store.cleanup(closing=True)
 
 
@@ -500,7 +500,7 @@ class AuditUiTests(unittest.TestCase):
         config=self.service.config
         def delayed(**kwargs):
             entered.set()
-            if not release.wait(2): raise AssertionError('Testfreigabe fehlt')
+            if not release.wait(2): raise AssertionError('test share is missing')
             return original(**kwargs)
         try:
             with patch.object(store,'entries',side_effect=delayed):
@@ -526,7 +526,7 @@ class AuditUiTests(unittest.TestCase):
         def delayed(*args,**kwargs):
             self.assertIs(kwargs.get("service"),old)
             entered.set()
-            if not release.wait(2): raise AssertionError('Testfreigabe fehlt')
+            if not release.wait(2): raise AssertionError('test share is missing')
             return ResolvedPath(str(path),True,Availability.CACHED),5,False
         try:
             with patch.object(self.window.files,'prepare',side_effect=delayed):

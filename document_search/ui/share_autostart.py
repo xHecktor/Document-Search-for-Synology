@@ -1,8 +1,8 @@
-"""„Beim Programmstart verbinden“ im Hauptfenster (Auftrag 42, Runde nach 0460g, Punkt 5c).
+""" "Connect when the app starts" in the main window.
 
-Startet nach dem ersten Bild des Hauptfensters im Hintergrund (das Startbild aus Teil Q
-wird nicht verlängert) und verbindet alle nicht verbundenen Windows-Verbindungen, die je
-Konto angehakt oder als Speicherort zugeordnet sind (``drive.share_autoconnect``).
+Starts in the background after the first paint of the main window (the splash screen is
+not extended) and connects all Windows connections that are not connected and that are
+checked or assigned as a storage location for an account (``drive.share_autoconnect``).
 """
 import os
 
@@ -12,7 +12,7 @@ DELAY_MS = 1500
 
 
 def schedule(window, *, demo=False):
-    """Einmal je Programmstart; ohne Windows (und in der Demo) nichts."""
+    """Once per program start; nothing without Windows (or in the demo)."""
     if demo or getattr(window, '_share_autostart_planned', False):
         return False
     if os.name != 'nt' and getattr(window, 'share_backend', None) is None:
@@ -23,10 +23,10 @@ def schedule(window, *, demo=False):
 
 
 def account_passwords(window, config=None):
-    """``passwords(konto)`` für ``share_autoconnect``: Kennwort aus dem Schlüsselbund des Kontos.
+    """``passwords(account)`` for ``share_autoconnect``: password from the account's keyring entry.
 
-    Runde nach 0461b (6a): wie „Netzwerkfreigaben“ (``account_password``). Die Dienste je Konto werden
-    hier im GUI-Thread bestimmt; gelesen wird das Kennwort erst im Hintergrund.
+    As in "Network shares" (``account_password``). The services per account are determined here in
+    the GUI thread; the password is read only in the background.
     """
     config = config or window.config
     runtime = getattr(window, '_runtime', None)
@@ -38,7 +38,7 @@ def account_passwords(window, config=None):
     for account in accounts:
         try:
             services[account.id] = runtime.service_for_account(account.id) if runtime is not None else window.service
-        except Exception:  # Konto ohne Dienst: kein Kennwort
+        except Exception:  # account without a service: no password
             continue
 
     def password(account):
@@ -63,9 +63,9 @@ def start(window):
 
     def done(summary):
         window.share_autoconnect_summary = summary
-        if summary.get('verbunden'):
+        if summary.get('connected'):
             connected(window)
-        # Offene Fenster zeigen den neuen Stand (Speicherorte, Netzwerkfreigaben).
+        # Open windows show the new state (storage locations, network shares).
         storage = getattr(window, 'storage', None)
         if storage is not None and not getattr(window, 'closing', False):
             storage.read_windows()
@@ -75,8 +75,8 @@ def start(window):
 
 
 def connected(window):
-    """Runde nach 0461b (5): Nach erfolgreichem „Verbinden“ nicht erreichbare Freigaben vergessen und die
-    Wege der geladenen Treffer im Hintergrund neu bestimmen. Gibt die Aufgabe zurück (oder ``None``)."""
+    """After a successful "Connect", forget unreachable shares and determine the routes of the loaded
+    results again in the background. Returns the task (or ``None``)."""
     if window is None or getattr(window, 'closing', False):
         return None
     runtime = getattr(window, '_runtime', None)
@@ -121,13 +121,13 @@ def connected(window):
             if hit_identity(hit) in current and current[hit_identity(hit)] == previous and previous != path:
                 window.files.update_path(hit, path)
                 changed += 1
-        diagnostics.event('storage_reroute', hits=len(result), count=changed)  # count: geänderte Wege
+        diagnostics.event('storage_reroute', hits=len(result), count=changed)  # count: changed routes
 
     return drive.action('storage_reroute', run, ready)
 
 
 def persist_choice(dialog, entries):
-    """„Beim Programmstart verbinden“ des Fensters Netzwerkfreigaben je Konto speichern (Runde nach 0460g, 5c)."""
+    """Store "Connect when the app starts" of the Network shares window per account."""
     from .. import diagnostics
     from ..errors import SearchError
 
@@ -148,4 +148,4 @@ def persist_choice(dialog, entries):
             accounts.config = accounts.config.with_share_autoconnect(identifier, entries)
     except (SearchError, OSError) as error:
         dialog.show_error(error)
-    diagnostics.event('share_autoconnect_choice', anzahl=len(entries))
+    diagnostics.event('share_autoconnect_choice', count=len(entries))

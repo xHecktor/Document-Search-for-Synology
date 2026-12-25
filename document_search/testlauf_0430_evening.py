@@ -1,5 +1,5 @@
 """Acceptance actions for draft input and offline dictionary senses."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from time import perf_counter
 
@@ -48,13 +48,13 @@ def typing_step(runner):
             QTest.keyClicks(field, char)
             wait_ms(80)
             if pressed_at is not None:
-                raise AssertionError('Die Eingabe wurde nicht im nächsten Bild sichtbar.')
+                raise AssertionError('The input did not become visible in the next frame.')
             if flow._preview_task is not None:
-                raise AssertionError('Wörterbuchabfrage begann während der Eingabefolge.')
+                raise AssertionError('A dictionary lookup started during the input sequence.')
         longest = round(max(gaps, default=0), 2)
         runner.extra.update(tasten_ms=times, gui_intervall_max_ms=longest, tastabstand_ms=80)
         if max(times) > 50 or longest > 100:
-            raise AssertionError(f'Zeitgrenze für Tasteneingabe oder GUI-Takt überschritten: {times}, {longest} ms.')
+            raise AssertionError(f'Time limit for key input or GUI tick exceeded: {times}, {longest} ms.')
     finally:
         heartbeat.stop()
         heartbeat.deleteLater()
@@ -116,31 +116,30 @@ def meaning_step(runner):
         flow.preview_timer.stop()
         flow.preview_words = None
         flow.preview_related(vocabulary_prepared=True)
-        # Teil M2 (Entwurf suchwoerter-0452): Bedeutungsgruppen stehen im Menü des
-        # Wortes in der Zeile „Suchwörter“, nicht mehr in der Seitenleiste.
+        # Groups of meanings are in the menu of the word in the search line, no longer in the sidebar.
         from .ui.kit import ChoiceLink
         bar = window.search_bar
         links = word_links(bar)
         if len(links) != 1:
-            raise AssertionError('Mit „Ähnliche Begriffe“ braucht das Wort ein Menü in der Zeile „Suchwörter“.')
-        links[0].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+            raise AssertionError('With “Related terms” the word needs a menu in the line “Search words”.')
+        links[0].menu_requested.emit()  # the menu is created when it is opened
         menu = links[0].menu
         actions = menu.actions()
-        # Teil M3: Bedeutungsgruppen sind Unterüberschriften (``CheckMenu.add_caption``).
+        # Groups of meanings are subheadings (``CheckMenu.add_caption``).
         from .ui.main.search_words import menu_captions
         headers = menu_captions(menu)
         checks = [action for action in actions if action.isCheckable()]
         terms = [action.data()[5:] for action in checks if str(action.data()).startswith('term:')]
         synonym = [header for header in headers if 'Beleg' in header.split(', ')]
-        # Teil S-b (0452e C, Abnahme 10): im Menü nur die erste Bedeutung und höchstens zwei
-        # Übersetzungen; die übrigen Bedeutungen öffnet „Weitere Begriffe und Bedeutungen …“ im Fenster.
+        # The menu shows only the first meaning and at most two translations; "More terms and meanings …" opens the
+        # other meanings in the window.
         translations = [term for term in terms if term in ('invoice', 'bill', 'check', 'arithmetic')]
         if (not synonym or len(synonym[0].split(', ')) < 2 or not any(action.data() == 'translation' for action in actions)
                 or not 1 <= len(translations) <= 2
                 or not any(action.data() == 'more_terms' for action in actions)):
-            raise AssertionError(f'Bedeutungsgruppen im Menü weichen ab: {headers}, {terms}')
+            raise AssertionError(f'The meaning groups in the menu differ: {headers}, {terms}')
         if [action.data() for action in checks if action.isChecked()]:
-            raise AssertionError('Nichts darf vorab angehakt sein.')
+            raise AssertionError('Nothing may be checked in advance.')
         menu.aboutToShow.emit()
         menu.set_state({'term:Beleg': True, f'remember:{word}': True})
         flow.blockSignals(True)
@@ -150,7 +149,7 @@ def meaning_step(runner):
             flow.blockSignals(False)
         learned = TermsStore(terms_store.path)
         if learned.choice(word, 'Beleg') is not True:
-            raise AssertionError('„Auswahl merken“ muss die Wahl speichern.')
+            raise AssertionError('“Remember choice” must save the choice.')
         runner.extra.update(bedeutungsgruppen=headers, begriffe=terms, gespeicherte_wahl=True)
     finally:
         dictionary.spelling_engines = {}
@@ -192,9 +191,9 @@ def wikdict_reimport_step():
             return response
 
         if not store.needs_reimport('en'):
-            raise AssertionError('Der alte WikDict-Tabellenaufbau wurde nicht erkannt.')
+            raise AssertionError('The old WikDict table layout was not detected.')
         store.reimport_if_needed('en', Event(), opener)
         result = store.meanings('Rechnung', 'de', 'en')
         if store.needs_reimport('en') or not result or result[0].description != 'Gastronomie: Kostenforderung':
-            raise AssertionError('WikDict wurde nicht mit Sachgebiet neu eingelesen.')
+            raise AssertionError('WikDict was not read again with subject areas.')
     return {'alt_erkannt': True, 'neu_eingelesen': True, 'sachgebiet': 'Gastronomie'}

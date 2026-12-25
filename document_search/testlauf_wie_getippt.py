@@ -1,11 +1,9 @@
-"""Teil S-c: Testlauf-Aktionen für Plan 0481 „Wie getippt nehmen“ (Entwurf suchwoerter-0452e H,
-Legende 1 und 7; mit Treffern kein Band, Entscheidung 02.12.).
+"""Test-run actions for plan 0481 ("Use as typed"; no banner when there are results).
 
-``wie_getippt_angebot`` und ``wie_getippt_schutz`` arbeiten wie Plan 0480 mit erzeugtem Wörterbuch
-(„rechung“ → „Rechnung“ eindeutig), mit einem gestellten Suchdienst, der je Wort „liefert“ oder
-„liefert nicht“ meldet (keine Anfrage an die NAS), und mit einem Begriffsspeicher im
-Testlauf-Ordner (keine Spuren in eigenen Wörtern und gemerkten Begriffen des Anwenders). ``echt_wie_getippt``
-stellt nur die Ersetzung; Suche und Proben gehen an die NAS (nur lesend).
+``wie_getippt_angebot`` and ``wie_getippt_schutz`` work like plan 0480 with a generated dictionary ("rechung" →
+"Rechnung", unambiguous), with a staged search service that reports "delivers" or "does not deliver" per word (no
+request to the NAS), and with a store of terms in the test-run folder (no traces in the user's own words and
+remembered terms). ``echt_wie_getippt`` stages only the replacement; search and probes go to the NAS (read-only).
 """
 import re
 from contextlib import contextmanager
@@ -14,6 +12,7 @@ from functools import partial
 from time import perf_counter
 
 from .testlauf_echter_weg import _Events, _picture, _wait
+from .testlauf_report_names import OUTCOMES, in_report
 from .testlauf_suchwoerter import PAGE, PagedSearch, close_menu, finish, line, link_of, meant_session, open_menu, type_slowly
 from .testlauf_wait import wait_ms
 
@@ -22,10 +21,10 @@ _wait_for_completion = partial(_wait, seconds=30)
 
 
 class ProbeSearch(PagedSearch):
-    """Gestellter Dienst für S-c: eine Suche liefert, wenn eines ihrer Wörter in ``liefert`` steht.
-    Proben (``size=1``) werden mit ``query_id`` und Zeit festgehalten; ``wirft`` lässt Proben mit
-    diesem Wort scheitern, ``dauer_ms`` hält jede Probe an. ``normal_hits`` liefert für die normale
-    Suche immer so viele Treffer (Fall ``trefferfilter_vorrang``)."""
+    """Staged service for "Use as typed": a search delivers if one of its words is in ``liefert``. Probes
+    (``size=1``) are recorded with ``query_id`` and time; ``wirft`` makes probes with this word fail, ``dauer_ms``
+    delays every probe. ``normal_hits`` always returns this many results for the normal search (case
+    ``trefferfilter_vorrang``)."""
 
     def __init__(self, real, *, liefert=(), wirft='', dauer_ms=0, normal_hits=None, hits=3):
         import threading
@@ -37,7 +36,7 @@ class ProbeSearch(PagedSearch):
         self.dauer_ms = dauer_ms
         self.normal_hits = normal_hits
         self.probes = []
-        self.variant_searches = []  # Runde A, Punkt 3: Schreibweisen (``s…``, S-d/S-e), keine Proben
+        self.variant_searches = []  # spelling searches (``s…``, filename and content), no probes
         self.pages = []
         self.lock = threading.Lock()
 
@@ -50,8 +49,8 @@ class ProbeSearch(PagedSearch):
         delivered = bool(words & self.liefert)
         if options.get('probe_only'):
             record = dict(suchtext=keyword, query_id=options.get('query_id'), size=1, beginn=perf_counter())
-            # Runde A, Punkt 3: Proben aus S-c haben ``p…`` (``search_typed.py``); die Variantensuchen der
-            # Schreibweisen (``s…``, ``search_name_spellings.py``) fragen ebenfalls nur eine Seite ab.
+            # Probes of "Use as typed" have ``p…`` (``search_typed.py``); the variant searches of the spellings
+            # (``s…``, ``search_name_spellings.py``) also request only one page.
             with self.lock:
                 (self.probes if is_probe(record['query_id']) else self.variant_searches).append(record)
             if self.dauer_ms and event is not None and event.wait(self.dauer_ms / 1000):
@@ -63,10 +62,10 @@ class ProbeSearch(PagedSearch):
             hits = (SearchHit(name='Probe.pdf', share_path='/erfunden/probe.pdf', nas_path='/erfunden/probe.pdf',
                               is_dir=False, extension='pdf', doc_id='probe'),) if delivered else ()
             return SearchResults(SearchPage(hits, len(hits), 0, 1), (None,) * len(hits), keyword, mode)
-        # Auftrag 44 S: Zahl je Abfrage übergeben. Über ``self.hits`` allein lieferte unter Last eine neue Suche
-        # die Treffer einer gleichzeitig laufenden älteren (``test_wie_getippt_sc``, „noch 3 Treffer“).
+        # Pass the number per request. Through ``self.hits`` alone, a new search under load returned the results of
+        # an older one running at the same time (``test_as_typed``, "noch 3 Treffer").
         total = self.normal_hits if self.normal_hits is not None else self.base_hits if delivered else 0
-        self.hits = total  # für die gestellte Zählung (``indicate``)
+        self.hits = total  # for the staged count (``indicate``)
         record = dict(suchtext=keyword, offset=offset, query_id=options.get('query_id'), beginn=perf_counter())
         result = super().search(keyword, mode, offset, event, _hits=total, **options)
         record['ende'] = perf_counter()
@@ -76,14 +75,14 @@ class ProbeSearch(PagedSearch):
 
 
 def is_probe(query_id):
-    """Abfrage einer Probe aus S-c (``search_typed.py``: ``'p' + token``)."""
+    """Request of a "Use as typed" probe (``search_typed.py``: ``'p' + token``)."""
     return str(query_id or '').startswith('p')
 
 
 @contextmanager
 def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits=None, hits=3):
-    """Wie ``meant_session`` (Plan 0480), dazu der gestellte Dienst für Proben und ein eigener
-    Begriffsspeicher im Testlauf-Ordner; danach alles zurück."""
+    """Like ``meant_session`` (plan 0480), plus the staged service for probes and an own store of terms in the
+    test-run folder; everything is restored afterwards."""
     from .search.related_terms import TermsStore
     from .testlauf_runde_0460g import _stage_search
 
@@ -93,7 +92,8 @@ def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits
         staged = ProbeSearch(session['staged'].real, liefert=liefert, wirft=wirft, dauer_ms=dauer_ms,
                              normal_hits=normal_hits, hits=hits)
         _stage_search(runtime, staged)
-        # Plan 0481 prüft S-c; der gestellte Dienst hielte Anfragen von S-e (Plan 0520) für Proben.
+        # Plan 0481 checks "Use as typed"; the staged service would take requests of the content spellings (plan
+        # 0520) for probes.
         runtime.config = replace(runtime.config, content_spellings=False)
         path = runner.directory / f'begriffe-{name}.json'
         if path.exists():
@@ -112,8 +112,8 @@ def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits
 
 @contextmanager
 def probes_switched(related, enabled):
-    """Runde S-c2: Proben über ``typed_probes_enabled`` (``search_typed.py``) an oder aus; danach der
-    alte Wert (auch der Wert der Klasse, wenn die Instanz keinen eigenen hatte)."""
+    """Switch probes on or off through ``typed_probes_enabled`` (``search_typed.py``); afterwards the old value (also
+    the value of the class if the instance had none of its own)."""
     missing = object()
     saved = related.__dict__.get('typed_probes_enabled', missing)
     related.typed_probes_enabled = enabled
@@ -133,7 +133,7 @@ def reset_typed(related):
 
 
 def search_with_enter(session):
-    """Enter wie ein Anwender; wartet, bis die normale Suche steht und die Proben dieser Suche fertig sind."""
+    """Enter like a user; waits until the normal search has settled and the probes of this search are finished."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -145,33 +145,32 @@ def search_with_enter(session):
 
 
 def settle(session, before, pages, new=None, *, menu_status=''):
-    """Bis die neue normale Suche ihre erste Seite hat, nicht mehr läuft und ihre Proben fertig sind.
-    ``new(suchtext)`` erkennt die Seite der neuen Suche (Auftrag 44 S: unter Last kam vorher noch eine Seite
-    der alten an). Ergebnis: Eintrag des Protokolls der Proben oder ``None`` (keine Proben)."""
+    """Until the new normal search has its first page, is no longer running and its probes are finished.
+    ``new(search_text)`` recognizes the page of the new search (under load a page of the old one still arrived
+    first). Result: entry of the probe log, or ``None`` (no probes)."""
     flow, related, staged = session['flow'], session['related'], session['staged']
     def page_matches():
         return len(staged.pages) > pages and (new is None or new(staged.pages[-1]['suchtext']))
 
     def search_status():
         progress = flow.search_progress
-        return ('Die gestellte Suche endet nicht. '
-                f'Neue Seiten={len(staged.pages) - pages}, passende Seite={page_matches()}, '
-                f'Suche läuft={flow.search_running()}, lädt={progress.loading}, '
-                f'Nachladen={progress.prefetch_pending}, Zählung={progress.count_state}'
+        return (f'The staged search does not end. New pages={len(staged.pages) - pages}, matching page='
+                f'{page_matches()}, search running={flow.search_running()}, loading={progress.loading}, loading more='
+                f'{progress.prefetch_pending}, count={progress.count_state}'
                 + (f'. {menu_status}' if menu_status else ''))
 
     _wait_for_completion(lambda: page_matches() and not flow.search_running(), message=search_status)
     wait_ms(100)
     log = related.typed_probe_log()
     if related.typed_probe_runs() > before:
-        _wait_for_completion(lambda: log[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
+        _wait_for_completion(lambda: log[-1]['result'] is not None, message='The probes do not end.')
         wait_ms(50)
         return log[-1]
     return None
 
 
 def menu_view(menu):
-    """Texte des Menüs in Reihenfolge (Abschnitte, Unterüberschriften, Einträge)."""
+    """Texts of the menu in order (sections, subheadings, entries)."""
     from PySide6.QtWidgets import QLabel, QWidgetAction
 
     rows = []
@@ -190,13 +189,13 @@ def click_action(menu, key):
 
     action = next((item for item in menu.actions() if item.data() == key), None)
     if action is None:
-        raise AssertionError(f'„{key}“ fehlt im Menü: {menu_view(menu)}')
+        raise AssertionError(f'“{key}” is missing in the menu: {menu_view(menu)}')
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(action).center())
     QApplication.processEvents()
 
 
 def visible_texts(window, sentence):
-    """Sichtbare Beschriftungen im Fenster mit ``sentence`` (Band über der Liste wäre eine)."""
+    """Visible captions in the window with ``sentence`` (a banner above the list would be one)."""
     from PySide6.QtWidgets import QLabel
 
     return [label.text() for label in window.findChildren(QLabel) if label.isVisible() and sentence in label.text()]
@@ -213,16 +212,16 @@ def probe_values(staged, normal_ids):
 
 
 def uncheck_also(session, word, typed):
-    """„auch ‚…‘ mitsuchen“ im Menü am Wort abwählen; das Schließen sucht neu."""
+    """Uncheck "also search for “…”" in the menu at the word; closing searches again."""
     from .testlauf_suchwoerter import click_entry
 
     related, staged = session['related'], session['staged']
     before, pages = related.typed_probe_runs(), len(staged.pages)
     menu, _ = open_menu(session['bar'], word)
     key = 'term:' + typed
-    # Auftrag 44 S: Das Menü baut seine Einträge nach dem Öffnen noch einmal um (Nachladen); ein gemerkter
-    # Eintrag ist dann gelöscht und ein Klick kann ins Leere gehen. Den Eintrag deshalb jedes Mal neu holen,
-    # erst klicken, wenn er drei Runden ruhig unter der Klickstelle liegt, und das Abwählen prüfen.
+    # The menu rebuilds its entries once more after opening (loading more); a remembered entry is then deleted and a
+    # click can miss. So fetch the entry again every time, click only when it has stayed under the click position
+    # for three rounds, and check that it is unchecked.
     from shiboken6 import isValid
 
     last = {}
@@ -253,19 +252,18 @@ def uncheck_also(session, word, typed):
         at_close = checked()
 
     def menu_status():
-        return (f'Häkchen vor Klick={before_click}, nach Klick={after_click}, '
-                f'beim Schließen={at_close}')
+        return (f'Checkmark before the click={before_click}, after the click={after_click}, on closing={at_close}')
 
     menu.aboutToHide.connect(record_close)
     try:
         try:
             for attempt in range(3):
                 last.clear()
-                _wait_for_completion(steady, message=f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
+                _wait_for_completion(steady, message=f'The entry “{typed}” does not stay in place in the menu.')
                 before_click.append(checked())
                 if before_click[-1] is False:
                     if not after_click:
-                        raise AssertionError(f'„{typed}“ mitsuchen ist schon vor dem ersten Klick abgewählt.')
+                        raise AssertionError(f'Also searching for “{typed}” is already cleared before the first click.')
                     break
                 click_entry(menu, key)
                 after_click.append(checked())
@@ -274,22 +272,22 @@ def uncheck_also(session, word, typed):
                     break
                 except AssertionError:
                     if attempt == 2:
-                        raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
+                        raise AssertionError(f'Also searching for “{typed}” cannot be cleared.') from None
         finally:
             close_menu(menu)
     except AssertionError as error:
         raise AssertionError(f'{error} {menu_status()}') from error
     if at_close is not False:
-        raise AssertionError(f'„{typed}“ mitsuchen ist beim Schließen nicht abgewählt. {menu_status()}')
+        raise AssertionError(f'Also searching for “{typed}” is not cleared on closing. {menu_status()}')
     folded = typed.casefold()
     return settle(session, before, pages, new=lambda text: folded not in text.casefold(), menu_status=menu_status())
 
 
 # wie_getippt_angebot --------------------------------------------------------------
 def offer_step(runner, step):
-    """``wie_getippt_angebot`` (Abnahme S-c, Punkte 1 bis 6 und 10). Mit ``ohne_proben`` (Runde S-c2,
-    nur Fall ``kein_neues_proben``) derselbe Ablauf mit ausgeschalteten Proben: kein Angebot erwartet
-    und keins geprüft; ``ui_stall`` gilt wie sonst (Vergleich, ob der Hänger von den Proben kommt)."""
+    """``wie_getippt_angebot``: offer to use the word as typed. With ``ohne_proben`` (only case
+    ``kein_neues_proben``) the same sequence with probes switched off: no offer expected and none checked;
+    ``ui_stall`` applies as usual (comparison whether the stall comes from the probes)."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -326,38 +324,38 @@ def offer_step(runner, step):
         if case == 'text_geaendert':
             pages, before = len(staged.pages), related.typed_probe_runs()
             QTest.keyClick(field, Qt.Key.Key_Return)
-            _wait_for_completion(lambda: staged.probes, message='Die Proben starten nicht.')
+            _wait_for_completion(lambda: staged.probes, message='The probes do not start.')
             field.setCursorPosition(len(field.text()))
             type_slowly(field, step['waehrenddessen_tippen'])
             _wait_for_completion(
                 lambda: len(staged.pages) > pages and related.typed_probe_runs() > before
-                and related.typed_probe_log()[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
+                and related.typed_probe_log()[-1]['result'] is not None, message='The probes do not end.')
             wait_ms(100)
             entry = related.typed_probe_log()[-1]
         else:
             entry = search_with_enter(session)
         text = field.text().strip()
         normal_ids = [page['query_id'] for page in staged.pages]
-        values.update(feld=field.text(), zeile=line(bar), ergebnis=entry['ergebnis'] if entry else None,
+        values.update(feld=field.text(), zeile=line(bar), ergebnis=OUTCOMES.get(entry['result']) if entry else None,
                       **probe_values(staged, normal_ids))
         offers = related.typed_offers()
         values['angebote'] = offers
         if case in ('angebot', 'klick', 'ohne_treffer', 'trefferfilter_vorrang', 'kein_neues_proben') and not without_probes:
             if not offers:
-                problems.append(f'Kein Angebot: {values}')
+                problems.append(f'No offer: {values}')
         if 'proben' in step and values['proben'] != step['proben']:
-            problems.append(f'{values["proben"]} Proben statt {step["proben"]}')
+            problems.append(f'{values["proben"]} probes instead of {step["proben"]}')
         if step.get('proben_size') and values['proben_size'] not in ([], [step['proben_size']]):
-            problems.append(f'Proben mit size {values["proben_size"]} statt {step["proben_size"]}')
+            problems.append(f'Probes with size {values["proben_size"]} instead of {step["proben_size"]}')
         if step.get('eigene_query_id') and not values['eigene_query_id']:
-            problems.append(f'Proben ohne eigene query_id: {values["query_ids"]} (normal {normal_ids})')
+            problems.append(f'Probes without their own query_id: {values["query_ids"]} (normal {normal_ids})')
         if step.get('start_nach_erster_seite') and staged.probes:
             first_page = min(page['ende'] for page in staged.pages if page['offset'] == 0)
             values['start_nach_erster_seite_ms'] = round((min(probe['beginn'] for probe in staged.probes) - first_page) * 1000, 1)
             if values['start_nach_erster_seite_ms'] < 0:
-                problems.append(f'Proben vor der ersten Seite: {values["start_nach_erster_seite_ms"]} ms')
+                problems.append(f'Probes before the first page: {values["start_nach_erster_seite_ms"]} ms')
         if step.get('angebot') is False and offers:
-            problems.append(f'Angebot, obwohl keins erwartet: {offers}')
+            problems.append(f'Offer although none was expected: {offers}')
         if case == 'angebot':
             offer = related.typed_offer('rechung')
             sentence = offer['sentence'] if offer else ''
@@ -365,17 +363,18 @@ def offer_step(runner, step):
             link = link_of(bar, 'Rechnung')
             values.update(zeile_tooltip=link.toolTip() if link is not None else '', wellig=field.marks(),
                           gepunktet=field.changed_marks(), band=visible_texts(window, sentence),
-                          meinten_sie=related.unclear_words(text), hinweis=window.meant_notice.texts())
+                          meinten_sie=related.unclear_words(text), hinweis=in_report(window.meant_notice.texts()))
             if step.get('zeile_art') and (item is None or item[1] != step['zeile_art'] or item[2] != '+1'):
-                problems.append(f'Zeile: „Rechnung“ nicht {step["zeile_art"]} mit „+1“: {values["zeile"]}')
+                problems.append(f'Line: “Rechnung” not {step["zeile_art"]} with “+1”: {values["zeile"]}')
             if step.get('zeile_tooltip') and values['zeile_tooltip'] != sentence:
                 problems.append(f'Tooltip {values["zeile_tooltip"]!r}')
             if step.get('feld_unveraendert') and (values['wellig'] or [(a, b, t) for a, b, t in values['gepunktet']] != [(8, 16, 'rechung')]):
-                problems.append(f'Feld nicht unverändert gepunktet: {values["wellig"]}, {values["gepunktet"]}')
+                problems.append(f'The field is not unchanged with a dotted underline: {values["wellig"]}, '
+                                f'{values["gepunktet"]}')
             if step.get('kein_band') and (values['band'] or values['hinweis']['ueber_liste'] or values['hinweis']['leer']):
-                problems.append(f'Band oder Hinweis über der Liste: {values["band"]}, {values["hinweis"]}')
+                problems.append(f'Banner or hint above the list: {values["band"]}, {values["hinweis"]}')
             if step.get('nicht_in_meinten_sie') and values['meinten_sie']:
-                problems.append(f'Wort zählt als unklar für „Meinten Sie“: {values["meinten_sie"]}')
+                problems.append(f'The word counts as unclear for “Did you mean”: {values["meinten_sie"]}')
             if step.get('bild'):
                 _picture(runner, bar.word_line, 'wie-getippt-zeile')
             menu, opened = open_menu(bar, 'Rechnung')
@@ -383,16 +382,16 @@ def offer_step(runner, step):
             values.update(menue=rows, menue_oeffnen_ms=opened, menue_unterueberschriften=menu_captions(menu))
             if step.get('menue_satz') and (not values['menue_unterueberschriften']
                                            or values['menue_unterueberschriften'][0] != sentence):
-                problems.append(f'Satz nicht zuerst im Menü: {values["menue_unterueberschriften"]}')
+                problems.append(f'The sentence is not first in the menu: {values["menue_unterueberschriften"]}')
             for word, note in (step.get('menue_notizen') or {}).items():
                 choice = next((a for a in menu.actions() if a.data() == 'meant:' + word), None)
                 if choice is None or not choice.text().partition("\t")[2]:
-                    problems.append(f'„{word}“ ohne Notiz „{note}“: {rows}')
+                    problems.append(f'“{word}” without the note “{note}”: {rows}')
             wanted = step.get('menue_aktion')
             if wanted:
                 typed_row = next((index for index, row in enumerate(rows) if row.startswith('rechung\t')), None)
                 if typed_row is None or typed_row + 1 >= len(rows) or not any(a.data() == "use_as_typed" for a in menu.actions()):
-                    problems.append(f'„{wanted}“ nicht direkt unter „wie getippt“: {rows}')
+                    problems.append(f'“{wanted}” is not directly below “as typed”: {rows}')
             if step.get('bild'):
                 _picture(runner, menu, 'wie-getippt-menue')
             close_menu(menu)
@@ -404,17 +403,17 @@ def offer_step(runner, step):
             values.update(feld=field.text(), markierung=bool(field.marks() or field.changed_marks()),
                           eigene_woerter=sorted(flow.runtime.related.own_words),
                           neu_gesucht=staged.pages[-1]['suchtext'], angebot_danach=bool(related.typed_offers()),
-                          proben_danach=after['ergebnis'] if after else None)
+                          proben_danach=OUTCOMES.get(after['result']) if after else None)
             if field.text() != step['erwartet_feld']:
-                problems.append(f'Feld {field.text()!r} statt {step["erwartet_feld"]!r}')
+                problems.append(f'Field {field.text()!r} instead of {step["erwartet_feld"]!r}')
             if values['markierung'] != step.get('markierung', False):
-                problems.append(f'Markierung nach dem Klick: {field.marks()}, {field.changed_marks()}')
+                problems.append(f'Marking after the click: {field.marks()}, {field.changed_marks()}')
             if step['eigenes_wort'].casefold() not in flow.runtime.related.own_words:
-                problems.append(f'„{step["eigenes_wort"]}“ nicht in den eigenen Wörtern: {values["eigene_woerter"]}')
+                problems.append(f'“{step["eigenes_wort"]}” is not in the user\'s own words: {values["eigene_woerter"]}')
             if step.get('neu_gesucht') and len(staged.pages) <= pages:
-                problems.append('Klick sucht nicht neu')
+                problems.append('The click does not search again')
             if values['angebot_danach'] != step.get('angebot_danach', False):
-                problems.append(f'Angebot nach dem Klick: {related.typed_offers()}')
+                problems.append(f'Offer after the click: {related.typed_offers()}')
             if step.get('erneut_tippen'):
                 field.clear()
                 type_slowly(field, step['erneut_tippen'])
@@ -424,12 +423,12 @@ def offer_step(runner, step):
                 again = step['erneut_tippen'].strip()
                 values.update(erneut_feld=field.text(), erneut_wellig=[field.text()[a:b] for a, b in field.marks()])
                 if (field.text().strip() != again) != step.get('erneut_ersetzt', False):
-                    problems.append(f'Erneut getippt: {field.text()!r}')
+                    problems.append(f'Typed again: {field.text()!r}')
                 if bool(values['erneut_wellig']) != step.get('erneut_wellig', False):
-                    problems.append(f'Erneut getippt wellig: {values["erneut_wellig"]}')
+                    problems.append(f'Wavy underline after typing again: {values["erneut_wellig"]}')
         elif case in ('ohne_treffer', 'trefferfilter_vorrang'):
             entry = uncheck_also(session, 'Rechnung', 'rechung') if step.get('mitsuchen_aus') else entry
-            values.update(zweite_suche=staged.pages[-1]['suchtext'], ergebnis_zweite=entry['ergebnis'] if entry else None,
+            values.update(zweite_suche=staged.pages[-1]['suchtext'], ergebnis_zweite=OUTCOMES.get(entry['result']) if entry else None,
                           treffer=len(window.model.rows), angebote=related.typed_offers())
             if case == 'trefferfilter_vorrang':
                 window.filters.restore(replace(window.filters.current, extensions='zzz'))
@@ -437,32 +436,32 @@ def offer_step(runner, step):
                 flow.update_load_controls()
                 related.update_meant_notice()
                 wait_ms(200)
-                texts = window.meant_notice.texts()
+                texts = in_report(window.meant_notice.texts())
                 values.update(hinweis=texts, leermeldung=window.empty_notice.text(),
                               leer_grund=window.empty_notice.property("emptyReason"))
                 if texts['leer'] or texts['ueber_liste']:
-                    problems.append(f'Trefferfilter haben Vorrang, kein Folgeangebot: {texts}')
+                    problems.append(f'Result filters take precedence, no follow-up offer: {texts}')
                 if values['leer_grund'] != 'filtered' or not values['leermeldung']:
-                    problems.append(f'Meldung der Trefferfilter fehlt: {values["leermeldung"]!r}')
+                    problems.append(f'The message of the result filters is missing: {values["leermeldung"]!r}')
                 window.filters.restore(ResultFilters())
                 window.proxy.set_filters(ResultFilters())
                 return finish(values, problems, events)
             notice = window.meant_notice
             empty = window.connection_notice.empty
             button = notice.button
-            values.update(hinweis=notice.texts(), knopf=button.text() if button is not None else '',
+            values.update(hinweis=in_report(notice.texts()), knopf=button.text() if button is not None else '',
                           knopf_hervorgehoben=bool(getattr(button, 'primary', False)),
                           satz=empty.question.text() if not empty.question.isHidden() else '',
                           zeile_ohne_treffer=line(bar))
             if values['treffer']:
-                problems.append(f'Nach „mitsuchen“ aus noch {values["treffer"]} Treffer')
+                problems.append(f'Still {values["treffer"]} results after switching “also search for” off')
             offer = related.typed_offer('rechung')
             if not offer or values['satz'] != offer['sentence'] or button is None:
-                problems.append(f'Leerer Bereich: {values["hinweis"]}')
+                problems.append(f'Empty area: {values["hinweis"]}')
             if step.get('knopf_hervorgehoben') and not values['knopf_hervorgehoben']:
-                problems.append('Knopf „Wie getippt nehmen“ nicht hervorgehoben')
+                problems.append('The button “Use as typed” is not highlighted')
             if not any(item[0] == 'Rechnung' and item[1] == 'typo' for item in values['zeile_ohne_treffer']):
-                problems.append(f'Markierung in der Zeile fehlt ohne Treffer: {values["zeile_ohne_treffer"]}')
+                problems.append(f'The marking in the line is missing without results: {values["zeile_ohne_treffer"]}')
             if step.get('bild'):
                 _picture(runner, window.results_container if hasattr(window, 'results_container') else window,
                          'wie-getippt-ohne-treffer')
@@ -471,26 +470,26 @@ def offer_step(runner, step):
                 QTest.mouseClick(button, Qt.MouseButton.LeftButton)
                 settle(session, before, pages)
                 values.update(feld_nach_klick=field.text(), eigene_woerter=sorted(flow.runtime.related.own_words),
-                              hinweis_nach_klick=window.meant_notice.texts(), neu_gesucht=staged.pages[-1]['suchtext'])
+                              hinweis_nach_klick=in_report(window.meant_notice.texts()), neu_gesucht=staged.pages[-1]['suchtext'])
                 if field.text().strip() != 'angebot rechung' or field.changed_marks() or field.marks():
-                    problems.append(f'Klick im leeren Bereich: Feld {field.text()!r}')
+                    problems.append(f'Click in the empty area: field {field.text()!r}')
                 if 'rechung' not in flow.runtime.related.own_words:
-                    problems.append('Klick im leeren Bereich: „rechung“ nicht in den eigenen Wörtern')
+                    problems.append('Click in the empty area: “rechung” is not in the user\'s own words')
                 if related.typed_offers() or values['hinweis_nach_klick']['leer']:
-                    problems.append(f'Folgeangebot nach dem Klick: {values["hinweis_nach_klick"]}')
+                    problems.append(f'Follow-up offer after the click: {values["hinweis_nach_klick"]}')
         elif case == 'probe_fehler':
             values.update(meldung=window.status.text() if window.status.isVisible() else '',
-                          modal=QApplication.activeModalWidget() is not None, hinweis=window.meant_notice.texts())
+                          modal=QApplication.activeModalWidget() is not None, hinweis=in_report(window.meant_notice.texts()))
             if values['ergebnis'] != 'probe_fehler':
-                problems.append(f'Grund im Protokoll {values["ergebnis"]!r} statt „probe_fehler“')
+                problems.append(f'Reason in the log {values["ergebnis"]!r} instead of “probe_fehler”')
             if step.get('meldung') is False and (values['modal'] or 'Probe' in values['meldung'] or values['hinweis']['leer']):
-                problems.append(f'Meldung zur Probe: {values}')
+                problems.append(f'Message about the probe: {values}')
         elif case == 'text_geaendert':
             values['verworfen'] = values['ergebnis'] == 'text_geaendert'
             if step.get('verworfen') and not values['verworfen']:
-                problems.append(f'Ergebnis nicht verworfen: {values["ergebnis"]}')
+                problems.append(f'The result was not discarded: {values["ergebnis"]}')
             if any(kind == 'typo' and text == 'Rechnung' for text, kind, _ in line(bar)):
-                problems.append(f'Markierung nach geändertem Text: {line(bar)}')
+                problems.append(f'Marking after the text was changed: {line(bar)}')
         elif case == 'kein_neues_proben':
             before = len(staged.probes)
             done = []
@@ -498,7 +497,7 @@ def offer_step(runner, step):
                 if action == 'blaettern':
                     if flow.search_progress.last_results is not None and flow.search_progress.last_results.page.next_offset is not None:
                         flow.resume_loading()
-                    _wait_for_completion(lambda: not flow.search_running(), message='Blättern endet nicht.')
+                    _wait_for_completion(lambda: not flow.search_running(), message='Paging does not end.')
                 elif action == 'sortieren':
                     window.table.sortByColumn(0, Qt.SortOrder.DescendingOrder)
                     wait_ms(100)
@@ -514,7 +513,7 @@ def offer_step(runner, step):
             values.update(danach=done, seiten=len(staged.pages), weitere_proben=len(staged.probes) - before,
                           angebot_bleibt=bool(related.typed_offers()))
             if values['weitere_proben'] != step.get('weitere_proben', 0):
-                problems.append(f'{values["weitere_proben"]} weitere Proben nach {done}')
+                problems.append(f'{values["weitere_proben"]} further probes after {done}')
         values['protokoll'] = [record.get('reason') for record in events.records
                                if record.get('event') == 'typed_probe' and record.get('state') == 'end']
         return finish(values, problems, events)
@@ -522,10 +521,9 @@ def offer_step(runner, step):
 
 # wie_getippt_schutz -----------------------------------------------------------------
 def protect_step(runner, step):
-    """``wie_getippt_schutz`` (Abnahme S-c, Punkt 7): je Weg mit Neustart (neu geladener
-    Begriffsspeicher, leere Zustände); dauerhaft geschützt nach „Auswahl … merken“ mit „wie getippt“,
-    „nicht mehr als Fehler markieren“ und „Wie getippt nehmen“; „wie getippt“ allein gilt nur für
-    diese Suche."""
+    """``wie_getippt_schutz``: each way with a restart (newly loaded store of terms, empty states); permanently
+    protected after "Remember selection for “…”" with "as typed", "Stop marking “…” as an error" and "Use as
+    typed"; "as typed" alone applies only to this search."""
     from .search.related_terms import TermsStore
     from .testlauf_suchwoerter import click_entry
 
@@ -537,12 +535,12 @@ def protect_step(runner, step):
         window, field, related, bar, flow, staged = (session[key] for key in ('window', 'field', 'related', 'bar', 'flow', 'staged'))
         type_slowly(field, typed)
         _wait_for_completion(lambda: field.text().strip() == 'Rechnung',
-                             message=lambda: f'„{word}“ wird nicht ersetzt: {field.text()!r}')
+                             message=lambda: f'“{word}” is not replaced: {field.text()!r}')
         values = dict(weg=way, vorher=field.text())
         if way == 'angebot':
             search_with_enter(session)
             if not related.typed_offers():
-                raise AssertionError(f'Kein Angebot: {line(bar)}')
+                raise AssertionError(f'No offer: {line(bar)}')
             menu, _ = open_menu(bar, 'Rechnung')
             click_action(menu, 'use_as_typed')
             wait_ms(200)
@@ -556,9 +554,9 @@ def protect_step(runner, step):
                 click_entry(menu, 'own:' + word)
             close_menu(menu)
         values['nach_weg'] = field.text()
-        _wait_for_completion(lambda: not flow.search_running(), message='Suche endet nicht.')
+        _wait_for_completion(lambda: not flow.search_running(), message='The search does not end.')
         if step.get('neustart', True):
-            # Neustart: Begriffsspeicher neu von der Platte, Zustände der Suche leer.
+            # Restart: store of terms read again from disk, states of the search empty.
             flow.runtime.related = TermsStore(session['store_path'])
             related.word_results().clear()
             for key in ('as_typed', 'replaced', 'reverted', 'auto'):
@@ -570,7 +568,7 @@ def protect_step(runner, step):
         type_slowly(field, typed)
         _wait_for_completion(
             lambda: related.word_result(word) is not None or word.casefold() in flow.runtime.related.own_words,
-            message=f'Prüfung von „{word}“ fehlt.')
+            message=f'The check of “{word}” is missing.')
         wait_ms(300)
         related.offer_replacements(final=True)
         wait_ms(100)
@@ -580,24 +578,24 @@ def protect_step(runner, step):
         replaced = field.text().strip() != word
         values['ersetzt'] = replaced
         if replaced != step['ersetzt']:
-            problems.append(f'Nach Neustart {"ersetzt" if replaced else "nicht ersetzt"}: {field.text()!r}')
+            problems.append(f'After a restart {"replaced" if replaced else "not replaced"}: {field.text()!r}')
         if 'wellig' in step and bool(values['wellig']) != step['wellig']:
-            problems.append(f'Wellenlinie nach Neustart: {values["wellig"]}')
+            problems.append(f'Wavy underline after a restart: {values["wellig"]}')
         if not step['ersetzt']:
-            # Feld, Zeile und Suchanfrage gleich: nur das Getippte.
+            # Field, line and search request are the same: only the typed text.
             if values['zeile'] != [(word, 'plain', '')] or query.search_text != word:
-                problems.append(f'Zeile oder Suchanfrage weichen ab: {values["zeile"]}, {query.search_text!r}')
+                problems.append(f'The line or the search request differs: {values["zeile"]}, {query.search_text!r}')
         _picture(runner, bar, f'wie-getippt-schutz-{way}')
         return finish(values, problems, events)
 
 
 # echt_wie_getippt -------------------------------------------------------------------
-PAGE_SLOT_WAIT_MS = 500  # Abnahme S-c, Punkt 10 (gelockert nach Testlauf 0481, 02.12.)
+PAGE_SLOT_WAIT_MS = 500  # limit relaxed after the test run of plan 0481
 
 
 class _TimedEvents(_Events):
-    """Wie ``_Events``, dazu die Ankunftszeit je Ereignis (``zeit``, ``perf_counter``): Diagnose-Ereignisse
-    tragen keine Zeit, die Wartezeit auf einen Platz muss aber der Zeit der Proben zugeordnet werden."""
+    """Like ``_Events``, plus the arrival time of each event (``zeit``, ``perf_counter``): diagnostic events carry no
+    time, but the waiting time for a slot must be assigned to the time of the probes."""
 
     def listen(self, record):
         if record.get('event') in self.names:
@@ -606,9 +604,9 @@ class _TimedEvents(_Events):
 
 
 def split_1600(records, mark):
-    """Runde S-c1 (1): Fehler 1600 (``search_retry`` und ``failure`` mit ``code`` 1600) des Laufs mit
-    Proben und des Vergleichslaufs ohne Proben. Zum Vergleichslauf gehört alles vor ``mark`` und alles,
-    was ein dort gestarteter Auftrag (``task_start`` vor ``mark``) danach noch meldet."""
+    """Errors 1600 (``search_retry`` and ``failure`` with ``code`` 1600) of the run with probes and of the comparison
+    run without probes. To the comparison run belongs everything before ``mark`` and everything a task started
+    there (``task_start`` before ``mark``) still reports later."""
     earlier = {record.get('request') for record in records[:mark]
                if record.get('event') == 'task_start' and record.get('request') is not None}
     own, comparison = [], []
@@ -620,10 +618,9 @@ def split_1600(records, mark):
 
 
 def page_slot_waits(records, begin, end):
-    """Runde S-c1 (2): Wartezeit auf einen Platz (``nas_slot_wait``) je Seite des Nachladens (Auftrag
-    der Art ``fetch``), soweit die Wartezeit in die Zeit der Proben (``begin`` bis ``end``) fällt; eine
-    Seite mit mehreren Wartezeiten (Wiederholung) zählt mit deren Summe. Nur Aufträge, deren
-    ``task_start`` in ``records`` liegt."""
+    """Waiting time for a slot (``nas_slot_wait``) per page loaded later (task of kind ``fetch``), as far as the
+    waiting time falls into the time of the probes (``begin`` to ``end``); a page with several waiting times
+    (retry) counts with their sum. Only tasks whose ``task_start`` is in ``records``."""
     kinds = {record['request']: record.get('kind') for record in records
              if record.get('event') == 'task_start' and record.get('request') is not None}
     pages = {}
@@ -639,13 +636,12 @@ def page_slot_waits(records, begin, end):
 
 
 def real_step(runner, step):
-    """``echt_wie_getippt`` (Abnahme S-c, Punkte 9 und 10): Ersetzung gestellt, Suche und Proben an
-    die NAS (nur lesend). Vergleich der ersten Seite mit und ohne Proben, kein Fehler 1600, Angebot
-    höchstens ``angebot_hoechstens_ms`` nach der ersten Seite; Dauer und ``query_id`` je Probe,
-    Wartezeit auf einen Platz je Verbindung. Runde S-c1: Fehler 1600 zählen nur im Lauf mit Proben
-    (normale Suche und Proben), die des Vergleichslaufs stehen ungewertet in ``fehler_1600_vergleich``;
-    eine Seite des Nachladens wartet, solange Proben laufen, höchstens ``PAGE_SLOT_WAIT_MS`` auf einen
-    Platz."""
+    """``echt_wie_getippt``: replacement staged, search and probes on the NAS (read-only). Comparison of the first
+    page with and without probes, no error 1600, offer at most ``angebot_hoechstens_ms`` after the first page;
+    duration and ``query_id`` per probe, waiting time for a slot per connection. Errors 1600 count only in the run
+    with probes (normal search and probes), those of the comparison run are listed without a verdict in
+    ``fehler_1600_vergleich``; while probes are running, a page loaded later waits at most ``PAGE_SLOT_WAIT_MS``
+    for a slot."""
     window = runner.window
     flow = window.search_flow_part
     related = flow.related
@@ -657,7 +653,7 @@ def real_step(runner, step):
 
     def run(probes):
         related.typed_probes_enabled = probes
-        _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+        _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
         field.clear()
         field.setText(fix)
         field.set_changed_marks([(0, len(fix), typed)])
@@ -666,20 +662,20 @@ def real_step(runner, step):
         started = perf_counter()
         flow.start_search()
         state = related.typed_state()
-        _wait(lambda: state.get('first_page_at') is not None, 60, 'Die erste Seite kommt nicht.')
+        _wait(lambda: state.get('first_page_at') is not None, 60, 'The first page does not arrive.')
         _wait(lambda: flow.search_progress.first_visible_page_at is not None or not flow.search_running(), 60,
-              'Die erste Seite erscheint nicht in der Liste.')
+              'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]]
         entry = None
         if probes:
-            _wait(lambda: related.typed_probe_runs() > before and related.typed_probe_log()[-1]['ergebnis'] is not None,
-                  30, 'Die Proben enden nicht.')
+            _wait(lambda: related.typed_probe_runs() > before and related.typed_probe_log()[-1]['result'] is not None,
+                  30, 'The probes do not end.')
             entry = related.typed_probe_log()[-1]
         values = dict(erste_seite=first, query_id=page['query_id'], suchtext=page['query'].search_text,
                       bis_erste_seite_ms=round((state['first_page_at'] - started) * 1000), eintrag=entry,
                       angebot=bool(related.typed_offer(typed)), zeile=line(window.search_bar))
-        flow.cancel_search()  # weiteres Nachladen gehört nicht zum Schritt
+        flow.cancel_search()  # loading more pages is not part of the step
         return values
 
     with _TimedEvents(names) as events:
@@ -696,46 +692,46 @@ def real_step(runner, step):
     entry = with_probes['eintrag'] or {}
     probes = [dict(art=kind, query_id=item.get(kind, {}).get('query_id'), dauer_ms=item.get(kind, {}).get('dauer_ms'),
                    liefert=item.get(kind, {}).get('liefert'), fehler=item.get(kind, {}).get('fehler'))
-              for item in entry.get('proben', []) for kind in ('getippt', 'korrektur')]
+              for item in in_report(entry.get('probes', [])) for kind in ('getippt', 'korrektur')]
     records = events.records[mark:]
     retries, comparison = split_1600(events.records, mark)
     waits = [record.get('elapsed_ms') for record in records if record.get('event') == 'nas_slot_wait']
-    offer_ms = round((entry['ende'] - entry['beginn']) * 1000) if entry.get('ende') else None
-    pages = page_slot_waits(records, entry['beginn'], entry['ende']) if entry.get('ende') else []
+    offer_ms = round((entry['ended'] - entry['started']) * 1000) if entry.get('ended') else None
+    pages = page_slot_waits(records, entry['started'], entry['ended']) if entry.get('ended') else []
     page_max = max((page['wartezeit_ms'] for page in pages), default=0)
     values = dict(wort=typed, korrektur_gestellt=fix, suchtext=with_probes['suchtext'], query_id=with_probes['query_id'],
-                  proben=probes, ergebnis=entry.get('ergebnis'), angebot=with_probes['angebot'], angebot_nach_ms=offer_ms,
+                  proben=probes, ergebnis=OUTCOMES.get(entry.get('result')), angebot=with_probes['angebot'], angebot_nach_ms=offer_ms,
                   fehler_1600=len(retries), fehler_1600_vergleich=len(comparison), platz_wartezeit_ms=waits,
                   platz_wartezeit_seiten_ms=pages, platz_wartezeit_seite_hoechstens_ms=page_max,
                   platz_wartezeit_grenze_ms=PAGE_SLOT_WAIT_MS, zeile=with_probes['zeile'],
                   anfragen=sum(record.get('event') == 'search_request' for record in records))
     if with_probes['angebot'] != step['angebot']:
-        problems.append(f'Angebot {with_probes["angebot"]} statt {step["angebot"]} ({entry.get("ergebnis")})')
+        problems.append(f'Offer {with_probes["angebot"]} instead of {step["angebot"]} ({entry.get("result")})')
     if step.get('fehler_1600') is False and retries:
-        problems.append(f'Fehler 1600 im Lauf mit Proben: {len(retries)}')
+        problems.append(f'Error 1600 in the run with probes: {len(retries)}')
     if page_max > PAGE_SLOT_WAIT_MS:
-        problems.append(f'Seite des Nachladens wartet während der Proben {page_max} ms auf einen Platz '
-                        f'(höchstens {PAGE_SLOT_WAIT_MS} ms)')
+        problems.append(f'A page loaded later waits {page_max} ms for a slot during the probes (at most '
+                        f'{PAGE_SLOT_WAIT_MS} ms)')
     if any(probe['query_id'] == with_probes['query_id'] for probe in probes):
-        problems.append('Probe mit der query_id der normalen Suche')
+        problems.append('Probe with the query_id of the normal search')
     if step.get('angebot') and step.get('angebot_hoechstens_ms') and (offer_ms is None or offer_ms > step['angebot_hoechstens_ms']):
-        problems.append(f'Angebot {offer_ms} ms nach der ersten Seite')
+        problems.append(f'Offer {offer_ms} ms after the first page')
     if without is not None:
         values['ohne_proben'] = dict(query_id=without['query_id'], bis_erste_seite_ms=without['bis_erste_seite_ms'],
                                      treffer_erste_seite=len(without['erste_seite']))
         values['hauptsuche_gleich'] = sorted(without['erste_seite']) == sorted(with_probes['erste_seite'])
         if not values['hauptsuche_gleich']:
-            problems.append('Normale Suche liefert mit Proben andere Treffer als ohne')
+            problems.append('The normal search returns other results with probes than without')
     return finish(values, problems, events)
 
 
 # operator_rueckgaengig --------------------------------------------------------------
 def operator_undo_step(runner, step):
-    """``operator_rueckgaengig`` (Runde S-c3, 2): je Befehl aus dem Menü des Suchfelds („Ausschließen
-    (NOT)“, „Alternative hinzufügen (OR)“, „Als Phrase“, „Wortanfang (*)“) am Wort ``wort`` in ``text``
-    (seit Auftrag 44 Nacharbeit 5 heißen die ersten beiden „Ausschließen“ und „Alternative hinzufügen“):
-    Text nach dem Befehl, nach Strg+Z (``strg_z_ein_schritt``: wieder genau ``text``) und nach Strg+Y
-    (``strg_y``: wieder der Text nach dem Befehl); Auswahl des Platzhalters wie bisher."""
+    """``operator_rueckgaengig``: per command of the search field menu ("Exclude", "Add alternative", "As a phrase",
+    "Word prefix (*)"; the plan calls the first two "Ausschließen (NOT)" and "Alternative hinzufügen (OR)") at the
+    word ``wort`` in ``text``: text after the command, after Ctrl+Z (``strg_z_ein_schritt``: exactly ``text``
+    again) and after Ctrl+Y (``strg_y``: the text after the command again); selection of the placeholder as
+    before."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -744,7 +740,7 @@ def operator_undo_step(runner, step):
     problems = []
     text, word = step['text'], step['wort']
     commands = []
-    # Auftrag 44 Nacharbeit (5): Beschriftung ohne „(NOT)“/„(OR)“, Funktionsform; Plan 0481 nennt die alten.
+    # Caption without "(NOT)"/"(OR)", function form; plan 0481 names the old captions.
     commands_by_name = {
         "Ausschließen (NOT)": "exclude", "Alternative hinzufügen (OR)": "alternative",
         "Als Phrase": "phrase", "Wortanfang (*)": "prefix",
@@ -753,13 +749,13 @@ def operator_undo_step(runner, step):
     with _Events({'ui_stall'}) as events, meant_session(runner) as session:
         field = session['field']
         for label in step['befehle']:
-            field.setText(text)  # Ausgangslage ohne Verlauf (setText leert ihn)
+            field.setText(text)  # starting point without history (setText clears it)
             field.setFocus()
             field.setCursorPosition(text.index(word) + 1)
             command = commands_by_name[label]
             action = next((item for item in field.operator_actions() if item.data() == command), None)
             if action is None or not action.isEnabled():
-                problems.append(f'Befehl „{label}“ fehlt oder ist aus')
+                problems.append(f'The command “{label}” is missing or off')
                 continue
             action.trigger()
             wait_ms(50)
@@ -773,13 +769,13 @@ def operator_undo_step(runner, step):
             entry = dict(befehl=label, danach=after, auswahl=selected, strg_z=undone, strg_y=redone)
             commands.append(entry)
             if after == text:
-                problems.append(f'„{label}“ ändert den Text nicht')
+                problems.append(f'“{label}” does not change the text')
             if label == 'Alternative hinzufügen (OR)' and selected != term:
-                problems.append(f'„{label}“: Platzhalter nicht ausgewählt ({selected!r})')
+                problems.append(f'“{label}”: placeholder not selected ({selected!r})')
             if step.get('strg_z_ein_schritt', True) and undone != text:
-                problems.append(f'„{label}“: Strg+Z ergibt {undone!r} statt {text!r}')
+                problems.append(f'“{label}”: Ctrl+Z gives {undone!r} instead of {text!r}')
             if step.get('strg_y', True) and redone != after:
-                problems.append(f'„{label}“: Strg+Y ergibt {redone!r} statt {after!r}')
+                problems.append(f'“{label}”: Ctrl+Y gives {redone!r} instead of {after!r}')
         field.setText('')
         values = dict(text=text, wort=word, befehle=commands)
         return finish(values, problems, events)

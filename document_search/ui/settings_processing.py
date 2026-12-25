@@ -52,7 +52,7 @@ def build(dialog):
     if window is not None and hasattr(window, 'tool_updates'):
         from .lifetime import connect_for
 
-        connect_for(dialog, window.tool_updates.changed, languages)  # Runde L2: nicht über das Fenster hinaus
+        connect_for(dialog, window.tool_updates.changed, languages)  # not beyond the lifetime of the window
         dialog.ocr_languages.proof_requested.connect(lambda code: window.tool_updates.language_selected(dialog.ocr_engine.currentData(), code))
     languages()
     yield
@@ -177,7 +177,7 @@ def cache_result(dialog, result):
 
 
 def build_capacity(dialog, form, config):
-    """Computing power: PC determined once, simultaneous pages, duration (24.11.2026)."""
+    """Computing power: PC determined once, simultaneous pages, duration."""
     from ..ocr import capacity, timing
 
     dialog.ocr_system = list(capacity.specs())
@@ -223,7 +223,7 @@ def build_capacity(dialog, form, config):
         dialog.ocr_system = list(capacity.specs(again=True))
         fill(dialog.ocr_parallel.currentData() or 0)
         if 'result_memory_mb' in dialog.__dict__:
-            # Acceptance L, item 6: without an own choice "Memory for results" follows the new value.
+            # Without an own choice "Memory for results" follows the new value.
             from .settings_search import refresh_memory
             refresh_memory(dialog, dialog.ocr_system[1])
 

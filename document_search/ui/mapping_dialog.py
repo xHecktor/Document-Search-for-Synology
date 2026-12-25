@@ -18,13 +18,13 @@ class MappingDialogTexts(QObject):
 
 
 def incomplete_root():
-    """Teil R2: Prüfmeldungen aus ``PathMapping`` sind intern; im Fenster steht dieser Text."""
+    """Check messages from ``PathMapping`` are internal; the window shows this text."""
     #: The example is a drive letter with a folder.
     return MappingDialogTexts.tr("The Windows path is still incomplete. Choose a drive or network path, e.g. “W:\\Folder”.")
 
 
 def drive_root(text):
-    """Laufwerksziele immer mit Backslash („W:“ → „W:\\“, Teil R2)."""
+    """Drive targets always with a backslash ("W:" → "W:\\")."""
     import re
 
     value = (text or '').strip()
@@ -34,14 +34,14 @@ def drive_root(text):
 class MappingDialog(DeferredContents,QDialog):
     from .latency import measured_open
 
-    @measured_open('speicherort')
-    def __init__(self,settings,prefix="",root="",kind="Lokal"):
+    @measured_open('storage_location')
+    def __init__(self,settings,prefix="",root="",kind="local"):
         super().__init__(settings)
         self.settings = settings
         window = settings.parent()
         base = getattr(settings,"storage_controller",None) or getattr(window, "storage", None)
-        # Teil R1: fest das auf der Seite Speicherorte gewählte Konto, nicht das Konto,
-        # das der Speicher-Controller gerade aus dem registrierten Einstellungsfenster liest.
+        # Fixed to the account chosen on the Storage locations page, not the account the storage
+        # controller currently reads from the registered settings window.
         from .account_scope import scoped
         self.controller = scoped(base, settings, window)
         self.identifier = None
@@ -56,7 +56,7 @@ class MappingDialog(DeferredContents,QDialog):
         from PySide6.QtCore import Qt,QTimer
         track_window(self)
         self.connection_identifier=None
-        self.connections_checked=0  # abgeschlossene Abfragen der Windows-Verbindungen (Testlauf 0460d)
+        self.connections_checked=0  # finished queries of the Windows connections (test plan 0460)
         # The contents arrive in steps below a loading hint; the window must not follow each of them.
         dialog_layout(self).setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self._size_settled=False
@@ -66,15 +66,15 @@ class MappingDialog(DeferredContents,QDialog):
 
     _content_fields=frozenset(['account_tag', 'derived_note', 'browse_button', 'buttons', 'check_timer', 'connect_button', 'connection_identifier', 'connection_row', 'connection_state', 'derived_path', 'drive_row', 'kind', 'manual', 'network_row', 'note', 'notice', 'prefix', 'root', 'tree', 'windows_loading', 'windows_progress'])
 
-    def _build_contents(self,settings,prefix="",root="",kind="Lokal"):
+    def _build_contents(self,settings,prefix="",root="",kind="local"):
         window=settings.parent()
         from .kit import Splitter,StatusLine,PathLabel
         from .nas_folder_tree import NasFolderTree
         from PySide6.QtWidgets import QWidget,QHBoxLayout
         from PySide6.QtCore import Qt,QTimer
         layout = self.layout()
-        # Teil M4 (Entwurf 0451d, Fenster 2): Konto fest und deutlich, keine Auswahl;
-        # ein Wechsel hier würde die Seite darunter verändern.
+        # The account is fixed and clearly shown, without a choice;
+        # switching it here would change the page underneath.
         from .kit import AccountTag, Hint
         from .account_line import current_account
         from .settings_storage_accounts import nas_name
@@ -133,8 +133,8 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         self.prefix.setReadOnly(True)
         form.add_row(MappingDialogTexts.tr("NAS folder"), self.prefix)
-        # The data values 'Lokal' and 'SMB' are stored keys, not display texts.
-        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'Lokal'), (MappingDialogTexts.tr("Network share"), 'SMB')]
+        # The data values 'local' and 'SMB' are stored keys, not display texts.
+        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'local'), (MappingDialogTexts.tr("Network share"), 'SMB')]
         self.kind = Choice(kinds)
         yield
         self.kind.setCurrentIndex(1 if kind == 'SMB' else 0)
@@ -213,7 +213,7 @@ class MappingDialog(DeferredContents,QDialog):
         return complete
 
     def account_server(self):
-        """Name der NAS für dieses Konto (Windows-Block der Seite Speicherorte): eigener, sonst ein freier."""
+        """Name of the NAS for this account (Windows block of the Storage locations page): its own, else a free one."""
         from .account_line import current_account, storage_accounts
         from .settings_storage_accounts import nas_name
         from ..drive.windows_shares import server_of
@@ -231,7 +231,7 @@ class MappingDialog(DeferredContents,QDialog):
         return next((name for name in names if name not in used), names[0])
 
     def show_derived(self):
-        """Windows-Pfad; ohne Verbindung der Pfad über den Namen dieses Kontos (Teil M4)."""
+        """Windows path; without a connection the path through this account's name."""
         root=self.root.text()
         self.derived_path.set_path(root or (self.account_remote() if self.kind.currentData()=='SMB' else ''))
 
@@ -240,7 +240,7 @@ class MappingDialog(DeferredContents,QDialog):
         return '\\\\' + self.account_server() + ('\\' + prefix.replace('/', '\\') if prefix else '')
 
     def connect_direct(self):
-        """Verbinden (Laufwerk Y:) direkt im Dialog über ``connect_as_account`` (Teil M4)."""
+        """Connect (drive Y:) directly in the dialog through ``connect_as_account``."""
         if not self.controller or not self.prefix.text().strip():
             return
         from ..drive.windows_shares import WindowsShares, connect_as_account, share_root
@@ -273,7 +273,7 @@ class MappingDialog(DeferredContents,QDialog):
         if config is None:return {}
         owners = getattr(self, 'owners', None)
         if owners:
-            # Teil R9: eigener Home-Abgleich des Fensters (Servername → Konto).
+            # The window's own home comparison (server name → account).
             names = self.account_names()
             return {server: names.get(owner, owner) for server, owner in owners.items()
                     if owner and owner != config.account_id}
@@ -336,23 +336,23 @@ class MappingDialog(DeferredContents,QDialog):
             for row in range(table.rowCount()):
                 nas=table.item(row,0).text();root=self.settings.mapping_root(row);kind=self.settings.mapping_kind(row)
                 if nas==self.prefix.text() and root:exact=(row,root,kind)
-                if kind=='Lokal' and root:
+                if kind=='local' and root:
                     try:local.append(PathMapping(nas,root))
                     except SearchError:pass
         self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
         self.existing_row=exact[0] if exact else None
         editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
         self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if editing else MappingDialogTexts.tr("Add storage location"))
-        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'Lokal' if self._candidates['Lokal'][0] else 'SMB' if self._candidates['SMB'][0] else 'Lokal')
+        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'local' if self._candidates['local'][0] else 'SMB' if self._candidates['SMB'][0] else 'local')
         if drive_blocked:
             selected = 'SMB'
         with QSignalBlocker(self.kind):
             self.kind.clear()
-            for label,key in ((MappingDialogTexts.tr("Synology Drive"),'Lokal'),(MappingDialogTexts.tr("Network share"),'SMB')):
+            for label,key in ((MappingDialogTexts.tr("Synology Drive"),'local'),(MappingDialogTexts.tr("Network share"),'SMB')):
                 target,display=self._candidates[key];self.kind.addItem(label+(' · '+display if display else ''),key)
             if drive_blocked:
                 #: %1 Windows user the Drive Client is signed in with.
-                self.kind.set_option_enabled('Lokal', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
+                self.kind.set_option_enabled('local', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
             self.kind.setCurrentIndex(max(0,self.kind.findData(selected)))
         target=self._manual_roots.get(selected,self._candidates[selected][0])
         if exact and selected==exact[2]:target=exact[1]
@@ -361,9 +361,9 @@ class MappingDialog(DeferredContents,QDialog):
         connected=bool(self._candidates['SMB'][0])
         letter=getattr(self,'_free_letter','')
         #: %1 free drive letter.
-        self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='Lokal' else
+        self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='local' else
                                     MappingDialogTexts.tr("Network shares …") if connected else MappingDialogTexts.tr("Connect (drive %1) …").replace('%1',letter) if letter else MappingDialogTexts.tr("Connect …"))
-        # Teil R9: bei Synology Drive steht „Ordner auswählen …“ schon beim Windows-Pfad; nur ein Knopf.
+        # With Synology Drive, "Choose folder …" is already next to the Windows path; only one button.
         self.connect_button.setVisible(not connected and self.kind.currentData()=='SMB')
         #: %1 drive letter or network path.
         self.connection_state.set_state('ready' if connected else 'neutral',MappingDialogTexts.tr("Connected through %1").replace('%1',self._candidates['SMB'][1]) if connected else MappingDialogTexts.tr("Not connected"))
@@ -375,7 +375,7 @@ class MappingDialog(DeferredContents,QDialog):
         self.fit_content()
 
     def refresh_connection(self):
-        # 0460d: auch ohne gewählten Pfad abfragen, damit „In Windows“ im Baum die Verbindungen zeigt.
+        # Query even without a chosen path, so "In Windows" in the tree shows the connections.
         if not self.controller:return
         from ..drive.windows_shares import WindowsShares,known_servers,server_of
         backend=getattr(self.settings,'share_backend',None) or WindowsShares();prefix=self.prefix.text();config=self.controller.config
@@ -410,7 +410,7 @@ class MappingDialog(DeferredContents,QDialog):
 
     def browse_windows(self):
         if self.kind.currentData()=='SMB':
-            # Teil M4: verbunden wird direkt hier; der Sprung „Verbinden und zurück“ entfällt.
+            # The connection is made right here; there is no "Connect and return" jump any more.
             self.connect_direct()
             return
         root = QFileDialog.getExistingDirectory(self, MappingDialogTexts.tr("Choose the matching Windows path"), self.root.text())
@@ -424,13 +424,13 @@ class MappingDialog(DeferredContents,QDialog):
                 self.set_note(MappingDialogTexts.tr("This target is outside a detected Synology Drive Client folder."))
 
     def not_connected_note(self):
-        """Teil R2: Netzwerkfreigabe ohne bestehende Verbindung – kein Pfad zu prüfen."""
+        """Network share without an existing connection: no path to check."""
         import re
 
         if self.kind.currentData() != 'SMB' or getattr(self, '_candidates', {}).get('SMB', ('', ''))[0]:
             return ''
         if not re.fullmatch(r'([A-Za-z]:\\?)?', self.root.text().strip()):
-            return ''  # selbst eingegebener Pfad: wie bisher prüfen
+            return ''  # path entered by the user: check as before
         letter = getattr(self, '_free_letter', '') or ''
         #: %1 free drive letter.
         return (MappingDialogTexts.tr("Not connected yet; first choose “Connect (drive %1) …”.").replace('%1', letter) if letter
@@ -486,8 +486,8 @@ class MappingDialog(DeferredContents,QDialog):
                 def sessions(event):
                     allowed=known_servers(config.dsm_url, config.network_servers)
                     rows=tuple(r for r in backend.connections('',event) if server_of(r.remote) in allowed)
-                    # Teil R9: Besitzer der Anmeldungen selbst abgleichen (wie NetworkSharesDialog), statt sich
-                    # auf den Stand der Einstellungsseite zu verlassen (dort leer, solange sie nicht gelesen hat).
+                    # Compare the owners of the sign-ins here (like NetworkSharesDialog) instead of relying on the
+                    # state of the settings page (empty there as long as the page has not read them).
                     owners={}
                     if services:
                         from ..drive.smb_owner import resolve_owners

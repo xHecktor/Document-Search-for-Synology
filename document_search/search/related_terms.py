@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import DICTIONARY_DATE
 from ..formatting import date_text
 from ..errors import ConfigurationError
 from .document_languages import GERMAN, DocumentLanguages, base_code
@@ -36,10 +37,10 @@ def iso_date(value):
 def date_label(value):
     """A dictionary date as shown in the window; called when shown.
 
-    Dates saved before task 43 D2b as "Stand 05.03.2026" are read as well."""
-    if isinstance(value, str) and value.startswith('Stand '):
+    Dates saved by earlier versions as text (``legacy_names.DICTIONARY_DATE``) are read as well."""
+    if isinstance(value, str) and value.startswith(DICTIONARY_DATE.partition('%')[0]):
         try:
-            value = datetime.strptime(value, 'Stand %d.%m.%Y').date().isoformat()
+            value = datetime.strptime(value, DICTIONARY_DATE).date().isoformat()
         except ValueError:
             return value
     value = iso_date(value)
@@ -163,10 +164,10 @@ def word_forms(word,*,filename=False,dictionary=None):
         if not loaded:
             return True
         if form in _plural_forms(base) or form.casefold() in ATTESTED_PLURALS.get(base.casefold(), ()):
-            # Teil S1: bekannt entscheidet Hunspell (``hunspell.known_in``), nicht der Nachbau.
+            # Hunspell decides what is known (``hunspell.known_in``), not the imitation.
             from .hunspell import known_in
             return dictionary.has_word(form) or bool(known_in(german_spelling, form))
-        # ``derives_suffix`` bleibt Nachschlagen im vorhandenen Index (Teil S1).
+        # ``derives_suffix`` remains a lookup in the existing index.
         return dictionary.has_word(form) and any(source.derives_suffix(base, form) for source in german_spelling)
 
     def candidates_for(base):
@@ -346,7 +347,7 @@ class VocabularyWord:
     synonyms: tuple = ()
     translations: tuple = ()
     open_thesaurus: bool = False
-    # Auftrag 44 B: ``((Sprache, (Begriff, …)), …)`` aus WikDict-Zeilen ohne Bedeutungszuordnung.
+    # ``((language, (term, …)), …)`` from WikDict rows without an assigned meaning.
     unverified: tuple = ()
 
 
@@ -372,7 +373,7 @@ class Thesaurus:
         self._spelling_engines = {}
         self._spelling_engines_lock = Lock()
         self._frequencies = {}
-        self.wordlist_states = {}  # Teil S4: Zustand des Aufbaus je Sprache
+        self.wordlist_states = {}  # state of the build per language
         from .wikdict import WikDict
         self.wikdict = WikDict(Path(path).parent / 'wikdict')
         self.wikdict_loading = set()
@@ -476,16 +477,16 @@ class Thesaurus:
         self.sources_waiting = len(now) < len(wanted)
         indexes = prepare_indexes(self.vocabulary_directory, now, cancelled)
 
-        # Teil Q12: abgewählte Sprachen werden weder vorbereitet noch geprüft; gefunden bleiben
-        # sie für die Sprachkästchen der Seite „Suche“.
+        # Deselected languages are neither prepared nor checked; they stay recorded as found
+        # for the language checkboxes of the page "Search".
         self.found_spelling = tuple(item.language for item in spelling)
         prepared = []
         for item, key in zip(chosen, spelling_sources):
             if cancelled.is_set():
                 break
             if key in indexes:
-                # Teil S: geprüft wird mit Hunspell (lädt beim Vorwärmen); der Index dient nur noch
-                # den Wortformen (``derives_suffix``).
+                # Checking uses Hunspell (loaded while warming up); the index only serves
+                # the word forms (``derives_suffix``).
                 prepared.append(replace(item, indexed_path=indexes[key]))
         return (tuple(replace(item, indexed_path=indexes[key]) for item, key in zip(mythes, mythes_sources) if key in indexes),
                 tuple(prepared), statuses)
@@ -583,12 +584,12 @@ class Thesaurus:
         return VocabularyWord()
 
     def dictionary_spelling(self, word):
-        """Schreibweise des Wörterbuchs (Handprüfung e8358ec, Punkt 2): „rechnung“ wird „Rechnung“.
+        """Spelling of the dictionary: "rechnung" becomes "Rechnung".
 
-        Teil S1: Hunspell entscheidet; nimmt eine gewählte Sprache das Wort klein an, bleibt es,
-        nimmt Hunspell es nur groß geschrieben an, wird es groß. Ohne Treffer OpenThesaurus (über
-        die Begriffe einer Bedeutung steht dort das Wort in seiner Schreibweise), sonst bleibt das
-        Wort, wie es ist. Läuft beim Planen im Hintergrund (``RelatedFlow.preview_related``)."""
+        Hunspell decides; if a chosen language accepts the word in lower case, it stays, and if
+        Hunspell accepts it only capitalized, it is capitalized. Without a match OpenThesaurus (among
+        the terms of a meaning the word appears there in its spelling), otherwise the word stays as
+        it is. Runs in the background while planning (``RelatedFlow.preview_related``)."""
         from .hunspell import speller_for
 
         if not valid_word(word):
@@ -627,7 +628,7 @@ class Thesaurus:
         languages = self.languages
         first = languages.first
         spelling = self.spelling
-        # Teil S1: Sprache eines Wortes = Sprachen, deren Hunspell es annimmt.
+        # Language of a word = languages whose Hunspell accepts it.
         matches = set(known_in([item for item in spelling if languages.recognizes(item.language)], word))
         headwords = set()
         if not matches:
@@ -685,8 +686,8 @@ class Thesaurus:
         return rule(word, filename=filename, dictionary=self) if rule else ()
 
     def frequency(self, term, language=''):
-        """Teil S8: Häufigkeit eines Begriffs (Anteil je Milliarde) aus der Wortliste seiner Sprache;
-        ohne Sprache die höchste über alle fertigen Listen. 0 ohne Liste. Zwischengespeichert."""
+        """Frequency of a term (share per billion) from the word list of its language;
+        without a language the highest over all finished lists. 0 without a list. Cached."""
         key = (str(term).casefold(), str(language or '').split('-')[0])
         from .wordlists import code_for, engine_for
         with self._spelling_engines_lock:
@@ -700,7 +701,7 @@ class Thesaurus:
         for engine in engines:
             try:
                 value = max(value, engine.count(key[0]))
-            except Exception:  # Liste nicht lesbar: ohne Häufigkeit ordnen
+            except Exception:  # list not readable: order without frequency
                 continue
         if len(cache) > 20000:
             cache.clear()
@@ -708,14 +709,14 @@ class Thesaurus:
         return value
 
     def warm_frequencies(self, pairs):
-        """Häufigkeiten im Hintergrund vorab lesen (Planung), damit das Menü sie aus dem Speicher nimmt."""
+        """Read frequencies ahead in the background (planning) so that the menu takes them from memory."""
         for term, language in pairs:
             self.frequency(term, language)
 
     def terms(self,word,store=None, *, data=None, limit=4):
         senses = self.synonym_senses(word, data=data)
         language = (data.language if data is not None else '') or self.languages.unmarked
-        # Teil S8: Gruppen und Begriffe nach Häufigkeit; gemerkte Wahl und Punkte gehen vor.
+        # Groups and terms by frequency; the remembered choice and score come first.
         senses = sorted(senses, key=lambda sense: -sum(self.frequency(term, language) for term in sense))
         terms = tuple(dict.fromkeys(term for sense in senses for term in sense if valid_word(term)))
         ordered = store.ordered(word, terms) if store else terms
@@ -737,7 +738,7 @@ class Thesaurus:
                      if (senses := self.wikdict.meanings(word, origin, target)))
 
     def translation_pairs(self, source):
-        """``(Quelle, Ziel)`` der eingeschalteten Paare für ein Wort der Sprache ``source``."""
+        """``(source, target)`` of the enabled pairs for a word of the language ``source``."""
         if not source or not self.languages.german:  # WikDict has only pairs with German
             return ()
         installed = tuple(self.wikdict_status) if self.background else self.translation_languages()
@@ -747,7 +748,7 @@ class Thesaurus:
         return ((source, GERMAN),) if source in languages else ()
 
     def read_unverified_translations(self, word, source):
-        """Auftrag 44 B (09.12.): WikDict-Zeilen ohne Bedeutungszuordnung je Zielsprache."""
+        """WikDict rows without an assigned meaning, per target language."""
         reader = getattr(self.wikdict, 'unverified', None)
         if reader is None:
             return ()
@@ -764,7 +765,7 @@ class Thesaurus:
                 for term in sense:
                     if len(term) <= 80 and all(valid_word(piece) for piece in term.split()):
                         result.setdefault(term, (language, index == 0))
-        # Teil S8: nach gemerkter Wahl und Punkten die Häufigkeit in der Zielsprache.
+        # After remembered choice and score, the frequency in the target language.
         return dict(sorted(result.items(), key=lambda pair: (
             (store.choice(word, pair[0]) is not True, -store.score(word, pair[0])) if store else (False, 0))
             + (not pair[1][1], -self.frequency(pair[0], pair[1][0]))))

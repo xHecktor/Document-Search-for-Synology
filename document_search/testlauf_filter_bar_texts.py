@@ -1,4 +1,4 @@
-"""Synthetic filter-bar states shared by the test suite and Testlauf.
+"""Synthetic filter-bar states shared by the test suite and the test run.
 
 The filter bar is the result-filter sidebar, the active result-filter chips
 above the table, the search-filter chips with their field picker and the
@@ -36,7 +36,7 @@ _DIGITS = re.compile(r"\d+")
 
 def _hit(path, extension="", *, size=1024, source="name", folder=False, owner=""):
     name = path.rsplit("/", 1)[-1]
-    metadata = (("Besitzer", owner),) if owner else ()
+    metadata = (("Owner", owner),) if owner else ()
     return SearchHit(name, path, "", folder, extension, None if folder else size,
                      "2024-01-01 12:00", match_source=source, metadata=metadata)
 
@@ -314,13 +314,13 @@ def _capture_filter_bar(app, states, inspect):
 
 def spelling_counts():
     """Invented counts as ``spelling_counts`` of the main window reports them after both spelling searches."""
-    from .search.content_spellings import SPLIT, spelled_art
+    from .search.content_spellings import SPLIT, spelled_kind
     from .ui.results_filter_proxy import CONTENT_PREFIX
     from .ui.spelling_filters import AS_SEARCHED
 
-    content = {CONTENT_PREFIX + SPLIT: 2, CONTENT_PREFIX + spelled_art("ä"): 1}
-    return dict(plain={AS_SEARCHED: 3}, name={"synthetik": 2, "sinthetic": 1}, inhalt=content,
-                order=dict(inhalt=list(content)))
+    content = {CONTENT_PREFIX + SPLIT: 2, CONTENT_PREFIX + spelled_kind("ä"): 1}
+    return dict(plain={AS_SEARCHED: 3}, name={"synthetik": 2, "sinthetic": 1}, content=content,
+                order=dict(content=list(content)))
 
 
 def measured_filter_bar():
@@ -340,10 +340,10 @@ _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 
 
 def foreign_texts():
-    """Texts the filter bar shows from modules outside this part, in the current language.
+    """Texts the filter bar shows from modules outside this file, in the current language.
 
-    "Photos" is the title of the photo filters. It stays German until its own part converts it. Field names and condition texts
-    come from the catalog since task 43 D1.
+    "Photos" is the title of the photo filters. It stays German for now. Field names and condition texts
+    come from the catalog.
     """
     texts = {"Photos", SAMPLE_NOTE}
     # The filter picker also finds fields by their German words and shows the hit after " · ".
@@ -354,9 +354,9 @@ def foreign_texts():
               for words in groups.values() for word in words if word}
     # Spelling kinds such as "ae instead of ä" name the letters of the document.
     from .search import content_spellings as spellings
-    from .ui.spelling_filters import art_label
+    from .ui.spelling_filters import kind_label
 
-    texts |= {art_label(f"{written} statt {umlaut}") for umlaut in spellings.SPELLED
+    texts |= {kind_label(f"{written} instead of {umlaut}") for umlaut in spellings.SPELLED
               for written in (spellings.SPELLED[umlaut], spellings.BASE_LETTER[umlaut])}
     # The snapshot writes dates and versions as placeholders; so must the fragments.
     texts = {widget_texts_normalized(text) for text in texts if text}

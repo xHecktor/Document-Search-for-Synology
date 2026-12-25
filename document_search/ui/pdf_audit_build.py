@@ -309,7 +309,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     form.add_row(AuditBuildTexts.tr("OCR languages"), self.ocr_language)
     yield
-    # hidden-adapter: Boolescher Zieladapter fuer vorhandene Auftragssignale; sichtbar ist das gemeinsame Ablageformular.
+    # hidden-adapter: Boolean target adapter for existing job signals; the shared filing form is what is visible.
     self.ocr_destination.setParent(self);self.ocr_destination.hide()
     yield
     self.ocr_mode.setToolTip(AuditBuildTexts.tr("Recognize existing OCR again: the text layer is renewed. When replacing, the original is kept in the recycle bin or as a .bak backup next to the file."))
@@ -318,7 +318,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.recycle_reason=QLabel();self.recycle_reason.setWordWrap(True)
     yield
-    # hidden-adapter: Bestehende Ergebnisaktualisierungen schreiben diese Labels; den Sicherungssatz zeigt das Ablageformular.
+    # hidden-adapter: Existing result updates write these labels; the filing form shows the backup sentence.
     self.recycle_original.setParent(self);self.recycle_original.hide();self.recycle_reason.setParent(self);self.recycle_reason.hide()
     yield
     self.ocr_mode._form_help=form.add_row(AuditBuildTexts.tr("Text layer"),self.ocr_mode,help_text=mode_help(self.ocr_mode.currentData())).help
@@ -398,7 +398,7 @@ def build(self,cache_path,settings,parent,config):
     self.ocr_output = Button(AuditBuildTexts.tr("Open OCR file"))
     yield
     for button in (self.clear, self.csv, self.open_file, self.open_folder, self.ocr_output):
-        # hidden-adapter: Aktionen werden in Abschnittsköpfe und Kontextmenüs einsortiert; frühe Elternzuordnung verhindert elternlose Fenster.
+        # hidden-adapter: Actions move into section headers and context menus; an early parent avoids stray windows.
         button.setParent(self)
         button.hide()
     yield

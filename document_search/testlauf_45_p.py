@@ -1,15 +1,14 @@
-"""Auftrag 45 Teil P5: „Diagnose teilen“ bereinigt standardmäßig.
+""""Share diagnosis" removes personal data by default.
 
-Der Schritt legt erfundene Fehlereinträge an (Pfad, Freigabe, Datei, Host, Adresse, E-Mail,
-zitierter Text), öffnet die Diagnose-Seite und teilt zweimal: ohne Wahl darf keiner dieser
-Werte und kein Kontoname im Text stehen, mit „Vollständig teilen“ steht der Pfad drin, danach
-ist die Wahl wieder aus. Die Zwischenablage wird wiederhergestellt; der Bericht nennt nur
-Anzahlen und Wahrheitswerte, keine Werte.
+The step creates invented error entries (path, share, file, host, address, e-mail, quoted text), opens the diagnosis
+page and shares twice: without the choice none of these values and no account name may be in the text, with "Share in
+full" the path is in it, and afterwards the choice is off again. The clipboard is restored; the report names only
+counts and true/false values, no values.
 """
 import re
 from datetime import datetime
 
-# Erfundene Werte (Katalog tests/erfunden.txt).
+# Invented values (catalog tests/erfunden.txt).
 INVENTED = {
     'pfad': r'C:\Users\example\Beispielordner\Muster Rechnung.pdf',
     'freigabe': r'\\nas-test.example\home\Beispiel\Gartenplan.docx',
@@ -20,7 +19,7 @@ INVENTED = {
     'email': 'erika@example.com',
     'text': 'Urlaub Beispielland',
 }
-PLACEHOLDERS = ('[Pfad]', '[Datei]', '[Host]', '[Adresse]', '[E-Mail]', '[Text]')
+PLACEHOLDERS = ('[path]', '[file]', '[host]', '[address]', '[e-mail]', '[text]')
 
 
 def invented_errors(username=''):
@@ -61,7 +60,7 @@ def share_diagnosis_step(runner):
         try:
             dialog.refresh_diagnosis()
             if dialog.diagnosis_share_full.isChecked():
-                raise AssertionError('„Vollständig teilen“ ist beim Öffnen gewählt.')
+                raise AssertionError('“Share in full” is chosen when the dialog opens.')
             dialog.diagnosis_share.click()
             cleaned = clipboard.text()
             context = share_context(window, config)
@@ -81,13 +80,13 @@ def share_diagnosis_step(runner):
                 diagnose_fehlerzeilen=dialog.errors_table.rowCount(),
             )
             if leaks:
-                raise AssertionError(f'Diagnose teilen: {leaks} private Werte im bereinigten Text.')
+                raise AssertionError(f'Share diagnosis: {leaks} private values in the cleaned text.')
             if missing:
-                raise AssertionError('Diagnose teilen: Platzhalter fehlen: ' + ', '.join(missing))
+                raise AssertionError('Share diagnosis: placeholders are missing: ' + ', '.join(missing))
             if not result['diagnose_vollstaendig_mit_pfad']:
-                raise AssertionError('„Vollständig teilen“ enthält den Pfad nicht.')
+                raise AssertionError('“Share in full” does not contain the path.')
             if not result['diagnose_wahl_zurueck']:
-                raise AssertionError('„Vollständig teilen“ bleibt nach dem Teilen gewählt.')
+                raise AssertionError('“Share in full” stays chosen after sharing.')
         finally:
             clipboard.setText(before)
             for entry in entries:

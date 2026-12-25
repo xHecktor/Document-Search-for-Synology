@@ -223,7 +223,7 @@ class Filters:
             return False
         if self.created_from or self.created_to:
             value = next(
-                (value for label, value in hit.metadata if label == "Erstellt"), ""
+                (value for label, value in hit.metadata if label == "Created"), ""
             )
             created = modified_datetime(value)
             if not created:

@@ -1,4 +1,4 @@
-"""21g: settings remain editable and inventory omits DSM system folders."""
+"""Settings remain editable and inventory omits DSM system folders."""
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication

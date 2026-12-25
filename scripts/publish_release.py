@@ -16,7 +16,7 @@ def main():
     parser.add_argument("--tag", required=True)
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument(
-        "--spyder", type=Path, help="Ordner mit den gebauten portablen Spyder-ZIPs"
+        "--spyder", type=Path, help="folder with the built portable Spyder ZIPs"
     )
     args = parser.parse_args()
     if args.tag != "v" + __version__:
@@ -46,7 +46,7 @@ def main():
         else []
     )
     if args.spyder and len(portable) != 2:
-        raise ValueError("Beide portablen Spyder-Pakete müssen gebaut sein")
+        raise ValueError("Both portable Spyder packages must be built")
     existing = subprocess.run(
         ["gh", "release", "view", args.tag], cwd=ROOT, capture_output=True
     )

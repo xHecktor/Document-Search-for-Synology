@@ -584,6 +584,17 @@ class QtStallTests(StallTests):
         self.assertIsInstance(record['window_active'], bool)
         self.assertNotIn('Private words', str(record))
 
+    def test_receivers_that_are_taken_down_are_not_asked(self):
+        from unittest.mock import Mock
+        from PySide6.QtCore import QEvent
+        from document_search.ui import latency
+        before = latency._last_event
+        for kind in (QEvent.Type.Destroy, QEvent.Type.ChildRemoved):
+            receiver = Mock()
+            latency.note_event(receiver, QEvent(kind))
+            self.assertEqual(receiver.mock_calls, [])
+        self.assertIs(latency._last_event, before)
+
     def test_python_stalls_stay_as_they_were(self):
         self.assertNotIn('timers', self.stall('python'))
 

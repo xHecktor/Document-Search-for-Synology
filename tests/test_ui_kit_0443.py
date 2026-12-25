@@ -1,4 +1,4 @@
-"""Baukasten: menu_row für Infozeilen in Menüs (Vorarbeit Auftrag 42 Nachtrag 4, Punkt 14)."""
+"""Kit: menu_row for info rows in menus."""
 import os
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -65,8 +65,8 @@ class MenuRowTests(unittest.TestCase):
 
 
 def tearDownModule():
-    # Eigene Fenster schließen, damit nachfolgende Module im selben Prozess
-    # (Testlauf-Prüfung „Fremde Fenster“) sie nicht sehen.
+    # Close own windows so that later modules in the same process (the test run's check for foreign windows) do not see
+    # them.
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance()
     if app is not None:

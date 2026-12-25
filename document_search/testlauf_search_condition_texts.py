@@ -1,4 +1,4 @@
-"""Synthetic search-condition windows shared by the test suite and Testlauf.
+"""Synthetic search-condition windows shared by the test suite and the test run.
 
 The snapshot covers the editor for all search filters and the single-filter
 editor, the window "similar terms" with its term list, the related-terms
@@ -6,7 +6,7 @@ selection of the filter sidebar, the window "My searches" with its save,
 rename and confirmation dialogs, and the search help. Every value is invented:
 no NAS, no user dictionary and no user settings are read. Message boxes and
 modal dialogs are recorded instead of shown; non-modal windows are registered
-with the current Testlauf step through ``own``.
+with the current test-run step through ``own``.
 """
 
 from contextlib import ExitStack, contextmanager
@@ -74,7 +74,7 @@ SAVED_NAME = "synthetic"
 
 def german_reference():
     reference = json.loads(BASELINE.read_text(encoding="utf-8"))
-    # Task 43 C adds one help note to the existing German reference.
+    # One help note is added to the existing German reference.
     reference["search_help"]["searchHelp/HelpList/kitScrollViewport/kitScrollBody/operatorLanguages.text"] = (
         "Die Funktionsnamen beider Sprachen werden verstanden (ODER, UND, NICHT / OR, AND, NOT)."
     )
@@ -93,7 +93,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window as a window of the current Testlauf step while it is shown."""
+    """Register a window as a window of the current test-run step while it is shown."""
     release = own(window) if own is not None else None
     try:
         yield window

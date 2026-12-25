@@ -97,7 +97,7 @@ class SearchFlow(QObject):
         self.offline=True;self.offline_reason="";self.needs_login=True;self.force_load_all=False
         self.controls.reconnect_button.clicked.connect(lambda:self.login_requested.emit() if self.needs_login else self.reconnect_requested.emit())
         self.controls.filter_scope_notice.linkActivated.connect(self.load_all_results)
-        # Abnahme L, Punkt 5: Hinweis „Sortiert sind … von …“ beim Umsortieren nachführen.
+        # Update the notice "… of … are sorted" when the sorting changes.
         self.controls.table.horizontalHeader().sortIndicatorChanged.connect(lambda *_: self.update_load_controls())
         controls.connection_notice.bind_summary(controls.result_status.summary)
         self.related=RelatedFlow(runtime,tasks,RelatedControls(
@@ -105,7 +105,7 @@ class SearchFlow(QObject):
             model=controls.model,proxy=controls.proxy,search_state=controls.search_state,
             search_input=controls.search_input,spelling_notice=controls.spelling_notice),search_progress)
         self.related.dictionary_changed.connect(self.dictionary_changed)
-        if hasattr(controls.filters, 'spelling_choice_changed'):  # Abnahme S-d, Punkt 7
+        if hasattr(controls.filters, 'spelling_choice_changed'):
             controls.filters.spelling_choice_changed.connect(self.related.spelling_choice_changed)
         self.related.results_ready.connect(self.show_results)
         self.related.refresh_requested.connect(self.update_load_controls)
@@ -190,7 +190,7 @@ class SearchFlow(QObject):
         if photos:
             photos.cancelled.set()
         if photos or self.search_progress.photos_outcome == 'running':
-            # Teil N1: auch ohne Auftrag in tasks.jobs nie bei „läuft“ stehen bleiben.
+            # Never stay "in progress", even without a job in tasks.jobs.
             self.paging.set_photos_outcome('canceled')
         self.search_progress.photos_id = None
         if cancel_batches and defined(self.services, 'batch'):
@@ -224,20 +224,20 @@ class SearchFlow(QObject):
         self.related.enter_search(self.start_search, finish_words=finish_words)
 
     def search_clicked(self):
-        # Runde nach 0461b (1): „Abbrechen“ nur bei unverändertem Text; sonst neue Suche wie Enter.
+        # "Cancel" only while the text is unchanged; otherwise a new search, like Enter.
         if self.search_running() and not self.query_changed():
             self.cancel_search(keep_waiting_count=True)
         else:
             self.enter_search(finish_words=False)
 
     def query_changed(self):
-        """Weicht die Anfrage aus Feld und Filtern von der laufenden Suche ab? Frisch berechnet, nicht
-        aus dem Zustand ``dirty``, der erst 250 ms nach dem Tippen nachgeführt wird."""
+        """Does the query from field and filters differ from the running search? Computed fresh, not taken
+        from the ``dirty`` state, which follows only 250 ms after typing."""
         from ...search.interpretation import blocking_errors
         active = getattr(self.controls.search_state, 'active', None)
         if active is None:
             return True
-        # Leerer oder unvollständiger Text kann keine neue Suche starten; der Knopf bleibt „Abbrechen“.
+        # Empty or incomplete text cannot start a new search; the button stays "Cancel".
         if not self.controls.search_input.text().strip():
             return False
         try:
@@ -269,8 +269,8 @@ class SearchFlow(QObject):
         if confirming is not None:
             confirming.cancelled.set()
         self.search_progress.confirm_id = None
-        # Entwurf 0453b C (S-b, 7): mit geladenen Treffern ist nichts verloren: „Laden angehalten“ und
-        # „Fortsetzen“ in der Fußzeile. Vor der ersten Seite bleibt „Suche abgebrochen“.
+        # With loaded results nothing is lost: the footer shows "Loading stopped" and the buttons to
+        # continue. Before the first page it stays "Search canceled".
         self.search_progress.load_halted = bool(self.controls.model.rows)
         self.update_load_controls()
         self.update_slow_query_notice()
@@ -287,7 +287,7 @@ class SearchFlow(QObject):
         self.controls.status.hide()
         if self.tasks.action_id is not None:
             return
-        # Teil S-b: beim Suchen auch das letzte Wort ersetzen, wenn seine Prüfung eindeutig ist.
+        # When searching, replace the last word too if its check gives a unique correction.
         self.related.offer_replacements(final=True)
         if getattr(self.runtime.config, 'account_disabled', False) is True:
             self.controls.status.setText(SearchFlowTexts.tr("Activate a NAS account before searching."))
@@ -321,9 +321,9 @@ class SearchFlow(QObject):
         self.execute_query(query)
 
     def show_blocked(self, errors):
-        """Auftrag 44 Nacharbeit (3, Entwurf 0500d Bild 7, 8): Abschicken mit Syntaxfehler sucht nicht.
-        Meldung in „Gesucht wird“, Stelle im Feld; die Trefferliste ist leer („nicht gesucht“), auch ohne
-        Treffer der vorigen Suche."""
+        """Submitting with a syntax error does not search. The message is in "Searching for", the position is
+        marked in the field; the result list is empty ("not searched"), also without results of the previous
+        search."""
         if self.search_running():
             self.cancel_search()
         self.stop_loading()
@@ -423,11 +423,11 @@ class SearchFlow(QObject):
         self.paging.start_photos(query)
         if self.search_progress.photos_id is not None or self.search_progress.end_state == 'observed':
             self.update_load_controls()
-        # Teil M2: keine zusätzlichen Suchen je ähnlichem Begriff mehr; die Begriffe
-        # stehen im Menü des Wortes und werden als ODER in derselben Suche gesucht.
+        # No additional searches per similar term; the terms are in the menu of the
+        # word and are searched as an OR in the same search.
         if hasattr(self.controls.search_bar, 'word_line'):
-            # Teil R5: beim Suchen immer prüfen (oder das gemerkte Ergebnis nutzen),
-            # unabhängig davon, ob „Ähnliche Begriffe“ gerade lädt.
+            # Always check when searching (or use the remembered result),
+            # whether or not the similar terms are loading.
             self.related.start_spelling(query)
         if query.expand and query.text:
             self.related.preview_words = None
@@ -552,7 +552,7 @@ class SearchFlow(QObject):
     add_related_term=forward('related','add_related_term')
 
     def load_all_results(self,*args):
-        """Abnahme L: „Alle laden“ (Fußzeile, Hinweise über der Liste) lädt ohne Ladeschritt bis zum Ende."""
+        """"Load all" (footer, notices above the list) loads to the end without a loading step."""
         if self.search_progress.memory_full or self.search_progress.nas_end is not None:
             return
         self.force_load_all=True
@@ -560,7 +560,7 @@ class SearchFlow(QObject):
         self.resume_loading()
 
     def load_next_step(self):
-        """Abnahme L, Punkt 2: „Nächste N“ setzt an derselben Stelle fort (gleiche ``query_id``)."""
+        """"Next N" continues at the same position (same ``query_id``)."""
         if self.search_progress.memory_full or self.search_progress.nas_end is not None:
             return
         self.force_load_all=False
@@ -569,7 +569,7 @@ class SearchFlow(QObject):
         self.resume_loading()
 
     def more_clicked(self):
-        """Nach einem vorübergehenden Fehler „Erneut versuchen“ an derselben Stelle, sonst „Alle laden“."""
+        """After a temporary error "Retry" at the same position, otherwise "Load all"."""
         if self.search_progress.universal_error:
             self.search_progress.step_done=False
             self.resume_loading()

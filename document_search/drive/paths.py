@@ -106,7 +106,7 @@ class ResolvedPath:
 
 
 def missing_mapping_text(share_path):
-    """Message when a NAS share has no Windows folder (task 44 K3); translated when it is shown."""
+    """Message when a NAS share has no Windows folder; translated when it is shown."""
     parts = [part for part in str(share_path).replace("\\", "/").split("/") if part]
     if not parts:
         return lambda: PathsTexts.tr(
@@ -133,8 +133,8 @@ class PathResolver:
         if self.native_reader is None and os.name=='nt' and stat is None and exists is os.path.exists:
             from .native_storage import NativeMetadataCache
             self.native_reader=NativeMetadataCache()
-        # Runde nach 0461b (5): Wurzel (Laufwerk oder Freigabe) einmal je Abruf prüfen. Ohne eigene
-        # Prüfung nur mit dem echten Dateisystem; erzeugte ``exists`` in Tests prüfen keine Wurzel.
+        # Check the root (drive or share) once per retrieval. Without an own probe only with the
+        # real file system; an invented ``exists`` in tests does not check roots.
         self.root_probe=root_probe if root_probe is not None else (
             os.path.exists if exists is os.path.exists and os.name=='nt' else None)
         self._root_lock=threading.Lock();self._root_state={}
@@ -143,18 +143,18 @@ class PathResolver:
             if os.name=='nt' and exists is os.path.exists else p)
 
     def forget_unreachable(self):
-        """Neu prüfen: bei der nächsten Suche und nach erfolgreichem „Verbinden“ (Runde nach 0461b, 5)."""
+        """Check again: at the next search and after a successful "Connect"."""
         with self._root_lock:self._root_state.clear()
 
     def unreachable_roots(self):
         with self._root_lock:return sorted(key for key,ok in self._root_state.items() if not ok)
 
     def root_reachable(self,path):
-        """Ist die Wurzel von ``path`` (Laufwerk ``Z:`` oder ``\\\\nas.example\\Freigabe``) erreichbar?
+        """Is the root of ``path`` (drive ``Z:`` or ``\\\\nas.example\\Freigabe``) reachable?
 
-        Ein Zugriff je Wurzel und Abruf; scheitert er, bekommen weitere Treffer dieser Freigabe ohne
-        neuen Versuch keinen Weg über sie (Browser bzw. Download). Windows versucht bei jedem Zugriff
-        auf ein gespeichertes, nicht verbundenes Laufwerk neu zu verbinden (0461b: rund 40 s je 100 Treffer).
+        One access per root and retrieval; if it fails, further results of this share get no route
+        through it without a new attempt (browser or download instead). Windows tries to reconnect on
+        every access to a saved drive that is not connected (measured: about 40 s per 100 results).
         """
         if self.root_probe is None:return True
         drive=ntpath.splitdrive(path)[0]
@@ -166,14 +166,14 @@ class PathResolver:
         from ..search.route_diagnostics import part
         import time
         started=time.perf_counter()
-        with part('freigabe_pruefen'):
+        with part('share_check'):
             try:reachable=bool(self.root_probe(drive+'\\'))
             except (OSError,ValueError):reachable=False
         with self._root_lock:self._root_state[key]=reachable
         if not reachable:
             from ..diagnostics import event
             unc=drive.startswith('\\\\')
-            event('storage_share_unreachable',freigabe='unc' if unc else 'laufwerk',letter='' if unc else drive.upper(),
+            event('storage_share_unreachable',share_kind='unc' if unc else 'drive',letter='' if unc else drive.upper(),
                   elapsed_ms=round((time.perf_counter()-started)*1000,2))
         return reachable
 
@@ -257,11 +257,11 @@ class PathResolver:
             for _,local,mapping in sorted((m for m in matches if m[0]==depth),key=lambda m:not m[1]):
                 candidate=mapping.candidate(share_path)
                 if local:
-                    from ..search.route_diagnostics import part  # Runde nach 0461b (3): nur messen
-                    if not self.root_reachable(candidate):continue  # 0461b (5): vor jedem Zugriff
-                    with part('laufwerkstyp'):allowed=self._local_candidate_allowed(candidate)
+                    from ..search.route_diagnostics import part  # only measures
+                    if not self.root_reachable(candidate):continue  # before every access
+                    with part('drive_type'):allowed=self._local_candidate_allowed(candidate)
                     if not allowed:continue
-                    with part('pfadpruefung'):inside=self._within(mapping,candidate)
+                    with part('path_check'):inside=self._within(mapping,candidate)
                     if not inside:continue
                     with part('drive_client'):state,attributes,native=self._local_evidence(candidate,refresh=refresh)
                     if state==Availability.UNAVAILABLE:continue
@@ -301,7 +301,7 @@ class PathResolver:
             state = "mapped_path_unavailable" if mapped else "missing_local_mapping"
             event("path_unavailable", state=state)
             if not mapped:
-                # Auftrag 44 K3: gilt für jede Freigabe (auch „photo“), nicht nur für Synology Drive.
+                # Applies to every share (also "photo"), not only to Synology Drive.
                 raise ConfigurationError(missing_mapping_text(share_path))
             raise ConfigurationError(
                 lambda: PathsTexts.tr("The Windows mapping entered cannot be used for this file. Check the destination folder and the NAS share under Settings → Storage locations. The file may be missing, or the safe path check may deny access.")

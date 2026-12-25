@@ -11,7 +11,7 @@ class QueryBarTests(unittest.TestCase):
         self.part.controls.mode.currentData.return_value='name'
         self.part.controls.expand_check.isChecked.return_value=False
         self.part.controls.search_bar.auto_terms=lambda text:{}
-        # Auftrag 44 Nacharbeit (5): gesucht wird der Text der Suchleiste ohne eingefügte Platzhalter.
+        # The text of the search bar is searched without inserted placeholders.
         self.part.controls.search_bar.search_text=lambda:'Synthetischer Begriff'
         from document_search.ui.nas_filters import NasFilterState
         self.part.controls.nas_filters=NasFilterState(self.parent)

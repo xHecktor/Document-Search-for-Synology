@@ -112,7 +112,7 @@ class ToolsController(QObject):
     def show_pdf_audit(self, dialog, started):
         from ..latency import OpenMeasurement
 
-        OpenMeasurement(dialog, 'pdf_pruefung', started)
+        OpenMeasurement(dialog, 'pdf_audit', started)
         dialog.finish_build()
         dialog.update_defaults(self.runtime.config)
         self.dialogs.pdf_audit_dialog = dialog

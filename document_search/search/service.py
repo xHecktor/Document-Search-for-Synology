@@ -45,8 +45,8 @@ class SearchResults:
 
 
 RETRY_1600_SECONDS = (2, 5, 10)
-# Abnahme S-e, Punkt 0b: ``False`` für Anfragen, die nie in den Suchverlauf der NAS gehören
-# (ähnliche Begriffe); gilt im Kontext des Aufrufers und in den Konto-Threads (``copy_context``).
+# ``False`` for requests that never belong in the search history of the NAS (similar
+# terms); applies in the caller's context and in the account threads (``copy_context``).
 SEARCH_HISTORY = ContextVar('search_history', default=True)
 
 
@@ -60,17 +60,17 @@ def without_history():
 
 
 def sends_history(offset, probe_only, history=True):
-    """Punkt 0b: ``orig_keyword`` nur für die erste Seite der normalen Suche (nicht beim Nachladen,
-    nicht für Proben S-c, S-d, S-e und nicht für ähnliche Begriffe unter ``without_history``)."""
+    """``orig_keyword`` only for the first page of the normal search (not when loading more,
+    not for probes and searches for spellings, and not for similar terms under ``without_history``)."""
     return offset == 0 and not probe_only and bool(history)
 
 
 class DriveRetry:
-    """Teil L12/N3: eine Drive-Suche wiederholt eine Zeitüberschreitung einmal mit 20 s.
+    """A Drive search repeats a timeout once with 20 s.
 
-    Die Zeitüberschreitung kommt als ``TransportError`` (Fähigkeitsabfrage) oder
-    als unvollständiges ``DriveResult`` mit ``kind == 'timeout'`` an, weil
-    ``DriveApi.search_pages`` Fehler einer Seite in das Ergebnis übernimmt.
+    The timeout arrives as ``TransportError`` (capability query) or as an
+    incomplete ``DriveResult`` with ``kind == 'timeout'``, because
+    ``DriveApi.search_pages`` takes errors of a page into the result.
     """
 
     TIMEOUT_SECONDS = 20
@@ -143,7 +143,7 @@ class DocumentService:
         self._photo_albums_lock = threading.Lock()
         self._photo_indexes_checked = None
         self.drive_available = None
-        self._ablage = download_store
+        self._download_store = download_store
         self._browser_links = {}
         self.transfer_manager = None
         self.transfer_registered = None
@@ -220,7 +220,7 @@ class DocumentService:
                     self.config.dsm_url,
                     timeout=self.config.timeout_seconds,
                     ca_bundle=self.config.ca_bundle,
-                    account=self.config.account_id,  # Auftrag 44 N: gehaltene Verbindungen je Konto
+                    account=self.config.account_id,  # kept connections per account
                 ),
                 session=session,
                 session_seconds=self.config.session_minutes * 60,
@@ -495,11 +495,11 @@ class DocumentService:
     def record_route(self,hit,path):
         from ..storage_status import storage_diagnosis,mapping_evidence
         from .route_diagnostics import part, record
-        with part('einordnung'):
+        with part('classification'):
             measured=storage_diagnosis(hit,path,mapping_configured=mapping_evidence(self.resolver,hit))
         state = measured['path_type']
         reason = measured['reason']
-        if measured['smb_verifiziert']:
+        if measured['smb_verified']:
             state = 'smb'
         elif reason == 'nas_only_mapped_path_unavailable':
             state = 'unavailable'
@@ -522,10 +522,10 @@ class DocumentService:
                 return self.record_route(hit,route)
             if route and hit.source=='drive' and not route.is_local:route=None
         except ConfigurationError:pass
-        if self._ablage:
+        if self._download_store:
             from .route_diagnostics import part
             identity=hit.file_identity
-            with part('ablage'):path=self.storage().peek(hit.source,identity,hit.size,hit.modified,name=hit.name,cancelled=cancelled)
+            with part('download_store'):path=self.storage().peek(hit.source,identity,hit.size,hit.modified,name=hit.name,cancelled=cancelled)
             if path:return self.record_route(hit,ResolvedPath(str(path),True,Availability.CACHED))
         return self.record_route(hit,route)
 
@@ -543,20 +543,20 @@ class DocumentService:
     @property
     def download_cache_directory(self):
         from ..downloads import cache_directory
-        return self._ablage.root if self._ablage is not None else cache_directory()
+        return self._download_store.root if self._download_store is not None else cache_directory()
 
     def storage(self):
         with self._drive_lock:
             from ..downloads import DownloadStore, account_scope
             scope=account_scope(self.config.dsm_url,self.config.username)
-            if self._ablage is None or self._ablage.scope!=scope:
+            if self._download_store is None or self._download_store.scope!=scope:
                 import hashlib
-                root=self._ablage.root if self._ablage is not None else None
+                root=self._download_store.root if self._download_store is not None else None
                 legacy=hashlib.sha256((self.config.dsm_url+'\0'+self.config.username).encode()).hexdigest()
-                self._ablage = DownloadStore(root,scope=scope,legacy_scopes=(legacy,),days=self.config.download_keep_days,max_mb=self.config.download_cache_mb)
-            self._ablage.days = self.config.download_keep_days
-            self._ablage.max_bytes = self.config.download_cache_mb*1000000
-            return self._ablage
+                self._download_store = DownloadStore(root,scope=scope,legacy_scopes=(legacy,),days=self.config.download_keep_days,max_mb=self.config.download_cache_mb)
+            self._download_store.days = self.config.download_keep_days
+            self._download_store.max_bytes = self.config.download_cache_mb*1000000
+            return self._download_store
 
     def file_station(self, cancelled):
         from ..api.file_station import FileStation
@@ -710,10 +710,10 @@ class DocumentService:
             return copy_to_downloads(path.path, destination, hit.name, cancelled)
 
     def close(self):
-        if self._ablage is not None:
+        if self._download_store is not None:
             # Clean the store actually used by this service. Unsaved or empty
             # connection settings must not create a different account on exit.
-            self._ablage.cleanup(closing=True)
+            self._download_store.cleanup(closing=True)
 
     def browser_lookup(self,hit,cancelled):
         from ..drive.browser_lookup import lookup
@@ -750,11 +750,11 @@ class DocumentService:
         query_serial=None,
         probe_only=False,
     ):
-        # Teil S-c: ``probe_only`` für die Proben „Wie getippt nehmen“ (liefert etwas?): kein neues
-        # Prüfen nicht erreichbarer Freigaben und kein Weg je Treffer; beides kostete unter Windows
-        # beim Nachladen der normalen Suche Zeit (Runde nach 0461b, 5: bis 40 s je 100 Treffer).
+        # ``probe_only`` for the probes of "Use as typed" (does it return anything?): no new check
+        # of unreachable shares and no route per result; on Windows both cost time while the
+        # normal search loaded more (up to 40 s per 100 results).
         if offset == 0 and not probe_only:
-            # Runde nach 0461b (5): neuer Abruf → nicht erreichbare Freigaben neu prüfen.
+            # New retrieval → check unreachable shares again.
             forget = getattr(self.resolver, 'forget_unreachable', None)
             if callable(forget):
                 forget()
@@ -774,9 +774,9 @@ class DocumentService:
             filters.criteria() if filters else [],
             legacy=legacy,
         )
-        # Abnahme S-e, Punkt 0b: Nur die erste Seite der eigentlichen Suche trägt in den Suchverlauf
-        # der NAS ein (wie die Weboberfläche); weitere Seiten, Proben (S-c, S-d, S-e) und ähnliche
-        # Begriffe senden ein leeres ``orig_keyword`` (Labor ``suchverlauf_arten.py``, gleiche Treffer).
+        # Only the first page of the actual search writes to the search history of the NAS (like the
+        # web interface); further pages, probes, searches for spellings and similar terms send an
+        # empty ``orig_keyword`` (measured: same results).
         history = sends_history(offset, probe_only, SEARCH_HISTORY.get())
         started = time.monotonic()
         event(
@@ -792,10 +792,10 @@ class DocumentService:
         retried_timeout = False
         retries_1600 = 0
         attempt = 0
-        # Abnahme S-d, Punkt 1: jede Wiederholung (nach Zeitüberschreitung, 1600 oder Verbindungsfehler)
-        # sendet ``query_serial`` + 1 bei gleicher ``query_id``; mit gleicher ``query_serial`` bricht die
-        # NAS sonst die Wiederholung mit 1600 ab, solange die erste Anfrage noch läuft (Labor
-        # ``query_wiederholung.py``, Wissenssammlung 5). Ohne vorgegebene Nummer zählt der Client selbst.
+        # Every repetition (after a timeout, 1600 or a connection error) sends
+        # ``query_serial`` + 1 with the same ``query_id``; with the same ``query_serial`` the
+        # NAS otherwise aborts the repetition with 1600 while the first request is still
+        # running (measured). Without a given number the client counts itself.
         serial = query_serial
         while True:
             if cancelled.is_set():
@@ -818,8 +818,8 @@ class DocumentService:
                 raise
             except ApiError as exc:
                 # Observed Finder 1600 responses succeeded when the same read
-                # was repeated. Teil N4: drei Versuche in 3 s waren zu knapp
-                # (29.11.2026 nach etwa 7 Minuten wieder normal); Wartezeiten
+                # was repeated. Three attempts in 3 s were not enough
+                # (observed: normal again after about 7 minutes); waiting times
                 # 2, 5, 10 s. Never restart or skip a page.
                 if exc.code != 1600 or retries_1600 >= len(RETRY_1600_SECONDS):
                     raise
@@ -844,7 +844,7 @@ class DocumentService:
                 serial = None if serial is None else serial + 1
             attempt += 1
         self.sessions().activity(session=client.session)
-        # Runde nach 0461b (3): je Block messen, wo die Zeit nach der Antwort der NAS liegt (nur messen).
+        # Measure per block where the time after the NAS response goes (only measuring).
         from .route_diagnostics import measure_route
         own_started = time.perf_counter()
         page = replace(page, hits=tuple(self.own_hit(hit) for hit in page.hits))
@@ -1011,8 +1011,8 @@ class DocumentService:
         is_image = PurePosixPath(hit.name).suffix.lower() in IMAGE_TYPES
         is_video = PurePosixPath(hit.name).suffix.lower() in VIDEO_TYPES
         home = self.network_home
-        if resolved is None or (not resolved.content_available and self._ablage is not None):
-            cached_route = self.route(hit, cancelled) if self._ablage is not None else None
+        if resolved is None or (not resolved.content_available and self._download_store is not None):
+            cached_route = self.route(hit, cancelled) if self._download_store is not None else None
             if cached_route is not None and cached_route.availability == Availability.CACHED:
                 resolved = cached_route
             else:

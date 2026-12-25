@@ -67,7 +67,7 @@ class SearchConditionTextTests(unittest.TestCase):
         self.assertEqual(first, second)
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic invalid input must not count as a surface error in a Testlauf step."""
+        """Synthetic invalid input must not count as a surface error in a test run step."""
         events = []
         recent = len(diagnostics.RECENT_ERRORS)
         diagnostics.add_listener(events.append)

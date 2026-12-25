@@ -53,7 +53,7 @@ class PdfView(QObject):
         self.pdf.pageNavigator().currentPageChanged.connect(self.update_page_indicator)
         self.pdf.zoomFactorChanged.connect(self.sync_zoom_factor);self.pdf.zoomModeChanged.connect(self.sync_zoom_mode)
         self.document.statusChanged.connect(self.pdf_status, Qt.ConnectionType.QueuedConnection)
-        self.pdf.firstImagePainted.connect(lambda:self.state_changed.emit("geladen"))
+        self.pdf.firstImagePainted.connect(lambda:self.state_changed.emit("loaded"))
     def load(self,data,terms,notice):
         from ..pdf_text_layer import load_form_fields
         self.terms=list(terms)
@@ -86,7 +86,7 @@ class PdfView(QObject):
         self.matches_changed.emit(self.match_index,count)
     def pdf_status(self,status):
         if status != self.document.status():return
-        if status==QPdfDocument.Status.Error:self.message_requested.emit(PdfViewTexts.tr("Can't preview this PDF. The file may be encrypted or damaged."),'fehler')
+        if status==QPdfDocument.Status.Error:self.message_requested.emit(PdfViewTexts.tr("Can't preview this PDF. The file may be encrypted or damaged."),'error')
         elif status==QPdfDocument.Status.Ready:
             self.display_requested.emit(self.pdf_display.currentIndex())
             self.search_model.set_terms(self.terms)

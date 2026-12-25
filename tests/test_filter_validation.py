@@ -115,7 +115,7 @@ class FilterValidationTests(unittest.TestCase):
         )
         self.assertTrue(all(r["positive"]["anchor_returned"] for r in rows))
         self.assertTrue(all(not r["negative"]["anchor_returned"] for r in rows))
-        self.assertTrue(all(r["native_syntax"] == "Nicht bestätigt" for r in rows))
+        self.assertTrue(all(r["native_syntax"] == "not_confirmed" for r in rows))
         self.assertLessEqual(len(self.backend.requests), 300)
         signatures = []
         for request in self.backend.requests:
@@ -281,7 +281,7 @@ class FilterValidationTests(unittest.TestCase):
             fields=(field,), native_references=wrong, native_source_confirmed=True
         )
         self.assertTrue(
-            all(r["native_syntax"] != "Bestätigt" for r in self.selected(result))
+            all(r["native_syntax"] != "confirmed" for r in self.selected(result))
         )
 
     def test_json_csv_and_database_keep_evidence_without_private_values(self):

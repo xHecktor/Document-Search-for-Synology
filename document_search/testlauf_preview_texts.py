@@ -1,4 +1,4 @@
-"""Synthetic preview states shared by the test suite and Testlauf."""
+"""Synthetic preview states shared by the test suite and the test run."""
 
 import json
 from pathlib import Path
@@ -75,7 +75,7 @@ def preview_texts(*, inspect=None):
             pane.show_preview(Preview("pdf", portable_pdf()), "synthetic.pdf")
             _wait_for(lambda: pane.document.status() == QPdfDocument.Status.Ready)
             pane.restore_zoom("custom", 100)
-            _wait_for(lambda: pane.preview_state == "geladen")
+            _wait_for(lambda: pane.preview_state == "loaded")
             capture("pdf")
             pane.resize(460, 850)
             for group in ("view", "zoom", "tool", "page", "search"):
@@ -91,7 +91,7 @@ def preview_texts(*, inspect=None):
             pane.resize(1180, 850)
 
             pane.show_preview(Preview("pdf", b"synthetic"), "synthetic.pdf")
-            _wait_for(lambda: pane.preview_state == "fehler")
+            _wait_for(lambda: pane.preview_state == "error")
             capture("pdf_error")
 
             image = QImage(str(FIXTURES / "ocr_scan.png"))

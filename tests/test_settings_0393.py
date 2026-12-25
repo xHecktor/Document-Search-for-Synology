@@ -8,7 +8,7 @@ class SearchSettingsTests(unittest.TestCase):
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
  def dialog(self):
   from tests.main_parts_fixture import composition
-  # Breit genug für Bezeichnung neben Feld; schmal stapelt das Formular (kit.Form, Prüfung 0.40.0).
+  # Wide enough for the label next to the field; when narrow, the form stacks (kit.Form, checked in 0.40.0).
   window=composition(self);dialog=SettingsDialog(window.config,window);self.addCleanup(dialog.close);dialog.tabs.set_page('search');dialog.resize(1200,dialog.height());dialog.show();self.app.processEvents();return dialog
  def test_binding_search_rows_and_disclosure(self):
   dialog=self.dialog();page=dialog.tabs.stack.currentWidget();texts={label.text() for label in page.findChildren(QLabel) if label.isVisibleTo(page)}|{button.text() for button in page.findChildren(QPushButton) if button.isVisibleTo(page)}

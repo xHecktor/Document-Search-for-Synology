@@ -1,4 +1,4 @@
-"""Baukasten: Section tinted/sub/badge, ChoiceLink, web_css (Vorarbeit Auftrag 42 Nachtrag 4)."""
+"""Kit: Section tinted/sub/badge, ChoiceLink, web_css."""
 import os
 import re
 import unittest
@@ -306,7 +306,7 @@ class ChoiceLinkVariantTests(unittest.TestCase):
         plain = kit.ChoiceLink('Rechnung', strong=False)
         self.assertIn('font-style:italic', strong.text())
         self.assertIn('font-style:normal;', plain.text().split('</a>')[0])
-        visible = lambda: re.sub(r'<img [^>]*>', '', plain.text())  # Pfeil ist ein Bild (Base64)
+        visible = lambda: re.sub(r'<img [^>]*>', '', plain.text())  # the arrow is an image (Base64)
         self.assertNotIn('+2', visible())
         plain.set_extra('+2')
         self.assertIn('+2', visible())
@@ -377,7 +377,7 @@ class CheckMenuNativeCheckTests(unittest.TestCase):
         row = menu.add_check('rechung', 'a', checked=True)
         self.assertTrue(row.isCheckable())
         self.assertTrue(row.isChecked())
-        self.assertFalse(QAction.isCheckable(row))  # Qt sieht keinen ankreuzbaren Eintrag: kein natives Häkchen
+        self.assertFalse(QAction.isCheckable(row))  # Qt sees no checkable entry: no native check mark
         self.assertEqual(menu.styleSheet(), '')
         self.assertIsNone(getattr(menu, '_style', None))
         seen = [action for action in menu.actions() if action.isCheckable()]
@@ -461,8 +461,8 @@ class StartScreenTests(unittest.TestCase):
 
 
 def tearDownModule():
-    # Eigene Fenster schließen, damit nachfolgende Module im selben Prozess
-    # (Testlauf-Prüfung „Fremde Fenster“) sie nicht sehen.
+    # Close own windows so that later modules in the same process (the test run's check for foreign windows) do not see
+    # them.
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance()
     if app is not None:

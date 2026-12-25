@@ -37,29 +37,29 @@ class ResultCellFormatting:
             ResultCellTexts.tr("Author"),
         )
         metadata = {
-            'Aufgenommen': ResultCellTexts.tr("Date taken"),
-            'Zuletzt verwendet': ResultCellTexts.tr("Last used"),
-            'Programm': ResultCellTexts.tr("Application"),
-            'Titel': ResultCellTexts.tr("Title"),
+            'Taken': ResultCellTexts.tr("Date taken"),
+            'Last used': ResultCellTexts.tr("Last used"),
+            'Application': ResultCellTexts.tr("Application"),
+            'Title': ResultCellTexts.tr("Title"),
             'Album': ResultCellTexts.tr("Album"),
-            'Jahr': ResultCellTexts.tr("Year"),
+            'Year': ResultCellTexts.tr("Year"),
             'Genre': ResultCellTexts.tr("Genre"),
-            'Dauer (Sekunden)': ResultCellTexts.tr("Duration (seconds)"),
-            'Kamera': ResultCellTexts.tr("Camera"),
-            'Kameramodell': ResultCellTexts.tr("Camera model"),
+            'Duration (seconds)': ResultCellTexts.tr("Duration (seconds)"),
+            'Camera': ResultCellTexts.tr("Camera"),
+            'Camera model': ResultCellTexts.tr("Camera model"),
             'ISO': ResultCellTexts.tr("ISO"),
-            'Belichtungszeit': ResultCellTexts.tr("Exposure time"),
-            'Blende': ResultCellTexts.tr("Aperture"),
-            'Breite': ResultCellTexts.tr("Width"),
-            'Höhe': ResultCellTexts.tr("Height"),
-            'Besitzer-ID': ResultCellTexts.tr("Owner ID"),
-            'Gruppen-ID': ResultCellTexts.tr("Group ID"),
-            'Komponist': ResultCellTexts.tr("Composer"),
-            'Audio-Abtastrate': ResultCellTexts.tr("Audio sample rate"),
-            'Beschreibung': ResultCellTexts.tr("Description"),
-            'Bewertung': ResultCellTexts.tr("Rating"),
-            'Audiobitrate': ResultCellTexts.tr("Audio bitrate"),
-            'Videobitrate': ResultCellTexts.tr("Video bitrate"),
+            'Exposure time': ResultCellTexts.tr("Exposure time"),
+            'Aperture': ResultCellTexts.tr("Aperture"),
+            'Width': ResultCellTexts.tr("Width"),
+            'Height': ResultCellTexts.tr("Height"),
+            'Owner ID': ResultCellTexts.tr("Owner ID"),
+            'Group ID': ResultCellTexts.tr("Group ID"),
+            'Composer': ResultCellTexts.tr("Composer"),
+            'Audio sample rate': ResultCellTexts.tr("Audio sample rate"),
+            'Description': ResultCellTexts.tr("Description"),
+            'Rating': ResultCellTexts.tr("Rating"),
+            'Audio bitrate': ResultCellTexts.tr("Audio bitrate"),
+            'Video bitrate': ResultCellTexts.tr("Video bitrate"),
             'Codec': ResultCellTexts.tr("Codec"),
         }
         extras = tuple(metadata[META_FIELDS[field]] for field in cls.EXTRA_FIELDS)
@@ -95,7 +95,7 @@ class ResultCellFormatting:
 
     @classmethod
     def metadata_sort(cls, name, value):
-        if name in {"Zuletzt verwendet","Aufgenommen"}:
+        if name in {"Last used","Taken"}:
             date = modified_datetime(value)
             return date.timestamp() if date else -1
         if name in cls.NUMERIC:
@@ -131,20 +131,20 @@ class ResultCellFormatting:
             }.get(hit.match_source, ResultCellTexts.tr("Unassigned"))
         metadata = dict(hit.metadata)
         if column == 8:
-            created = modified_datetime(metadata.get("Erstellt", ""))
+            created = modified_datetime(metadata.get("Created", ""))
             return (created.timestamp() if created else -1) if sorting else (datetime_text(created) if created else "—")
         if column == 9:
-            return metadata.get("Besitzer", metadata.get("Besitzer-ID", "—"))
+            return metadata.get("Owner", metadata.get("Owner ID", "—"))
         if column == 10:
-            return metadata.get("Autor", "—")
+            return metadata.get("Author", "—")
         name = META_FIELDS[self.COLUMNS[column]]
         value = metadata.get(name, "")
         if sorting:
             return self.metadata_sort(name, value)
-        if name in {"Zuletzt verwendet", "Aufgenommen"}:
+        if name in {"Last used", "Taken"}:
             date = modified_datetime(value)
             return datetime_text(date) if date else value or "—"
-        return (value+" px" if value and name in {"Breite", "Höhe"} else value) or "—"
+        return (value+" px" if value and name in {"Width", "Height"} else value) or "—"
 
     def account_value(self, hit, role):
         accounts = hit.visible_accounts or tuple(item for item in self.accounts if item[0] == hit.account_id)

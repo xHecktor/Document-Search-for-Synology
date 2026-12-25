@@ -1,4 +1,4 @@
-"""Synthetic OCR windows and OCR messages shared by the test suite and Testlauf.
+"""Synthetic OCR windows and OCR messages shared by the test suite and the test run.
 
 Every value is invented: no NAS, no installed OCR program and no user settings
 are read. Messages from ``document_search.ocr`` are captured as the interface
@@ -42,10 +42,10 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window as a window of the current Testlauf step while it is shown.
+    """Register a window as a window of the current test-run step while it is shown.
 
     ``own(window)`` registers it and returns a callable that releases it after the
-    window is closed. Without a Testlauf runner (unit tests) ``own`` is None.
+    window is closed. Without a test-run runner (unit tests) ``own`` is None.
     """
     release = own(window) if own is not None else None
     try:
@@ -781,7 +781,7 @@ def _flow_messages(root):
         messages[f"flow[{case}]"] = result.message.replace(str(root), "[path]")
 
     # flow[unexpected] raises on purpose. Its failure must not reach the real
-    # diagnostics (log, RECENT_ERRORS), where Testlauf counts it as a surface error.
+    # diagnostics (log, RECENT_ERRORS), where the test run counts it as a surface error.
     with _swap(capacity, "for_run", lambda config: (1, 1)), \
             _swap(timing, "record", lambda *args, **kwargs: None), \
             _swap(diagnostics, "failure", lambda kind, exc, **values: None):
@@ -1022,7 +1022,7 @@ def _catalog_messages():
 def ocr_texts(*, inspect=None, own=None):
     """Exercise OCR windows and messages with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)

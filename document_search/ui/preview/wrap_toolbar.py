@@ -147,7 +147,8 @@ class WrapToolbar(QWidget):
  def eventFilter(self,watched,event):
   from PySide6.QtCore import QEvent
   from PySide6.QtWidgets import QApplication
-  if not getattr(self,'customizing',False):return super().eventFilter(watched,event)
+  if (event.type() in (QEvent.Type.Destroy,QEvent.Type.ChildRemoved)
+    or not getattr(self,'customizing',False)):return super().eventFilter(watched,event)
   name=next((key for key,group in self.drag_groups.items() if watched is group or group.isAncestorOf(watched)),None)
   if name is None:return super().eventFilter(watched,event)
   if event.type()==QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Tab,Qt.Key.Key_Backtab):

@@ -123,7 +123,7 @@ def update_chips(panel):
             continue
         members = value if isinstance(value, (tuple, list)) else (value,)
         if key in PHOTO_FACETS and len(members) > 12:
-            chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2 selected'), labels.get(key, PHOTO_FACETS[key]), str(len(members))), removable=True)
+            chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2 selected'), labels[key], str(len(members))), removable=True)
             chip.removed.connect(lambda filter_key=key: panel.remove_filter(filter_key))
             _add(panel, chip, key)
             continue

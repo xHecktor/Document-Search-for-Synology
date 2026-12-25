@@ -63,7 +63,7 @@ class VaultTests(unittest.TestCase):
         self.assertIsNone(self.vault.session())
 
     @unittest.skipUnless(
-        os.name == "nt", "Native Credential-Manager-Prüfung benötigt Windows"
+        os.name == "nt", "native Credential Manager check needs Windows"
     )
     def test_native_windows_round_trip_and_cleanup(self):
         store = WindowsCredentialStore()
@@ -76,7 +76,7 @@ class VaultTests(unittest.TestCase):
             store.delete(target)
         self.assertIsNone(store.read(target))
 
-    @unittest.skipIf(os.name == "nt", "Nur für die Cloud ohne Windows")
+    @unittest.skipIf(os.name == "nt", "only for the cloud without Windows")
     def test_non_windows_has_no_insecure_storage_fallback(self):
         with self.assertRaises(CredentialError):
             WindowsCredentialStore()

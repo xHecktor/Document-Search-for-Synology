@@ -37,7 +37,7 @@ class MainWindowTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """The synthetic search error must not count as a surface error in a Testlauf step."""
+        """The synthetic search error must not count as a surface error in a test run step."""
         real = diagnostics.failure, workers.failure
         events = []
         recent = len(diagnostics.RECENT_ERRORS)

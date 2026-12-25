@@ -1,12 +1,12 @@
-"""„Beim Programmstart verbinden“ (Auftrag 42, Runde nach 0460g, Punkt 5c; Entwurf 0451e).
+""""Connect when the app starts".
 
-Windows zeigt gespeicherte Verbindungen nach dem Neustart mit rotem X („nicht verbunden“).
-Beim Programmstart verbindet die App im Hintergrund alle nicht verbundenen Verbindungen,
-die je Konto angehakt sind oder als Speicherort genutzt werden – nur mit den in Windows
-gespeicherten Anmeldedaten, ohne Abfrage. Fehlt das Kennwort (``MissingPassword``), wird
-die Verbindung still übersprungen. Gescheiterte Versuche (Start oder Knopf „Verbinden“)
-merkt sich das Modul mit Uhrzeit und Grund; erst danach zeigen die Fenster „nicht
-erreichbar“, die gelbe Meldung und „Adresse ändern …“.
+After a restart Windows shows saved connections with a red X ("not connected").
+When the app starts, it connects in the background all connections that are not
+connected and are either checked for an account or used as a storage location –
+only with the credentials saved in Windows, without a prompt. If the password is missing
+(``MissingPassword``), the connection is skipped silently. The module remembers failed
+attempts (start or the button "Connect") with time and reason; only then do the windows
+show "not reachable", the yellow message and "Change address …".
 """
 import threading
 import time
@@ -14,6 +14,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import SHARE_NO_DRIVE
 from ..errors import SearchError, UserCancelled
 from ..formatting import time_text
 from .windows_shares import MissingPassword, share_root, text_of
@@ -27,7 +28,7 @@ _lock = threading.Lock()
 _failures = {}
 _last_run = None
 
-# Kurze Gründe für die Zustandszeile (Entwurf 0451e C: „… fehlgeschlagen: Netzwerkpfad nicht gefunden“),
+# Short reasons for the status line ("… failed: network path not found"),
 # translated when the window shows them.
 REASONS = {
     5: lambda: ShareAutoconnectTexts.tr("access denied"),
@@ -42,22 +43,20 @@ REASONS = {
     1311: lambda: ShareAutoconnectTexts.tr("no logon server"),
 }
 # Key of the reason "no password saved" in a remembered failure.
-MISSING_LOGIN = 'kein_kennwort'
-# Value of ``verbindung`` in the share_autoconnect events for a connection without a drive letter;
-# versions up to 0.46.5 wrote the German display text.
+MISSING_LOGIN = 'no_password'
+# Value of ``connection`` in the share_autoconnect events for a connection without a drive letter.
 NO_DRIVE = 'no_drive'
-_OLD_NO_DRIVE = 'ohne Laufwerk'
 
 
 def connection_label(value):
-    """Display text of an event's ``verbindung``: the drive letter, or "without drive letter"."""
-    if value in (NO_DRIVE, _OLD_NO_DRIVE):
+    """Display text of an event's ``connection``: the drive letter, or "without drive letter"."""
+    if value in (NO_DRIVE, SHARE_NO_DRIVE):
         return ShareAutoconnectTexts.tr("without drive letter")
     return str(value or '')
 
 
 def key_of(remote, local=''):
-    """Schlüssel einer Windows-Verbindung: Freigabe (UNC) und Laufwerk, ohne Groß/klein."""
+    """Key of a Windows connection: share (UNC) and drive, ignoring case."""
     return (str(remote or '').rstrip('\\').casefold(), str(local or '').upper())
 
 
@@ -83,25 +82,25 @@ def reason_text(reason):
     return text_of(reason) or ShareAutoconnectTexts.tr("unknown error")
 
 
-# Runde nach 0461b (6b): nur diese Fehler heißen „nicht erreichbar“ (Entwurf 0451e C); Anmeldefehler
-# (CREDENTIAL_CODES, MissingPassword) heißen „nicht verbunden · Anmeldung nötig“.
+# Only these errors are shown as "not reachable"; sign-in errors
+# (CREDENTIAL_CODES, MissingPassword) are shown as "not connected · sign-in needed".
 REACHABILITY_CODES = frozenset({53, 64, 67, 1203, 1222, 1311})
 
 
 def kind_of(error):
-    """Art eines Fehlers beim Verbinden: ``erreichbarkeit``, ``anmeldung`` oder ``anderer``."""
+    """Kind of a connection error: ``reachability``, ``sign_in`` or ``other``."""
     from .windows_shares import CREDENTIAL_CODES
     code = getattr(error, 'code', None)
     if isinstance(error, MissingPassword) or code in CREDENTIAL_CODES:
-        return 'anmeldung'
-    return 'erreichbarkeit' if code in REACHABILITY_CODES else 'anderer'
+        return 'sign_in'
+    return 'reachability' if code in REACHABILITY_CODES else 'other'
 
 
 def record_failure(remote, local, error, *, source, now=None):
-    """Gescheitertes Verbinden merken (Quelle ``start`` oder ``knopf``) mit Art des Fehlers."""
+    """Remember a failed connection (source ``start`` or ``button``) with the kind of the error."""
     moment = now or datetime.now()
-    value = dict(zeit=moment, grund=reason_of(error), code=getattr(error, 'code', None),
-                 quelle=source, art=kind_of(error))
+    value = dict(time=moment, reason=reason_of(error), code=getattr(error, 'code', None),
+                 source=source, kind=kind_of(error))
     with _lock:
         _failures[key_of(remote, local)] = value
     return value
@@ -113,23 +112,23 @@ def clear_failure(remote, local=''):
 
 
 def failure_for(remote, local=''):
-    """Letzter gescheiterter Versuch für diese Verbindung oder ``None``."""
+    """Last failed attempt for this connection or ``None``."""
     with _lock:
         value = _failures.get(key_of(remote, local))
         return dict(value) if value else None
 
 
 def unreachable(remote, local=''):
-    """Gescheitert, weil die Freigabe nicht erreichbar war (nur dann gelbe Meldung, „Adresse ändern …“)."""
+    """Failed because the share was not reachable (only then the yellow message and "Change address …")."""
     failure = failure_for(remote, local)
-    return failure if failure and failure.get('art', 'erreichbarkeit') == 'erreichbarkeit' else None
+    return failure if failure and failure.get('kind', 'reachability') == 'reachability' else None
 
 
 def failure_text(failure):
-    stamp = failure["zeit"]
+    stamp = failure["time"]
     shown_time = time_text(stamp) if isinstance(stamp, datetime) else stamp
     #: %1 time of the attempt, %2 reason.
-    return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["grund"])).replace(
+    return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["reason"])).replace(
         '%1', shown_time)
 
 
@@ -139,7 +138,7 @@ def last_run():
 
 
 def reset():
-    """Nur für Tests und den Testlauf mit erzeugten Verbindungen."""
+    """Only for tests and the test run with invented connections."""
     global _last_run
     with _lock:
         _failures.clear()
@@ -155,7 +154,7 @@ def _accounts(config):
 
 
 def _aliases(account):
-    """Namen derselben NAS (Adresse aus dem Konto und bestätigte Namen), klein geschrieben."""
+    """Names of the same NAS (address of the account and confirmed names), in lower case."""
     from .windows_shares import nas_server
     names = {nas_server(getattr(account, 'dsm_url', '') or '')}
     names.update(str(name).casefold() for name in getattr(account, 'network_servers', ()) or ())
@@ -163,10 +162,10 @@ def _aliases(account):
 
 
 def _on_connection(windows_root, connection, aliases):
-    """Liegt ``windows_root`` auf dieser Verbindung? Laufwerk oder UNC derselben Freigabe.
+    """Is ``windows_root`` on this connection? Drive or UNC of the same share.
 
-    Runde nach 0461b (4): Schrägstriche und Groß/klein werden vereinheitlicht (``PureWindowsPath``);
-    ein UNC-Ziel über einen anderen Namen derselben NAS (Adresse, IP, Alias) zählt mit.
+    Slashes and case are normalized (``PureWindowsPath``); a UNC target through another name
+    of the same NAS (address, IP, alias) counts too.
     """
     from pathlib import PureWindowsPath
 
@@ -185,9 +184,9 @@ def _on_connection(windows_root, connection, aliases):
 
 
 def mapping_owner(config, connection):
-    """(Konto, NAS-Ordner) der ersten Zuordnung über diese Verbindung, sonst ``(None, '')``.
+    """(Account, NAS folder) of the first mapping through this connection, otherwise ``(None, '')``.
 
-    Betrachtet die Zuordnungen beider Arten (Netzwerkfreigabe und Synology Drive) aller Konten.
+    Considers the mappings of both kinds (network share and Synology Drive) of all accounts.
     """
     for account in _accounts(config):
         aliases = _aliases(account)
@@ -198,12 +197,12 @@ def mapping_owner(config, connection):
 
 
 def mapped_prefix(config, connection):
-    """NAS-Ordner einer Zuordnung über diese Verbindung (Laufwerk oder UNC) oder ``''``."""
+    """NAS folder of a mapping through this connection (drive or UNC) or ``''``."""
     return mapping_owner(config, connection)[1]
 
 
 def chosen(config, connection):
-    """Angehakt in den Einstellungen irgendeines Kontos (Freigabe und Laufwerk)."""
+    """Checked in the settings of any account (share and drive)."""
     return chooser(config, connection) is not None
 
 
@@ -215,14 +214,14 @@ def chooser(config, connection):
 
 
 def account_for(config, connection):
-    """Konto, dem die Verbindung gehört: mit Haken, sonst mit Zuordnung, sonst das aktive."""
+    """Account the connection belongs to: the one with the check mark, else with a mapping, else the active one."""
     return chooser(config, connection) or mapping_owner(config, connection)[0] or config
 
 
 def username_for(config, connection):
-    """Benutzer für das Verbinden: aus Windows, sonst das Konto mit Haken/Zuordnung, sonst das aktive.
+    """User for connecting: from Windows, else the account with check mark/mapping, else the active one.
 
-    Ein Benutzername ist Pflicht: ohne ihn fragte Windows nach (``WindowsShares.connect``).
+    A user name is required: without one Windows would prompt (``WindowsShares.connect``).
     """
     if connection.username:
         return connection.username
@@ -230,30 +229,30 @@ def username_for(config, connection):
 
 
 def targets(config, connections):
-    """Nicht verbundene Verbindungen, die angehakt oder zugeordnet sind."""
+    """Connections that are not connected and are checked or mapped."""
     result = []
     for row in connections:
         if row.connected or not share_root(row.remote):
             continue
-        reason = 'zugeordnet' if mapped_prefix(config, row) else 'angehakt' if chosen(config, row) else ''
+        reason = 'mapped' if mapped_prefix(config, row) else 'checked' if chosen(config, row) else ''
         if reason:
             result.append((row, reason))
     return result
 
 
 def connect_quietly(backend, connection, username, *, source, record, password=None):
-    """Eine Verbindung ohne Abfrage herstellen; Fehlschlag gemerkt. Reihenfolge (Runde nach 0461b, 9):
+    """Connect one connection without a prompt; a failure is remembered. Order:
 
-    1. Weg ``app``: Kennwort des Kontos aus dem Schlüsselbund der App, mit dem Benutzer des Kontos
-       (wie „Netzwerkfreigaben“, ``connect_as_account``).
-    2. Weg ``windows``: ohne Kennwort der App ohne Benutzer und Kennwort, nicht interaktiv. Windows nimmt
-       die für den Server gespeicherten Anmeldedaten bzw. die bestehende Sitzung; ohne Benutzer kann
-       ein abweichender Benutzer kein 1219 auslösen.
-    3. Lehnt Windows ab (``CREDENTIAL_CODES``), gilt ``ohne_kennwort``: beim Start still, beim Knopf
-       merkt der Aufrufer „Anmeldung nötig“ und meldet es.
+    1. Route ``app``: password of the account from the app's keyring, with the user of the account
+       (like "Network shares", ``connect_as_account``).
+    2. Route ``windows``: if the app has no password, without user and password, not interactive. Windows
+       takes the credentials saved for the server or the existing session; without a user, a
+       different user cannot cause error 1219.
+    3. If Windows refuses (``CREDENTIAL_CODES``), the result is ``without_password``: silent at the start; for
+       the button the caller records "sign-in needed" and reports it.
     """
     started = time.perf_counter()
-    code, result = 0, 'verbunden'
+    code, result = 0, 'connected'
     route = 'app' if password is not None else 'windows'
     try:
         if route == 'app':
@@ -263,31 +262,31 @@ def connect_quietly(backend, connection, username, *, source, record, password=N
                             interactive=False)
         clear_failure(connection.remote, connection.local)
     except MissingPassword as error:
-        result = 'ohne_kennwort'
+        result = 'without_password'
         if source != 'start':
             record_failure(connection.remote, connection.local, error, source=source)
     except UserCancelled:
         raise
     except SearchError as error:
         code = getattr(error, 'code', None)
-        if route == 'windows' and kind_of(error) == 'anmeldung':
-            result = 'ohne_kennwort'  # Windows hat keine passenden Anmeldedaten
+        if route == 'windows' and kind_of(error) == 'sign_in':
+            result = 'without_password'  # Windows has no matching credentials
             if source != 'start':
                 record_failure(connection.remote, connection.local, MissingPassword(username), source=source)
         else:
-            result = 'fehlgeschlagen'
+            result = 'failed'
             record_failure(connection.remote, connection.local, error, source=source)
     elapsed = round((time.perf_counter() - started) * 1000, 2)
-    value = dict(verbindung=connection.local or NO_DRIVE, ergebnis=result, code=code, elapsed_ms=elapsed,
-                 weg=route)
-    if result == 'fehlgeschlagen':
-        value['art'] = (failure_for(connection.remote, connection.local) or {}).get('art', '')
-    record('share_autoconnect', quelle=source, **value)
+    value = dict(connection=connection.local or NO_DRIVE, result=result, code=code, elapsed_ms=elapsed,
+                 route=route)
+    if result == 'failed':
+        value['error_kind'] = (failure_for(connection.remote, connection.local) or {}).get('kind', '')
+    record('share_autoconnect', source=source, **value)
     return value
 
 
 def credentials_for(config, connection, passwords):
-    """(Benutzer, Kennwort) des Kontos, dem die Verbindung gehört; Kennwort ``None`` ohne Schlüsselbund."""
+    """(User, password) of the account the connection belongs to; password ``None`` without a keyring."""
     account = account_for(config, connection)
     username = getattr(account, 'username', '') or username_for(config, connection)
     try:
@@ -298,9 +297,9 @@ def credentials_for(config, connection, passwords):
 
 
 def run(config, backend, cancelled=None, *, record=None, passwords=None):
-    """Programmstart: alle Ziele nacheinander verbinden; Zusammenfassung als ``last_run()``.
+    """App start: connect all targets one after another; the summary is available as ``last_run()``.
 
-    ``passwords(konto)`` liefert das Kennwort aus dem Schlüsselbund des Kontos oder ``None``.
+    ``passwords(account)`` returns the password from the account's keyring or ``None``.
     """
     global _last_run
     from .. import diagnostics
@@ -313,9 +312,9 @@ def run(config, backend, cancelled=None, *, record=None, passwords=None):
     except UserCancelled:
         raise
     except (SearchError, OSError) as error:
-        summary = dict(anzahl=0, ergebnis='nicht_verfuegbar', code=getattr(error, 'code', None), ergebnisse=[],
+        summary = dict(count=0, result='unavailable', code=getattr(error, 'code', None), results=[],
                        elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
-        record('share_autoconnect', quelle='start', phase='ende', anzahl=0, ergebnis='nicht_verfuegbar',
+        record('share_autoconnect', source='start', phase='end', count=0, result='unavailable',
                code=summary['code'], elapsed_ms=summary['elapsed_ms'])
         with _lock:
             _last_run = summary
@@ -326,20 +325,20 @@ def run(config, backend, cancelled=None, *, record=None, passwords=None):
             break
         username, password = credentials_for(config, row, passwords)
         value = connect_quietly(backend, row, username, password=password, source='start', record=record)
-        value['grund'] = reason
+        value['reason'] = reason
         results.append(value)
-    # Runde nach 0461b (4): geprüfte und nicht verbundene Verbindungen, Zahl der Zuordnungen auf Windows-Zielen.
+    # Connections checked and not connected, number of mappings on Windows targets.
     checked = [row for row in connections if share_root(row.remote)]
-    seen = dict(geprueft=len(checked), nicht_verbunden=sum(not row.connected for row in checked),
-                zuordnungen=sum(len(getattr(account, 'smb_mappings', ())) + len(getattr(account, 'local_mappings', ()))
+    seen = dict(checked=len(checked), not_connected=sum(not row.connected for row in checked),
+                mappings=sum(len(getattr(account, 'smb_mappings', ())) + len(getattr(account, 'local_mappings', ()))
                                 for account in _accounts(config)))
-    counts = {name: sum(item['ergebnis'] == name for item in results)
-              for name in ('verbunden', 'fehlgeschlagen', 'ohne_kennwort')}
-    summary = dict(anzahl=len(results), ergebnis='fehlgeschlagen' if counts['fehlgeschlagen'] else 'ok',
-                   **counts, **seen, ergebnisse=results, elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
-    record('share_autoconnect', quelle='start', phase='ende', anzahl=len(results), ergebnis=summary['ergebnis'],
-           verbunden=counts['verbunden'], fehlgeschlagen=counts['fehlgeschlagen'],
-           ohne_kennwort=counts['ohne_kennwort'], elapsed_ms=summary['elapsed_ms'], **seen)
+    counts = {name: sum(item['result'] == name for item in results)
+              for name in ('connected', 'failed', 'without_password')}
+    summary = dict(count=len(results), result='failed' if counts['failed'] else 'ok',
+                   **counts, **seen, results=results, elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
+    record('share_autoconnect', source='start', phase='end', count=len(results), result=summary['result'],
+           connected=counts['connected'], failed=counts['failed'],
+           without_password=counts['without_password'], elapsed_ms=summary['elapsed_ms'], **seen)
     with _lock:
         _last_run = summary
     return summary

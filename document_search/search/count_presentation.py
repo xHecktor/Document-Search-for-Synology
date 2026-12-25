@@ -41,7 +41,7 @@ class CountPresentation:
     drive_state: str = ''
     local_filters: tuple = ()
     related_hidden: int = 0
-    # Abnahme S-d, Punkt 9: Zählung mit Schreibweisen gescheitert, normale Zahl plus neue Dateien.
+    # Counting with spellings failed: the normal count plus new files.
     native_minimum: bool = False
 
     searched: bool = True
@@ -62,7 +62,7 @@ class CountPresentation:
 
     @property
     def counting(self):
-        """Runde S-b3 (4): Zählung läuft oder steht noch an; „unbekannt“ erst nach Fehler oder Zeitüberschreitung."""
+        """Counting is running or still to come; "unknown" only after an error or timeout."""
         return self.count_state == 'pending' or (self.count_state == 'not_requested' and self.loading)
 
     @property

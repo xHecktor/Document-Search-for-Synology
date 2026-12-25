@@ -64,5 +64,5 @@ def parse_table(data, *, delimiter=None):
         if len(rows) < MAX_ROWS:rows.append(tuple(row))
     columns=max([len(headers),*(len(row) for row in rows)],default=0)
     generated = range(len(headers), columns)
-    headers = (*headers, *(f'Spalte {i + 1}' for i in generated))
+    headers = (*headers, *(f'Column {i + 1}' for i in generated))
     return TabularData(headers, tuple(rows), total, text[:2 * 1024 * 1024], frozenset(generated))

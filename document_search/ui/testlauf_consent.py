@@ -29,10 +29,10 @@ INVISIBLE_PLATFORMS=frozenset({'offscreen','minimal'})
 
 
 def invisible_platform():
-    """Name der Qt-Plattform, wenn sie kein sichtbares Fenster zeigt (Auftrag 44 K6), sonst ''.
+    """Name of the Qt platform when it shows no visible window, otherwise ''.
 
-    Befund 09.12.: ``QT_QPA_PLATFORM=offscreen`` aus einem Modullauf blieb in der Shell stehen; drei Starts
-    von ``--testlauf`` warteten 60 s auf ein unsichtbares Bestätigungsfenster."""
+    ``QT_QPA_PLATFORM=offscreen`` from a module run stayed set in the shell; three starts of
+    ``--testlauf`` waited 60 s for an invisible confirmation window."""
     import os
     from PySide6.QtGui import QGuiApplication
     names=[os.environ.get('QT_QPA_PLATFORM','').split(':',1)[0].strip().casefold()]

@@ -1,11 +1,9 @@
-"""Auftrag 42 Q-c: Startbild und Startmessung im Testlauf (Plan 0500c).
+"""Splash screen and start measurement in the test run (plan 0500c).
 
-Jeder Fall startet ein echtes Startbild (``main.py --startbild -``) und, außer
-bei ``haenger``, einen echten ``main.py --startmessung`` mit leerem
-Einstellungsordner in einem Temp-Ordner: keine Anfrage an die NAS, keine Spur in
-den Einstellungen des Anwenders. Der Testlauf hält eine eigene Seite des Kanals offen und
-fragt darüber den Zustand des Startbilds ab (``zustand``, ``bild``).
-``echt_start`` startet die App mit einer Kopie der Einstellungen des Anwenders.
+Each case starts a real splash screen (``main.py --splash -``) and, except for ``haenger``, a real ``main.py
+--measure-start`` with an empty settings folder in a temporary folder: no request to the NAS, no trace in the user's
+settings. The test run keeps its own side of the channel open and asks for the state of the splash screen through it
+(``state``, ``image``). ``echt_start`` starts the app with a copy of the user's settings.
 """
 import json
 import os
@@ -20,16 +18,34 @@ import tempfile
 import threading
 from time import perf_counter, sleep
 
-from . import console_process, startbild
+from . import console_process, splash
 from .testlauf_wait import wait_ms
 
 APP_READY_FIELDS = ('imports_ms', 'aufbau_ms', 'elapsed_ms', 'startbild')
-# Nicht mitkopieren: Protokolle, Zwischenspeicher, Browserprofile, Kartenkacheln, Updates.
+# Not copied: logs, caches, browser profiles, map tiles, updates.
 COPY_SKIP = ('logs', 'cache', 'browser-profiles', 'map-tiles', 'updates', 'api-diagnostics-private', '*.part', '*.tmp')
 MIGRATION_MARKER = 'migration-0360.json'
-STARTMESSUNG_PROTOKOLL = 'SDS_STARTMESSUNG_PROTOKOLL'  # Runde A, Punkt 5 (``main.py``)
-STDERR_ZEILEN = 20  # update_lang: Ende von stderr im Bericht (Runde Q-c2)
-STDERR_BREITE = 300
+START_TRACE = 'SDS_START_TRACE'  # read in ``main.py``
+STDERR_LINES = 20  # update_lang: end of stderr in the report
+STDERR_WIDTH = 300
+
+
+# Report names (``bericht.json``) for the values of the splash screen and of ``main.py --measure-start``.
+REPORT_NAMES = {
+    'visible': 'sichtbar', 'title': 'titel', 'step': 'schritt', 'counter': 'zaehler', 'bar': 'balken',
+    'no_response': 'keine_rueckmeldung', 'stall_text': 'haenger_text', 'hint': 'hinweis', 'steps': 'schritte',
+    'key': 'schluessel', 'key_history': 'schluessel_verlauf', 'geometry': 'geometrie', 'watched': 'beobachtet',
+    'image': 'bild', 'done_at': 'fertig_um', 'dialog_at': 'dialog_um', 'splash_closed': 'startbild_zu',
+    'splash': 'startbild', 'build_ms': 'aufbau_ms',
+}
+
+
+def report_values(value):
+    """A line of these processes with the names of the report; ``app_ready`` is nested."""
+    if not isinstance(value, dict):
+        return value
+    return {REPORT_NAMES.get(key, key): report_values(item) if key == 'app_ready' else item
+            for key, item in value.items()}
 
 
 def _wait(predicate, seconds, message):
@@ -40,25 +56,25 @@ def _wait(predicate, seconds, message):
 def main_command(*args):
     if getattr(sys, 'frozen', False):
         return [sys.executable, *args]
-    return [sys.executable, str(startbild.ROOT / 'main.py'), *args]
+    return [sys.executable, str(splash.ROOT / 'main.py'), *args]
 
 
 def start_main(folder, *extra, channel=None):
-    """``main.py --startmessung`` mit eigenem Einstellungsordner; Kanal wie vom Bootstrap."""
-    inherited, options = channel.weitergeben() if channel is not None else ({}, {})
+    """``main.py --measure-start`` with its own settings folder; channel as from the bootstrap."""
+    inherited, options = channel.hand_over() if channel is not None else ({}, {})
     environment = {key: value for key, value in os.environ.items()
-                   if key not in (startbild.ENV_KANAL, startbild.ENV_PID, startbild.ENV_BOOTSTRAP_MS)}
+                   if key not in (splash.ENV_CHANNEL, splash.ENV_PID, splash.ENV_BOOTSTRAP_MS)}
     process = console_process.popen(
-        main_command('--settings', str(Path(folder) / 'settings.json'), '--startmessung', *extra),
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=str(startbild.ROOT),
-        env={**environment, **inherited}, purpose='startbild_pruefung', **options)
+        main_command('--settings', str(Path(folder) / 'settings.json'), '--measure-start', *extra),
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=str(splash.ROOT),
+        env={**environment, **inherited}, purpose='splash_check', **options)
     if channel is not None:
         os.set_inheritable(channel.fd, False)
     return Output(process)
 
 
 def _terminate(pid):
-    """Prozess über seine Nummer beenden (Windows: TerminateProcess)."""
+    """End a process by its number (Windows: TerminateProcess)."""
     try:
         os.kill(pid, signal.SIGTERM if os.name == 'nt' else signal.SIGKILL)
     except (OSError, OverflowError):
@@ -66,12 +82,11 @@ def _terminate(pid):
 
 
 class Output:
-    """Liest die JSON-Zeilen eines Prozesses in einem Thread; merkt sich das Ende.
+    """Reads the JSON lines of a process in a thread; remembers its end.
 
-    ``main.py --startmessung`` meldet zuerst ``{"pid": …}``: die Nummer des echten
-    Python-Prozesses (unter Windows startet ``python.exe`` der virtuellen Umgebung ihn
-    als eigenen Prozess, Runde Q-c1). Diese Zeile landet in ``real_pid``. Zeilen, die
-    kein JSON sind, sammelt ``text`` (Runde Q-c3; nur ``update_lang`` wertet sie aus).
+    ``main.py --measure-start`` first reports ``{"pid": …}``: the number of the real Python process (on Windows
+    ``python.exe`` of the virtual environment starts it as a separate process). This line goes to ``real_pid``. Lines
+    that are not JSON are collected in ``text`` (only ``update_lang`` evaluates them).
     """
 
     def __init__(self, process):
@@ -94,7 +109,7 @@ class Output:
                 if isinstance(value, dict) and set(value) == {'pid'} and self.real_pid is None:
                     self.real_pid = value['pid']
                 else:
-                    self.lines.put(value)
+                    self.lines.put(report_values(value))
         except (OSError, ValueError):
             pass
 
@@ -114,7 +129,7 @@ class Output:
             wait_ms(10)
 
     def kill_real(self):
-        """Echten Prozess und Starter beenden (Runde Q-c1, 2)."""
+        """End the real process and its launcher."""
         if self.real_pid is not None and self.real_pid != self.process.pid and self.process.poll() is None:
             _terminate(self.real_pid)
         if self.process.poll() is None:
@@ -134,26 +149,26 @@ class Output:
 
 
 class Probe:
-    """Startbild mit offener Testlauf-Seite des Kanals; Fragen nur aus dem Hauptthread."""
+    """Splash screen with an open test-run side of the channel; questions only from the main thread."""
 
     def __init__(self, folder):
-        self.channel = startbild.starten(str(folder), antworten=True)
+        self.channel = splash.start_splash(str(folder), answers=True)
         if self.channel is None:
-            raise AssertionError('Das Startbild konnte nicht gestartet werden.')
-        self.output = Output(self.channel.prozess)
+            raise AssertionError('The splash screen could not be started.')
+        self.output = Output(self.channel.process)
         self.last = {}
 
     @property
     def pid(self):
-        return self.channel.prozess.pid
+        return self.channel.process.pid
 
     @property
     def ended_at(self):
         return self.output.ended_at
 
-    def ask(self, command='zustand', seconds=3):
-        """Antwort des Startbilds oder ``None``, wenn es schon beendet ist."""
-        if self.ended_at is not None or not self.channel.senden(command + '\n'):
+    def ask(self, command='state', seconds=3):
+        """Answer of the splash screen, or ``None`` if it has already ended."""
+        if self.ended_at is not None or not self.channel.send(command + '\n'):
             return None
         deadline = perf_counter() + seconds
         while True:
@@ -165,29 +180,29 @@ class Probe:
             if self.ended_at is not None:
                 return None
             if perf_counter() >= deadline:
-                raise AssertionError('Das Startbild antwortet nicht.')
+                raise AssertionError('The splash screen does not respond.')
             wait_ms(10)
 
     def picture(self, runner, name):
         number = getattr(getattr(runner, 'report', None), 'step_number', 0) or 0
         filename = f'{number:02d}-{name}.png'
-        answer = self.ask(f'bild {Path(runner.directory) / filename}')
+        answer = self.ask(f'image {Path(runner.directory) / filename}')
         if not answer or answer.get('bild') != filename:
-            raise OSError('Bild des Startbilds konnte nicht gespeichert werden.')
+            raise OSError('The picture of the splash screen could not be saved.')
         return filename
 
     def until(self, predicate, seconds, message):
         def ready():
             state = self.ask()
             return state is not None and predicate(state)
-        _wait(ready, seconds, lambda: f'{message} Zuletzt: {self.state_summary()}')
+        _wait(ready, seconds, lambda: f'{message} Last: {self.state_summary()}')
 
     def state_summary(self):
         keys = ('schritt', 'schluessel', 'zaehler', 'keine_rueckmeldung', 'schritte', 'beobachtet')
         return {key: self.last.get(key) for key in keys}
 
     def close(self):
-        self.channel.schliessen()
+        self.channel.close()
         self.output.stop()
 
 
@@ -207,35 +222,35 @@ class _Folder:
                 self.directory.cleanup()
                 return
             except OSError:
-                sleep(0.1)  # Windows: Prozess gibt Dateien gerade frei
+                sleep(0.1)  # Windows: the process is just releasing files
 
 
-def startbild_step(runner, step):
+def splash_step(runner, step):
     case = step['fall']
     runner.extra['fall'] = case
     {'ablauf': flow_case, 'hauptprozess_endet': main_ends_case, 'haenger': stall_case,
      'dialog_vorher': dialog_case, 'update_lang': update_case}[case](runner, step)
 
 
-# Prüfpläne nennen die Schritte mit ihren deutschen Texten (Stand 0500c); verglichen werden Schlüssel,
-# weil Startbild und Testlauf in verschiedenen Sprachen laufen können.
+# Test plans name the steps with their German texts (as of 0500c); keys are compared, because splash screen and test
+# run can run in different languages.
 STEP_KEYS = {
-    'Update laden …': 'update', 'Programmteile laden …': 'laden', 'Einstellungen lesen …': 'einstellungen',
-    'Einstellungen übernehmen …': 'einstellungen', 'Fenster aufbauen …': 'fenster',
-    **{text: ('einstellungen' if key == 'uebernehmen' else key) for key, text in startbild.TEXTE.items()},
+    'Update laden …': 'update', 'Programmteile laden …': 'load', 'Einstellungen lesen …': 'settings',
+    'Einstellungen übernehmen …': 'settings', 'Fenster aufbauen …': 'window',
+    **{text: ('settings' if key == 'take_over' else key) for key, text in splash.TEXTS.items()},
 }
 
 
 def step_keys(texts):
-    """Schrittschlüssel zu Texten oder Schlüsseln eines Prüfplans; ``None`` ohne Angabe."""
+    """Step keys for texts or keys of a test plan; ``None`` if nothing is given."""
     if texts is None:
         return None
     return [STEP_KEYS.get(text, text) for text in texts]
 
 
 def flow_case(runner, step):
-    """Schritte aus main.py bis „fertig“; Bild A beim ersten Schritt; Schließen nach „fertig“."""
-    expected = step_keys(step.get('schritte')) or ['laden', 'einstellungen', 'fenster']
+    """Steps from main.py until "done"; picture A at the first step; closing after "done"."""
+    expected = step_keys(step.get('schritte')) or ['load', 'settings', 'window']
     limit = step.get('schliesst_bei_fertig_ms', 500)
     with _Folder() as folder:
         probe = Probe(folder)
@@ -245,25 +260,25 @@ def flow_case(runner, step):
             main = start_main(folder, channel=probe.channel)
             probe.until(lambda state: state.get('schluessel') == expected[0] and main.real_pid is not None
                         and state['beobachtet'] == main.real_pid,
-                        30, 'Das Startbild zeigt den ersten Schritt aus main.py nicht.')
+                        30, 'The splash screen does not show the first step from main.py.')
             first = dict(probe.last)
             if step.get('bild'):
                 runner.extra['bild_a'] = probe.picture(runner, 'startbild-a')
             while probe.ended_at is None and perf_counter() - started < 120:
-                probe.ask()  # letzter Zustand vor dem Ende enthält alle Schritte
+                probe.ask()  # the last state before the end contains all steps
                 wait_ms(20)
-            result = main.next(30, 'main.py meldet kein sichtbares Fenster.')
-            _wait(lambda: probe.ended_at is not None, 5, 'Das Startbild schließt nach „fertig“ nicht.')
+            result = main.next(30, 'main.py reports no visible window.')
+            _wait(lambda: probe.ended_at is not None, 5, 'The splash screen does not close after “done”.')
             closed_ms = round((probe.ended_at - result['fertig_um']) * 1000)
             seen = probe.last.get('schluessel_verlauf', [])
             runner.extra.update(schritte=probe.last.get('schritte', []), schluessel=seen, erster_zustand=_public(first), schliesst_nach_fertig_ms=closed_ms,
                                 grenze_ms=limit, schrittdauer_s=result.get('schritte'), app_ready=result.get('app_ready'))
             if seen != expected:
-                raise AssertionError(f'Schritte im Startbild: {seen}, erwartet {expected}.')
+                raise AssertionError(f'Steps in the splash screen: {seen}, expected {expected}.')
             if closed_ms > limit:
-                raise AssertionError(f'Startbild schloss {closed_ms} ms nach „fertig“ (Grenze {limit} ms).')
+                raise AssertionError(f'The splash screen closed {closed_ms} ms after “done” (limit {limit} ms).')
             if not first['sichtbar'] or first['geometrie'][2:] != [460, 250]:
-                raise AssertionError('Startbild nicht sichtbar oder nicht 460 × 250.')
+                raise AssertionError('The splash screen is not visible or not 460 × 250.')
         finally:
             if main is not None:
                 main.stop()
@@ -271,7 +286,7 @@ def flow_case(runner, step):
 
 
 def main_ends_case(runner, step):
-    """Hauptprozess bricht ab: Startbild endet über die PID, obwohl der Kanal offen bleibt."""
+    """The main process breaks off: the splash screen ends through the PID although the channel stays open."""
     limit = step.get('schliesst_nach_ms', 2000)
     with _Folder() as folder:
         probe = Probe(folder)
@@ -279,42 +294,43 @@ def main_ends_case(runner, step):
         try:
             main = start_main(folder, channel=probe.channel)
             probe.until(lambda state: main.real_pid is not None and state['beobachtet'] == main.real_pid
-                        and state['schritte'], 30, 'main.py meldet sich nicht beim Startbild.')
-            # Den echten Prozess beenden (die gemeldete Nummer), dann den Starter.
+                        and state['schritte'], 30, 'main.py does not report to the splash screen.')
+            # End the real process (the reported number), then the launcher.
             _terminate(main.real_pid)
             killed = perf_counter()
             main.kill_real()
             main.process.wait(10)
             _wait(lambda: probe.ended_at is not None, limit / 1000 + 3,
-                  'Das Startbild bleibt nach dem Ende des Hauptprozesses stehen.')
+                  'The splash screen stays after the main process has ended.')
             closed_ms = round((probe.ended_at - killed) * 1000)
             runner.extra.update(schritt_beim_ende=probe.last.get('schritt'), schliesst_nach_ms=closed_ms,
                                 grenze_ms=limit, kanal_offen=True, pid_echt=main.real_pid,
                                 pid_starter=main.process.pid)
             if closed_ms > limit:
-                raise AssertionError(f'Startbild schloss {closed_ms} ms nach dem Hauptprozess (Grenze {limit} ms).')
+                raise AssertionError(f'The splash screen closed {closed_ms} ms after the main process (limit {limit}'
+                                     ' ms).')
         finally:
             if main is not None:
                 main.stop()
             probe.close()
 
 
-class _Takt(startbild.Lebenszeichen):
-    """Lebenszeichen des Testlaufs; merkt sich nur den Zeitpunkt jedes Takts."""
-    takt_um = 0.0
+class _Beat(splash.SignOfLife):
+    """Heartbeat of the test run; only remembers the time of each beat."""
+    beat_at = 0.0
 
-    def stelle(self):
-        self.takt_um = perf_counter()
-        return super().stelle()
+    def position(self):
+        self.beat_at = perf_counter()
+        return super().position()
 
 
-def startbild_stillstand(seconds):
-    """Hauptthread steht an einer Stelle (nur Testlauf)."""
+def splash_standstill(seconds):
+    """The main thread stands still at one place (test run only)."""
     sleep(seconds)
 
 
 def stall_case(runner, step):
-    """Der Testlauf ist der Hauptprozess: Lebenszeichen-Thread wie in main.py, dann 16 s Stillstand."""
+    """The test run is the main process: heartbeat thread as in main.py, then a 16 s standstill."""
     from .ui.latency import testlauf_work
 
     seconds = step.get('stillstand_s', 16)
@@ -322,15 +338,15 @@ def stall_case(runner, step):
         probe = Probe(folder)
         beat = None
         try:
-            probe.channel.senden(f'pid {os.getpid()}\nschritt laden\n')
-            beat = _Takt(startbild.Kanal(os.dup(probe.channel.fd)))
+            probe.channel.send(f'pid {os.getpid()}\nstep load\n')
+            beat = _Beat(splash.Channel(os.dup(probe.channel.fd)))
             beat.start()
-            probe.until(lambda state: state.get('schluessel') == 'laden', 10, 'Startbild ohne ersten Schritt.')
-            wait_ms(1200)  # Hauptthread bewegt sich: Lebenszeichen gehen raus
+            probe.until(lambda state: state.get('schluessel') == 'load', 10, 'The splash screen shows no first step.')
+            wait_ms(1200)  # the main thread moves: heartbeats go out
             before = probe.ask()
-            # Stillstand kurz vor dem nächsten Takt beginnen: der Takt sendet dann noch einmal „lebt“,
-            # danach nichts mehr; nach 15 s zeigt das Startbild Zustand D.
-            _wait(lambda: perf_counter() >= beat.takt_um + beat.TAKT_S - 0.15, 3, 'Lebenszeichen-Takt fehlt.')
+            # Start the standstill shortly before the next beat: the beat then sends "alive" once more, after that
+            # nothing; after 15 s the splash screen shows state D.
+            _wait(lambda: perf_counter() >= beat.beat_at + beat.INTERVAL_S - 0.15, 3, 'The heartbeat is missing.')
             during = {}
 
             def look():
@@ -341,31 +357,32 @@ def stall_case(runner, step):
             watcher.start()
             stalled_at = perf_counter()
             with testlauf_work():
-                startbild_stillstand(seconds)
+                splash_standstill(seconds)
             watcher.join(5)
             stalled_ms = round((perf_counter() - stalled_at) * 1000)
             state = during.get('zustand') or {}
             _wait(lambda: not (probe.ask() or {}).get('keine_rueckmeldung', True), 4,
-                  'Der Hinweis bleibt nach dem nächsten Lebenszeichen stehen.')
+                  'The hint stays after the next heartbeat.')
             runner.extra.update(stillstand_ms=stalled_ms, vorher=_public(before), waehrenddessen=_public(state),
                                 bild_d=state.get('bild', ''), danach_keine_rueckmeldung=probe.last['keine_rueckmeldung'])
             if before.get('keine_rueckmeldung'):
-                raise AssertionError('Zustand D schon vor dem Stillstand.')
+                raise AssertionError('State D was shown before the standstill.')
             if not state.get('keine_rueckmeldung') or not state.get('haenger_text'):
-                raise AssertionError(f'Startbild zeigt nach {seconds - 0.4:.1f} s Stillstand nicht Zustand D.')
+                raise AssertionError(f'After a standstill of {seconds - 0.4:.1f} s the splash screen does not show'
+                                     ' state D.')
         finally:
             if beat is not None:
-                beat.kanal.fertig()
-            probe.channel.senden('fertig\n')
+                beat.channel.done()
+            probe.channel.send('done\n')
             probe.close()
 
 
 def probe_state(probe, runner, picture):
-    """Aus einem Hilfsthread (Hauptthread steht): Zustand und Bild D direkt über den Kanal."""
+    """From a helper thread (the main thread stands still): state and picture D directly through the channel."""
     number = getattr(getattr(runner, 'report', None), 'step_number', 0) or 0
     filename = f'{number:02d}-startbild-d.png'
-    command = f'bild {Path(runner.directory) / filename}' if picture else 'zustand'
-    if not probe.channel.senden(command + '\n'):
+    command = f'image {Path(runner.directory) / filename}' if picture else 'state'
+    if not probe.channel.send(command + '\n'):
         return {}
     try:
         return probe.output.lines.get(timeout=3)
@@ -374,23 +391,23 @@ def probe_state(probe, runner, picture):
 
 
 def dialog_case(runner, step):
-    """Altdaten-Fehler beim Start: Startbild ist zu, bevor der Dialog kommt."""
+    """Error with old data at the start: the splash screen is closed before the dialog appears."""
     with _Folder(marker=False) as folder:
-        # Kaputte Prüfdatenbank im Temp-Ordner: migrate scheitert vor jeder Kopie.
+        # Broken check database in the temporary folder: migrate fails before any copy.
         (folder / 'pdf-audit.sqlite').write_bytes(b'keine Datenbank ' * 64)
         probe = Probe(folder)
         main = None
         try:
             main = start_main(folder, channel=probe.channel)
-            result = main.next(60, 'main.py zeigt den Dialog zu den Altdaten nicht.')
-            # main.py wartet vor dem Dialog auf das Ende des Startbilds und meldet, ob es zu ist.
-            _wait(lambda: probe.ended_at is not None, 2, 'Das Startbild bleibt beim Dialog offen.')
+            result = main.next(60, 'main.py does not show the dialog about the old data.')
+            # Before the dialog main.py waits for the end of the splash screen and reports whether it is closed.
+            _wait(lambda: probe.ended_at is not None, 2, 'The splash screen stays open during the dialog.')
             closed_before = result.get('startbild_zu') is True
             runner.extra.update(dialog=result.get('dialog'), geschlossen_vor_dialog=closed_before,
                                 abstand_ms=round((result['dialog_um'] - probe.ended_at) * 1000)
                                 if probe.ended_at is not None else None)
             if step.get('geschlossen_vor_dialog', True) and not closed_before:
-                raise AssertionError('Das Startbild war beim Dialog noch offen.')
+                raise AssertionError('The splash screen was still open during the dialog.')
         finally:
             if main is not None:
                 main.stop()
@@ -398,32 +415,32 @@ def dialog_case(runner, step):
 
 
 def update_case(runner, step):
-    """Runde Q-c1 (3): echter Bootstrap mit ``--update``, Update-Schritt gestellt (ohne Netz, ohne git).
+    """Real bootstrap with ``--update``, staged update step (no network, no git).
 
-    Ohne Lebenszeichen des Bootstraps zeigte das Startbild nach 15 s „Keine Rückmeldung“.
+    Without heartbeats of the bootstrap the splash screen showed "No response" after 15 s.
     """
     if getattr(sys, 'frozen', False):
-        raise AssertionError('update_lang braucht den Bootstrap aus dem Checkout.')
+        raise AssertionError('update_lang needs the bootstrap from the checkout.')
     seconds = step.get('update_dauer_s', 20)
-    expected = step_keys(step.get('schritte_beginnen_mit')) or ['update', 'laden']
+    expected = step_keys(step.get('schritte_beginnen_mit')) or ['update', 'load']
     environment = {key: value for key, value in os.environ.items()
-                   if key not in (startbild.ENV_KANAL, startbild.ENV_PID, startbild.ENV_BOOTSTRAP_MS)}
-    # Runde A, Punkt 5: ``main.py --startmessung`` meldet einen Absturz (``faulthandler``) und seine
-    # Wegmarken in diese Datei im Berichtsordner; ihr Ende steht unter ``faulthandler_ende``.
+                   if key not in (splash.ENV_CHANNEL, splash.ENV_PID, splash.ENV_BOOTSTRAP_MS)}
+    # ``main.py --measure-start`` writes a crash (``faulthandler``) and its waypoints to this file in the report
+    # folder; the end of the file is in ``faulthandler_ende``.
     directory = getattr(runner, 'directory', None)
     crash_path = Path(directory) / 'startmessung-update_lang.txt' if directory is not None else None
     if crash_path is not None:
-        environment[STARTMESSUNG_PROTOKOLL] = str(crash_path)
+        environment[START_TRACE] = str(crash_path)
     with _Folder() as folder:
-        # Runde Q-c2: stderr in eine Datei (läuft nicht voll wie eine ungelesene Pipe), am Ende lesen.
+        # stderr to a file (does not fill up like an unread pipe), read at the end.
         error_path = folder / 'bootstrap-stderr.txt'
         error_file = open(error_path, 'wb')
         try:
             process = console_process.popen(
                 [sys.executable, '-m', 'document_search.testlauf_update_lang', str(seconds), '--update',
-                 '--settings', str(folder / 'settings.json'), '--startmessung'],
-                stdout=subprocess.PIPE, stderr=error_file, cwd=str(startbild.ROOT), env=environment,
-                purpose='startbild_pruefung')
+                 '--settings', str(folder / 'settings.json'), '--measure-start'],
+                stdout=subprocess.PIPE, stderr=error_file, cwd=str(splash.ROOT), env=environment,
+                purpose='splash_check')
         except BaseException:
             error_file.close()
             raise
@@ -437,7 +454,7 @@ def update_case(runner, step):
                     except queue.Empty:
                         break
                 return output.ended_at is not None
-            _wait(finished, seconds + 90, 'Bootstrap mit gestelltem Update endet nicht.')
+            _wait(finished, seconds + 90, 'The bootstrap with a staged update does not end.')
             finished()
         finally:
             output.stop()
@@ -453,7 +470,7 @@ def update_case(runner, step):
     update_states = [state for state in states if state.get('schluessel') == 'update']
     history = states[-1].get('schluessel_verlauf', []) if states else []
     setup = next((line['stellung'] for line in lines if isinstance(line, dict) and 'stellung' in line), {})
-    # Runde Q-c3 (3): Exitcode, wie ihn der Bootstrap von main.py bekam (vor SystemExit, ungekürzt).
+    # Exit code as the bootstrap got it from main.py (before SystemExit, not shortened).
     raw = next((line['bootstrap_ende'].get('exitcode') for line in lines
                 if isinstance(line, dict) and isinstance(line.get('bootstrap_ende'), dict)), None)
     runner.extra.update(stellung=setup, zustaende=len(states), zustaende_update=len(update_states),
@@ -464,29 +481,29 @@ def update_case(runner, step):
                         bootstrap_ms=(result.get('app_ready') or {}).get('bootstrap_ms'),
                         exitcode_main=raw)
     if not states:
-        raise AssertionError('Das Startbild des Bootstraps hat nicht geantwortet.')
+        raise AssertionError('The splash screen of the bootstrap did not respond.')
     if code != 0:
         last = (error_tail or output_tail or [''])[-1]
         detail = f' (main.py: 0x{raw & 0xFFFFFFFF:08X})' if isinstance(raw, int) and raw != code else ''
-        raise AssertionError(f'Bootstrap endete mit Exitcode {code}: {last}{detail}')
+        raise AssertionError(f'The bootstrap ended with exit code {code}: {last}{detail}')
     if bool(stalled) != step.get('keine_rueckmeldung', False):
-        raise AssertionError('Startbild zeigte „Keine Rückmeldung“ während des Updates.' if stalled
-                             else 'Startbild zeigte keine „Keine Rückmeldung“.')
+        raise AssertionError('The splash screen showed “No response” during the update.' if stalled
+                             else 'The splash screen showed no “No response”.')
     if not update_states:
-        raise AssertionError('„Update laden …“ war nicht zu sehen.')
+        raise AssertionError('“Loading update …” was not shown.')
     if history[:len(expected)] != expected:
-        raise AssertionError(f'Schritte im Startbild: {history}, erwartet am Anfang {expected}.')
+        raise AssertionError(f'Steps in the splash screen: {history}, expected at the start {expected}.')
     if not result:
-        raise AssertionError('main.py meldet nach dem Bootstrap kein sichtbares Fenster.')
+        raise AssertionError('main.py reports no visible window after the bootstrap.')
 
 
-def _last_lines(lines, count=STDERR_ZEILEN, width=STDERR_BREITE):
-    """Letzte ``count`` nicht leeren Zeilen, je höchstens ``width`` Zeichen (Runde Q-c2/Q-c3)."""
+def _last_lines(lines, count=STDERR_LINES, width=STDERR_WIDTH):
+    """Last ``count`` non-empty lines, each at most ``width`` characters."""
     return [line.rstrip('\r\n')[:width] for line in lines if line.strip()][-count:]
 
 
-def _tail(path, count=STDERR_ZEILEN, width=STDERR_BREITE):
-    """Letzte ``count`` Zeilen einer Datei, je höchstens ``width`` Zeichen (Runde Q-c2)."""
+def _tail(path, count=STDERR_LINES, width=STDERR_WIDTH):
+    """Last ``count`` lines of a file, each at most ``width`` characters."""
     try:
         text = Path(path).read_text(encoding='utf-8', errors='replace')
     except OSError:
@@ -499,15 +516,15 @@ def _public(state):
 
 
 def copy_settings(source, target):
-    """Kopie des Einstellungsordners des Anwenders ohne Protokolle und Zwischenspeicher (nur lesen)."""
+    """Copy of the user's settings folder without logs and caches (read-only)."""
     shutil.copytree(source, target, ignore=shutil.ignore_patterns(*COPY_SKIP), dirs_exist_ok=True)
     if not (Path(target) / MIGRATION_MARKER).exists():
-        # Ohne Marker würde main.py Altdaten übernehmen (Kopien außerhalb des Ordners).
+        # Without the marker main.py would take over old data (copies outside the folder).
         (Path(target) / MIGRATION_MARKER).write_text('{"version": "0.36.0"}\n', encoding='utf-8')
 
 
-def echt_start_step(runner, step):
-    """Start bis sichtbares Fenster mit und ohne Startbild, je ``wiederholungen``-mal, Median."""
+def real_start_step(runner, step):
+    """Start until the window is visible, with and without the splash screen, ``wiederholungen`` times each, median."""
     repeats = step.get('wiederholungen', 3)
     limit = step.get('mehrkosten_startbild_hoechstens_ms', 300)
     source = Path(runner.window.settings_store.path).parent
@@ -518,10 +535,10 @@ def echt_start_step(runner, step):
         for index in range(repeats * 2):
             kind = ('ohne', 'mit')[index % 2]
             started = perf_counter()
-            main = start_main(folder, *(['--ohne-startbild'] if kind == 'ohne' else []))
+            main = start_main(folder, *(['--no-splash'] if kind == 'ohne' else []))
             try:
-                result = main.next(120, f'Start {index + 1} ({kind} Startbild) meldet kein sichtbares Fenster.')
-                _wait(lambda: main.ended_at is not None, 10, 'main.py endet nach der Startmessung nicht.')
+                result = main.next(120, f'Start {index + 1} ({kind} splash screen) reports no visible window.')
+                _wait(lambda: main.ended_at is not None, 10, 'main.py does not end after the start measurement.')
             finally:
                 main.stop()
             runs[kind].append(round((result['fertig_um'] - started) * 1000))
@@ -533,8 +550,8 @@ def echt_start_step(runner, step):
         runner.extra.update(sichtbar_ms=runs, median_ms=medians, mehrkosten_ms=extra_ms, grenze_ms=limit,
                             app_ready=ready, app_ready_fehlt=missing)
         if extra_ms > limit:
-            raise AssertionError(f'Startbild kostet {extra_ms} ms (Grenze {limit} ms).')
+            raise AssertionError(f'The splash screen costs {extra_ms} ms (limit {limit} ms).')
         if step.get('app_ready', True) and any(missing.values()):
-            raise AssertionError(f'app_ready ohne Felder: {missing}.')
+            raise AssertionError(f'app_ready without fields: {missing}.')
         if ready['mit'].get('startbild') is not True or ready['ohne'].get('startbild') is not False:
-            raise AssertionError('app_ready nennt das Startbild falsch.')
+            raise AssertionError('app_ready names the splash screen wrongly.')

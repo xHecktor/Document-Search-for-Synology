@@ -76,7 +76,7 @@ class OpenThesaurusWords(IndexedWords):
                 'SELECT word FROM words WHERE instr(search_text, ?)', (needle,))}
 
     def search_texts(self):
-        """Wort und Begriffe je Wort klein (Auftrag 44 Runde 2, 6: Filter im Speicher statt SQL je Taste)."""
+        """Word and terms per word in lower case (filtering in memory instead of SQL on every key press)."""
         with self.db() as db:
             return dict(db.execute('SELECT word, search_text FROM words'))
 
@@ -106,7 +106,7 @@ class HunspellAffixes:
 
 
 class HunspellStems(IndexedWords):
-    """Stämme mit Flags; seit Teil S nur noch für Wortformen (``derives_suffix``)."""
+    """Stems with flags; only used for word forms (``derives_suffix``)."""
 
     def __getitem__(self, key):
         return frozenset(super().__getitem__(key))

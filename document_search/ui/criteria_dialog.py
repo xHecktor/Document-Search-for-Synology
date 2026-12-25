@@ -1,6 +1,6 @@
 """One typed NAS editor for all 28 known fields; changes commit only on accept.
 
-The list shows the logic as structure (round 3): the top level is always AND
+The list shows the logic as structure: the top level is always AND
 and named once, an OR group is a framed block of rows. Only the list scrolls;
 every button stays outside it.
 """
@@ -123,7 +123,7 @@ class CriteriaDialog(QDialog):
             self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
             self.scroll.setWidget(self.container)
-            # Only the list scrolls; every button stays outside (round 2, 3.4).
+            # Only the list scrolls; every button stays outside.
             outer.addWidget(self.scroll, 1)
         row = FlowLayout(spacing=4)
         self.add_layout = row
@@ -155,7 +155,7 @@ class CriteriaDialog(QDialog):
             self.list_layout.insertWidget(self.list_layout.count() - 1, self.status_scroll)
         else:
             outer.addWidget(self.status_scroll)
-        # "heic, webp and svg do not count as Image at Synology." (round 2, 3.5)
+        # "heic, webp and svg do not count as Image at Synology."
         self.gap_row = QWidget()
         gap_layout = QHBoxLayout(self.gap_row)
         set_margins(gap_layout, 'flat')
@@ -427,7 +427,7 @@ class CriteriaDialog(QDialog):
         self.schedule_update()
 
     def convert_to_group(self, row):
-        """ "In ODER-Gruppe umwandeln": the row plus an empty alternative."""
+        """ "Convert to OR group": the row plus an empty alternative."""
         if self.interaction:
             return self.interaction.convert(row)
         if row not in self._entries:
@@ -464,7 +464,7 @@ class CriteriaDialog(QDialog):
             self.remove_entry(entry)
         self.update_count()
 
-    # ----- user and group names on demand (round 3, phase 4) -------------------
+    # ----- user and group names on demand --------------------------------------
 
     def want_directory(self, name):
         self.wanted_lists.add(name)
@@ -570,7 +570,7 @@ class CriteriaDialog(QDialog):
             self.interaction.update_summary()
 
     def update_logic_hint(self):
-        """Contradictions and OR groups without effect (round 3, phase 6); never blocks."""
+        """Contradictions and OR groups without effect; never blocks."""
         from ..search.condition_logic import redundancy
 
         try:

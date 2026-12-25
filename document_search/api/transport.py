@@ -32,31 +32,31 @@ _tls_contexts = {}
 _tls_lock = threading.Lock()
 _ABORT = ContextVar('transport_abort_watch', default=None)
 ABORT_POLL_S = .05
-# Auftrag 44 Nacharbeit (11): Unter Windows weckt ``shutdown`` ein wartendes ``recv`` eines anderen Fadens
-# nur, wenn die Gegenseite schließt (Labor 03.12.: die NAS tut das, ein hängender Dienst nicht). Erst
-# ``closesocket`` bricht wartende Aufrufe ab; unter Linux genügt ``shutdown`` (Schließen wäre dort unsicher).
+# On Windows ``shutdown`` wakes a waiting ``recv`` of another thread only when the peer closes (measured: the
+# NAS does so, a hanging service does not). Only ``closesocket`` ends waiting calls; on Linux ``shutdown`` is
+# enough (closing would be unsafe there).
 CLOSE_AFTER_SHUTDOWN = os.name == "nt"
-# Auftrag 44 N: gehaltene Verbindungen. Ruhende Verbindungen gelten höchstens ``IDLE_S`` (DSM schließt
-# später), je Konto höchstens ``MAX_IDLE`` (eine je Platz, ``_NasRequestSlots`` erlaubt vier gleichzeitig).
+# Kept connections. Idle connections are valid for at most ``IDLE_S`` (DSM closes them later), at most
+# ``MAX_IDLE`` per account (one per slot, ``_NasRequestSlots`` allows four at a time).
 IDLE_S = 30.0
 MAX_IDLE = 4
-# Lesende DSM-Methoden: nur sie werden nach einer beim Wiederverwenden schon geschlossenen Verbindung einmal
-# neu gesendet. Anmelden, Abmelden und jede andere Methode nie (keine Anfrage doppelt mit Wirkung).
+# Reading DSM methods: only these are sent again once after a kept connection turned out to be closed on
+# reuse. Sign-in, sign-out and every other method never (no request with an effect is sent twice).
 READ_METHODS = frozenset({'query', 'search', 'list', 'list_share', 'list_with_filter', 'getinfo', 'get',
                           'indicate', 'download', 'info', 'count'})
-CONNECTION_CLASS = http.client.HTTPSConnection  # Tests ersetzen sie für einen örtlichen Server ohne TLS
+CONNECTION_CLASS = http.client.HTTPSConnection  # Tests replace it for a local server without TLS
 _STALE = (http.client.RemoteDisconnected, http.client.BadStatusLine, BrokenPipeError, ConnectionResetError,
           ConnectionAbortedError)
-# Release 0.45.0 (Windows-CI 11.12.): Unter Windows meldet ``select`` eine schon geschlossene ruhende Verbindung
-# nicht immer als lesbar; das Senden scheitert dann sofort mit WSAESHUTDOWN (10058) oder, nach einem Abbruch
-# durch die Gegenseite oder eine Firewall, mit WSAECONNABORTED (10053), bevor ein Byte die NAS erreicht.
-# Scheitert schon das Senden auf einer wiederverwendeten Verbindung so, wird jede Anfrage einmal neu gesendet.
+# On Windows ``select`` does not always report an idle connection that is already closed as readable (seen in
+# the Windows CI). Sending then fails at once with WSAESHUTDOWN (10058) or, after an abort by the peer or a
+# firewall, with WSAECONNABORTED (10053), before a byte reaches the NAS.
+# If sending on a reused connection already fails this way, every request is sent again once.
 _NOT_SENT_WINERRORS = frozenset({10053, 10058})
 _NOT_SENT_ERRNOS = frozenset({errno.ESHUTDOWN, errno.ECONNABORTED})
 
 
 def _not_sent(error):
-    """Senden auf einer wiederverwendeten Verbindung scheiterte, bevor die Anfrage die NAS erreichte."""
+    """Sending on a reused connection failed before the request reached the NAS."""
     if getattr(error, 'winerror', None) in _NOT_SENT_WINERRORS:
         return True
     return isinstance(error, OSError) and error.errno in _NOT_SENT_ERRNOS
@@ -71,18 +71,18 @@ def one_second_timeout():
 
 
 class _AbortWatch:
-    """Abnahme L, Punkt 8a: schließt die Verbindung einer wartenden Anfrage, sobald ihr Abbruchsignal
-    gesetzt wird (``shutdown`` aus einem anderen Faden, Labor ``abbruch_anfrage.py``, Wissenssammlung 5a).
+    """Closes the connection of a waiting request as soon as its cancel signal is set
+    (``shutdown`` from another thread).
 
-    Ohne Schließen wartet der Faden bis zur Zeitüberschreitung (Zählung bis 60 s) und hält so lange
-    seinen Platz (``_NasRequestSlots``); mit Schließen kehrt er sofort zurück und gibt ihn frei.
+    Without closing, the thread waits until the timeout (up to 60 s for the count) and keeps
+    its slot (``_NasRequestSlots``) that long; with closing it returns at once and frees the slot.
     """
 
     def __init__(self, cancelled, reading=True, repeatable=False):
         self.cancelled = cancelled
         self.reading = reading
-        self.repeatable = repeatable  # Auftrag 44 N: lesende Methode, darf einmal neu gesendet werden
-        self.connection = None  # Auftrag 44 N: {'art': 'neu'|'gehalten', 'aufbau_ms': …} für den Testlauf
+        self.repeatable = repeatable  # reading method, may be sent again once
+        self.connection = None  # {'kind': 'new'|'reused', 'setup_ms': …} for the test run
         self.lock = threading.Lock()
         self.sockets = []
         self.closed = False
@@ -100,7 +100,7 @@ class _AbortWatch:
             self.close()
 
     def detach(self, sock):
-        """Auftrag 44 N: Die Verbindung geht in den Vorrat; ein späterer Abbruch dieser Anfrage trifft sie nicht."""
+        """The connection goes back to the pool; a later cancel of this request does not affect it."""
         with self.lock:
             self.sockets = [item for item in self.sockets if item is not sock]
 
@@ -110,15 +110,15 @@ class _AbortWatch:
             sockets, self.sockets = self.sockets, []
         for sock in sockets:
             try:
-                # Die Methode des einfachen Sockets: bei TLS bleibt der Zustand des SSL-Objekts unberührt,
-                # der wartende Faden bekommt das Ende der Verbindung (Handschlag oder Antwort).
+                # The method of the plain socket: with TLS the state of the SSL object stays untouched and
+                # the waiting thread sees the end of the connection (handshake or response).
                 socket.socket.shutdown(sock, socket.SHUT_RDWR)
             except OSError:
                 pass
             if CLOSE_AFTER_SHUTDOWN:
                 try:
-                    # Handle selbst schließen, auch solange ``makefile`` der Antwort es noch hält
-                    # (``socket.socket.close`` wartet auf diese Verweise); späteres Schließen ist dann leer.
+                    # Close the handle itself, even while ``makefile`` of the response still holds it
+                    # (``socket.socket.close`` waits for these references); later closing then does nothing.
                     _socket.socket.close(sock)
                 except OSError:
                     pass
@@ -128,7 +128,7 @@ class _AbortWatch:
 
 
 class _Watcher:
-    """Ein Faden prüft alle ``ABORT_POLL_S`` die Abbruchsignale der wartenden Anfragen."""
+    """One thread checks the cancel signals of the waiting requests every ``ABORT_POLL_S``."""
 
     def __init__(self):
         self.lock = threading.Lock()
@@ -171,7 +171,7 @@ _WATCHER = _Watcher()
 
 
 def abort_reads():
-    """Schließen der App (Punkt 8a): alle lesenden Anfragen sofort beenden; Downloads laufen weiter."""
+    """When the app closes: end all reading requests at once; downloads continue."""
     return _WATCHER.abort_reads()
 
 
@@ -182,7 +182,7 @@ def _watched(connection_class):
             def connect(self):
                 watch = _ABORT.get()
                 if watch is not None and getattr(self, '_context', None) is not None:
-                    # Auch ein hängender TLS-Handschlag lässt sich abbrechen: erst beobachten, dann handschlagen.
+                    # A hanging TLS handshake can be canceled too: watch first, then do the handshake.
                     self._context = _HandshakeContext(self._context, watch)
                 super().connect()
                 if watch is not None:
@@ -197,7 +197,7 @@ _WATCHED_CLASSES = {}
 
 
 class _HandshakeContext:
-    """``SSLContext`` der Verbindung, die den Socket vor dem Handschlag beim Abbruchwächter anmeldet."""
+    """``SSLContext`` of the connection that registers the socket with the abort watcher before the handshake."""
 
     def __init__(self, context, watch):
         self._wrapped_context = context
@@ -206,13 +206,13 @@ class _HandshakeContext:
     def wrap_socket(self, sock, *args, **kwargs):
         handshake = kwargs.pop('do_handshake_on_connect', True)
         wrapped = self._wrapped_context.wrap_socket(sock, *args, do_handshake_on_connect=False, **kwargs)
-        # Auftrag 44 N: Eine gehaltene Verbindung dient nacheinander mehreren Anfragen; die Zeitscheiben
-        # fragen deshalb den Wächter der jeweils laufenden Anfrage (``_CurrentWatch``), nicht den ersten.
+        # A kept connection serves several requests in turn; the time slices therefore ask the watch
+        # of the request that is running now (``_CurrentWatch``), not the first one.
         watch = wrapped._current_watch = _CurrentWatch(self._wrapped_watch)
-        # Runde L1, Punkt 2: Unter Windows weckt ``shutdown`` aus einem anderen Faden den wartenden Aufruf
-        # nicht. Handschlag und Lesen warten deshalb in Scheiben von ``ABORT_POLL_S`` und prüfen dazwischen
-        # selbst das Abbruchsignal; die ursprüngliche Zeitgrenze bleibt als Frist erhalten.
-        # Als Attribut der Instanz, damit auch die Socket-Klasse von ``truststore`` gilt.
+        # On Windows ``shutdown`` from another thread does not wake the waiting call. Handshake and
+        # reading therefore wait in slices of ``ABORT_POLL_S`` and check the cancel signal themselves
+        # in between; the original timeout is kept as the deadline.
+        # Set as an attribute of the instance so that it also applies to the socket class of ``truststore``.
         wrapped.do_handshake = _sliced(wrapped, wrapped.do_handshake, watch)
         wrapped.recv_into = _sliced(wrapped, wrapped.recv_into, watch)
         self._wrapped_watch.attach(wrapped)
@@ -220,7 +220,7 @@ class _HandshakeContext:
             try:
                 wrapped.do_handshake()
             except BaseException:
-                wrapped.close()  # wie ``ssl``: ein gescheiterter Handschlag schließt seinen Socket
+                wrapped.close()  # like ``ssl``: a failed handshake closes its socket
                 raise
         return wrapped
 
@@ -229,7 +229,7 @@ class _HandshakeContext:
 
 
 class _CurrentWatch:
-    """Wächter der Anfrage, die eine (gehaltene) Verbindung gerade benutzt; ruhend ``None``."""
+    """Watch of the request that currently uses a (kept) connection; ``None`` while idle."""
 
     def __init__(self, watch):
         self.watch = watch
@@ -240,16 +240,16 @@ class _CurrentWatch:
 
 
 def _sliced(sock, call, watch):
-    """``call`` mit Zeitscheiben: kehrt spätestens ``ABORT_POLL_S`` nach dem Abbruchsignal zurück.
+    """``call`` in time slices: returns at most ``ABORT_POLL_S`` after the cancel signal.
 
-    Eine Zeitüberschreitung beim Lesen oder im Handschlag verbraucht keine Daten; der Aufruf lässt sich
-    daher wiederholen, bis Daten kommen, die Frist abläuft oder abgebrochen wird.
+    A timeout while reading or during the handshake consumes no data, so the call can be
+    repeated until data arrives, the deadline passes or the request is canceled.
     """
 
     def sliced(*args, **kwargs):
         timeout = sock.gettimeout()
         if timeout is not None and timeout <= 0:
-            return call(*args, **kwargs)  # nicht blockierend: nichts zu teilen
+            return call(*args, **kwargs)  # non-blocking: nothing to slice
         deadline = None if timeout is None else perf_counter() + timeout
         try:
             while True:
@@ -261,7 +261,7 @@ def _sliced(sock, call, watch):
                 sock.settimeout(ABORT_POLL_S if rest is None else min(ABORT_POLL_S, rest))
                 try:
                     return call(*args, **kwargs)
-                except (TimeoutError, socket.timeout):  # Python 3.9: noch kein Alias
+                except (TimeoutError, socket.timeout):  # Python 3.9: not an alias yet
                     continue
         finally:
             try:
@@ -278,7 +278,7 @@ class _WatchedHTTPSHandler(urllib.request.HTTPSHandler):
 
 
 def _closed(sock):
-    """Ruhende Verbindung lesbar: Die Gegenseite hat geschlossen (oder schickt Unerwartetes)."""
+    """Idle connection is readable: the peer has closed it (or sends something unexpected)."""
     try:
         readable, _, _ = select.select([sock], [], [], 0)
     except (OSError, ValueError):
@@ -287,11 +287,11 @@ def _closed(sock):
 
 
 class _ConnectionPool:
-    """Auftrag 44 N: ruhende Verbindungen eines Kontos (höchstens ``MAX_IDLE``, je höchstens ``IDLE_S``)."""
+    """Idle connections of one account (at most ``MAX_IDLE``, each for at most ``IDLE_S``)."""
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.idle = []  # (Rechner, Verbindung, seit)
+        self.idle = []  # (host, connection, since)
         self.closed = False
 
     def take(self, host):
@@ -340,14 +340,14 @@ def _pool(key):
 
 
 def close_connections():
-    """Schließen der App: alle gehaltenen Verbindungen schließen (Auftrag 44 N, Punkt 3)."""
+    """When the app closes: close all kept connections."""
     with _pools_lock:
         pools = tuple(_pools.values())
     return sum(pool.close() for pool in pools)
 
 
 class _PooledResponse(http.client.HTTPResponse):
-    """Gibt die Verbindung beim Schließen zurück, wenn die Antwort ganz gelesen ist und offen bleiben darf."""
+    """Returns the connection to the pool on close if the response was read completely and it may stay open."""
 
     pool = connection = host = None
 
@@ -364,7 +364,7 @@ class _PooledResponse(http.client.HTTPResponse):
 
 
 class _PooledHTTPSHandler(_WatchedHTTPSHandler):
-    """HTTPS mit gehaltener Verbindung je Konto (Auftrag 44 N). Über einen Proxy wie bisher je Anfrage neu."""
+    """HTTPS with kept connections per account. Through a proxy each request opens a new one."""
 
     def __init__(self, context, pool):
         super().__init__(context=context)
@@ -411,17 +411,17 @@ class _PooledHTTPSHandler(_WatchedHTTPSHandler):
                 aborted = watch is not None and watch.aborted
                 if attempt == 0 and reused and sending and _not_sent(cause) and not aborted:
                     event('nas_connection', state='stale', attempt=attempt, not_sent=True)
-                    continue  # nichts gesendet: jede Anfrage einmal mit neuer Verbindung
+                    continue  # nothing sent: every request once more with a new connection
                 if (attempt == 0 and reused and isinstance(cause, _STALE) and watch is not None
                         and watch.repeatable and not aborted):
                     event('nas_connection', state='stale', attempt=attempt)
-                    continue  # beim Wiederverwenden schon geschlossen: einmal mit neuer Verbindung
+                    continue  # already closed on reuse: once more with a new connection
                 raise
             latency = round((connected - started) * 1000, 1)
             event('nas_connection', state='reused' if reused else 'new', attempt=attempt, latency_ms=latency)
             if watch is not None:
-                watch.connection = dict(art='gehalten' if reused else 'neu', aufbau_ms=latency,
-                                        **({'neu_gesendet': True} if attempt else {}))
+                watch.connection = dict(kind='reused' if reused else 'new', setup_ms=latency,
+                                        **({'sent_again': True} if attempt else {}))
             connection.owner = watch
             response.pool, response.connection, response.host = self.pool, connection, req.host
             response.url = req.get_full_url()
@@ -513,7 +513,7 @@ def normalize_url(url: str) -> str:
         or (port is not None and not 1 <= port <= 65535)
         or any(part in (".", "..") for part in parsed.path.split("/"))
     ):
-        # Translated when shown (task 43 D2a): the check also runs in worker threads.
+        # Translated when shown: the check also runs in worker threads.
         raise ConfigurationError(lambda: TransportTexts.tr(
             "Enter an HTTPS DSM address without credentials, query or fragment."))
     host = parsed.hostname.lower()
@@ -559,8 +559,8 @@ class HttpsTransport:
             raise ConfigurationError(
                 lambda: TransportTexts.tr("The configured CA certificate file cannot be loaded.")
             ) from None
-        # Auftrag 44 N: gehaltene Verbindungen je Konto, über alle Transporte (``service.client()`` baut je
-        # Vorgang einen neuen) hinweg.
+        # Kept connections per account, shared by all transports (``service.client()`` builds a new one
+        # for each operation).
         self.pool_key = (self.base_url, os.path.normcase(os.path.abspath(ca_bundle)) if ca_bundle else None, account)
         self._opener = urllib.request.build_opener(
             _PooledHTTPSHandler(context, _pool(self.pool_key)), _NoRedirect()
@@ -572,7 +572,7 @@ class HttpsTransport:
         if cancelled is None:
             cancelled = search_cancelled
         slots = self._request_slots
-        page = kind == 'Seite'
+        page = kind == 'Page'
         waited_since, acquired = slots.acquire(page, cancelled)
         try:
             if waited_since is not None:
@@ -640,7 +640,7 @@ class HttpsTransport:
             ) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
             if watch.aborted:
-                # Punkt 8a: geschlossen, weil abgebrochen; kein Verbindungsfehler.
+                # Closed because of the cancel; not a connection error.
                 event("request_aborted", kind=str(parameters.get("api", ""))[:80])
                 raise UserCancelled() from None
             self._connection_failure(getattr(exc, "reason", exc) if isinstance(exc, urllib.error.URLError) else exc,

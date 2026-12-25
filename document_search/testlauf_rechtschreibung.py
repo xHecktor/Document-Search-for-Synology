@@ -1,20 +1,19 @@
-"""Teil S10: Testlauf-Aktionen ``rechtschreibung_aufbau`` und ``rechtschreibung_faelle`` (Plan 0470).
+"""Test-run actions ``rechtschreibung_aufbau`` and ``rechtschreibung_faelle`` (plan 0470).
 
-``rechtschreibung_aufbau`` wartet, bis die Wortlisten der gewählten Sprachen aufgebaut sind, und
-meldet Zustand, Dauer und Dateigröße je Sprache sowie die Wartezeit.
-``rechtschreibung_faelle`` tippt die festen Fälle aus dem Labor (``FIXED``, ``DOCUMENT_COMPOUNDS``,
-``RIGHT`` im Laborskript ``vorschlag_probe.py``) wie ein Anwender ins Suchfeld (Wort, Leerzeichen); geprüft
-wird über den echten Weg der App (``SearchField.word_finished`` → Prüfung im Hintergrund). Im
-Bericht: Treffer unter den ersten drei, von selbst ersetzt (Regel C), markierte richtige Wörter,
-Zeit je Wort (Median, Maximum) und ``ui_stall`` beim Tippen. Nur lesend; die Hauptsprache gilt
-nur für die Dauer des Schritts (im Speicher).
+``rechtschreibung_aufbau`` waits until the word lists of the chosen languages are built and reports state, duration
+and file size per language and the waiting time. ``rechtschreibung_faelle`` types fixed cases (``FIXED``,
+``DOCUMENT_COMPOUNDS``, ``RIGHT``) into the search field like a user (word, space); the check goes the real way of
+the app (``SearchField.word_finished`` → check in the background). In the report: hits among the first three,
+replaced by itself (only unambiguous suggestions), correct words that were marked, time per word (median, maximum)
+and ``ui_stall`` while typing. Read-only; the main language applies only for the duration of the step (in memory).
 """
 from time import monotonic
 
 from .testlauf_echter_weg import _Events, _wait
+from .testlauf_report_names import CHECK_WAYS, REASONS, in_report, stages_in_report
 from .testlauf_wait import wait_ms
 
-# Feste Fälle wie im Labor (Stand 65e373e); Daten, kein Laborcode.
+# Fixed cases, taken over as data.
 FIXED = [('rechung', 'rechnung'), ('reifn', 'reifen'), ('urlab', 'urlaub'), ('abrechnug', 'abrechnung'),
          ('steuererklärng', 'steuererklärung'), ('nebenkostenabrechnug', 'nebenkostenabrechnung'),
          ('addresse', 'adresse'), ('standart', 'standard'), ('reperatur', 'reparatur'), ('maschiene', 'maschine'),
@@ -41,9 +40,9 @@ RIGHT = ['stromrechnungsnachzahlung', 'nebenkostenabrechnung', 'kfz-versicherung
          'zahnarztrechnung', 'gaszählerstand', 'rechnungen', 'reifen', 'urlaub', 'quittung', 'garantie',
          'invoice', 'receipt', 'warranty']
 SETS = {'fest': FIXED, 'dokumentwoerter': DOCUMENT_COMPOUNDS, 'richtig': [(word, word) for word in RIGHT]}
-WAIT_PER_WORD_S = 10  # Wartegrenze je Wort im Schritt (keine Frist der Prüfung)
-STALL_MS = 100  # Abnahme S-a, Punkt 3: kein ui_stall über 100 ms beim Tippen
-# Die Wortprüfung läuft im Hintergrund. Hänger der Oberfläche misst der Plan separat über ui_stall.
+WAIT_PER_WORD_S = 10  # waiting limit per word in the step (no deadline of the check)
+STALL_MS = 100  # no ui_stall over 100 ms while typing
+# The word check runs in the background. The plan measures stalls of the interface separately through ui_stall.
 MEDIAN_MS, MAXIMUM_MS = 100, 400
 
 
@@ -52,16 +51,16 @@ def _related(runner):
     flow = window.search_flow_part
     runtime = flow.runtime
     if runtime.dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(runtime.dictionary, 'background', False):
-        _wait(lambda: runtime.dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
+        _wait(lambda: runtime.dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     return flow.related
 
 
 def spelling_settled(related):
-    """Runde A (6): Wortlisten fertig, eingetragen und vorgewärmt? Der Aufbau endet im Hintergrund;
-    ``dictionary.spelling_engines`` setzt erst ``poll_wordlists`` (alle 300 ms), danach wärmt
-    ``reset_warm_up`` die Wörterbücher vor. Wer vorher misst, prüft ohne Vorschlagssuche oder kalt."""
+    """Are the word lists built, registered and warmed up? The build ends in the background; only ``poll_wordlists``
+    (every 300 ms) sets ``dictionary.spelling_engines``, then ``reset_warm_up`` warms up the dictionaries.
+    Measuring earlier checks without the suggestion search or cold."""
     setup = related.wordlist_setup()
     if setup is not None and setup.running():
         return False
@@ -71,34 +70,34 @@ def spelling_settled(related):
 
 def await_spelling_settled(related, seconds=120):
     _wait(lambda: spelling_settled(related), seconds,
-          lambda: f'Rechtschreibung nach {seconds} s nicht bereit: {related.wordlist_report()}')
+          lambda: f'Spelling not ready after {seconds} s: {related.wordlist_report()}')
 
 
 def setup_step(runner, step):
-    """``rechtschreibung_aufbau``: Zustand je Sprache; wartet bis ``warten_s`` auf das Ende des Aufbaus."""
+    """``rechtschreibung_aufbau``: state per language; waits up to ``warten_s`` for the end of the build."""
     related = _related(runner)
     started = monotonic()
     limit = float(step.get('warten_s', 900))
-    _wait(lambda: related.wordlist_setup() is not None, 30, 'Der Aufbau der Wortlisten startet nicht.')
+    _wait(lambda: related.wordlist_setup() is not None, 30, 'The word lists do not start to build.')
     setup = related.wordlist_setup()
     while setup.running() and monotonic() - started < limit:
-        runner.extra['wortlisten'] = related.wordlist_report()
+        runner.extra['wortlisten'] = in_report(related.wordlist_report())
         wait_ms(500)
     related.poll_wordlists()
     report = related.wordlist_report()
-    values = dict(wartezeit_s=round(monotonic() - started, 1), **report)
+    values = dict(wartezeit_s=round(monotonic() - started, 1), **in_report(report))
     if setup.running():
-        raise AssertionError(f'Wortlisten nach {limit:.0f} s nicht fertig: {values}')
-    open_languages = [f"{code} ({state['zustand']}{': ' + state['meldung'] if state['meldung'] else ''})"
-                      for code, state in report['sprachen'].items() if state['zustand'] not in ('bereit', 'keine_liste')]
-    if open_languages or not report['gesamt']:
-        raise AssertionError(f'Wortlisten nicht bereit: {", ".join(open_languages) or "keine Sprache"}: {values}')
+        raise AssertionError(f'Word lists not finished after {limit:.0f} s: {values}')
+    open_languages = [f"{code} ({state['state']}{': ' + state['message'] if state['message'] else ''})"
+                      for code, state in report['languages'].items() if state['state'] not in ('ready', 'no_list')]
+    if open_languages or not report['total']:
+        raise AssertionError(f'Word lists not ready: {", ".join(open_languages) or "no language"}: {values}')
     return values
 
 
 def type_text(widget, text):
-    """Wie ein Anwender tippen: je Zeichen Taste drücken und loslassen. ``QTest.keyClicks`` kann nur
-    ASCII (Qt prüft das mit einer Zusicherung); Umlaute gehen als Tastenereignis mit Text."""
+    """Type like a user: press and release a key per character. ``QTest.keyClicks`` can only handle ASCII (Qt checks
+    this with an assertion); umlauts are sent as a key event with text."""
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtTest import QTest
@@ -119,7 +118,7 @@ def _median(values):
 
 
 def cases_step(runner, step):
-    """``rechtschreibung_faelle``: feste Fälle über den echten Weg (Tippen ins Suchfeld)."""
+    """``rechtschreibung_faelle``: fixed cases through the real way (typing into the search field)."""
     from .search import document_languages
     from .search.spelling_correction import eligible
 
@@ -143,13 +142,14 @@ def cases_step(runner, step):
                 result = None
                 if eligible(typed):
                     _wait(lambda: related.word_result(typed) is not None, WAIT_PER_WORD_S,
-                          f'Für „{typed}“ kommt kein Ergebnis der Prüfung.')
+                          f'No result of the check arrives for “{typed}”.')
                     result = related.word_result(typed)
                 candidates = [value.casefold() for value in (result or {}).get('candidates', ())]
-                stages = (result or {}).get('stage_ms', {})
+                stages = stages_in_report((result or {}).get('stage_ms', {}))
                 slowest = max(stages, key=stages.get) if stages else None
-                rows.append(dict(getippt=typed, gemeint=meant, grund=(result or {}).get('reason', 'ungeeignet'),
-                                 weg=(result or {}).get('way', ''), vorschlaege=candidates[:3],
+                reason, way = (result or {}).get('reason', 'unsuitable'), (result or {}).get('way', '')
+                rows.append(dict(getippt=typed, gemeint=meant, grund=REASONS.get(reason, reason),
+                                 weg=CHECK_WAYS.get(way, way), vorschlaege=candidates[:3],
                                  unter_ersten_drei=meant in candidates[:3],
                                  von_selbst=bool(result and result.get('unique')),
                                  ms=(result or {}).get('elapsed_ms'), stufen_ms=stages,
@@ -160,7 +160,7 @@ def cases_step(runner, step):
         related.__dict__.pop('_spelling_snapshot', None)
         related.word_results().clear()
     stalls = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'ui_stall'
-              and record.get('quelle') != 'testlauf' and (record.get('elapsed_ms') or 0) > STALL_MS]
+              and record.get('source') != 'testlauf' and (record.get('elapsed_ms') or 0) > STALL_MS]
     times = [row['ms'] for row in rows if row['ms'] is not None]
     hits = sum(row['unter_ersten_drei'] for row in rows)
     wrong = [f"{row['getippt']}→{row['vorschlaege'][0]}" for row in rows
@@ -172,17 +172,17 @@ def cases_step(runner, step):
                   zeit_max_ms=max(times) if times else None, ui_stall_ms=stalls, woerter=rows)
     problems = []
     if name != 'richtig' and hits < step.get('mindestens', 0):
-        problems.append(f'nur {hits}/{len(rows)} unter den ersten drei (mindestens {step["mindestens"]})')
+        problems.append(f'only {hits}/{len(rows)} among the first three (at least {step["mindestens"]})')
     limit = step.get('falsch_ersetzt', step.get('falsch_ersetzt_hoechstens'))
     if limit is not None and len(wrong) > limit:
-        problems.append(f'{len(wrong)} falsch von selbst ersetzt (höchstens {limit}): {", ".join(wrong)}')
+        problems.append(f'{len(wrong)} replaced wrongly without being asked (at most {limit}): {", ".join(wrong)}')
     if 'markiert_hoechstens' in step and len(marked) > step['markiert_hoechstens']:
-        problems.append(f'{len(marked)} richtige Wörter markiert: {", ".join(marked)}')
+        problems.append(f'{len(marked)} correct words marked: {", ".join(marked)}')
     if times and (_median(times) > MEDIAN_MS or max(times) > MAXIMUM_MS):
-        problems.append(f'Zeit je Wort: Median {_median(times):.0f} ms, Maximum {max(times):.0f} ms '
-                        f'(höchstens {MEDIAN_MS}/{MAXIMUM_MS})')
+        problems.append(f'Time per word: median {_median(times):.0f} ms, maximum {max(times):.0f} ms (at most '
+                        f'{MEDIAN_MS}/{MAXIMUM_MS})')
     if stalls:
-        problems.append(f'ui_stall beim Tippen: {stalls} ms')
+        problems.append(f'ui_stall while typing: {stalls} ms')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values

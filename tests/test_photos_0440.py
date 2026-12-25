@@ -100,7 +100,7 @@ class PhotosFolderTests(unittest.TestCase):
         self.assertTrue(complete)
         self.assertFalse(errors)
         self.assertEqual(len(hits), 4)
-        self.assertTrue(all(dict(hit.metadata)['Photos-Treffergrund'] == 'Tag: Synthetischer Tag' for hit in hits))
+        self.assertTrue(all(dict(hit.metadata)['Match reason in Photos'] == 'Tag: Synthetischer Tag' for hit in hits))
         self.assertTrue(all(method != 'list_item' for _, method in backend.requests))
 
 
@@ -191,7 +191,7 @@ class PhotosPreviewTests(unittest.TestCase):
         hit = SearchHit('Probe.jpg', '/photo/Album/Probe.jpg', '', False)
         panel.show_details(hit, None, '')
         before = panel.metadata.rowCount()
-        panel.show_photos_details((('Tags', '<Synthetischer Tag>'), ('Bewertung', '4')))
+        panel.show_photos_details((('Tags', '<Synthetischer Tag>'), ('Rating', '4')))
         values = [label.text() for label in panel.metadata.findChildren(QLabel)]
         self.assertIn('<Synthetischer Tag>', values)
         self.assertEqual(panel.metadata.rowCount(), before)

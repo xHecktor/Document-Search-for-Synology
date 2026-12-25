@@ -29,18 +29,18 @@ Source and text download: https://www.openthesaurus.de/about/download
 https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip
 The app elects the GNU Lesser General Public License (LGPL) offered there.
 Downloaded text, its source header and license notice are retained in the local
-application data folder and can be removed under Programme und Updates.
+application data folder and can be removed under "Programs and updates".
 No search words are sent to OpenThesaurus.
 
 truststore 0.10.5 (MIT) uses the operating-system HTTPS trust store.
 Source: https://github.com/sethmlarson/truststore/tree/v0.10.5
 
-Rechtschreibung (Teil S): Hunspell 1.7.2 wird unter Windows als vier DLLs
-mitgeliefert (vendor/hunspell/win64; Herkunft, Lizenzen und Quelltext in
-licenses/hunspell/README.md, Prüfsummen in SHA256.json). symspellpy 6.10.2 (MIT,
-einschließlich SymSpell von Wolf Garbe) und editdistpy 0.5.0 (MIT) kommen aus
-requirements.lock; ihre Lizenztexte fügt build_windows.py beim Packen hinzu.
-Die Wortlisten FrequencyWords 2018 (Hermit Dave, CC BY-SA 4.0,
-https://github.com/hermitdave/FrequencyWords) sind nicht gebündelt; die App lädt
-sie bei Bedarf wie OpenThesaurus und legt je Liste eine Lizenzdatei daneben.
-Es werden keine Suchwörter übertragen.
+Spelling: Hunspell 1.7.2 is shipped for Windows as four DLLs
+(vendor/hunspell/win64; origin, licenses and source code in
+licenses/hunspell/README.md, checksums in SHA256.json). symspellpy 6.10.2 (MIT,
+including SymSpell by Wolf Garbe) and editdistpy 0.5.0 (MIT) come from
+requirements.lock; build_windows.py adds their license texts during packaging.
+The word lists FrequencyWords 2018 (Hermit Dave, CC BY-SA 4.0,
+https://github.com/hermitdave/FrequencyWords) are not bundled; the app downloads
+them on demand like OpenThesaurus and puts a license file next to each list.
+No search words are transferred.

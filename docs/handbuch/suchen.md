@@ -1,6 +1,6 @@
 # Suchen
 
-[English](../manual/suchen.md)
+[English](../manual/searching.md)
 
 Suchwort eingeben und **Suchen** (oder Enter, F5). Die Treffer erscheinen nach
 Quelle gegliedert: „Deine Dateien“ (Universal Search), „Für mich freigegeben“

@@ -63,7 +63,7 @@ class WorkspaceActions:
     def reset_layout(self):
         for key in ('horizontal', 'layout_right', 'layout_bottom', 'columns', 'visible_columns', 'geometry'):
             self.controls.layout_settings.remove(key)
-        from .view import clearable_sort  # Befund K2: auch nach dem Zurücksetzen aufhebbar
+        from .view import clearable_sort  # sorting can be cleared after a reset too
         clearable_sort(self.controls.table.horizontalHeader())
         self.controls.filter_button.setChecked(self.controls.width() >= 1100)
         self.controls.set_preview_position('right' if self.controls.width() >= 1500 else 'bottom')

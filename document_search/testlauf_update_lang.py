@@ -1,14 +1,12 @@
-"""Testlauf ``startbild`` Fall ``update_lang`` (Runde Q-c1, 3): echter Bootstrap, gestelltes Update.
+"""Test run ``startbild``, case ``update_lang``: real bootstrap, staged update.
 
-Aufruf nur aus dem Testlauf:
-``python -m document_search.testlauf_update_lang <sekunden> --update <App-Argumente>``.
-Der Update-Schritt ruft kein git auf, sondern wartet ``<sekunden>`` und meldet „aktuell“:
-ohne Netz, ohne Änderung am Checkout. Alles andere ist der echte Bootstrap. Fehlt die
-virtuelle Umgebung (Entwicklung, Linux-Tests), gilt das laufende Python als Umgebung.
+Called only from the test run: ``python -m document_search.testlauf_update_lang <seconds> --update <app arguments>``.
+The update step calls no git but waits ``<seconds>`` and reports "aktuell": no network, no change to the checkout.
+Everything else is the real bootstrap. If the virtual environment is missing (development, Linux tests), the running
+Python counts as the environment.
 
-Das Startbild bekommt eine Antwortleitung; ein Thread fragt alle 250 ms ``zustand`` ab
-und reicht die Antworten an die eigene Standardausgabe weiter, wo auch ``main.py
---startmessung`` schreibt. Nur Standardbibliothek.
+The splash screen gets an answer pipe; a thread asks for ``state`` every 250 ms and passes the answers on to its
+own standard output, where ``main.py --measure-start`` also writes. Standard library only.
 """
 import importlib.util
 import json
@@ -19,17 +17,17 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-ABFRAGE_S = 0.25
+POLL_S = 0.25
 
 
-def _ausgeben(values):
+def _print_line(values):
     try:
         os.write(1, (json.dumps(values, ensure_ascii=False) + '\n').encode('utf-8'))
     except OSError:
         pass
 
 
-def _weiterreichen(stream):
+def _pass_on(stream):
     try:
         for raw in stream:
             os.write(1, raw if raw.endswith(b'\n') else raw + b'\n')
@@ -37,9 +35,9 @@ def _weiterreichen(stream):
         pass
 
 
-def _abfragen(kanal):
-    while kanal.offen and kanal.senden('zustand\n'):
-        time.sleep(ABFRAGE_S)
+def _poll(channel):
+    while channel.is_open and channel.send('state\n'):
+        time.sleep(POLL_S)
 
 
 def run(argv):
@@ -49,7 +47,7 @@ def run(argv):
     spec.loader.exec_module(bootstrap)
 
     def update_checkout(root):
-        time.sleep(seconds)  # gestellter git-Aufruf
+        time.sleep(seconds)  # staged git call
         print('Die Version ist aktuell.', flush=True)
         return 'current'
 
@@ -62,21 +60,21 @@ def run(argv):
         bootstrap.environment_python = lambda root: python
         bootstrap.prepare_environment = lambda root, updated=False: python
 
-    original = bootstrap.startbild.starten
+    original = bootstrap.splash.start_splash
 
-    def starten(ordner=None, *, executable=None, antworten=False):
-        kanal = original(ordner, executable=executable, antworten=True)
-        if kanal is not None:
-            threading.Thread(target=_weiterreichen, args=(kanal.prozess.stdout,), daemon=True).start()
-            threading.Thread(target=_abfragen, args=(kanal,), daemon=True).start()
-        return kanal
+    def start_splash(folder=None, *, executable=None, answers=False):
+        channel = original(folder, executable=executable, answers=True)
+        if channel is not None:
+            threading.Thread(target=_pass_on, args=(channel.process.stdout,), daemon=True).start()
+            threading.Thread(target=_poll, args=(channel,), daemon=True).start()
+        return channel
 
-    bootstrap.startbild.starten = starten
-    _ausgeben({'stellung': {'umgebung': environment, 'update_s': seconds}})
+    bootstrap.splash.start_splash = start_splash
+    _print_line({'stellung': {'umgebung': environment, 'update_s': seconds}})
     code = bootstrap.main(argv[1:])
-    # Runde Q-c3 (3): Python unter Windows macht aus SystemExit-Werten ab 2**31 den Exitcode -1
-    # (32-Bit-long, gh-125842); der Testlauf bekommt den Wert von main.py daher auch als Zeile.
-    _ausgeben({'bootstrap_ende': {'exitcode': code}})
+    # Python on Windows turns SystemExit values from 2**31 on into exit code -1 (32-bit long, gh-125842); the test
+    # run therefore also gets the value of main.py as a line.
+    _print_line({'bootstrap_ende': {'exitcode': code}})
     return code
 
 

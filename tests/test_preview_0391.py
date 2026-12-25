@@ -17,7 +17,7 @@ class PreviewTests(unittest.TestCase):
   from document_search.ui.metadata_form import MetadataForm
   with tempfile.TemporaryDirectory() as folder:
    pane=MetadataForm(settings=QSettings(str(Path(folder)/'layout.ini'),QSettings.Format.IniFormat));self.addCleanup(pane.close);pane.resize(280,500)
-   pane.setRowCount(1);pane.setItem(0,0,QTableWidgetItem('Speichernachweis'));pane.setItem(0,1,QTableWidgetItem('Vierhundert Zeichen '*22));pane.show();self.app.processEvents()
+   pane.setRowCount(1);pane.setItem(0,0,QTableWidgetItem('Storage evidence'));pane.setItem(0,1,QTableWidgetItem('Vierhundert Zeichen '*22));pane.show();self.app.processEvents()
    pane.expanded=True;pane.apply_group();label=pane.labels['Storage evidence'];self.assertTrue(label.textInteractionFlags()&Qt.TextInteractionFlag.TextSelectableByMouse);label.setSelection(0,12);pane.copy_selection();self.assertEqual(self.app.clipboard().text(),'Vierhundert ')
  def test_page_list_resets_and_virtualizes_5000_rows(self):
   from document_search.ui.pdf_audit_pages import PageList

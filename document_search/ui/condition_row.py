@@ -39,7 +39,7 @@ class ConditionRowTexts(QObject):
 
 
 class DaysValue(QWidget):
-    """Number of days for "in den letzten N Tagen"; computed when sent."""
+    """Number of days for "in the last N days"; computed when sent."""
 
     edited = Signal()
 
@@ -83,7 +83,7 @@ class DaysValue(QWidget):
 
 
 class EndValue(QWidget):
-    """Upper bound of a range; for a date range also "mit Uhrzeit" (round 2, 3.6)."""
+    """Upper bound of a range; for a date range also "with time"."""
 
     def __init__(self, content, timed=None):
         super().__init__()
@@ -128,7 +128,7 @@ class ConditionLayout(QVBoxLayout):
 
 
 class ConditionRow(Frame):
-    """Property, comparison, value (and "und" + end for ranges), remove."""
+    """Property, comparison, value (and "and" + end for ranges), remove."""
 
     changed = Signal()
     remove_requested = Signal(object)

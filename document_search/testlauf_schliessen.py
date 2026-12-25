@@ -81,30 +81,30 @@ class CloseProbe:
                     end = stderr.seek(0, 2)
                     stderr.seek(max(0, end - 1500))
                     measurements['unterprozess_stderr'] = stderr.read().decode('utf-8', errors='replace')
-                raise AssertionError(f'Unterprozess endete vor dem Schließen (Exitcode {code}).')
+                raise AssertionError(f'The subprocess ended before closing (exit code {code}).')
             if monotonic() >= self.startup_deadline:
-                raise AssertionError('Der Unterprozess hat das Schließen nicht gestartet.')
+                raise AssertionError('The subprocess did not start to close.')
             return False
         duration = monotonic() - self.start['zeit']
         if duration > self.close_limit:
-            raise AssertionError(f'Der Unterprozess brauchte länger als {self.close_limit:g} s zum Schließen.')
+            raise AssertionError(f'The subprocess took longer than {self.close_limit:g} s to close.')
         if code is None:
             return False
-        trace = self.root / 'logs' / 'close-haenger.txt'
+        trace = self.root / 'logs' / 'close-hang.txt'
         measurements.update(prozess_ende_ms=round(duration * 1000, 2), exitcode=code, close_haenger_datei=trace.exists())
         if self.map_case and not self.start['karte_laedt']:
-            raise AssertionError('Beim Schließen war der Start der Karte bereits abgeschlossen.')
+            raise AssertionError('The start of the map was already completed when closing.')
         if not expected_close_code(code, map_case=self.map_case, platform=sys.platform):
-            raise AssertionError(f'Unerwarteter Exitcode beim Schließen: {code}.')
+            raise AssertionError(f'Unexpected exit code when closing: {code}.')
         if trace.exists() != self.step['close_haenger_datei']:
-            raise AssertionError('close-haenger.txt fehlt oder wurde unerwartet erzeugt.')
+            raise AssertionError('close-hang.txt is missing or was created unexpectedly.')
         if not self.map_case:
             stack = main_thread_stack(trace.read_text(encoding='utf-8', errors='replace'), self.start['thread'])
             function = self.step['stapel_enthaelt_funktion']
             found = any(line.strip().endswith(f' in {function}') for line in stack)
             measurements['stapel_enthaelt_funktion'] = found
             if not found:
-                raise AssertionError(f'{function} fehlt im Stapel des Hauptthreads.')
+                raise AssertionError(f'{function} is missing in the stack of the main thread.')
         return True
 
     def close(self, measurements):
@@ -144,7 +144,7 @@ class CloseProbe:
 
     def save_logs(self):
         names = []
-        for relative in ('logs/diagnostics.log', 'logs/close-haenger.txt', 'stderr.txt'):
+        for relative in ('logs/diagnostics.log', 'logs/close-hang.txt', 'stderr.txt'):
             source = self.root / relative
             if source.is_file():
                 shutil.copyfile(source, self.artifacts / source.name)
@@ -176,7 +176,7 @@ def wait_for_linux_group(group):
         else:
             return
         if monotonic() >= deadline:
-            raise TimeoutError('Die Prozessgruppe des Unterprozesses ist noch aktiv.')
+            raise TimeoutError('The process group of the subprocess is still active.')
         sleep(.02)
 
 

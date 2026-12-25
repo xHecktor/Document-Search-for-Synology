@@ -17,12 +17,15 @@ _opening = ContextVar('ui_opening', default=None)
 #: Latest event an existing event filter saw: time, type, class and ``kit`` property of its receiver.
 _last_event = None
 TIMER_KINDS = 20
+TEARDOWN = frozenset((QEvent.Type.Destroy, QEvent.Type.ChildRemoved, QEvent.Type.DeferredDelete))
 
 
 def note_event(watched, event):
     """Called by the filters the app has anyway, for each of their events; keeps no Qt object."""
     global _last_event
-    _last_event = time.monotonic(), event.type(), type(watched), watched.property('kit')
+    kind = event.type()
+    if kind not in TEARDOWN:  # a half-destroyed receiver must not be asked anything
+        _last_event = time.monotonic(), kind, type(watched), watched.property('kit')
 
 
 def event_values(noted, started):
@@ -75,7 +78,7 @@ def run_event_loop(loop):
     return loop.exec()
 
 
-# Runde nach 0461 (d), 0461b (2): ab dieser Dauer (wie ``ui_stall`` selbst) auch die Stapel der anderen Threads.
+# From this duration on (the same as ``ui_stall`` itself) the stacks of the other threads are kept too.
 OTHER_THREADS_AFTER = 0.2
 WATCH_INTERVAL = 0.1
 GIL_WAIT_THRESHOLD = 0.1
@@ -84,10 +87,10 @@ GIL_WAIT_THRESHOLD = 0.1
 class StallWatchdog(QObject):
     """The sampling thread never touches Qt objects or captures frame values.
 
-    Runde nach 0461 (c): Die frühere native Ausgabe über ``faulthandler.dump_traceback_later`` ist
-    entfallen. Sie las die Stapel aller Threads ohne Sperre, während sie liefen, und beendete so
-    das Programm (Ausgabe brach mitten in einer Zeile ab). Einen sicheren Weg dafür gibt es nicht;
-    stattdessen liest dieser Thread die Stapel mit ``sys._current_frames`` unter dem GIL (d).
+    The earlier native output through ``faulthandler.dump_traceback_later`` is gone. It read the
+    stacks of all threads without a lock while they were running, and that ended the program (the
+    output broke off in the middle of a line). There is no safe way to do this; instead, this
+    thread reads the stacks with ``sys._current_frames`` under the GIL.
     """
     def __init__(self, app):
         super().__init__(app)
@@ -99,8 +102,8 @@ class StallWatchdog(QObject):
         self.stall = None
         self.reported_stall = None
         self.noted = None  # latest event when the stall was noticed; later ones are not its cause
-        self.other_threads = None  # (Beginn des Hängers, Stapel der anderen Threads) ab 200 ms
-        # Runde A (7a): letzte verspätete Runde des Wächters; nur sie belegt, dass ein Thread die GIL hielt.
+        self.other_threads = None  # (start of the stall, stacks of the other threads) from 200 ms
+        # Last late round of the watchdog; only this proves that a thread held the GIL.
         self.watch_late_at = None
         self.watch_expected_at = None
         self.lock = threading.Lock()
@@ -121,9 +124,9 @@ class StallWatchdog(QObject):
             sample = self.stall
             if (sample is None and self.last is not None
                     and now - self.last > self.stall_threshold()):
-                # If a Python extension held the GIL, the sampler couldn't run. Runde A (7a): Nur wenn der
-                # Wächter in dieser Zeit selbst zu spät kam; früher galt jeder verpasste Hänger als ``gil``
-                # (0460/0470/0520 „GIL 203 ms“ ohne Halter, Hauptthread blockiert bei freier GIL).
+                # If a Python extension held the GIL, the sampler couldn't run. Only when the watchdog
+                # itself was late in this time; earlier every missed stall counted as ``gil``
+                # (0460/0470/0520: "GIL 203 ms" without a holder, main thread blocked while the GIL was free).
                 expected = self.watch_expected_at
                 late = self.watch_late_at is not None and self.watch_late_at > self.last
                 overdue = expected is not None and self.last <= expected and now - expected > GIL_WAIT_THRESHOLD
@@ -135,10 +138,10 @@ class StallWatchdog(QObject):
             self.noted = None
             self.last = now
         if sample is not None:
-            started, frames, other_threads, art = sample
+            started, frames, other_threads, kind = sample
             elapsed = round((now - started) * 1000, 2)
-            values = dict(art=art, elapsed_ms=elapsed, frames=frames, end_frames=stack_locations(self.thread_id))
-            if art == 'qt':
+            values = dict(kind=kind, elapsed_ms=elapsed, frames=frames, end_frames=stack_locations(self.thread_id))
+            if kind == 'qt':
                 from PySide6.QtWidgets import QApplication
                 values.update(event_values(noted, started), timers=active_timers(elapsed),
                               window_active=QApplication.activeWindow() is not None)
@@ -146,7 +149,7 @@ class StallWatchdog(QObject):
                 diagnostics.event('ui_startup_stall', thread_frames=other_threads, **values)
             if elapsed > self.stall_limit_ms:
                 if elapsed >= OTHER_THREADS_AFTER * 1000:
-                    # Während des Hängers gelesen (Wächter-Thread); hielt eine Erweiterung den GIL, jetzt.
+                    # Read during the stall (watchdog thread); if an extension held the GIL, read now.
                     others = (captured[1] if captured and captured[0] == started
                               else startup_stacks(self.thread_id, skip=(self.thread.ident,))[1])
                     values['thread_frames'] = others or other_threads
@@ -160,8 +163,8 @@ class StallWatchdog(QObject):
                 due = (None if self.pause_depth or self.last is None or self.stall is not None
                        else self.last + self.stall_threshold())
             if due is not None:
-                # Runde A (7a): kurz nach der Grenze aufwachen, sonst bleibt ein Hänger knapp darüber
-                # (etwa 203 ms) dem Wächter verborgen, und erst ``beat`` sieht ihn ohne Stapel.
+                # Wake up shortly after the limit; otherwise a stall just above it (about 203 ms)
+                # stays hidden from the watchdog and only ``beat`` sees it, without stacks.
                 interval = min(interval, max(.005, due - time.monotonic() + .003))
             expected = time.monotonic() + interval
             # The GUI can regain the GIL before this worker records its late wake.
@@ -190,7 +193,7 @@ class StallWatchdog(QObject):
                     started = self.stall[0]
                     elapsed = time.monotonic() - started
                     if elapsed >= OTHER_THREADS_AFTER and (self.other_threads is None or self.other_threads[0] != started):
-                        # Runde nach 0461 (d): Stapel der anderen Threads während des Hängers (ohne diesen).
+                        # Stacks of the other threads during the stall (without this one).
                         self.other_threads = (started, startup_stacks(self.thread_id, skip=(threading.get_ident(),))[1])
                     if elapsed >= 5 and self.reported_stall != started:
                         self.reported_stall = started
@@ -208,16 +211,16 @@ class StallWatchdog(QObject):
         main = frames.get(self.thread_id)
         self.noted = _last_event
         if delayed:
-            art = 'gil'
+            kind = 'gil'
         # A missed GUI heartbeat distinguishes a stall from ordinary idle in exec().
         elif main is None or main.f_code is run_event_loop.__code__:
-            art = 'qt'
+            kind = 'qt'
         else:
-            art = 'python'
+            kind = 'python'
         others = ''
         if started < self.startup_until:
             others = other_frame_locations(frames, self.thread_id, self.thread.ident, threading.get_ident())
-        return started, frame_locations(main, 12), others, art
+        return started, frame_locations(main, 12), others, kind
 
     def stall_threshold(self):
         limit = self.stall_limit_ms / 1000
@@ -281,18 +284,18 @@ class OpenMeasurement(QObject):
         if event.type() == QEvent.Type.Resize and self.painted and self.last_size is not None:
             size = (event.size().width(), event.size().height())
             if size != self.last_size:
-                self.sizes.append(dict(breite=size[0], hoehe=size[1]))
+                self.sizes.append(dict(width=size[0], height=size[1]))
                 self.last_size = size
-        if event.type() == QEvent.Type.Show and 'aufbau_ms' not in self.values:
+        if event.type() == QEvent.Type.Show and 'build_ms' not in self.values:
             self.last_size = (watched.width(), watched.height())
             self.initial_size = self.last_size
-            self.values['aufbau_ms'] = self.elapsed()
+            self.values['build_ms'] = self.elapsed()
         elif event.type() == QEvent.Type.Paint and not self.painted:
             self.painted = True
             self.last_size=(watched.width(),watched.height());self.initial_size=self.last_size
             self.sizes.clear()
-            self.values.setdefault('aufbau_ms', self.elapsed())
-            self.values['erstes_bild_ms'] = self.elapsed()
+            self.values.setdefault('build_ms', self.elapsed())
+            self.values['first_picture_ms'] = self.elapsed()
             if watched.__dict__.get('_build_complete') is False:self.pending.add('contents')
             if watched.__dict__.get('_defer_build'):
                 key=watched.tabs.stack.currentWidget().property('pageKey')
@@ -318,7 +321,7 @@ class OpenMeasurement(QObject):
     def finish(self):
         if self.painted and not self.pending and not self.reported:
             self.reported = True
-            self.values['nachladen_ms'] = self.elapsed()
+            self.values['loading_ms'] = self.elapsed()
             diagnostics.event('ui_open', name=self.name, **self.values)
 
 

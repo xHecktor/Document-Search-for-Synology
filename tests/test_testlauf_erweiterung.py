@@ -109,7 +109,7 @@ class ExtendedUiTests(unittest.TestCase):
         expected[0],expected[1]=expected[1],expected[0]
         code,report=self.run_steps([step('kontextmenue',erwartet=expected)])
         self.assertEqual(code,1)
-        self.assertIn('Reihenfolge',report['schritte'][0]['fehler']['meldung'])
+        self.assertIn('order',report['schritte'][0]['fehler']['meldung'])
         self.assertTrue(report['schritte'][0]['messwerte']['eintraege'])
 
     def test_unique_folder_selection_and_display_assertions(self):
@@ -174,7 +174,7 @@ class ExtendedUiTests(unittest.TestCase):
 
     def test_file_station_browser_recorded_complete_encoded_url(self):
         rows=self.add_hits(1)
-        with patch.object(QDesktopServices,'openUrl',side_effect=AssertionError('Kein Browser')):
+        with patch.object(QDesktopServices,'openUrl',side_effect=AssertionError('no browser')):
             code,report=self.run_steps([step('markiere_treffer',name=rows[0][0].name),step('aktion',name='in_file_station')])
         self.assertEqual(code,0,report)
         measure=report['schritte'][-1]['messwerte']
@@ -212,7 +212,7 @@ class ExtendedUiTests(unittest.TestCase):
         # The actual browser helper must be intercepted before executable lookup.
         self.runner=__import__('document_search.testlauf',fromlist=['Testlauf']).Testlauf(self.window,[step('fenster')],self.root/'extra')
         self.runner.start()
-        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('Lookup verboten')):
+        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('lookup forbidden')):
             from document_search.drive.windows_files import open_in_browser
             open_in_browser(p.path)
         self.runner.cancel()
@@ -289,9 +289,9 @@ class ExtendedUiTests(unittest.TestCase):
                 cache.memory.clear();cache.bytes=0
                 for path in cache.root.glob('*.png'): path.unlink()
                 self.window.tiles.schedule()
-            # Auftrag 44 S: Leeren zu Beginn des Bildlauf-Schritts statt nach festen 350 ms, und erst wenn die
-            # sichtbaren Kacheln ein Bild haben. Unter Last fiel das Leeren sonst in den Schritt „ansicht“ oder vor
-            # die ersten Anfragen; dann zählte „scrollen“ keine wiederholte Anfrage.
+            # Clear at the start of the scrolling step instead of after a fixed 350 ms, and only when the visible tiles
+            # have an image. Under load the clearing otherwise fell into the step “ansicht” or before the first
+            # requests; then “scrollen” counted no repeated request.
             from document_search.testlauf_steps import ExtendedSteps
             original=ExtendedSteps.scroll_step
             def loaded():
@@ -340,7 +340,7 @@ class ExtendedUiTests(unittest.TestCase):
             return self.service.storage().fetch(candidate.source,candidate.share_path,candidate.name,
                 candidate.size,candidate.modified,lambda target:target.write_bytes(payload),event)
         self.service.remote_file=remote
-        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('Kein Browser')):
+        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('no browser')):
             code,report=self.run_steps([step('markiere_treffer',name=hit.name),
                 step('aktion',name='vorschau_laden'),step('aktion',name='im_browser_anzeigen')])
         self.assertEqual(code,0,report)
@@ -388,7 +388,7 @@ class ExtendedUiTests(unittest.TestCase):
         from document_search.testlauf import Testlauf
         runner=Testlauf(self.window,[step('fenster')],self.root/'cannot-write',report=self.report)
         self.runner=runner
-        with patch.object(self.report,'write',side_effect=OSError('Synthetischer Schreibfehler')):
+        with patch.object(self.report,'write',side_effect=OSError('synthetic write error')):
             codes=[]
             runner.finished.connect(codes.append)
             runner.start()
@@ -414,7 +414,7 @@ class ExtendedUiTests(unittest.TestCase):
         tiles.cache.put(key,image)
         tiles.cache.memory.clear();tiles.cache.bytes=0
         self.assertIsNotNone(tiles.cache.get(key))
-        self.assertEqual(counters.values.get('cache_datentraeger'),1)
+        self.assertEqual(counters.values.get('cache_disk'),1)
         target=QPixmap(300,300);target.fill(Qt.GlobalColor.white)
         painter=QPainter(target)
         option=QStyleOptionViewItem();option.rect=target.rect();option.fontMetrics=tiles.view.fontMetrics()
@@ -423,8 +423,8 @@ class ExtendedUiTests(unittest.TestCase):
         tiles.cache.memory.clear();tiles.cache.bytes=0
         delegate.paint(painter,option,index)
         painter.end()
-        self.assertEqual(counters.values.get('bild_vor_ersatz_geleert'),1)
-        self.assertGreater(counters.values.get('cache_speicher',0),0)
+        self.assertEqual(counters.values.get('image_cleared_before_replacement'),1)
+        self.assertGreater(counters.values.get('cache_memory',0),0)
 
 
 class ValidationTests(unittest.TestCase):
@@ -436,26 +436,26 @@ class ValidationTests(unittest.TestCase):
             load_plan(root / 'tests/fixtures/pruefplaene/0430-auftrag-41.json'),
             load_plan(root / 'tests/fixtures/pruefplaene/0440-auftrag-42.json'),
             load_plan(root / 'tests/fixtures/pruefplaene/0460-echter-weg.json'),
-            load_plan(root / 'tests/fixtures/pruefplaene/0470-rechtschreibung.json'),  # Teil S-a
-            load_plan(root / 'tests/fixtures/pruefplaene/0480-suchwoerter-bedienung.json'),  # Teil S-b
-            load_plan(root / 'tests/fixtures/pruefplaene/0481-wie-getippt.json'),  # Teil S-c
-            load_plan(root / 'tests/fixtures/pruefplaene/0490-schreibweisen.json'),  # Teil S-d
-            load_plan(root / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json'),  # Abnahme S-e
-            load_plan(root / 'tests/fixtures/pruefplaene/0500a-haenger-messung.json'),  # Teil Q-a
-            load_plan(root / 'tests/fixtures/pruefplaene/0500b-haenger-beheben.json'),  # Teil Q-b
-            load_plan(root / 'tests/fixtures/pruefplaene/0500c-startbild.json'),  # Teil Q-c
-            load_plan(root / 'tests/fixtures/pruefplaene/0540-zeichnen.json'),  # Teil Z1
-            load_plan(root / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'),  # Abnahme L
-            load_plan(root / 'tests/fixtures/pruefplaene/0550-fundstelle.json'),  # Teil Z2
-            load_plan(root / 'tests/fixtures/pruefplaene/0620-kleine-punkte.json'),  # Auftrag 44 K
-            load_plan(root / 'tests/fixtures/pruefplaene/0610-begriffe.json'),  # Auftrag 44 B
-            validate_plan([  # Auftrag 44 O1, Plan 0600 folgt separat.
+            load_plan(root / 'tests/fixtures/pruefplaene/0470-rechtschreibung.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0480-suchwoerter-bedienung.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0481-wie-getippt.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0490-schreibweisen.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0500a-haenger-messung.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0500b-haenger-beheben.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0500c-startbild.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0540-zeichnen.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0550-fundstelle.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0620-kleine-punkte.json'),
+            load_plan(root / 'tests/fixtures/pruefplaene/0610-begriffe.json'),
+            validate_plan([  # test plan 0600 follows separately
                 step('operatoren_funktion', suchtext='ODER(Rechnung; Angebot)',
                      anfrage='(Rechnung || Angebot)', woerter=['Rechnung', 'Angebot']),
                 step('echt_operatoren_funktion', suchtext='ODER(Rechnung; Angebot)',
                      alte_form='Rechnung OR Angebot'),
             ]),
-            validate_plan([  # Auftrag 44 O2, Ergänzungen für Plan 0600.
+            validate_plan([  # additions for test plan 0600
                 step('operatoren_hilfe', muster=['ODER(Rechnung; Quittung)']),
                 step('operatoren_argument', suchtext='ODER(a; ', cursor=8, funktion='ODER', fett='[Wort2]'),
                 step('operatoren_fehler', suchtext='NICHT(a;b)', meldung='NICHT erwartet ein Argument', bereich=[7, 8]),
@@ -465,7 +465,7 @@ class ValidationTests(unittest.TestCase):
                      alte_operatoren=[[11, 13]]),
                 step('operatoren_platzhalter', suchtext='ODER(a; [Wort2])', platzhalter=[[8, 15]], formel='ODER(a)'),
             ]),
-            validate_plan([  # Auftrag 44 O3, Ergänzungen für Plan 0600.
+            validate_plan([  # additions for test plan 0600
                 step('operatoren_begriffe', suchtext='ODER(Vertrag; Angebot) NICHT(Entwurf)',
                      begriffe={'Vertrag': ['Kontrakt'], 'Entwurf': ['Skizze']},
                      erwartet={'Vertrag': ['Kontrakt'], 'Entwurf': []}, weggelassen=0),
@@ -473,7 +473,7 @@ class ValidationTests(unittest.TestCase):
                      begriffe_mindestens=1),
                 step('echt_operatoren_begriffe', suchtext='ODER(Rechnung; Angebot)'),
             ]),
-            validate_plan([  # Auftrag 44 Nacharbeit (Teil App, 9), Ergänzungen für Pläne 0600 und 0610.
+            validate_plan([  # additions for test plans 0600 and 0610
                 step('operatoren_namensliste', suchtext='Strom N', liste=['NICHT'], waehlen='enter',
                      danach='Strom NICHT('),
                 step('operatoren_kontextmenue', suchtext='Strom Rechnung', cursor=8, eintrag='alternative',
@@ -517,7 +517,7 @@ class ValidationTests(unittest.TestCase):
             from document_search.drive.explorer import select_in_folder
             select_in_folder(['synthetic.txt'])
             url.assert_not_called();start.assert_not_called();process.assert_not_called()
-        self.assertEqual([e[0] for e in events],['browser','datei','explorer','explorer','explorer'])
+        self.assertEqual([e[0] for e in events],['browser','file','explorer','explorer','explorer'])
 
 
 class CounterForTest:

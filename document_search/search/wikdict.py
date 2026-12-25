@@ -13,9 +13,11 @@ from urllib.request import Request, urlopen
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import WIKDICT_SOURCE_DATE
 from ..errors import ConfigurationError, UserCancelled
 
 SOURCE = 'https://download.wikdict.com/dictionaries/sqlite/2/'
+SOURCE_DATE = ' · data of '  # between the address and the date in ``origin`` of a database
 LICENSE = 'WikDict / Wiktionary · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/'
 # Bidirectional SQLite exports from wikdict-gen, src/helper.py (supported_langs).
 class WikDictTexts(QObject):
@@ -33,11 +35,21 @@ def source_date(url, opener=urlopen):
             return ''
 
 
+def origin_text(origin):
+    """``origin`` of a database for the window; called when shown."""
+    rows = []
+    for line in origin.replace(WIKDICT_SOURCE_DATE, SOURCE_DATE).splitlines():
+        url, separator, value = line.partition(SOURCE_DATE)
+        #: %1 address of a dictionary, %2 the date of its data.
+        rows.append(WikDictTexts.tr("%1 · data of %2").replace('%2', value).replace('%1', url) if separator else line)
+    return '\n'.join(rows)
+
+
 def source_versions(origin):
     """Return the source date recorded for each downloaded direction."""
     versions = {}
-    for line in origin.splitlines():
-        url, separator, value = line.partition(' · Datenstand ')
+    for line in origin.replace(WIKDICT_SOURCE_DATE, SOURCE_DATE).splitlines():
+        url, separator, value = line.partition(SOURCE_DATE)
         if separator:
             try:
                 versions[url] = datetime.fromisoformat(value).date().isoformat()
@@ -70,7 +82,7 @@ class TranslationSense:
         return iter(self.terms)
 
 
-# Auftrag 44 B: 2 = mit Zeilen ohne Bedeutungszuordnung (``is_good = 0``); ältere Paare neu einlesen.
+# 2 = with rows without an assigned meaning (``is_good = 0``); read older pairs in again.
 PAIR_VERSION = 2
 
 
@@ -81,7 +93,7 @@ class WikDict:
 
     @contextmanager
     def _read_pair(self, path):
-        # Windows lässt Austausch und Löschen erst nach dem Schließen des Lesers zu.
+        # Windows allows replacing and deleting only after the reader is closed.
         with self._file_lock, closing(local_db(path)) as db:
             yield db
 
@@ -112,8 +124,8 @@ class WikDict:
             return None
 
     def needs_reimport(self, language):
-        """Ältere Paare: Spalten fehlen, oder (Auftrag 44 B, 09.12.) die Zeilen ohne
-        Bedeutungszuordnung (``is_good = 0``) fehlen; Paare ab dieser Fassung tragen ``user_version``."""
+        """Older pairs: columns are missing, or the rows without an assigned
+        meaning (``is_good = 0``) are missing; newer pairs carry ``user_version``."""
         try:
             with self._read_pair(self.path(language)) as db:
                 columns = {row[1] for row in db.execute('PRAGMA table_info(senses)')}
@@ -139,7 +151,7 @@ class WikDict:
             return set()
 
     def headwords(self, language):
-        """Auftrag 44 B: Wörter der Fremdsprache eines Paares (Richtung Fremdsprache → Deutsch), klein."""
+        """Words of the foreign language of a pair (direction foreign language → German), in lower case."""
         try:
             with self._read_pair(self.path(language)) as db:
                 return tuple(word for word, in db.execute(
@@ -187,7 +199,7 @@ class WikDict:
             return ()
 
     def unverified(self, word, source, target):
-        """Auftrag 44 B: Übersetzungen ohne Bedeutungsangabe (WikDict ``is_good = 0``), nach Score."""
+        """Translations without meaning information (WikDict ``is_good = 0``), by score."""
         path = self.path(target if source == 'de' else source)
         try:
             with self._read_pair(path) as db:
@@ -234,7 +246,7 @@ class WikDict:
                             stamp = parsedate_to_datetime(headers.get('Last-Modified', '')).date().isoformat()
                         except (ValueError, TypeError, OverflowError):
                             stamp = ''
-                        origins.append(f'{url} · Datenstand {stamp}' if stamp else url)
+                        origins.append(f'{url}{SOURCE_DATE}{stamp}' if stamp else url)
                         size = 0
                         while chunk := response.read(1024 * 1024):
                             if cancelled.is_set():
@@ -266,8 +278,8 @@ class WikDict:
                 columns = {row[1] for row in incoming.execute('PRAGMA table_info(translation)')}
                 fields = ', '.join(field if field in columns else 'NULL'
                                    for field in ('sense_num', 'sense', 'importance', 'is_good'))
-                # Auftrag 44 B: auch Zeilen ohne Bedeutungszuordnung (``is_good = 0``); gelesen werden sie
-                # getrennt (``unverified``), ``meanings`` liefert weiter nur die zugeordneten.
+                # Also rows without an assigned meaning (``is_good = 0``); they are read
+                # separately (``unverified``), ``meanings`` still returns only the assigned ones.
                 rows = incoming.execute(
                     f'SELECT rowid, written_rep, trans_list, score, {fields} FROM translation')
                 batch = []

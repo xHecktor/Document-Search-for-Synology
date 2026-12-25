@@ -19,9 +19,9 @@ def load_step_help():
 
 
 def build_load_controls(dialog):
-    """Abnahme L, Punkt 1 und 6 (Entwurf laden-speicher-0530 E, Legende 5 und 6)."""
+    """The rows for loading results and for their memory."""
     config = dialog.config
-    # N Punkt 3: Treffer sind Mengen, Tausendertrennzeichen nach der Region („1.000“).
+    # Results are quantities, thousands separator by region ("1.000").
     dialog.load_step = NumberField(0, MAX_LOAD_STEP, config.load_step, grouped=True)
     dialog.load_step.setMaximumWidth(90)
     dialog.load_step_note = Hint(SettingsSearchTexts.tr("0 = load all results in the background"), wrap=False)
@@ -66,7 +66,7 @@ def refresh_memory(dialog, total_mb=None):
 
 
 def chosen_memory(dialog):
-    """``None`` (Standard folgt dem Arbeitsspeicher), solange der Nutzer nichts selbst gesetzt hat."""
+    """``None`` (the default follows the memory) as long as the user has set nothing."""
     value = dialog.result_memory_mb.limit()
     if not dialog.result_memory_set or not value or value == default_memory_mb(dialog.result_memory_total):
         return None
@@ -130,10 +130,10 @@ def attach_steps(dialog):
     dialog.spelling_enabled = dialog.make_check(SettingsSearchTexts.tr("Mark possible typos"), config.spelling_enabled)
     form.add_row(SettingsSearchTexts.tr("Spelling"), dialog.spelling_enabled,
                  help_text=SettingsSearchTexts.tr("Words you exclude with “never mark again” are listed in your own search words."))
-    # Abnahme S-d, Punkt 11 (Entwurf suchwoerter-0452f F, Legende 10): direkt unter „Rechtschreibung“.
+    # Directly below "Spelling".
     dialog.name_spellings = dialog.make_check(SettingsSearchTexts.tr("Also search spellings in the filename"), config.name_spellings)
-    # Abnahme S-e, Punkt 12 (Entwurf schreibweisen-inhalt-0520 D, Legende 7): zweites Kästchen der Zeile;
-    # N Punkt 4: beide Kästchen untereinander in einer Zeile (CheckGroup), Hilfetexte darunter.
+    # Second checkbox of the row; both checkboxes below each other in one row (CheckGroup),
+    # help texts below them.
     dialog.content_spellings = dialog.make_check(SettingsSearchTexts.tr("Also search split words and umlauts in the content"),
                                                  config.content_spellings)
     dialog.spellings_group = CheckGroup([dialog.name_spellings, dialog.content_spellings], vertical=True)
@@ -150,8 +150,8 @@ def attach_steps(dialog):
     form.add_row(SettingsSearchTexts.tr("Edited terms"), dialog.remembered_count, dialog.remembered_reset, help_text=SettingsSearchTexts.tr("Reset single or all terms in the window “Manage similar terms”. You edit your own words, also those from “never mark again”, in the same window."))
     dialog.refresh_remembered_count()
     yield
-    # Abnahme L (Entwurf laden-speicher-0530 E): zwei Zeilen statt vier; Drive-Treffergrenze,
-    # Max. Treffer im RAM, Erste Treffergruppe und Nachladen entfallen (Legende 7).
+    # Two rows instead of four; Drive result limit, max. results in RAM, first
+    # group of results and loading more are gone.
     performance = Section(SettingsSearchTexts.tr("Performance"), collapsible=True, expanded=False, summary=SettingsSearchTexts.tr("Load step, memory for results"))
     layout.addWidget(performance)
     form = Form()

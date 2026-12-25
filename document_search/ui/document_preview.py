@@ -338,7 +338,7 @@ class DocumentPreview(QWidget):
             self.pdf_part.search(text)
         elif self.stack.currentWidget() in (self.text, self.csv_table):
             self.mark_text()
-        elif self.preview_state != 'laden':
+        elif self.preview_state != 'loading':
             self.info.finish_without_document_match(bool(self.terms))
 
     def move_match(self, delta):
@@ -397,7 +397,7 @@ class DocumentPreview(QWidget):
             self.info.finish_without_document_match(False)
 
     def check_unavailable_document(self, state):
-        if state in ('hinweis', 'fehler') and self.stack.currentWidget() is self.message:
+        if state in ('notice', 'error') and self.stack.currentWidget() is self.message:
             self.info.finish_without_document_match(False)
 
     def mark_text(self):

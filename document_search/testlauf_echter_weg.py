@@ -1,11 +1,10 @@
-"""Testlauf-Aktionen für Plan 0460 „Echter Weg“ (Auftrag 42, Teil R, Regel 6).
+"""Test-run actions for plan 0460 (the real way of a user).
 
-Die Aktionen gehen den Weg eines Anwenders durch die Oberfläche (Knöpfe, Tastendrücke,
-Klicks) mit seinen echten Konten und Daten, **nur lesend**: nichts verbinden,
-trennen oder speichern. Je Schritt legen sie ein Bild nur des betroffenen
-Fensters oder Menüs in den Testlauf-Ordner.
+The actions go through the interface like a user (buttons, key presses, clicks) with the user's real accounts and
+data, **read-only**: they connect, disconnect and save nothing. Each step stores a picture of only the affected
+window or menu in the test-run folder.
 """
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from time import monotonic, perf_counter
 import re
@@ -22,19 +21,19 @@ def _wait(predicate, seconds, message):
 
 
 def _picture(runner, widget, name):
-    """Bild nur dieses Fensters oder Menüs; Dateiname mit Schrittnummer."""
+    """Picture of only this window or menu; the filename holds the step number."""
     from .ui.latency import testlauf_work
 
     number = getattr(getattr(runner, 'report', None), 'step_number', 0) or 0
     filename = f'{number:02d}-{name}.png'
     with testlauf_work():
         if not widget.grab().save(str(runner.directory / filename)):
-            raise OSError('Bild konnte nicht gespeichert werden.')
+            raise OSError('The picture could not be saved.')
     return filename
 
 
 class _Events:
-    """Diagnose-Ereignisse während eines Schritts (nur Namen und erlaubte Felder)."""
+    """Diagnostic events during a step (only names and allowed fields)."""
 
     def __init__(self, names):
         self.names = set(names)
@@ -60,10 +59,10 @@ WAYS = ('suchknopf', 'tippliste_enter', 'enter_vor_anmeldung')
 
 
 def _overlap(entries):
-    """Höchste Zahl gleichzeitig laufender Prüfungen (mit einer Spur höchstens 1).
+    """Highest number of checks running at the same time (at most 1 with one lane).
 
-    Gezählt mit Beginn und Ende im Thread (``lauf``); Wartezeit in der Spur zählt nicht."""
-    spans = [entry['lauf'] for entry in entries if entry.get('lauf')]
+    Counted by start and end in the thread (``run``); waiting time in the lane does not count."""
+    spans = [entry['run'] for entry in entries if entry.get('run')]
     points = sorted([(start, 1) for start, _ in spans] + [(end, -1) for _, end in spans], key=lambda item: (item[0], item[1]))
     running = peak = 0
     for _, step in points:
@@ -90,9 +89,9 @@ def _inside(path, folder):
 
 
 def search_words_step(runner, step):
-    """``echt_suchwoerter``: Wort tippen, Weg laut Parameter, dann Menü des Wortes öffnen.
+    """``echt_suchwoerter``: type a word, take the way given by the parameter, then open the menu of the word.
 
-    Regel (Teil R5): Meldet ``spelling_result`` „vorschlag“, steht die Korrektur im Menü.
+    Rule: if ``spelling_result`` reports "suggestion", the correction is in the menu.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -105,21 +104,22 @@ def search_words_step(runner, step):
     flow = window.search_flow_part
     bar = window.search_bar
     word, way, similar = step['wort'], step['weg'], bool(step['aehnliche'])
-    # Runde R-Abschluss: Zeitregel und Forderung „vorschlag“ nur mit ``zeitregel`` (Standard wahr).
+    # Time rule and the demand for a suggestion only with ``zeitregel`` (default true).
     time_rule = bool(step.get('zeitregel', True))
-    # 0460a: ohne Einstellung und Wörterbücher des Anwenders lief keine Prüfung, der Schritt war trotzdem grün.
+    # Without the user's setting and dictionaries no check ran, and the step was green all the same.
     runtime = flow.runtime
     dictionary = runtime.dictionary
     if dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(dictionary, 'background', False):
-        _wait(lambda: dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
-    # 0460b: Wörterbuchstand festhalten (Ordner, Sprachen, Vorwärmen nach Teil Q11/Q12).
+        _wait(lambda: dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
+    # Record the state of the dictionaries (folder, languages, warm-up).
     from .search.hunspell import loaded as hunspell_loaded
+    from .testlauf_report_names import REASONS, TRIGGERS, in_report
 
     related = flow.related
     warm_started = monotonic()
-    # Teil R7: der Schritt wartet nicht mehr auf das Vorwärmen; der Stand steht nur im Bericht.
+    # The step no longer waits for the warm-up; the state is only written to the report.
     selection = related.warm_selection() if hasattr(related, 'warm_selection') else tuple(dictionary.spelling)
     dictionary_state = dict(
         woerterbuchordner=_home_relative(getattr(dictionary, 'vocabulary_directory', '')),
@@ -127,15 +127,15 @@ def search_words_step(runner, step):
         gefunden=list(getattr(dictionary, 'found_spelling', ()) or [item.language for item in dictionary.spelling]),
         gewaehlt=[item.language for item in selection],
         vorbereitet=[item.language for item in dictionary.spelling if hunspell_loaded(item)],
-        wortlisten=related.wordlist_report() if hasattr(related, 'wordlist_report') else {},
+        wortlisten=in_report(related.wordlist_report()) if hasattr(related, 'wordlist_report') else {},
         vorgewaermt=list(getattr(dictionary, 'warmed_spelling', ())),
-        vorwaermen=related.warm_report() if hasattr(related, 'warm_report') else {},
+        vorwaermen=in_report(related.warm_report()) if hasattr(related, 'warm_report') else {},
         vorwaermen_wartezeit_ms=round((monotonic() - warm_started) * 1000))
-    # Gemerktes Ergebnis aus einem früheren Schritt würde die Prüfung überspringen.
+    # A remembered result from an earlier step would skip the check.
     flow.related.spelling_results().clear()
     query_bar = getattr(window, 'query_bar_part', None)
     if query_bar is not None:
-        query_bar.spelling_suggestions = ('', ())  # „Meinten Sie“ der Tippliste ebenso frisch
+        query_bar.spelling_suggestions = ('', ())  # "Did you mean" of the typing list fresh as well
     expanded = bar.expand_check.isChecked()
     popup = window.completer.popup()
 
@@ -150,35 +150,35 @@ def search_words_step(runner, step):
             window.search_input.setFocus()
             log_start = len(related.word_log())
             typed_at = monotonic()
-            # Teil R7: tippen wie ein Anwender (Wort, Leerzeichen, nächstes Wort); geprüft wird je fertigem Wort.
+            # Type like a user (word, space, next word); each finished word is checked.
             QTest.keyClicks(window.search_input, word)
             related.meant_state()['enter'] = None
             if way == 'suchknopf':
-                wait_ms(1500)  # Pause wie beim Anwender (Maus zum Knopf); das letzte Wort gilt nach 600 ms als fertig
+                wait_ms(1500)  # Pause like a user (mouse to the button); the last word counts as finished after 600 ms
                 search_started = perf_counter()
                 QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
             elif way == 'tippliste_enter':
-                # „Meinten Sie“ in der Tippliste entfällt (0452c); Enter nach einer Pause wie beim Anwender.
+                # The typing list no longer shows "Did you mean"; Enter after a pause like a user.
                 wait_ms(1500)
                 runner.extra['tippliste_offen'] = popup.isVisible()
                 search_started = perf_counter()
                 QTest.keyClick(window.search_input, Qt.Key.Key_Return)
-            else:  # enter_vor_anmeldung: Enter sofort nach dem letzten Buchstaben
+            else:  # enter_vor_anmeldung: Enter right after the last letter
                 search_started = perf_counter()
                 QTest.keyClick(window.search_input, Qt.Key.Key_Return)
 
             _wait(lambda: related.meant_state().get('enter') is not None, 5,
-                  lambda: f'Suche startet nicht ({way}).')
+                  lambda: f'The search does not start ({way}).')
             enter = related.meant_state()['enter']
-            enter_rule = dict(gewartet_ms=enter.get('gewartet_ms'), fertig=enter.get('fertig'),
-                              offen=list(enter.get('offen') or ()),
-                              tastendruck_bis_start_ms=round((enter['gestartet'] - search_started) * 1000, 1))
-            search_started = enter['gestartet']
+            enter_rule = dict(gewartet_ms=enter.get('waited_ms'), fertig=enter.get('done'),
+                              offen=list(enter.get('open') or ()),
+                              tastendruck_bis_start_ms=round((enter['started'] - search_started) * 1000, 1))
+            search_started = enter['started']
             progress = flow.search_progress
 
             def first_page():
-                # Runde R-Abschluss: nur die erste Ergebnisseite abwarten, nicht das Nachladen
-                # (0460f: „rechnung“ mit über 1.000 Treffern brach nach 60 s ab).
+                # Wait only for the first result page, not for loading the rest (in 0460f "rechnung" with more than
+                # 1,000 results was stopped after 60 s).
                 shown = getattr(progress, 'first_visible_page_at', None)
                 return (shown is not None and shown >= typed_at) or not flow.search_running()
 
@@ -187,23 +187,23 @@ def search_words_step(runner, step):
                 return (first_page() and not flow.related.spelling_pending
                         and (task is None or task.finished_event.is_set()))
 
-            _wait(settled, 60, lambda: f'Erste Ergebnisseite oder Rechtschreibprüfung kommt nicht ({way}).')
+            _wait(settled, 60, lambda: f'The first result page or the spelling check does not arrive ({way}).')
             first_page_ms = (round((progress.first_visible_page_at - typed_at) * 1000)
                              if getattr(progress, 'first_visible_page_at', None) and progress.first_visible_page_at >= typed_at
                              else None)
             if similar:
-                # Handprüfung e8358ec (6): erst wenn die ähnlichen Begriffe zum Text geplant sind.
+                # Only when the similar terms for the text are planned.
                 text = window.search_input.text().strip()
                 _wait(lambda: getattr(related, 'word_variants', ('', ()))[0] == text, 30,
-                      f'Ähnliche Begriffe für „{text}“ werden nicht geplant.')
+                      f'Similar terms for “{text}” are not planned.')
             wait_ms(200)
             QApplication.processEvents()
-            # Aufbau der Zeile messen (0460e, Punkt 5: Menüs erst beim Öffnen anlegen).
+            # Measure building the line (menus are created only when they are opened).
             line_started = perf_counter()
             related.show_spelling()
             line_ms = round((perf_counter() - line_started) * 1000, 1)
             QApplication.processEvents()
-            words = [link for link in links() if link.property('wordMenu')]  # Wörter mit Menü (ab 4 Buchstaben)
+            words = [link for link in links() if link.property('wordMenu')]  # words with a menu (4 letters or more)
             menus = []
             picture = ''
             for link in words:
@@ -217,7 +217,7 @@ def search_words_step(runner, step):
                 typed_text = window.search_input.text().strip()
                 typed_word = (typed_text[int(parts[1]):int(parts[2])]
                               if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit() else '')
-                # Teil S-b (0452e): getippt aus dem Menü (ein ersetztes Wort steht schon gemeint im Feld).
+                # Typed word from the menu (a replaced word already stands in the field as meant).
                 context = getattr(menu, '_meant', None) or {}
                 meant = [(str(action.data())[6:], action.isChecked()) for action in menu.actions()
                          if action.isCheckable() and str(action.data()).startswith('meant:')]
@@ -244,31 +244,32 @@ def search_words_step(runner, step):
             if bar.expand_check.isChecked() != expanded:
                 bar.expand_check.click()
     reasons = [record.get('reason') for record in events.records if record.get('event') == 'spelling_result']
-    routes = [dict(grund=record.get('reason'), ms=record.get('elapsed_ms'), sprachen=record.get('route_details', ''))
+    routes = [dict(grund=REASONS.get(record.get('reason'), record.get('reason')), ms=record.get('elapsed_ms'), sprachen=record.get('route_details', ''))
               for record in events.records if record.get('event') == 'spelling_result']
     workers = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'spelling_worker']
     stalls = [record for record in events.records if record.get('event') == 'ui_stall'
-              and record.get('quelle') != 'testlauf']
+              and record.get('source') != 'testlauf']
     line_stalls = [record.get('elapsed_ms') for record in stalls
                    if any(name in str(record.get('frames', '')) for name in LINE_FRAMES)]
-    result = dict(weg=way, aehnliche=similar, gesucht=window.search_input.text(), ereignisse=reasons,
+    result = dict(weg=way, aehnliche=similar, gesucht=window.search_input.text(), ereignisse=[REASONS.get(reason, reason) for reason in reasons],
                   zeit_je_sprache=routes, pruefungen_ms=workers, **dictionary_state, menues=menus, bild=picture,
                   zeile_aufbau_ms=line_ms, ui_stall_ms=[record.get('elapsed_ms') for record in stalls],
                   ui_stall_zeile_ms=line_stalls, zeitregel=time_rule, erste_seite_ms=first_page_ms,
                   suche_laeuft_noch=flow.search_running(), enter_regel=enter_rule)
-    # Teil R7: je Wort Auslöser, Dauer, Ergebnis und Zeitpunkt relativ zum Suchstart (ms).
+    # Per word: trigger, duration, result and time relative to the start of the search (ms).
     per_word = []
     for entry in related.word_log()[log_start:]:
-        ende = entry.get('ende')
-        per_word.append(dict(wort=entry['wort'], ausloeser=entry['ausloeser'], dauer_ms=entry['dauer_ms'],
-                             grund=entry['grund'], vorschlaege=entry['vorschlaege'],
-                             beginn_ms=round((entry['beginn'] - search_started) * 1000),
-                             ende_ms=round((ende - search_started) * 1000) if ende else None))
+        ended = entry.get('ended')
+        per_word.append(dict(wort=entry['word'], ausloeser=TRIGGERS.get(entry['trigger'], entry['trigger']),
+                             dauer_ms=entry['duration_ms'], grund=REASONS.get(entry['reason'], entry['reason']),
+                             vorschlaege=entry['suggestions'],
+                             beginn_ms=round((entry['started'] - search_started) * 1000),
+                             ende_ms=round((ended - search_started) * 1000) if ended else None))
     result['woerter'] = per_word
-    # Runde S-b2: Prüfungen laufen nacheinander in einer Spur; Bericht nennt Hänger (ui_stall_ms) und die
-    # Zeit bis zum letzten Vorschlag, ab dem ersten Tastendruck und relativ zum Suchstart.
-    proposals = [entry for entry in related.word_log()[log_start:] if entry.get('grund') == 'vorschlag' and entry.get('ende')]
-    last_end = max((entry['ende'] for entry in proposals), default=None)
+    # Checks run one after another in one lane; the report names stalls (ui_stall_ms) and the time until the last
+    # suggestion, from the first key press and relative to the start of the search.
+    proposals = [entry for entry in related.word_log()[log_start:] if entry.get('reason') == 'suggestion' and entry.get('ended')]
+    last_end = max((entry['ended'] for entry in proposals), default=None)
     result['letzter_vorschlag_ms'] = round((last_end - typed_at) * 1000) if last_end else None
     result['letzter_vorschlag_nach_suchstart_ms'] = round((last_end - search_started) * 1000) if last_end else None
     result['pruefungen_gleichzeitig'] = _overlap(related.word_log()[log_start:])
@@ -279,46 +280,46 @@ def search_words_step(runner, step):
             continue
         if (way == 'enter_vor_anmeldung' and entry['wort'].casefold() == last
                 and enter_rule is not None and not enter_rule['fertig']):
-            # Enter-Regel hat nach 400 ms wie getippt gesucht: Vorschlag spätestens 2 s danach im Menü.
+            # The Enter rule searched as typed after 400 ms: the suggestion is in the menu at most 2 s later.
             if entry['ende_ms'] is None or entry['ende_ms'] > 2000:
-                late.append(f"{entry['wort']} erst {entry['ende_ms']} ms nach dem Suchstart")
+                late.append(f"{entry['wort']} only {entry['ende_ms']} ms after the start of the search")
         elif entry['ende_ms'] is None or entry['ende_ms'] > 0:
-            late.append(f"{entry['wort']} erst {entry['ende_ms']} ms nach dem Suchstart (Auslöser {entry['ausloeser']})")
+            late.append(f"{entry['wort']} only {entry['ende_ms']} ms after the start of the search (trigger {entry['ausloeser']})")
     result['zu_spaet'] = late
     if late and time_rule:
-        raise AssertionError(f'Vorschlag liegt nicht vor dem Suchen vor: {"; ".join(late)}: {result}')
-    # Immer: nichts Falsches von selbst angehakt (Teilergebnis nie), Menüaufbau nach 0452c.
+        raise AssertionError(f'The suggestion is not available before searching: {"; ".join(late)}: {result}')
+    # Always: nothing wrong checked by itself (a partial result never), and the menu is laid out as expected.
     wrong = _auto_checked_wrongly(related, menus)
     if wrong:
-        raise AssertionError(f'Von selbst angehakt ohne eindeutigen Vorschlag: {"; ".join(wrong)}: {result}')
+        raise AssertionError(f'Checked automatically without a clear suggestion: {"; ".join(wrong)}: {result}')
     layout = _menu_layout_problems(menus, similar)
     if layout:
-        raise AssertionError(f'Menüaufbau nicht nach 0452c: {"; ".join(layout)}: {result}')
+        raise AssertionError(f'The menu structure is not as designed: {"; ".join(layout)}: {result}')
     if not reasons:
-        raise AssertionError(f'Für „{word}“ lief keine Rechtschreibprüfung (kein spelling_result): {result}')
+        raise AssertionError(f'No spelling check ran for “{word}” (no spelling_result): {result}')
     if line_stalls:
-        raise AssertionError(f'UI-Hänger beim Aufbau der Zeile „Gesucht wird:“ ({line_stalls} ms): {result}')
+        raise AssertionError(f'UI stall while building the line “Searching for:” ({line_stalls} ms): {result}')
     problems = [problem for menu in menus for problem in menu.get('probleme', ())]
     if problems:
-        raise AssertionError(f'Ähnliche Begriffe: {"; ".join(problems)}: {result}')
+        raise AssertionError(f'Similar terms: {"; ".join(problems)}: {result}')
     if similar:
         _compare_similar_terms(runner, word, menus, result)
-    # Handprüfung e8358ec (6): richtig geschriebene Wörter („rechnung“) melden „bekannt“, keine Korrektur.
-    known = all(reason in ('bekannt', 'eigenes_wort') for reason in reasons)
+    # Correctly spelled words ("rechnung") report "known", no correction.
+    known = all(reason in ('known', 'own_word') for reason in reasons)
     result['richtig_geschrieben'] = known
     if known:
         if any(menu['gemeint'] for menu in menus):
-            raise AssertionError(f'„{word}“ ist bekannt, das Menü zeigt trotzdem „Gemeint“: {result}')
+            raise AssertionError(f'“{word}” is known, but the menu shows “Did you mean”: {result}')
         return result
-    if 'vorschlag' not in reasons:
+    if 'suggestion' not in reasons:
         if not time_rule:
-            # Bis Teil S: bekannte Rechtschreibfälle („invioce“) ohne Vorschlag sind kein Fehler.
+            # Known spelling cases ("invioce") without a suggestion are no error.
             result['ohne_vorschlag'] = True
             return result
-        # Falsch geschriebene Wörter im Plan brauchen einen Vorschlag.
-        raise AssertionError(f'Für „{word}“ meldet die Prüfung keinen Vorschlag: {result}')
+        # Misspelled words in the plan need a suggestion.
+        raise AssertionError(f'The check reports no suggestion for “{word}”: {result}')
     if not any(menu['gemeint'] for menu in menus):
-        raise AssertionError(f'spelling_result meldet „vorschlag“, aber kein Menü zeigt „Gemeint“: {result}')
+        raise AssertionError(f'spelling_result reports a suggestion, but no menu shows “Did you mean”: {result}')
     return result
 
 
@@ -326,7 +327,7 @@ LINE_FRAMES = ('search_words', 'render_words', 'set_words')
 
 
 def _auto_checked_wrongly(related, menus):
-    """Von selbst ersetzt (gemeint ≠ getippt) nur bei eindeutigem Vorschlag (Regel C; Teil S-b, 0452e)."""
+    """Replaced by itself (meant ≠ typed) only with an unambiguous suggestion."""
     wrong = []
     for menu in menus:
         typed = str(menu.get('getippt') or '')
@@ -335,27 +336,27 @@ def _auto_checked_wrongly(related, menus):
         if not checked:
             continue
         found = related.word_result(typed) if typed and hasattr(related, 'word_result') else None
-        unique = bool(found and found.get('unique') and found.get('reason') == 'vorschlag')
+        unique = bool(found and found.get('unique') and found.get('reason') == 'suggestion')
         if not unique:
-            reason = found.get('reason') if found else 'ohne Prüfung'
-            wrong.append(f'„{typed}“: {checked} ({reason})')
+            reason = found.get('reason') if found else 'without a check'
+            wrong.append(f'“{typed}”: {checked} ({reason})')
     return wrong
 
 
 def _menu_layout_problems(menus, similar):
-    """Entwurf 0452e: „Suche für …“ (darunter „Gemeint“ als Unterüberschrift, falls Vorschläge), dann
-    „Ähnliche Begriffe …“ genau dann, wenn „Ähnliche Begriffe“ an ist."""
+    """The section "Search for “…”" (below it "Did you mean" as a subheading if there are suggestions), then "Similar terms"
+    exactly when "Similar terms" is on."""
     problems = []
     for menu in menus:
         sections = list(menu.get('abschnitte', ()))
         expected = ["word_search", "word_related"] if similar else ["word_search"]
         if menu.get("abschnitt_ids") != expected:
-            problems.append(f'„{menu.get("getippt")}“: {sections}')
+            problems.append(f'“{menu.get("getippt")}”: {sections}')
     return problems
 
 
 def _menu_parts(menu):
-    """Abschnitte des Wortmenüs mit ihren Begriffen: ``[(Abschnitt, [(Unterüberschrift, Begriff)])]``."""
+    """Sections of the word menu with their terms: ``[(section, [(subheading, term)])]``."""
     from PySide6.QtWidgets import QLabel, QWidgetAction
 
     parts, caption = [], ''
@@ -372,13 +373,12 @@ def _menu_parts(menu):
 
 
 def _similar_terms(related, link):
-    """Handprüfung e8358ec (6): ähnliche Begriffe des gewählten Wortes (Teil S-b: nur die erste Bedeutung
-    im Menü, verglichen werden die geplanten Gruppen)."""
+    """Similar terms of the chosen word (the menu shows only the first meaning; the planned groups are compared)."""
     from .ui.main.search_words import menu_captions
 
     menu = link.menu
-    # Teil S-b (0452e): nur die erste Bedeutung im Menü; „Weitere Begriffe und Bedeutungen …“ öffnet das
-    # Fenster. Verglichen werden die geplanten Gruppen des gewählten Wortes.
+    # The menu shows only the first meaning; "More terms and meanings …" opens the window. The planned groups of the
+    # chosen word are compared.
     parts = _menu_parts(menu)
     related_action = next((action for action in menu.actions()
                            if isinstance(action.data(), (tuple, list))
@@ -396,13 +396,13 @@ def _similar_terms(related, link):
     problems = []
     doubled = sorted({caption for caption in captions if captions.count(caption) > 1})
     if doubled:
-        problems.append(f'doppelte Überschriften {doubled}')
+        problems.append(f'duplicate headings {doubled}')
     titles = [title for title, _, _ in groups]
     if len(titles) != len(set(titles)):
-        problems.append(f'doppelte Gruppen {titles}')
+        problems.append(f'duplicate groups {titles}')
     listed = {term.casefold() for _, terms, _ in groups for term in terms}
     if forms & ({term.casefold() for term in shown} | listed):
-        problems.append(f'Wortformen unter „Ähnliche Begriffe“: {sorted(forms & ({term.casefold() for term in shown} | listed))}')
+        problems.append(f'word forms under “Related terms”: {sorted(forms & ({term.casefold() for term in shown} | listed))}')
     return dict(aehnliche_grundlage=related.planned_spelling(base), aehnliche_ueberschrift=heading,
                 aehnliche_gezeigt=shown, aehnliche_gruppen=[dict(titel=title, begriffe=list(terms))
                                                             for title, terms, _ in groups],
@@ -411,7 +411,7 @@ def _similar_terms(related, link):
 
 
 def _compare_similar_terms(runner, word, menus, result):
-    """Gleiche Grundlage, gleiche Begriffe – egal ob getippt („rechnung“) oder über eine Korrektur („rechung“)."""
+    """Same basis, same terms, whether typed ("rechnung") or reached through a correction ("rechung")."""
     seen = getattr(runner, 'similar_terms_seen', None)
     if seen is None:
         seen = {}
@@ -431,15 +431,15 @@ def _compare_similar_terms(runner, word, menus, result):
         if other_terms != terms or other_base != base:
             missing = sorted(set(other_terms) - set(terms), key=str.casefold)
             extra = sorted(set(terms) - set(other_terms), key=str.casefold)
-            differences.append(f'„{base}“ über „{word}“ weicht von „{other_base}“ über „{other}“ ab '
-                               f'(fehlt: {missing}, zusätzlich: {extra})')
+            differences.append(f'“{base}” by “{word}” differs from “{other_base}” by “{other}” (missing: {missing},'
+                               f' additional: {extra})')
     result['aehnliche_vergleich'] = differences or 'gleich'
     if differences:
-        raise AssertionError(f'Ähnliche Begriffe je Weg verschieden: {"; ".join(differences)}: {result}')
+        raise AssertionError(f'Similar terms differ by way: {"; ".join(differences)}: {result}')
 
 
 def internal_messages():
-    """Texte der ``ConfigurationError`` aus ``drive/paths.py`` (Prüfmeldungen, nie im Fenster)."""
+    """Texts of ``ConfigurationError`` from ``drive/paths.py`` (check messages, never shown in the window)."""
     import ast
     from pathlib import Path
 
@@ -453,13 +453,13 @@ def internal_messages():
 
 
 def _button(widget, text):
-    """Sichtbarer Knopf der aktuellen Seite (0460a: versteckte oder fremde Knöpfe gleicher Beschriftung)."""
+    """Visible button of the current page (not hidden or foreign buttons with the same caption)."""
     from .ui.kit import Button
 
     visible = [button for button in widget.findChildren(Button) if button.text() == text and button.isVisible()]
     if not visible:
         hidden = sum(button.text() == text for button in widget.findChildren(Button))
-        raise AssertionError(f'Kein sichtbarer Knopf „{text}“ auf der Seite Speicherorte ({hidden} versteckt).')
+        raise AssertionError(f'No visible button “{text}” on the storage locations page ({hidden} hidden).')
     return visible[0]
 
 
@@ -483,15 +483,15 @@ def _button_events_class():
 
 
 def _ButtonEvents(received):
-    """Mausereignisse und ``clicked`` am Knopf mitschreiben (0460b: clicked kam nicht an)."""
+    """Record mouse events and ``clicked`` at the button (clicked once did not arrive)."""
     return _button_events_class()(received)
 
 
 def _reachable(button):
-    """0460b: Knopf in den sichtbaren Ausschnitt holen und prüfen, dass ein Klick in seine Mitte ihn trifft.
+    """Scroll the button into the visible part and check that a click on its center hits it.
 
-    ``QTest.mouseClick`` liefert über das Fenster an die Stelle aus; liegt der Knopf außerhalb des
-    Ausschnitts eines Bildlaufbereichs, bekommt ein anderes Widget den Klick."""
+    ``QTest.mouseClick`` delivers through the window to the position; if the button lies outside the visible part of
+    a scroll area, another widget gets the click."""
     from PySide6.QtWidgets import QApplication, QScrollArea
 
     parent = button.parentWidget()
@@ -504,11 +504,11 @@ def _reachable(button):
     center = button.mapTo(top, button.rect().center())
     hit = top.childAt(center)
     ok = hit is not None and (hit is button or button.isAncestorOf(hit))
-    return ok, f'childAt(Mitte {center.x()},{center.y()}) = {_describe(hit)}' + ('' if ok else ' (nicht der Knopf)')
+    return ok, f'childAt(center {center.x()},{center.y()}) = {_describe(hit)}' + ('' if ok else ' (not the button)')
 
 
 def _describe(widget):
-    """Kurzbeschreibung eines Fensters oder Knopfes für den Bericht (keine Nutzerdaten)."""
+    """Short description of a window or button for the report (no user data)."""
     if widget is None:
         return 'keines'
     names = []
@@ -517,16 +517,15 @@ def _describe(widget):
         names.append(type(current).__name__ + (f'#{current.objectName()}' if current.objectName() else ''))
         current = current.parentWidget()
     title = widget.windowTitle() if widget.isWindow() else ''
-    return ' < '.join(names) + (f' „{title}“' if title else '') + ('' if widget.isVisible() else ' (versteckt)')
+    return ' < '.join(names) + (f' “{title}”' if title else '') + ('' if widget.isVisible() else ' (hidden)')
 
 
 class _ModalInspection:
-    """Misst das nächste modale Fenster ``kind`` in seiner Ereignisschleife (0460c).
+    """Measures the next modal window ``kind`` inside its event loop.
 
-    Im echten Testlauf meldet sich die Messung vor dem Klick über ``runner.dialog_inspector`` an;
-    ``TestRunner.handle_dialog`` ruft sie dann bei jedem Takt auf und lässt das Fenster offen, bis
-    sie ein Ergebnis liefert (``waits``). Ohne ``handle_dialog`` (Unit-Tests) fragt ein eigener
-    Takt das aktive modale Fenster ab."""
+    In a real test run the measurement registers through ``runner.dialog_inspector`` before the click;
+    ``TestRunner.handle_dialog`` then calls it at every tick and leaves the window open until it returns a result
+    (``waits``). Without ``handle_dialog`` (unit tests) an own timer polls the active modal window."""
     waits = True
 
     def __init__(self, runner, kind, measure, seconds):
@@ -548,11 +547,11 @@ class _ModalInspection:
     def __call__(self, dialog):
         if not isinstance(dialog, self.kind):
             self.state['error'] = AssertionError(
-                f'Statt {self.kind.__name__} erscheint {_describe(dialog)}; Knopf: {self.state.get("knopf", "?")}')
+                f'Instead of {self.kind.__name__}, {_describe(dialog)} appears; button: {self.state.get("knopf", "?")}')
             return False
         try:
             result = self.measure(dialog, monotonic() - self.state['started'] > self.seconds)
-        except Exception as error:  # Messfehler mit dem Fenster schließen
+        except Exception as error:  # on a measurement error the window is closed
             self.state['error'] = error
             return False
         if result is not None:
@@ -582,15 +581,15 @@ class _ModalInspection:
         from PySide6.QtWidgets import QApplication
 
         return AssertionError(
-            f'{self.kind.__name__} öffnet nicht. Geklickt: {self.state.get("knopf", "?")}; '
-            f'beim Knopf angekommen: {", ".join(self.state.get("ereignisse", ())) or "nichts"}; '
-            f'Anmeldung: {self.state["weg"]}; aktives modales Fenster: {_describe(QApplication.activeModalWidget())}')
+            f'{self.kind.__name__} does not open. Clicked: {self.state.get("knopf", "?")}; received by the button: '
+            f'{", ".join(self.state.get("ereignisse", ())) or "nothing"}; sign-in: {self.state["weg"]}; active modal'
+            f' window: {_describe(QApplication.activeModalWidget())}')
 
 
 def network_step(runner, step):
-    """``echt_netzwerk``: je Konto „Netzwerkfreigaben verwalten …“ bzw. „Hinzufügen …“ der Seite
-    Speicherorte, nur lesend (Teil R1/R2). Regeln: keine Laufwerke aus Verbindungen eines anderen
-    Kontos, Baum und Zustand widersprechen sich nicht, kein Text aus ``ConfigurationError``."""
+    """``echt_netzwerk``: for each account "Manage network shares …" or "Add …" of the storage locations page,
+    read-only. Rules: no drives from connections of another account, tree and state do not contradict each other,
+    no text from ``ConfigurationError``."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QLabel
@@ -602,7 +601,7 @@ def network_step(runner, step):
     window = runner.window
     which = step['fenster']
     kind = NetworkSharesDialog if which == 'netzwerkfreigaben' else MappingDialog
-    # Task 43 D2a: the button caption in the interface language.
+    # The button caption in the interface language.
     from .ui.settings_storage_accounts import StorageAccountsTexts
     from .ui.storage_mappings import StorageMappingsTexts
     label = (StorageAccountsTexts.tr("Manage network shares …") if which == 'netzwerkfreigaben'
@@ -616,7 +615,7 @@ def network_step(runner, step):
         settings.show()
         try:
             _wait(lambda: settings.__dict__.get('storage_accounts') is not None, 30,
-                  'Die Seite Speicherorte wird nicht aufgebaut.')
+                  'The storage locations page is not built.')
             settings.tabs.set_page('storage')
             choice = settings.storage_accounts.choice
             index = choice.findData(account.id)
@@ -626,15 +625,15 @@ def network_step(runner, step):
             wait_ms(200)
 
             def measure(dialog, late):
-                # 0460d: erst messen, wenn DeferredContents den Inhalt aufgebaut hat (ein Zugriff auf
-                # Inhaltsfelder vorher erzwingt den Aufbau, bevor die Verbindungen abgefragt sind) …
+                # Measure only after DeferredContents has built the content (an earlier access to content fields
+                # forces the build before the connections are queried) …
                 if not dialog.__dict__.get('_build_complete', True) and not late:
                     return None
                 tree = dialog.tree
                 if kind is NetworkSharesDialog:
                     loading = dialog.pending is not None or dialog.access_pending is not None
                 else:
-                    # … und beim Speicherort erst, wenn _network_rows aus der Abfrage geladen ist.
+                    # … and for the storage location only after _network_rows is loaded from the query.
                     loading = dialog.connection_identifier is not None or not getattr(dialog, 'connections_checked', 1)
                 if (loading or tree.pending or tree.windows_loading) and not late:
                     return None
@@ -655,7 +654,7 @@ def network_step(runner, step):
                     model = dialog.address.model()
                     values['adressen'] = [(dialog.address.itemText(i), model.item(i).isEnabled())
                                           for i in range(dialog.address.count())]
-                    # Runde nach 0460g (5): echte Verbindungen mit dem neuen Zustandstext (ohne Pfade).
+                    # Real connections with the state text (without paths).
                     values['verbindungen'] = [dict(laufwerk=row.local or '', zustand=dialog.windows_text(row)[1],
                                                    beim_start=bool(dialog.connection_mapping(row)) or any(
                                                        tuple(entry) == (row.remote.rstrip('\\'), (row.local or '').upper())
@@ -664,17 +663,17 @@ def network_step(runner, step):
                 page = settings.storage_accounts.access_table
                 values['anmeldungen'] = [tuple(page.item(r, c).text() for c in range(page.columnCount()))
                                          for r in range(page.rowCount())]
-                # Runde nach 0460g (5a/5e): „getrennt“ gibt es nicht mehr; Knöpfe ohne Pfad.
+                # "getrennt" no longer exists as a state; buttons without a path.
                 words = [text for _, text in items] + states + [text for row in values['anmeldungen'] for text in row[3:]]
                 if any('getrennt' in text for text in words):
-                    problems.append(f'{account.name}: „getrennt“ statt „nicht verbunden“: {words}')
+                    problems.append(f'{account.name}: “split” instead of “not connected”: {words}')
                 from PySide6.QtWidgets import QAbstractButton
                 paths = [button.text() for button in dialog.findChildren(QAbstractButton)
                          if button.isVisible() and '\\' in button.text()]
                 if paths:
-                    problems.append(f'{account.name}: Pfad in Knopf: {paths}')
-                # Teil R9: Bestehen Verbindungen eines anderen Kontos (Home-Abgleich des Fensters oder der
-                # Seite), darf die Liste fremder Server nicht leer sein.
+                    problems.append(f'{account.name}: path in the button: {paths}')
+                # If connections of another account exist (home comparison of the window or the page), the list of
+                # foreign servers must not be empty.
                 page_owners = next((value for key, value in settings.storage_accounts.smb_owners.items()
                                     if key.rstrip('/') == account.dsm_url.rstrip('/')), {})
                 known = {**page_owners, **(getattr(dialog, 'owners', None) or {})}
@@ -683,15 +682,15 @@ def network_step(runner, step):
                                 if owner and owner != account.id and server in connected)
                 values['verbindungen_anderer_konten'] = others
                 if others and not foreign:
-                    problems.append(f'{account.name}: fremde_server ist leer, obwohl {len(others)} Verbindung(en) '
-                                    f'eines anderen Kontos bestehen')
-                # Regel: kein Laufwerk aus einer Verbindung eines anderen Kontos.
+                    problems.append(f'{account.name}: fremde_server is empty although there are {len(others)}'
+                                    ' connection(s) of another account')
+                # Rule: no drive from a connection of another account.
                 letters = {row.local.casefold() for row in rows if row.local and server_of(row.remote) in foreign}
                 for path, text in items:
-                    # Task 43 D3: drive letters in the text, whatever the interface language.
+                    # Drive letters in the text, whatever the interface language.
                     if any(shown.casefold() in letters for shown in re.findall(r'\b[A-Za-z]:', text)):
-                        problems.append(f'{account.name}: {path} zeigt {text} aus einer Verbindung eines anderen Kontos')
-                # Runde R-Abschluss (0460f, sds-test): kein Ordner, der nur aus einer fremden Verbindung stammt.
+                        problems.append(f'{account.name}: {path} shows {text} from a connection of another account')
+                # No folder that comes only from a foreign connection.
                 known_paths = getattr(tree, 'known_paths', None)
                 if known_paths is not None:
                     foreign_only = sorted({'/' + '/'.join(row.remote.strip('\\').split('\\')[1:])
@@ -700,11 +699,11 @@ def network_step(runner, step):
                     stale = [path for path in foreign_only if any(str(item).casefold() == path.casefold() for item, _ in items)]
                     values['fremde_ordner_im_baum'] = len(stale)
                     if stale:
-                        problems.append(f'{account.name}: {len(stale)} Ordner aus Verbindungen eines anderen Kontos im Baum')
-                # Regel: Baum und Zustand widersprechen sich nicht (gewählter Ordner).
+                        problems.append(f'{account.name}: {len(stale)} folders from connections of another account in the tree')
+                # Rule: tree and state do not contradict each other (chosen folder).
                 current = tree.currentItem()
                 if current is not None and states:
-                    # Task 43 D3: states instead of German words (tree state role, status line state).
+                    # States instead of German words (tree state role, status line state).
                     from .ui.nas_folder_tree import NasFolderTreeTexts
                     connected_tree = (current.text(1) not in ('–', NasFolderTreeTexts.tr("checking …"), '')
                                       and not current.text(1).endswith(NasFolderTreeTexts.tr("not connected")))
@@ -713,16 +712,16 @@ def network_step(runner, step):
                     connected_state = line.state in ('ready', 'warning') and (
                         kind is NetworkSharesDialog or line.state == 'ready')
                     if connected_tree != connected_state:
-                        problems.append(f'{account.name}: Baum „{current.text(1)}“ widerspricht „{word}“')
-                # Regel: kein Text aus ConfigurationError.
+                        problems.append(f'{account.name}: tree “{current.text(1)}” contradicts “{word}”')
+                # Rule: no text from ConfigurationError.
                 for text in texts:
                     if any(message in text for message in internal):
-                        problems.append(f'{account.name}: interne Prüfmeldung im Fenster: {text}')
+                        problems.append(f'{account.name}: internal check message in the window: {text}')
                 return values
 
             _wait(lambda: any(button.text() == label and button.isVisible()
                               for button in settings.findChildren(type(settings.network_shares_button))), 30,
-                  f'Knopf „{label}“ wird auf der Seite Speicherorte nicht sichtbar.')
+                  f'Button “{label}” does not become visible on the storage locations page.')
             button = _button(settings, label)
             reachable, hit = _reachable(button)
             inspection = _ModalInspection(runner, kind, measure, 30)
@@ -730,7 +729,7 @@ def network_step(runner, step):
             state['knopf'] = f'{_describe(button)}; {hit}'
             if not reachable:
                 inspection.stop()
-                raise AssertionError(f'Knopf „{label}“ ist nicht anklickbar: {state["knopf"]}')
+                raise AssertionError(f'Button “{label}” cannot be clicked: {state["knopf"]}')
             received = state['ereignisse'] = []
             watcher = _ButtonEvents(received)
             button.installEventFilter(watcher)
@@ -762,12 +761,12 @@ def network_step(runner, step):
 
 
 MAP_READY_SECONDS = 60
-PLACE_SECONDS = 30  # Teil R9: Suche nach einem passenden Kästchen unter „Orte“
+PLACE_SECONDS = 30  # search for a suitable checkbox under "Places"
 
 
 def _screen_picture(runner, widget, name):
-    """0460c: Bild über ``QScreen.grabWindow`` im Rechteck des Widgets (WebView2 bleibt bei
-    ``widget.grab()`` leer). Ohne Bildschirmbild (offscreen) fällt es auf ``widget.grab()`` zurück."""
+    """Picture through ``QScreen.grabWindow`` in the rectangle of the widget (WebView2 stays empty with
+    ``widget.grab()``). Without a screen picture (offscreen) it falls back to ``widget.grab()``."""
     from PySide6.QtCore import QPoint
     from PySide6.QtGui import QGuiApplication
 
@@ -785,12 +784,12 @@ def _screen_picture(runner, widget, name):
         if pixmap is None or pixmap.isNull():
             pixmap, source = widget.grab(), 'widget'
         if not pixmap.save(str(runner.directory / filename)):
-            raise OSError('Bild konnte nicht gespeichert werden.')
+            raise OSError('The picture could not be saved.')
     return filename, source
 
 
 def _map_labels(view):
-    """0460c: Texte von emptyLabel und loadingLabel per JavaScript (nur mit geladener Karte)."""
+    """Texts of emptyLabel and loadingLabel through JavaScript (only with a loaded map)."""
     view.web_labels = None
     view.run('photoMap.labels()', 'labels')
     try:
@@ -801,8 +800,8 @@ def _map_labels(view):
 
 
 def _click_link(link):
-    """Echter Klick auf den Text eines ``kit.Link`` (es reagiert über ``linkActivated``, also nur
-    auf dem Verweistext, nicht in der Mitte eines breiten Feldes)."""
+    """Real click on the text of a ``kit.Link`` (it reacts through ``linkActivated``, so only on the link text, not
+    in the middle of a wide field)."""
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
 
@@ -831,9 +830,9 @@ def _located(hit):
 
 
 def _reveal_places(panel):
-    """Orte-Kästchen sichtbar machen wie ein Anwender: Abschnitt „Photos“ → Gruppe „Orte“ → zugeklappte Orte.
+    """Make the place checkboxes visible like a user: section "Photos" → group "Places" → collapsed places.
 
-    Gibt den Stand zurück (ohne Ortsnamen), damit ein Fehlschlag belegt, wo die Kästchen liegen."""
+    Returns the state (without place names), so that a failure shows where the checkboxes are."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -845,7 +844,7 @@ def _reveal_places(panel):
     if getattr(section, 'collapsible', False) and not section.expanded and section.toggle.isVisible():
         QTest.mouseClick(section.toggle, Qt.MouseButton.LeftButton)
         clicks.append('photos')
-    # Runde A (7a): Die Gruppen entstehen beim ersten Aufklappen; ohne Klick (verborgen) für den Bericht.
+    # The groups are created when first expanded; for the report without a click (hidden).
     ensure_photo_groups(panel)
     QApplication.processEvents()
     place_group, places = panel.photo_facets['photo_places']
@@ -872,7 +871,7 @@ def _reveal_places(panel):
 
 
 def _map_case(runner, view, panel, box, name, position, problems):
-    """Ein Tag-Kästchen per Klick setzen, Karte messen, Kästchen wieder lösen."""
+    """Set a tag checkbox by click, measure the map, clear the checkbox again."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -883,7 +882,7 @@ def _map_case(runner, view, panel, box, name, position, problems):
     QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
     try:
         _wait(lambda: not window.filter_timer.isActive() and not view.timer.isActive(), 10,
-              'Trefferfilter oder Karte aktualisieren sich nicht.')
+              'The result filters or the map do not update.')
         wait_ms(200)
         hits = _visible_hits(window)
         located = sum(1 for hit in hits if _located(hit))
@@ -901,23 +900,23 @@ def _map_case(runner, view, panel, box, name, position, problems):
                       hinweise_karte=_map_labels(view),
                       bild_seitenleiste=_picture(runner, panel, f'echt-karte-seitenleiste-{name}'))
         values['bild_karte'], values['bild_quelle'] = _screen_picture(runner, view.surface, f'echt-karte-{name}')
-        label = 'Ort mit Fotos mit Ort' if name == 'mit_ort' else 'Tag ohne Ort'
+        label = 'Place with located photos' if name == 'mit_ort' else 'Tag without a location'
         if len(view.points) + view.without_location != located + unlocated:
-            problems.append(f'{label}: Kartenpunkte plus „ohne Ort“ weichen von den gefilterten Foto-Treffern ab')
+            problems.append(f'{label}: map points plus “without location” differ from the filtered photo results')
         loaded, total = view.progress
         if total is not None and total != loaded:
-            problems.append(f'{label}: Ladeanzeige „{loaded} von {total}“ nutzt keine echte Gesamtzahl')
+            problems.append(f'{label}: the loading indicator “{loaded} of {total}” does not use a real total')
         if values['hinweise_karte'] is None:
-            problems.append(f'{label}: Die Karte meldet die Texte ihrer Hinweise nicht')
+            problems.append(f'{label}: the map does not report the texts of its hints')
         if name == 'ohne_ort':
             # The map reports whether its hint is shown; its text follows the interface language.
             shown = (values['hinweise_karte'] or {}).get('empty_shown') is True
             if view.points or not values['hinweis_keine_fotos_mit_ort'] or not view.without_location \
                     or not shown:
-                problems.append(f'{label}: erwartet 0 Punkte und den Hinweis „Keine Fotos mit Ort …“')
+                problems.append(f'{label}: expected 0 points and the hint “No photos with a place …”')
             return values
         if not view.points:
-            problems.append(f'{label}: keine Kartenpunkte, obwohl Treffer einen Ort haben')
+            problems.append(f'{label}: no map points although results have a location')
             return values
         view.reply('events', [{'type': 'fit'}])
         view.bounds = None
@@ -925,29 +924,29 @@ def _map_case(runner, view, panel, box, name, position, problems):
         try:
             _wait(lambda: view.bounds is not None, 5, '')
         except AssertionError:
-            problems.append(f'{label}: Die Karte meldet nach „Alle zeigen“ keinen Ausschnitt')
+            problems.append(f'{label}: the map reports no visible area after “Show all”')
             return values
         south, west, north, east = view.bounds
         outside = [point for point in view.points
                    if not (south <= point['lat'] <= north and (point['lon'] - west) % 360 <= east - west)]
         values['ausserhalb_nach_alle_zeigen'] = len(outside)
         if outside:
-            problems.append(f'{label}: {len(outside)} Punkte liegen nach „Alle zeigen“ außerhalb des Ausschnitts')
+            problems.append(f'{label}: {len(outside)} points are outside the visible area after “Show all”')
         return values
     finally:
         if box.isChecked():
             QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
             _wait(lambda: not window.filter_timer.isActive() and not view.timer.isActive(), 10,
-                  'Trefferfilter lässt sich nicht zurücksetzen.')
+                  'The result filters cannot be reset.')
 
 
 def map_step(runner, step):
-    """``echt_karte``: Suche, Kartenansicht, Tag-Kästchen per Klick (Teil R3/R4, 0460b/c).
+    """``echt_karte``: search, map view, tag checkbox by click.
 
-    Fall „mit_ort“: erstes Tag, dessen Treffer mindestens ein Foto mit Ort haben (fehlt es, rot);
-    Kartenpunkte plus „ohne Ort“ = gefilterte Foto-Treffer, nach „Alle zeigen“ liegen alle Punkte
-    im Ausschnitt. Fall „ohne_ort“ (wenn vorhanden): 0 Punkte und Hinweis „Keine Fotos mit Ort …“.
-    Erst mit geladener Karte; die Ladeanzeige nutzt nicht ``original_total``. Keine Tag-Namen im Bericht.
+    Case "mit_ort": the first tag whose results have at least one photo with a place (red if there is none); map
+    points plus "without place" = filtered photo results, after "Show all" every point lies in the visible part. Case
+    "ohne_ort" (if there is one): 0 points and the hint "No photos with a place …". Only with a loaded map; the
+    loading indicator does not use ``original_total``. No tag names in the report.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -959,12 +958,12 @@ def map_step(runner, step):
     flow = window.search_flow_part
     panel = window.filters
     initial = window.tiles.mode
-    # Runde nach 0460g (4): 0460g suchte fünf Wörter (Feld nicht leer). Vorher Liste zu, Feld und
-    # gemeldete Wörter leeren (SearchField.clear, reset_words), dann tippen; gesuchter Text im Bericht.
+    # The step once searched for five words because the field was not empty. So first close the list, clear the
+    # field and the reported words (SearchField.clear, reset_words), then type; the searched text is in the report.
     field = window.search_input
-    # Runde nach 0461b (1): Läuft die Suche aus dem Schritt davor noch, prüft der Schritt genau diesen
-    # Weg: neuer Text im Feld → Knopf heißt „Suchen“ (bzw. „Suche aktualisieren“/„Neu suchen“) → Klick
-    # sucht den neuen Text. Kein Warten auf die vorige Suche.
+    # If the search of the previous step is still running, the step checks exactly this way: new text in the field →
+    # the button says "Search" (or "Update search"/"Search again") → a click searches for the new text. No waiting
+    # for the previous search.
     running_before = flow.search_running()
     window.completer.popup().hide()
     field.clear()
@@ -972,24 +971,26 @@ def map_step(runner, step):
     field.setFocus()
     QTest.keyClicks(field, step['suche'])
     if field.text() != step['suche']:
-        raise AssertionError(f'Suchfeld vor der Suche nicht leer: {field.text()!r} statt {step["suche"]!r}.')
+        raise AssertionError(f'Search field not empty before the search: {field.text()!r} instead of '
+                             f'{step["suche"]!r}.')
     button = window.search_button
     if flow.search_running():
-        # Beschriftung folgt dem Zustand ``dirty`` (250 ms nach dem Tippen).
+        # The caption follows the state ``dirty`` (250 ms after typing).
         _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
-              lambda: f'Suche läuft, Text geändert, Knopf heißt nach 2 s noch „{button.text()}“.')
+              lambda: f'Search running, text changed, but the button is still named “{button.text()}” after 2 s.')
     caption, loading_at_click = button.text(), flow.search_running()
     if window.search_bar.search_button_mode() not in {'search', 'update'}:
-        raise AssertionError(f'Knopf vor dem Klick „{caption}“ statt „Suchen“ (Suche lief: {loading_at_click}).')
+        raise AssertionError(f'Button before the click “{caption}” instead of “Search” (search was running: '
+                             f'{loading_at_click}).')
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    _wait(lambda: not flow.search_running(), 300, 'Die Suche endet nicht.')
+    _wait(lambda: not flow.search_running(), 300, 'The search does not end.')
     active = window.search_state.active
     searched = dict(suchfeld=field.text(), gesucht=active.query.text if active is not None else None,
                     suchtext=active.query.search_text if active is not None else None,
                     knopf=caption, vorige_suche_lief=running_before, lud_beim_klick=loading_at_click,
                     abgebrochen=bool(flow.search_progress.search_aborted))
     if searched['gesucht'] != step['suche'] or searched['abgebrochen']:
-        raise AssertionError(f'Gesucht wurde nicht der Text aus dem Plan: {searched}.')
+        raise AssertionError(f'The text from the plan was not searched: {searched}.')
     views = window.batch.views
     index = views.findData('map')
     if index < 0:
@@ -999,11 +1000,11 @@ def map_step(runner, step):
         views.setCurrentIndex(index)
         QApplication.processEvents()
         view = window.tiles.photo_map
-        # 0460b: erst mit geladener Karte messen (photo_map_load „ready“), sonst rot.
+        # Measure only with a loaded map (photo_map_load "ready"), otherwise red.
         _wait(lambda: view.ready, MAP_READY_SECONDS,
-              lambda: f'Karte nicht geladen nach {MAP_READY_SECONDS} s (photo_map_load: '
-                      f'{", ".join(str(record.get("state")) for record in loads.records) or "kein Ereignis"}; '
-                      f'Hinweis: „{view.notice.text()}“).')
+              lambda: f'Map not loaded after {MAP_READY_SECONDS} s (photo_map_load: '
+                      f'{", ".join(str(record.get("state")) for record in loads.records) or "no event"}; hint: “'
+                      f'{view.notice.text()}”).')
     try:
         if panel.photos_section.isHidden():
             return dict(**searched, uebersprungen=True, grund='Keine Fotos in den Treffern.')
@@ -1015,11 +1016,11 @@ def map_step(runner, step):
             _wait(lambda: any(box.isVisible() for box in choices.checkboxes.values()), 5, '')
         except AssertionError:
             pass
-        # 0460d: Tags aus den Ergebniszeilen bestimmen, nicht nur die 6 sichtbaren Kästchen; liegt das
-        # gesuchte Tag hinter „weitere“, klappt der Schritt sie per Klick auf (keine Tag-Namen im Bericht).
+        # Take the tags from the result rows, not only from the 6 visible checkboxes; if the wanted tag is behind
+        # "more", the step expands it by click (no tag names in the report).
         rows = _visible_hits(window)
         order = [key for key in (*choices.entries, *getattr(choices, '_remaining', ())) if key in choices.available]
-        # Teil R9: Fall „ohne Ort“ über ein Tag (wie bisher), Fall „mit Ort“ über ein Kästchen unter „Orte“.
+        # Case "without place" through a tag, case "with place" through a checkbox under "Places".
         without_location = None
         for position, value in enumerate(order, 1):
             tagged = [hit for hit in rows if value in (hit.photo_tags or ())]
@@ -1032,15 +1033,15 @@ def map_step(runner, step):
                 _click_link(choices.more)
                 expanded.append(True)
             _wait(lambda: _tag_box_visible(choices, without_location[1]), 10,
-                  'Das Tag-Kästchen erscheint auch nach „weitere“ nicht.')
+                  'The tag checkbox does not appear even after “more”.')
         if without_location is not None:
             without_location = without_location[0], choices.checkboxes[without_location[1]]
         place_group, places = panel.photo_facets['photo_places']
         found = {}
 
         def place_with_location():
-            # Runde R-Abschluss (0460f: „0 Orte geprüft“): Abschnitt „Photos“, Gruppe „Orte“ und zugeklappte
-            # übergeordnete Orte per Klick öffnen, dann erst die sichtbaren Kästchen prüfen.
+            # First open the section "Photos", the group "Places" and collapsed parent places by click, then check
+            # the visible checkboxes (otherwise 0 places were checked).
             found['stand'] = _reveal_places(panel)
             visible = [(key, row) for key, row in places.rows.items() if row.isVisible() and row.checkbox.isEnabled()]
             for position, (key, row) in enumerate(visible, 1):
@@ -1053,11 +1054,11 @@ def map_step(runner, step):
             return False
 
         _wait(place_with_location, PLACE_SECONDS,
-              lambda: f'Kein Kästchen unter „Orte“, dessen Treffer ein Foto mit Ort haben '
-                      f'({found.get("geprueft", 0)} Orte geprüft, {PLACE_SECONDS} s; Stand: {found.get("stand")}; '
-                      f'Treffer mit Ortsnamen: {sum(bool(hit.photo_places) for hit in rows)}, '
-                      f'davon mit Koordinaten: {sum(bool(hit.photo_places) and _located(hit) for hit in rows)}; '
-                      f'Bild: {_picture(runner, panel, "echt-karte-orte-fehlen")}).')
+              lambda: 'No checkbox under “Places” whose results contain a photo with a location ('
+                      f'{found.get("geprueft", 0)} places checked, {PLACE_SECONDS} s; state: {found.get("stand")};'
+                      f' results with place names: {sum(bool(hit.photo_places) for hit in rows)}, of these with'
+                      f' coordinates: {sum(bool(hit.photo_places) and _located(hit) for hit in rows)}; picture: '
+                      f'{_picture(runner, panel, "echt-karte-orte-fehlen")}).')
         with_location = found['value']
         cases = [('mit_ort', with_location)] + ([('ohne_ort', without_location)] if without_location else [])
         values = dict(**searched, karte_geladen=view.ready, tags_geprueft=len(order), orte_geprueft=found.get('geprueft'),
@@ -1076,21 +1077,21 @@ def map_step(runner, step):
     finally:
         if box is not None and box.isChecked():
             QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
-            _wait(lambda: not window.filter_timer.isActive(), 10, 'Trefferfilter lässt sich nicht zurücksetzen.')
+            _wait(lambda: not window.filter_timer.isActive(), 10, 'The result filters cannot be reset.')
         window.set_result_view(initial, save=False)
 
 
 def _route_languages(details):
-    """Sprachen aus ``route_details`` („de-de=1.20 ms, fr-fr=0.40 ms“)."""
+    """Languages from ``route_details`` ("de-de=1.20 ms, fr-fr=0.40 ms")."""
     return [part.split('=')[0].strip() for part in str(details or '').split(',') if '=' in part]
 
 
 def spelling_languages_step(runner, step):
-    """``rechtschreibung_sprachen`` (Teil Q12): eine Sprache nur im Speicher abwählen, Wort tippen;
-    ``route_details`` der Prüfung enthält diese Sprache nicht. Nichts wird gespeichert.
+    """``rechtschreibung_sprachen``: deselect a language in memory only, type a word; ``route_details`` of the check
+    does not contain this language. Nothing is saved.
 
-    Aufgabe 43 C: auch ``de``. Dann gelten für die Dauer des Schritts die übrigen gefundenen Sprachen als
-    Sprachen der Dokumente; geprüft wird deren Hauptsprache statt Deutsch."""
+    ``de`` works too: for the duration of the step the other languages found are then the document languages, and
+    their main language is checked instead of German."""
     from PySide6.QtTest import QTest
 
     from .search.document_languages import DocumentLanguages, base_code
@@ -1102,9 +1103,9 @@ def spelling_languages_step(runner, step):
     off = step['abgewaehlt'].casefold()
     word = step.get('wort', 'Rechung')
     if dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(dictionary, 'background', False):
-        _wait(lambda: dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
+        _wait(lambda: dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     previous = dictionary.document_languages
     found = sorted({language.split('-')[0] for language in
                     (getattr(dictionary, 'found_spelling', ()) or [item.language for item in dictionary.spelling])})
@@ -1112,7 +1113,7 @@ def spelling_languages_step(runner, step):
     prepared = {base_code(item.language) for item in dictionary.spelling}
     chosen = tuple(code for code in sorted(prepared) if code != off and languages.selected(code))
     if not chosen:
-        raise AssertionError(f'Ohne „{off}“ bleibt keine Sprache mit Wörterbuch übrig (gefunden: {", ".join(found) or "keine"}).')
+        raise AssertionError(f'Without “{off}” no language with a dictionary is left (found: {", ".join(found) or "none"}).')
     dictionary.document_languages = chosen
     main = DocumentLanguages.of(dictionary).first
     try:
@@ -1126,7 +1127,7 @@ def spelling_languages_step(runner, step):
                 task = flow.related.spelling_task
                 return bool(events.records) and (task is None or task.finished_event.is_set())
 
-            _wait(done, 30, f'Für „{word}“ lief keine Rechtschreibprüfung.')
+            _wait(done, 30, f'No spelling check ran for “{word}”.')
         window.search_input.clear()
     finally:
         dictionary.document_languages = previous
@@ -1135,7 +1136,7 @@ def spelling_languages_step(runner, step):
     values = dict(abgewaehlt=off, sprachen=list(chosen), erwartet=main, gefunden=found, geprueft=checked,
                   gruende=[record.get('reason') for record in events.records])
     if any(language.split('-')[0] == off for language in checked):
-        raise AssertionError(f'Abgewählte Sprache „{off}“ wurde trotzdem geprüft: {values}')
+        raise AssertionError(f'The cleared language “{off}” was checked anyway: {values}')
     if not any(language.split('-')[0] == main for language in checked):
-        raise AssertionError(f'„{main}“ fehlt in der Prüfung: {values}')
+        raise AssertionError(f'“{main}” is missing in the check: {values}')
     return values

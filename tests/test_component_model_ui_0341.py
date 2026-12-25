@@ -147,7 +147,7 @@ class ComponentModelUiTests(unittest.TestCase):
         release=threading.Event();started=threading.Event()
         def install(event,**options):
             started.set();release.wait(3)
-            if event.is_set():raise AssertionError('Fensterwechsel darf Installation nicht abbrechen')
+            if event.is_set():raise AssertionError('switching windows must not cancel the installation')
             return '/synthetic/models'
         try:
             with patch.object(w.tool_updates,'check_languages'),patch('document_search.ocr.tessdata.prepare',return_value=__import__('types').SimpleNamespace(files=(),previous=(),size=0,root=__import__('pathlib').Path('/synthetic/models'))),patch('document_search.ocr.tessdata.copy_models',return_value='/synthetic/models'),patch('document_search.ocr.tessdata.verify_complete',return_value=('deu','eng','fra','ita','osd')),patch.object(w.tool_updates,'inventory_models',side_effect=self.inventory),patch('document_search.ocr.tool_models.install_models',side_effect=install) as installer,patch('document_search.ocr.tool_selftest.tesseract_test'):
@@ -171,7 +171,7 @@ class ComponentModelUiTests(unittest.TestCase):
                 executed()
                 return ToolInfo('paddleocr',True,'3.7.0','synthetic-runtime',functional=True,settings=(('paddle_runtime','synthetic-runtime'),),languages=('deu','eng'))
         w.tool_updates.catalog=ToolCatalog(lambda:w.config,factories={'paddleocr':Provider})
-        with patch.object(w.tool_updates,'select_install_languages',side_effect=AssertionError('Keine Standardsprachen im Modelldialog wählen')),patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):
+        with patch.object(w.tool_updates,'select_install_languages',side_effect=AssertionError('do not choose default languages in the model dialog')),patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):
             w.tool_updates.request('paddleocr',preserve_languages=True);self.wait(lambda:not w.tool_updates.busy)
         executed.assert_called_once();self.assertEqual(w.config.ocr_languages,'fra')
 
@@ -204,7 +204,7 @@ class ComponentModelUiTests(unittest.TestCase):
         from document_search.errors import ConfigurationError
         case=runtime_fixture.RuntimeTests();case.setUp();self.addCleanup(case.doCleanups)
         case.provider.execute(case.plan(),case.event);case.selftest.reset_mock()
-        case.provider.manifest=Mock(side_effect=AssertionError('Funktionsprüfung lädt kein Installationsmanifest'))
+        case.provider.manifest=Mock(side_effect=AssertionError('the function check does not load an installation manifest'))
         w=self.window;w.tool_updates.catalog=ToolCatalog(lambda:w.config,factories={'paddleocr':lambda config:case.provider})
         w.tool_updates.check_function('paddleocr');self.wait(lambda:not w.tool_updates.busy)
         case.selftest.assert_called_once();self.assertTrue(w.tool_updates.states['paddleocr'].functional)

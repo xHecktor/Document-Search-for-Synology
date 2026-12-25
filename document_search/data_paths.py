@@ -10,6 +10,8 @@ def data_root():
 
 
 def laboratory():
+    # Both folders hold files the user placed there (plans, documents) and the plan scripts look for them:
+    # they keep their German names.
     return data_root() / 'Labor'
 
 

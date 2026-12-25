@@ -316,14 +316,14 @@ function Invoke-SynologyComparison {
     $context=@{Clock=[Diagnostics.Stopwatch]::StartNew();MaxSeconds=$MaxSeconds;MaxPages=$MaxPages;MaxHits=$MaxHits;CancelFile=$CancelFile}
     try {
         if ($CancelFile -and (Test-Path -LiteralPath $CancelFile)) { Throw-ProbeError 'cancelled' }
-        if (-not $DsmUrl) { $DsmUrl=Read-Host 'DSM-Adresse (https://Server:Port)' }
+        if (-not $DsmUrl) { $DsmUrl=Read-Host 'DSM address (https://server:port)' }
         $endpoint=$null
         if (-not [uri]::TryCreate($DsmUrl,[UriKind]::Absolute,[ref]$endpoint) -or $endpoint.Scheme -ne 'https' -or $endpoint.UserInfo -or $endpoint.Query -or $endpoint.Fragment -or $DsmUrl -match '[\s\\]') { Throw-ProbeError 'invalid_https_address' }
         $endpoint=[uri]::new($endpoint.AbsoluteUri.TrimEnd('/')+'/webapi/entry.cgi')
-        if (-not $Username) { $Username=Read-Host 'DSM-Benutzername' }
-        $credential=Get-Credential -UserName $Username -Message 'DSM-Passwort fuer den lokalen Suchvergleich'
+        if (-not $Username) { $Username=Read-Host 'DSM username' }
+        $credential=Get-Credential -UserName $Username -Message 'DSM password for the local search comparison'
         if ($null -eq $credential) { Throw-ProbeError 'cancelled' }
-        if (-not $WithoutOtp) { $otpSecure=Read-Host 'Aktueller 6-stelliger TOTP-Code (leer ohne 2FA)' -AsSecureString }
+        if (-not $WithoutOtp) { $otpSecure=Read-Host 'Current 6-digit TOTP code (empty without 2FA)' -AsSecureString }
         $form=@{api='SYNO.API.Auth';version='6';method='login';account=$credential.UserName;passwd=$credential.GetNetworkCredential().Password;session='FileStation';format='sid'}
         try {
             if ($null -ne $otpSecure -and $otpSecure.Length -gt 0) {
@@ -349,10 +349,10 @@ function Invoke-SynologyComparison {
         $snapshots=[Collections.Generic.List[object]]::new()
         foreach ($scheduling in $orders) {
             Assert-Continue $context
-            Write-Host ('Teste '+$scheduling+' ...')
+            Write-Host ('Testing '+$scheduling+' ...')
             $result=Invoke-ProbeMode $searchClient $countClient $endpoint $sid $query $scheduling $context $report $ReportPath
             $snapshots.Add($result.Identities)
-            Write-Host ('Fertig: '+$result.Row.returned+' geladen; '+$result.Row.total_ms+' ms')
+            Write-Host ('Done: '+$result.Row.returned+' loaded; '+$result.Row.total_ms+' ms')
             if (@($result.Row.errors | Where-Object {$_.kind -in @('session_expired','cancelled','time_limit')}).Count) { break }
         }
         if ($snapshots.Count -eq 2) { $report.comparison=[ordered]@{identical_returned_identities=$snapshots[0].SetEquals($snapshots[1])} }
@@ -375,9 +375,9 @@ function Invoke-SynologyComparison {
         Save-ProbeReport $report $ReportPath
     }
     $report.runs | Select-Object scheduling,returned,folders,indicate_ms,pagination_wall_ms,total_ms,verified | Format-Table -AutoSize
-    Write-Host ('Bericht: '+$ReportPath)
-    if ($null -ne $report.error) { Write-Host ('Testfehler: '+$report.error.kind+'; Code: '+$report.error.code) }
-    if ($report.Contains('logout_error')) { Write-Host 'Eigene Abmeldung nicht bestaetigt; siehe logout_error im Bericht.' }
-    if (-not $report.passed) { Write-Host 'Vergleich nicht vollstaendig bestaetigt. Bereinigten JSON-Bericht pruefen.' }
+    Write-Host ('Report: '+$ReportPath)
+    if ($null -ne $report.error) { Write-Host ('Test error: '+$report.error.kind+'; code: '+$report.error.code) }
+    if ($report.Contains('logout_error')) { Write-Host 'Own sign-out not confirmed; see logout_error in the report.' }
+    if (-not $report.passed) { Write-Host 'Comparison not fully confirmed. Check the sanitized JSON report.' }
 }
 if (-not $LibraryOnly) { Invoke-SynologyComparison }

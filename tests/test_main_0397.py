@@ -1,4 +1,4 @@
-"""21g main-window regressions, using synthetic metadata only."""
+"""Main-window regressions, using synthetic metadata only."""
 import time
 import unittest
 from dataclasses import replace
@@ -46,20 +46,20 @@ class Main0397Tests(unittest.TestCase):
             for ext in extensions:self.assertNotEqual(file_kind(ext),'file',ext)
     def test_metadata_folders_captured_pixels_and_empty_fragment(self):
         from PySide6.QtWidgets import QLabel
-        info=PreviewDetails(QLabel());hit=SearchHit('photo.jpg','/team/photo.jpg','',False,extension='jpg',metadata=(('Aufgenommen','1700000000'),('Breite','4000'),('Höhe','2252')))
+        info=PreviewDetails(QLabel());hit=SearchHit('photo.jpg','/team/photo.jpg','',False,extension='jpg',metadata=(('Taken','1700000000'),('Width','4000'),('Height','2252')))
         info.show_details(hit,None,'photo');info.show_fragment(dict(total=1,text=''),0)
         values={info.metadata.item(i,0).text():info.metadata.item(i,1).text() for i in range(info.metadata.rowCount())}
         self.assertEqual(values['NAS folder'],'/team/');self.assertEqual(values['Width'],'4000 px');self.assertIn('2023',values['Taken'])
-        self.assertTrue(info.fundstelle.isHidden());self.assertIsInstance(info.widget,ScrollPane)
+        self.assertTrue(info.match_section.isHidden());self.assertIsInstance(info.widget,ScrollPane)
     def test_related_before_search_and_old_page_does_not_replace_draft(self):
         w=composition(self);w.expand_check.setChecked(True);w.search_input.setText('schreibtisch')
         flow=w.search_flow_part.related
-        # Teil W4: auf den Zustand warten statt fest 350 ms (Windows-Runner zu langsam).
+        # Wait for the state instead of a fixed 350 ms (Windows runner too slow).
         deadline=time.monotonic()+5
         while not (flow.previewing and w.filters.related_panel._query=='schreibtisch') and time.monotonic()<deadline:
             QTest.qWait(20)
         self.app.processEvents()
-        self.assertFalse(w.filters.related_panel.isVisibleTo(w.filters))  # Teil M2: nicht in der Seitenleiste
+        self.assertFalse(w.filters.related_panel.isVisibleTo(w.filters))  # not in the sidebar
         self.assertTrue(flow.previewing);self.assertEqual(w.filters.related_panel._query,'schreibtisch')
         flow.refresh_related_panel();self.assertEqual(w.filters.related_panel._query,'schreibtisch')
         self.assertIsInstance(w.saved_button,MenuButton)

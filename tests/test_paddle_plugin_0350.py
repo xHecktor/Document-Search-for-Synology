@@ -9,7 +9,7 @@ import unittest
 class PluginTests(unittest.TestCase):
     def test_actual_language_and_quarter_turns_use_local_requested_models(self):
         root=os.environ.get('SDS_PADDLE_TEST_ROOT')
-        if not root:self.skipTest('Optionale isolierte OCRmyPDF-Testlaufzeit fehlt')
+        if not root:self.skipTest('optional isolated OCRmyPDF test runtime is missing')
         python=Path(root)/('runtime/Scripts/python.exe' if os.name=='nt' else 'runtime/bin/python')
         source=Path(__file__).resolve().parents[1]/'document_search/ocr/paddle_plugin.py'
         code=r'''
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as folder:
 
     def test_real_official_orientation_model_on_rotated_synthetic_document(self):
         root=os.environ.get('SDS_PADDLE_TEST_ROOT');models=os.environ.get('SDS_PADDLE_ORIENTATION_MODELS')
-        if not root or not models:self.skipTest('Optionales offizielles Ausrichtungsmodell fehlt')
+        if not root or not models:self.skipTest('optional official orientation model is missing')
         from PySide6.QtWidgets import QApplication
         app=QApplication.instance() or QApplication([])
         from document_search.ocr.paddle_checks import check_orientation

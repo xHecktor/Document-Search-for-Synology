@@ -6,6 +6,7 @@ import re
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError,UserCancelled
+from ..config.legacy_names import LEGACY_STATUS
 from ..tool_states import status
 from .language_names import language_name
 from .languages import tesseract_catalog
@@ -73,7 +74,7 @@ class ModelLanguage:
     @property
     def check_unavailable(self):
         # Inventories of earlier releases marked this only by the German text.
-        return self.unchecked or self.error.startswith('Prüfung nicht möglich')
+        return self.unchecked or self.error.startswith(LEGACY_STATUS['check_impossible'])
     @property
     def status(self):
         if self.error:return self.error if self.check_unavailable else ModelInventoryTexts.tr("Error: %1").replace('%1',self.error)

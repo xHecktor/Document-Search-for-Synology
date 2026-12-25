@@ -1,4 +1,4 @@
-"""Synthetic settings window shared by the test suite and Testlauf.
+"""Synthetic settings window shared by the test suite and the test run.
 
 The snapshot covers the settings window with its navigation (side list and
 compact picker) and the general, connection, search, Photos, files,
@@ -6,12 +6,12 @@ processing, programs and diagnosis pages, each with default and changed values,
 invalid input with its message, the dictionary states (not loaded, ready,
 outdated, loading), every processing choice, the diagnosis with an empty and a
 filled error list, and the program path forms with their draft states. The
-accounts and storage pages belong to another part of task 43 (D2a): only their
+accounts and storage pages are covered by testlauf_settings_account_texts: only their
 navigation entries are recorded. Every value is invented: no NAS, no network
 and no real program is reached. Background jobs run synchronously with invented
 answers, timers are stopped, and system values (processor, memory, browsers,
 clock) are fixed. Message boxes, file dialogs and modal dialogs are recorded
-instead of shown; non-modal windows are registered with the current Testlauf
+instead of shown; non-modal windows are registered with the current test run
 step through ``own``.
 """
 
@@ -131,7 +131,7 @@ class _Manager:
 
 
 class _NasStub:
-    """The NAS list of the connection page belongs to task 43 D2a."""
+    """The NAS list of the connection page is covered by testlauf_settings_account_texts."""
 
     def __init__(self, dialog, layout, advanced):
         self.devices = {}
@@ -144,7 +144,7 @@ class _NasStub:
 
 
 class _CredentialStub(QWidget):
-    """The sign-in panel of the connection page belongs to task 43 D2a."""
+    """The sign-in panel of the connection page is covered by testlauf_settings_account_texts."""
 
     def __init__(self, *args, **kwargs):
         super().__init__()
@@ -380,7 +380,7 @@ def _set_dictionary(dictionary, state):
         installed = _stand("2026-02-01")
         dictionary.program_data = (True, installed, installed)
         dictionary.wikdict_status = {"en": "2026-02-01"}
-        origin = "https://example.invalid/en · Datenstand 2026-02-01"
+        origin = "https://example.invalid/en · data of 2026-02-01"
         dictionary.wikdict_details = {"en": ("2026-02-01", "", origin, 4_200_000)}
         dictionary.mythes = (MyThes("fr-FR", Path("synthetic.dat"), Path("synthetic.idx")),)
     if state == "outdated":
@@ -721,7 +721,7 @@ def measured_settings(*, own=None):
 SAMPLE_VALUES = frozenset({
     "tester", "example", "synthetic", "synthetic.dat", URL, ERROR, "Synthetic reason", "kein Kontakt",
     "C:/in/tesseract.exe", "C:/in", "C:/out", "[path]", "[root]", "[labor]", "[abnahme]",
-    "https://example.invalid/en · Datenstand 2026-02-01",
+    "https://example.invalid/en · data of 2026-02-01",
     # Program, product, format and language names are the same in every language.
     "Document Search for Synology", "LibreOffice", "Tesseract", "OCRmyPDF", "PaddleOCR", "Ghostscript",
     "ABBYY FineReader", "OpenThesaurus", "GitHub", "WinGet", "Synology Drive", "Synology Photos", "WikDict",

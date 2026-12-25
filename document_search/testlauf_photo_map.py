@@ -23,12 +23,12 @@ def tiles_step():
         data = first.get(4, 7, 8)
         second = MapTiles(root, contact='synthetic@example.invalid', opener=opener, clock=lambda: now[0])
         if not data or data != second.get(4, 7, 8) or len(calls) != 1:
-            raise AssertionError('Eine frische Kartenkachel muss nach Neustart aus dem Plattenspeicher kommen.')
+            raise AssertionError('After a restart a fresh map tile must come from the disk cache.')
         now[0] += 16
         if second.get(4, 7, 8) != data or calls[-1].get('If-none-match') != '"synthetic"':
-            raise AssertionError('Abgelaufene Kachel ohne bedingten Abruf.')
+            raise AssertionError('Expired tile without a conditional request.')
         if 'SynologyDocumentSearch/PhotosMap (synthetic@example.invalid)' != calls[0].get('User-agent'):
-            raise AssertionError('Der Kartenkachel-User-Agent enthält keinen gültigen Kontakt.')
+            raise AssertionError('The user agent for map tiles contains no valid contact.')
     from concurrent.futures import ThreadPoolExecutor
     from time import sleep
 
@@ -44,9 +44,9 @@ def tiles_step():
         tiles = MapTiles(root, opener=delayed)
         with ThreadPoolExecutor(max_workers=30) as pool:
             if not all(pool.map(lambda x: tiles.get(5, x, 0), range(30))):
-                raise AssertionError('Kartenkacheln gehen in der Warteschlange verloren.')
+                raise AssertionError('Map tiles get lost in the queue.')
         if len(sent) != 30 or any(tiles.get_cached(5, x, 0)[1] is None for x in range(30)) or len(sent) != 30:
-            raise AssertionError('Die zweite Kartenansicht muss frische Kacheln aus dem Speicher lesen.')
+            raise AssertionError('The second map view must read fresh tiles from the cache.')
     return {'gleichzeitige_kacheln': len(sent), 'abrufe': len(calls), 'zweiter_abruf_auf_platte': True, 'etag': True, 'user_agent': True}
 
 
@@ -56,14 +56,13 @@ def map_step(runner, *, verify_webview=True):
     settings = window.layout_settings
     geometry_key = 'photo_map/geometry'
     saved_geometry = settings.value(geometry_key)
-    # Teil L14: immer aus der Listenansicht starten; der Programmstart in der
-    # Kartenansicht ist Gegenstand von ``karten_start``.
+    # Always start from the list view; starting the program in the map view is the subject of ``karten_start``.
     runner.extra['start_ansicht'] = initial
     window.set_result_view('compact', save=False)
     for mode, segment in (('snippets', 'compact'), ('tiles_large', 'tiles_medium'), ('map', 'map')):
         window.set_result_view(mode, save=False)
         if window.batch.views.currentData() != segment:
-            raise AssertionError('Die Symbolgruppe folgt der gewählten Ansicht nicht.')
+            raise AssertionError('The symbol group does not follow the chosen view.')
     view = window.tiles.photo_map
     window.connection_notice.select_page(window.tiles.stack)
     if not verify_webview or os.name != 'nt':
@@ -95,7 +94,7 @@ def map_step(runner, *, verify_webview=True):
     def check():
         nonlocal phase
         if monotonic() >= deadline or not view.ready and not view.load_timer.isActive():
-            raise AssertionError(f'WebView2 meldet keine vollständige Kartenansicht ({phase}).')
+            raise AssertionError(f'WebView2 reports no complete map view ({phase}).')
         if not view.ready:
             return False
         if phase == 'opening':
@@ -129,13 +128,13 @@ def map_step(runner, *, verify_webview=True):
             return False
         runner.extra.update(data)
         if not data.get('mapControls') or not data.get('groupClick') or not data.get('outsideBand'):
-            raise AssertionError('Kartensteuerung, Gruppenklick oder Auswahlmeldung fehlt.')
+            raise AssertionError('Map controls, group click or selection message are missing.')
         if not data.get('refit') or not data.get('preservesView'):
-            raise AssertionError('Nachladen muss die Karte einpassen und einen gewählten Ausschnitt erhalten.')
+            raise AssertionError('Loading more must fit the map and keep a chosen visible area.')
         if not all(data.get(key) for key in ('touchpad', 'pinch', 'wheel')):
-            raise AssertionError('Synthetische Touchpad- oder Radbewegung fehlgeschlagen.')
+            raise AssertionError('A synthetic touchpad or wheel movement failed.')
         if data.get('points') != 18000 or data.get('clicks') != 4 or not data.get('attribution') or not data.get('square') or data.get('ms', 500) >= 500:
-            raise AssertionError('Zu langsame Karte, fehlender Rückkanal oder fehlender OSM-Hinweis.')
+            raise AssertionError('Map too slow, or the return channel or the OSM notice is missing.')
         return True
 
     def restore():
@@ -178,19 +177,19 @@ def verify_map_surface(runner, view, saved_geometry):
     if not window.map_menu.isEnabled() or [action.data() for action in window.map_menu.actions()] != [
             "fit", "follow", "crop", "map_list", "compact", "tiles_medium",
             "map_position", "right", "bottom", "map", None, "detach", "map_source"]:
-        raise AssertionError(f'Untermenü Karte entspricht nicht dem Entwurf kartenkopf-0447 C: {entries}')
+        raise AssertionError(f'The submenu Map is not as designed: {entries}')
     if any(a.menu() is not None for a in window.map_menu.actions()):
-        raise AssertionError('Das Kartenmenü darf keine Untermenüs enthalten.')
+        raise AssertionError('The map menu must not contain submenus.')
     if any(a.actionGroup() is not None for a in window.map_menu.actions()):
-        raise AssertionError('Auswahl im Kartenmenü mit Häkchen, nicht als Optionsgruppe.')
+        raise AssertionError('The choice in the map menu needs checkmarks, not an option group.')
     point = view.show_menu(120, 32)
     shown = window.map_menu.isVisible()
     window.map_menu.hide()
     if point is None or not shown:
-        raise AssertionError('⋯ in der Karte öffnet das native Menü „Ansicht › Karte“ nicht.')
+        raise AssertionError('⋯ in the map does not open the native menu “View › Map”.')
     runner.extra['kartenmenue'] = [text for _, text in entries if text]
     if window.results_layout.indexOf(window.filters.active_bar) < 0:
-        raise AssertionError('Filterchips müssen über der Trefferliste bleiben.')
+        raise AssertionError('Filter chips must stay above the result list.')
     original_position, original_mode, original_follow = view.position, view.list_mode, view.follow
     keys = ('photo_map/follow', 'photo_map/crop', 'photo_map/list_mode', 'photo_map/list_position', geometry_key)
     saved = {key: settings.value(key) for key in keys}
@@ -198,7 +197,7 @@ def verify_map_surface(runner, view, saved_geometry):
     try:
         view.set_list_mode('compact', save=False)
         if view.splitter.indexOf(window.table) != 0:
-            raise AssertionError('Die Kartenansicht muss die normale Trefferliste verwenden.')
+            raise AssertionError('The map view must use the normal result list.')
         from PySide6.QtCore import Qt
         from .ui.kit import PaneHeader
         for mode in ('compact', 'tiles_medium'):
@@ -209,11 +208,11 @@ def verify_map_surface(runner, view, saved_geometry):
                     ('right', Qt.Orientation.Horizontal, False)):
                 view.set_position(position, save=False)
                 if view.splitter.orientation() != orientation or view.result_list().isHidden() != hidden:
-                    raise AssertionError('Die Listenposition neben der Karte ist falsch.')
+                    raise AssertionError('The position of the list next to the map is wrong.')
                 headings = [header.title for header in window.findChildren(PaneHeader)
                             if header.property('resultHeading')]
                 if headings != [window.results_heading] or headings[0].isHidden():
-                    raise AssertionError('Die Karte muss genau eine Kopfzeile „Suchergebnisse“ haben.')
+                    raise AssertionError('The map must have exactly one header line “Search results”.')
         view.set_list_mode('compact', save=False)
         view.set_position(original_position, save=False)
         points = [(50, 10), (40, 20), None, (45, 15)]
@@ -225,15 +224,15 @@ def verify_map_surface(runner, view, saved_geometry):
         view.reply('events', [{'type': 'list_mode', 'value': 'tiles_medium'},
                               {'type': 'follow', 'enabled': not original_follow}])
         if view.splitter.indexOf(window.tiles.view) != 0 or view.follow == original_follow:
-            raise AssertionError('Kacheln und Folgt-Auswahl müssen über die Brücke umschalten.')
+            raise AssertionError('Tiles and the follow choice must switch through the bridge.')
         if settings.value('photo_map/list_mode') != 'tiles_medium' or settings.value('photo_map/follow', type=bool) != view.follow:
-            raise AssertionError('Ansichtseinstellungen müssen erhalten bleiben.')
+            raise AssertionError('View settings must be kept.')
         view.toggle_detached()
         if view.detached is None or window.tiles.stack.currentWidget() is not window.tiles.view:
-            raise AssertionError('Beim Auskoppeln muss die Ergebnisliste im Hauptfenster stehen.')
+            raise AssertionError('When the map is detached, the result list must be in the main window.')
         view.detached.close()
         if view.detached is not None or window.tiles.stack.currentWidget() is not view:
-            raise AssertionError('Schließen muss die Karte wieder einbetten.')
+            raise AssertionError('Closing must embed the map again.')
     finally:
         if view.detached is not None:
             view.detached.close()
@@ -264,10 +263,10 @@ def map_detach_loading_step(runner):
         view.load_timer.start(10_000)
     if not view.load_timer.isActive():
         window.set_result_view(initial, save=False)
-        raise AssertionError('Die Kartenladephase konnte nicht beobachtet werden.')
+        raise AssertionError('The loading phase of the map could not be observed.')
     view.toggle_detached()
     if not view.detach_pending or view.detached is not None:
-        raise AssertionError('Während des Ladens muss Auskoppeln vorgemerkt bleiben.')
+        raise AssertionError('While loading, detaching must stay scheduled.')
     if simulated:
         view.loaded()
 
@@ -275,11 +274,11 @@ def map_detach_loading_step(runner):
         if view.detached is None:
             if not view.ready and not view.load_timer.isActive():
                 window.set_result_view(initial, save=False)
-                raise AssertionError('Die vorgemerkte Karte konnte nicht geladen werden.')
+                raise AssertionError('The scheduled map could not be loaded.')
             return False
         try:
             if not view.ready or view.detach_pending or window.tiles.stack.currentWidget() is not view.result_list():
-                raise AssertionError('Das vorgemerkte Auskoppeln wurde nicht korrekt ausgeführt.')
+                raise AssertionError('The scheduled detaching was not carried out correctly.')
             runner.extra.update(auskoppeln_vorgemerkt=True, nach_laden_ausgekoppelt=True,
                                 ladephase_simuliert=simulated)
         finally:
@@ -324,7 +323,7 @@ def selection_step(window, view, hits):
         first, second = map(view.token, hits[:2])
         view.reply('events', [{'type': 'select', 'ids': [first], 'toggle': False}])
         if [row.data(Qt.ItemDataRole.UserRole) for row in selection.selectedRows(0)] != [hits[0]]:
-            raise AssertionError('Die Kartenauswahl erreicht die Trefferliste nicht.')
+            raise AssertionError('The map selection does not reach the result list.')
         index = next(proxy.index(row, 0) for row in range(proxy.rowCount())
                      if proxy.index(row, 0).data(Qt.ItemDataRole.UserRole) == hits[1])
         with patch.object(view, 'run') as dispatch:
@@ -334,11 +333,11 @@ def selection_step(window, view, hits):
         view.couple(True)
         window.commit_filters()
         if proxy.inner.rowCount() != 1 or proxy.inner.index(0, 0).data(Qt.ItemDataRole.UserRole) != hits[0]:
-            raise AssertionError('Der Kartenausschnitt filtert Koordinaten falsch.')
+            raise AssertionError('The visible map area filters coordinates wrongly.')
         view.update_points()
         if view.without_location != 2:
-            raise AssertionError('Der Link darf nur unverortete Medien zählen.')
-        # Teil L11: Gruppe wählen, dann Einzelfoto außerhalb: Liste zeigt genau dieses Foto.
+            raise AssertionError('The link may count only media without a location.')
+        # Choose a group, then a single photo outside it: the list shows exactly this photo.
         view.reply('events', [{'type': 'group', 'ids': [first, second]}])
         single = view.token(hits[3])
         view.reply('events', [{'type': 'photo', 'ids': [single]}])
@@ -346,33 +345,33 @@ def selection_step(window, view, hits):
         listed = [proxy.inner.index(row, 0).data(Qt.ItemDataRole.UserRole) for row in range(proxy.inner.rowCount())]
         chosen = [row.data(Qt.ItemDataRole.UserRole) for row in selection.selectedRows(0)]
         if listed != [hits[3]] or chosen != [hits[3]] or panel.current.map_group != (single,):
-            raise AssertionError('Klick auf ein Einzelfoto muss die Liste auf genau dieses Foto filtern und es wählen.')
+            raise AssertionError('A click on a single photo must filter the list to exactly this photo and select it.')
         from .ui.result_filter_chips import chip_keys
         chips = chip_keys(panel)
         if ('map_group', 'Probe3.jpg') not in chips:
-            raise AssertionError(f'Chip „Kartenfoto: <Dateiname>“ fehlt: {chips}')
+            raise AssertionError(f'The chip “Map photo: <filename>” is missing: {chips}')
         view.reply('events', [{'type': 'group', 'ids': [first, second]}])
         window.commit_filters()
         if proxy.inner.rowCount() != 2 or panel.current.map_group != (first, second):
-            raise AssertionError('Die Kartengruppe muss genau die angeklickten Fotos filtern.')
+            raise AssertionError('The map group must filter exactly the clicked photos.')
         if 'map_group' in panel.current.to_dict(save=True):
-            raise AssertionError('Kartengruppen dürfen nicht gespeichert werden.')
+            raise AssertionError('Map groups must not be saved.')
         view.reply('events', [{'type': 'viewport', 'bounds': [48, 8, 52, 12]}])
         window.commit_filters()
         if proxy.inner.rowCount() != 2:
-            raise AssertionError('Ein Kartenausschnitt darf die aktive Gruppe nicht einschränken.')
+            raise AssertionError('A visible map area must not restrict the active group.')
         view.reply('events', [{'type': 'clear_group'}])
         if panel.current.map_group:
-            raise AssertionError('Escape in der Karte muss die Gruppe entfernen.')
+            raise AssertionError('Escape in the map must remove the group.')
         view.reply('events', [{'type': 'group', 'ids': [first, second]}, {'type': 'fit'}])
         if panel.current.map_group:
-            raise AssertionError('„Alle zeigen“ muss die Gruppe entfernen.')
+            raise AssertionError('“Show all” must remove the group.')
         view.show_without_location()
         window.commit_filters()
         visible = {proxy.inner.index(row, 0).data(Qt.ItemDataRole.UserRole).name
                    for row in range(proxy.inner.rowCount())}
         if visible != {hits[2].name, 'Video.mp4'}:
-            raise AssertionError('Der Link muss die Liste auf unverortete Bilder und Videos filtern.')
+            raise AssertionError('The link must filter the list to images and videos without a location.')
     finally:
         view.couple(False)
         view.bounds = saved_bounds
@@ -418,6 +417,6 @@ def live_map_step(runner, name):
             return
         runner.extra.update(fotos_mit_gps=expected, kartenpunkte=points)
         if not complete or points != expected:
-            raise AssertionError('Die Kartenpunkte stimmen nicht mit den GPS-Fotos des Testalbums überein.')
+            raise AssertionError('The map points do not match the GPS photos of the test album.')
 
     run_photo_step(runner, measure, verify)

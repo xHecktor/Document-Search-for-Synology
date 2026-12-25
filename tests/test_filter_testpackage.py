@@ -11,7 +11,7 @@ import zipfile
 from document_search.api_diagnostics.reference_package import ReferencePackage
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts/testpaket/build_filter_testpackage.py"
+SCRIPT = ROOT / "scripts/test_package/build_filter_testpackage.py"
 
 
 def exif_tags(data):

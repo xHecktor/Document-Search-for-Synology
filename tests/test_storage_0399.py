@@ -1,4 +1,4 @@
-"""21i: resettable kit layout, visible inventory progress and mapping precedence."""
+"""Resettable kit layout, visible inventory progress and mapping precedence."""
 import tempfile
 import threading
 import unittest

@@ -37,7 +37,7 @@ def start_failure(error, *, ghostscript=False):
     failure = ConfigurationError(text)
     failure.code = failure.winerror = code
     failure.diagnostic_reason = text
-    diagnostics.event('process_failed', kind='Programme', code=code, reason=text)
+    diagnostics.event('process_failed', kind='programs', code=code, reason=text)
     return failure
 
 

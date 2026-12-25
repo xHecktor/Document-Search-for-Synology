@@ -35,7 +35,7 @@ class FilterBarTextTests(unittest.TestCase):
                 actual = filter_bar_texts()
         finally:
             timer.stop()
-        # The Testlauf step registers no window: the snapshot must not open a modal one.
+        # The test run step registers no window: the snapshot must not open a modal one.
         self.assertEqual([widget for widget in seen if widget is not None], [])
         expected = german_reference()
         self.assertEqual(actual.keys(), expected.keys())

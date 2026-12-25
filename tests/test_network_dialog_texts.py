@@ -36,7 +36,7 @@ class NetworkDialogTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic errors must not count as surface errors in a Testlauf step."""
+        """Synthetic errors must not count as surface errors in a test run step."""
         real = diagnostics.failure
         events = []
         recent = len(diagnostics.RECENT_ERRORS)
@@ -88,7 +88,7 @@ class NetworkDialogTextTests(unittest.TestCase):
         values = {text for state in states.values() for text in state.values()}
         self.assertIn("Network shares", values)
         self.assertIn("Check NAS", values)
-        # "Ältere" is an invented folder name of the snapshot.
+        # "Ältere" (older) is an invented folder name of the snapshot.
         german = {text for text in values if re.search("[äöüÄÖÜß„]", text.replace("Ältere", ""))}
         self.assertEqual(german, set())
 

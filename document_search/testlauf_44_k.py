@@ -1,9 +1,8 @@
-"""Testlauf-Schritte für Auftrag 44, Teil K (Plan 0620, synthetisch).
+"""Test-run steps for a canceled search, sorting, the assignment hint and empty sections (plan 0620, synthetic).
 
-Wie Nachtrag N ersetzen die Schritte für die Dauer der Messung den Suchdienst
-des Fensters durch erzeugte Antworten (keine NAS-Aufrufe, keine echten Namen)
-und stellen Dienst, Einstellungen, Sortierung und Liste danach wieder her.
-Bedient wird wie von Hand: Suchknopf, Klick auf den Spaltenkopf.
+For the duration of the measurement the steps replace the search service of the window with generated answers (no NAS
+calls, no real names) and afterwards restore service, settings, sorting and list. Used as by hand: search button,
+click on the column header.
 """
 from contextlib import contextmanager
 from time import monotonic
@@ -12,7 +11,7 @@ from .testlauf_nachtrag_n import _FakeService, _synthetic_search, _wait
 
 
 class _RowsService(_FakeService):
-    """Universal Search mit festen Treffern; ``hold`` hält die erste Seite bis zum Abbruch fest."""
+    """Universal Search with fixed results; ``hold`` keeps the first page until it is canceled."""
 
     def __init__(self, original, *, hits=(), hold=False, **options):
         super().__init__(original, **options)
@@ -60,7 +59,7 @@ def _sections(window, enabled=True):
 
 
 def aborted_empty_step(runner):
-    """K1: Suche vor der ersten Seite über den Suchknopf abbrechen; der leere Bereich sagt „Suche abgebrochen“."""
+    """Cancel a search before the first page with the search button; the empty area says "Search canceled"."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -70,12 +69,12 @@ def aborted_empty_step(runner):
         window.model.clear()
         started = monotonic()
         QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
-        _wait(lambda: service.started, 5, lambda: 'Die erste Seite wurde nicht angefragt.')
+        _wait(lambda: service.started, 5, lambda: 'The first page was not requested.')
         if window.search_bar.search_button_mode() != 'cancel':
-            raise AssertionError(f'Suchknopf während der Suche: {window.search_button.text()!r}')
+            raise AssertionError(f'Search button during the search: {window.search_button.text()!r}')
         QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
         _wait(lambda: not flow.search_running() and not window.jobs, 10,
-              lambda: f'Suche nicht beendet: läuft={flow.search_running()}, Aufträge={len(window.jobs)}')
+              lambda: f'Search not finished: running={flow.search_running()}, jobs={len(window.jobs)}')
         elapsed = round((monotonic() - started) * 1000, 2)
         notice = window.connection_notice
         title, text = notice.empty.title.text(), notice.empty.text.text()
@@ -83,12 +82,12 @@ def aborted_empty_step(runner):
         values = {'titel': title, 'text': text, 'leerer_bereich': page, 'treffer': len(window.model.rows),
                   'knopf': window.search_button.text(), 'dauer_ms': elapsed}
         if not page or not notice.aborted or not text or window.model.rows:
-            raise AssertionError(f'Leerer Bereich nach Abbruch: {values}')
+            raise AssertionError(f'Empty area after canceling: {values}')
         return {'abbruch_leer': values}
 
 
 def third_click_step(runner):
-    """K2: drei Klicks auf den Kopf „Dateiname“: aufsteigend, absteigend, Relevanz mit Abschnitten."""
+    """Three clicks on the header "Filename": ascending, descending, relevance with sections."""
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
     from .ui.results_model import SPELLING_SECTION
@@ -105,7 +104,7 @@ def third_click_step(runner):
         window.proxy.set_spellings(True)
         table.sortByColumn(-1, Qt.SortOrder.AscendingOrder)
         if table.isColumnHidden(0):
-            raise AssertionError('Die Spalte „Dateiname“ ist ausgeblendet.')
+            raise AssertionError('The column “Filename” is hidden.')
         menu = window.sort_menu
         for _ in range(3):
             x = header.sectionViewportPosition(0) + header.sectionSize(0) // 2
@@ -120,7 +119,7 @@ def third_click_step(runner):
         expected = [(0, False, False, 0), (0, True, False, 0), (-1, False, True, 5)]
         seen = [(s['spalte'], s['absteigend'], s['abschnitt_schreibweisen'], s['menue_spalte']) for s in states]
         if seen != expected:
-            raise AssertionError(f'Sortierung nach drei Klicks: {states}')
+            raise AssertionError(f'Sorting after three clicks: {states}')
         return {'dritter_klick': states}
     finally:
         window.model.clear()
@@ -131,7 +130,7 @@ def third_click_step(runner):
 
 
 def mapping_hint_step(runner):
-    """K3: Hinweis ohne lokale Zuordnung für die Freigabe „photo“ (Pfadprüfung, synthetischer Pfad)."""
+    """Hint without a local assignment for the share "photo" (path check, synthetic path)."""
     from .drive.paths import PathResolver, PathsTexts
     from .errors import ConfigurationError
     from .i18n import in_german
@@ -142,14 +141,14 @@ def mapping_hint_step(runner):
         # The plan compares the German text, whatever the interface language is.
         text = in_german(lambda: str(error), PathsTexts)
     else:
-        raise AssertionError('Ohne Zuordnung muss die Pfadprüfung einen Hinweis melden.')
+        raise AssertionError('Without a mapping the path check must report a hint.')
     if 'Freigabe „photo“' not in text or 'Speicherorte' not in text or 'Synology-Drive' in text:
-        raise AssertionError(f'Hinweis ohne Zuordnung: {text!r}')
+        raise AssertionError(f'Hint without a mapping: {text!r}')
     return {'hinweis_zuordnung': text}
 
 
 def empty_section_step(runner):
-    """K4: Suche mit Drive 0 Treffern; „Für mich freigegeben“ erscheint nicht als leerer Abschnitt."""
+    """Search with 0 Drive results; "Shared with me" does not appear as an empty section."""
     from .drive.api import DriveResult
 
     window = runner.window
@@ -159,7 +158,7 @@ def empty_section_step(runner):
         started = monotonic()
         flow.start_search()
         _wait(lambda: not flow.search_running() and not window.drive.running and not window.jobs, 10,
-              lambda: f'Suche nicht fertig: läuft={flow.search_running()}, Drive={window.drive.running}')
+              lambda: f'Search not finished: running={flow.search_running()}, Drive={window.drive.running}')
         elapsed = round((monotonic() - started) * 1000, 2)
         heads = _heads(window)
         status = dict(window.proxy.section_status)
@@ -167,7 +166,7 @@ def empty_section_step(runner):
         values = {'abschnitte': heads, 'drive_zustand': status.get('drive', ''), 'drive_treffer': drive_rows,
                   'dauer_ms': elapsed}
         if heads != ['universal'] or drive_rows:
-            raise AssertionError(f'Abschnitte nach Suche mit Drive 0: {values}')
+            raise AssertionError(f'Sections after a search with Drive 0: {values}')
         window.model.clear()
         return {'leerer_abschnitt': values}
 

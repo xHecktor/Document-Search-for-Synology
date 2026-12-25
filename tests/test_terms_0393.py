@@ -27,8 +27,8 @@ class TermsTests(unittest.TestCase):
    table=dialog.table;header=table.horizontalHeader();self.assertLessEqual(header.length(),table.viewport().width())
    self.assertGreater(table.height(),300);self.assertLess(dialog.splitter.sizes()[0],400)
    for column in range(table.columnCount()):self.assertGreaterEqual(table.columnWidth(column),header.fontMetrics().horizontalAdvance(table.horizontalHeaderItem(column).text())+16)
-   # Auftrag 44 B (Entwurf 0510b): Spalten Begriff, Treffer zuletzt, Zustand; „Entfernen“ für eigene Begriffe
-   # steht im Rechtsklick, keine Aktionsspalte und keine Zellwidgets mehr.
+   # Columns term, results last, state; “Remove” for own terms is in the context menu, no action column and no cell
+   # widgets any more.
    self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(table.columnCount())],['Term','Last results','State'])
    for row in range(table.rowCount()):
     for column in range(table.columnCount()):self.assertIsNone(table.cellWidget(row,column))

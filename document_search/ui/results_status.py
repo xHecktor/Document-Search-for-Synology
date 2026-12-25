@@ -24,7 +24,7 @@ class CountHeading(ElidedLabel):
 class FooterSlot(QWidget):
     """Keep content updates inside a geometry set by the footer.
 
-    ``follow_visibility=True`` (Runde N2): the slot is shown and hidden with its content, so a
+    ``follow_visibility=True``: the slot is shown and hidden with its content, so a
     hidden progress bar leaves no gap in the footer; value and text updates still stay inside."""
     def __init__(self, content, *, follow_visibility=False):
         super().__init__()
@@ -103,7 +103,7 @@ class SearchResultsStatus(QWidget):
         super().__init__(parent)
         layout = QHBoxLayout(self)
         set_margins(layout, 'flat')
-        # Auftrag 44 Runde 2 (1): Abstände wie in der übrigen Fußzeile (auch „Details“ zu den Ladeknöpfen).
+        # Spacing as in the rest of the footer (also from "Details" to the load buttons).
         layout.setSpacing(tokens.SPACE_S)
         self.summary = CountSummary()
         self.summary.setToolTip('')
@@ -116,9 +116,9 @@ class SearchResultsStatus(QWidget):
         self.details_button.setDefault(False)
         self.details_button.setObjectName('resultDetailsButton')
         self.details_button.clicked.connect(self.open_details)
-        # Runde 2 (1): Zählung (dehnt sich, kürzt), Zustandstext, Ladebalken, „Details“, Ladeknöpfe. Nichts hält
-        # Platz, wenn es verborgen ist (Runde N2); „Details“ steht direkt links der Ladeknöpfe und rückt nur,
-        # wenn diese erscheinen oder verschwinden. Zustandstext und Ladebalken nehmen der Zählung Platz.
+        # Count (stretches, shortens), state text, progress bar, "Details", load buttons. Nothing keeps
+        # space while it is hidden; "Details" sits directly left of the load buttons and moves only when
+        # they appear or disappear. State text and progress bar take space from the count.
         layout.addWidget(self.summary_slot, 1)
         self.state = state
         self.load_buttons = tuple(buttons)
@@ -134,11 +134,11 @@ class SearchResultsStatus(QWidget):
         self.extra = ""
 
     def side_widgets(self):
-        """Zustandstext und Ladeknöpfe, die bis Punkt 12 der Runde 1 rechts in der Fußzeile standen."""
+        """State text and load buttons, which used to stand on the right of the footer."""
         return tuple(widget for widget in (self.state, *self.load_buttons) if widget is not None)
 
     def side_width(self):
-        """Breite der sichtbaren Seitenteile samt Abständen (für ``ResultsFooter.wants_stack`` wie vorher)."""
+        """Width of the visible side parts with spacing (for ``ResultsFooter.wants_stack``, as before)."""
         widths = [widget.sizeHint().width() for widget in self.side_widgets() if not widget.isHidden()]
         return sum(widths) + self.layout().spacing() * len(widths)
 
@@ -241,7 +241,7 @@ class ResultsFooter(QWidget):
 
     def wants_stack(self, width):
         # Progress shares the summary space. Its visibility does not switch the footer to two rows.
-        # Runde 2 (1): Zustandstext und Ladeknöpfe zählen wie vor Punkt 12 nur sichtbar mit.
+        # State text and load buttons count only while visible.
         details = self.results.details_button
         counts = (self.results.summary.reserved_width() + self.results.layout().spacing()
                   + max(details.minimumWidth(), details.minimumSizeHint().width()) + self.results.side_width())

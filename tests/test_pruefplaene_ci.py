@@ -1,4 +1,4 @@
-"""Task 48: Testlauf plans without NAS on the Windows desktop, at three display scales.
+"""Test plans without NAS on the Windows desktop, at three display scales.
 
 Every plan listed in ``tests/fixtures/pruefplaene/ci-plaene.txt`` runs through
 ``document_search.testlauf_inprocess.run_plan`` (the runner of ``start.cmd --testlauf``
@@ -33,26 +33,26 @@ REPORTS = ROOT / "build" / "testlauf-berichte"
 SCALES = ("1", "1.25", "1.5")
 PROCESS_TIMEOUT_S = 12 * 60
 
-# Steps that behave differently in CI than on a desktop of the maintainer, with the reason.
+# Steps that behave differently in CI than on a real desktop, with the reason.
 # Key: (plan file, scale or "*", step number). Do not loosen the check instead; see docs/testlauf.md.
 # The GitHub Windows runner has a 1024 x 768 desktop (available 1024 x 720; logical 819 x 576 at 125 %,
 # 683 x 480 at 150 %), and Set-DisplayResolution does not change it. The snapshot windows are up to
 # 1400 x 850 logical pixels; Qt shrinks them to the screen, so wrapped and elided texts, responsive layouts
 # and the placement of a restored window change (same finding as LARGE_SCREEN in test_snapshot_desktop.py).
 _SMALL = ("CI desktop too small at {scale}: the window is shrunk to {screen} logical pixels, {effect}")
-_SPRACHE = "0650-sprache.json"
+_LANGUAGE = "0650-sprache.json"
 EXCEPTIONS = {
-    (_SPRACHE, "*", 27): "CI desktop too small: the restored main window (680 high) does not fit the 720 "
+    (_LANGUAGE, "*", 27): "CI desktop too small: the restored main window (680 high) does not fit the 720 "
                          "available pixels with its frame; Windows moves it up (y 63 -> 39 at 100 %), "
                          "draft, search and hits are restored",
-    **{(_SPRACHE, "1.25", number): _SMALL.format(scale="125 %", screen="819 x 576", effect=effect)
+    **{(_LANGUAGE, "1.25", number): _SMALL.format(scale="125 %", screen="819 x 576", effect=effect)
        for number, effect in (
            (6, "search conditions: related-terms rows lie outside the window"),
            (8, "network dialogs: share paths in ElidedLabel are clipped"),
            (12, "OCR: placement forms lie outside the window"),
            (20, "PDF check: the step card header switches to its narrow layout (same texts, other widget path)"),
            (21, "network dialogs: PathLabel wraps the share path after the backslash"))},
-    **{(_SPRACHE, "1.5", number): _SMALL.format(scale="150 %", screen="683 x 480", effect=effect)
+    **{(_LANGUAGE, "1.5", number): _SMALL.format(scale="150 %", screen="683 x 480", effect=effect)
        for number, effect in (
            (6, "search conditions: related-terms rows lie outside the window"),
            (8, "network dialogs: share paths in ElidedLabel are clipped"),
@@ -117,7 +117,7 @@ def findings(plan, scale, steps, report):
             found.append(f"{plan} at scale {scale}, step {number} ({name}): missing in the report")
         elif step.get("fehler"):
             found.append(f"{plan} at scale {scale}, step {number} ({name}): {_short(step['fehler'])}")
-    # Errors outside the planned steps (e.g. the runner itself, "aktion": "testlauf").
+    # Errors outside the planned steps (e.g. the runner itself, action "testlauf").
     for number, step in done.items():
         if (not isinstance(number, int) or number > len(steps)) and step.get("fehler"):
             found.append(f"{plan} at scale {scale}, step {number} ({step.get('aktion')}): {_short(step['fehler'])}")

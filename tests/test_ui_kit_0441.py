@@ -1,4 +1,4 @@
-"""Baukasten: StepList für Assistenten (Vorarbeit Auftrag 42 Nachtrag C)."""
+"""Kit: StepList for wizards."""
 import os
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')

@@ -4,13 +4,13 @@ from functools import lru_cache
 
 CATEGORIES = {
     "documents": (
-        "Dokumente",
+        "Documents",
         {"pdf", "doc", "docx", "odt", "rtf", "txt", "md", "epub"},
     ),
-    "tables": ("Tabellen", {"xls", "xlsx", "ods", "csv", "tsv"}),
-    "presentations": ("Präsentationen", {"ppt", "pptx", "odp", "key"}),
+    "tables": ("Tables", {"xls", "xlsx", "ods", "csv", "tsv"}),
+    "presentations": ("Presentations", {"ppt", "pptx", "odp", "key"}),
     "images": (
-        "Bilder",
+        "Images",
         {
             "jpg",
             "jpeg",
@@ -28,8 +28,8 @@ CATEGORIES = {
     ),
     "audio": ("Audio", {"mp3", "wav", "flac", "aac", "m4a", "ogg", "wma"}),
     "video": ("Video", {"mp4", "mkv", "mov", "avi", "wmv", "webm", "m4v"}),
-    "other": ("Weitere Dateien", set()),
-    "directories": ("Ordner", set()),
+    "other": ("Other files", set()),
+    "directories": ("Folders", set()),
 }
 
 
@@ -47,7 +47,7 @@ def category(hit):
     return extension_category(extension)
 
 
-# Synology category -> the sidebar groups it corresponds to (round 2, 3.5).
+# Synology category -> the sidebar groups it corresponds to.
 SYNOLOGY_GROUPS = {
     "document": ("documents", "tables", "presentations"),
     "image": ("images",),
@@ -133,7 +133,7 @@ def counts(rows, filters, cancelled=None):
         result['owners'][owner] += int(common if owners is filters and (
             same_types or same_locations or same_sources or same_availability) else owners.matches(hit, path))
         if hit.source == 'drive' and owner != OWNER_UNKNOWN:
-            display = next((value for label, value in hit.metadata if label == 'Besitzer'), '')
+            display = next((value for label, value in hit.metadata if label == 'Owner'), '')
             if display and display != owner:
                 result['owner_names'][owner] = display
         if hit.source == 'drive' and hit.labels:

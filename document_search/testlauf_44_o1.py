@@ -20,18 +20,18 @@ def validate(step, require):
         value = step.get(key)
         return isinstance(value, str) and len(value) <= limit and (empty or bool(value.strip()))
 
-    require(valid_text('suchtext', MAX_TEXT), 'Operatorentest benötigt einen Suchtext.')
+    require(valid_text('suchtext', MAX_TEXT), 'The operator test needs a search text.')
     if step['aktion'] == LIVE:
-        require(valid_text('alte_form', MAX_TEXT), 'Operatorentest an der NAS benötigt die alte Form.')
+        require(valid_text('alte_form', MAX_TEXT), 'The operator test at the NAS needs the old form.')
         return
-    require(('anfrage' in step) != ('fehler' in step), 'Operatorentest benötigt entweder Anfrage oder Fehler.')
+    require(('anfrage' in step) != ('fehler' in step), 'The operator test needs either anfrage or fehler.')
     for key in ('anfrage', 'fehler', 'hinweis'):
         if key in step:
             require(valid_text(key, MAX_REQUEST, empty=key == 'anfrage'),
-                    f'Operatorentest benötigt einen gültigen Wert für {key}.')
+                    f'The operator test needs a valid value for {key}.')
     words = step.get('woerter')
     require(isinstance(words, list) and all(isinstance(word, str) and word for word in words),
-            'Operatorentest benötigt die Liste gesuchter Wörter.')
+            'The operator test needs the list of words searched for.')
 
 
 def measure(step):
@@ -57,7 +57,7 @@ def action(runner, step):
         runner.extra.update(values)
         for key in ('anfrage', 'fehler', 'hinweis', 'woerter'):
             if values[key] != step.get(key):
-                raise AssertionError(f'Operatorentest: {key} weicht vom Prüfplan ab.')
+                raise AssertionError(f'Operator test: {key} differs from the test plan.')
         return
 
     text, old = step['suchtext'], step['alte_form']
@@ -68,4 +68,4 @@ def action(runner, step):
     old_count = service.indicate(NasQuery(text=old), cancel)
     runner.extra.update(treffer_funktionsform=current_count.file, treffer_alte_form=old_count.file)
     if current_count.file != old_count.file:
-        raise AssertionError('Die NAS meldet für Funktionsform und alte Form unterschiedliche Trefferzahlen.')
+        raise AssertionError('The NAS reports different numbers of results for the function form and the old form.')

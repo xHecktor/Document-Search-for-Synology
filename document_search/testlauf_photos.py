@@ -1,4 +1,4 @@
-"""Synthetic folder mapping used by the Testlauf and isolated unit tests."""
+"""Synthetic folder mapping used by the test run and isolated unit tests."""
 
 import json
 from pathlib import PurePosixPath
@@ -62,7 +62,7 @@ class SyntheticPhotos:
         elif method == 'list_with_filter' or 'general_tag_id' in params or 'favorite_only' in params:
             if method == 'list_with_filter' and any(json.loads(params[key]) != [identifier] for key, identifier in (
                     ('general_tag', 11), ('person', 12), ('geocoding', 14)) if key in params):
-                raise AssertionError('Photos-Filterkennung wurde nicht richtig übertragen.')
+                raise AssertionError('The Photos filter identifier was not transferred correctly.')
             items = [{
                 'id': identifier, 'filename': f'Probe.{extension}',
                 'folder_id': 22 if api.startswith(SHARED) else 17,
@@ -74,7 +74,7 @@ class SyntheticPhotos:
             payload = {'list': items}
         elif api.endswith('.Browse.Item') and method == 'get':
             if params['version'] != '7':
-                raise AssertionError('Browse.Item get benötigt für die Testdaten Version 7.')
+                raise AssertionError('Browse.Item get needs version 7 for the test data.')
             ids = json.loads(params['id'])
             if json.loads(params['additional']) == ['thumbnail']:
                 return {'success': True, 'data': {'list': [{'id': ids[0], 'additional': {
@@ -105,7 +105,7 @@ class SyntheticPhotos:
     def stream(self, params, *, max_bytes, cancelled):
         self.requests.append((params['api'], params['method']))
         if json.loads(params['id']) != 32 or json.loads(params['type']) != 'unit':
-            raise AssertionError('Die Miniatur muss mit der Vorschaueinheit angefragt werden.')
+            raise AssertionError('The thumbnail must be requested with the unit of the preview.')
         if not cancelled.is_set():
             yield b'\xff\xd8\xffsynthetic\xff\xd9'
 
@@ -126,10 +126,10 @@ def photo_mapping_step():
     pair = folders.find(api, (PERSONAL, '/Album', 'Beispiel.dng'))
     warm = (perf_counter() - warm_started) * 1000
     if len(backend.requests) != 4 or one is None or pair is None or (one.item_id, pair.item_id) != (5000, 5001):
-        raise AssertionError('Ordnerauflösung, Seitennachladen oder Photos-Cache sind fehlerhaft.')
+        raise AssertionError('Folder resolution, loading more pages or the Photos cache are faulty.')
     two = folders.find(api, photo_location(shared, config.username))
     if two is None or two.space != SHARED or two.item_id != 19 or len(backend.requests) != 7:
-        raise AssertionError('Persönlicher und freigegebener Photos-Bereich wurden vermischt.')
+        raise AssertionError('Personal and shared Photos space were mixed up.')
     return {'ordner': 2, 'seiten': 3, 'abrufe': 6,
             'kalt_ms': round(cold, 3), 'warm_ms': round(warm, 3),
             'ziel_warm_unter_300_ms': warm < 300}
@@ -162,7 +162,7 @@ def run_photo_step(runner, operation, verify):
         if not outcomes:
             return False
         if outcomes[0] is None:
-            raise AssertionError('Photos-Messung konnte nicht abgeschlossen werden.')
+            raise AssertionError('The Photos measurement could not be completed.')
         verify(outcomes[0])
         return True
 
@@ -210,10 +210,10 @@ def photo_details_step():
     entry = PhotoFolders().find(api, (SHARED, '/Album', 'Beispiel.jpg'))
     metadata = api.details(entry)
     fields = {name for name, _ in metadata.rows()} if metadata else set()
-    if fields != {'Tags', 'Ort', 'Kamera', 'Objektiv', 'Personen', 'Bewertung', 'Beschreibung', 'Favorit'} or metadata.coordinates != (51.0, 10.0):
-        raise AssertionError('Photos-Dateiinformationen sind unvollständig.')
+    if fields != {'Tags', 'Place', 'Camera', 'Lens', 'People', 'Rating', 'Description', 'Favorite'} or metadata.coordinates != (51.0, 10.0):
+        raise AssertionError('The Photos file information is incomplete.')
     if len(backend.requests) != 5 or backend.requests[-1] != (SHARED + '.Browse.Item', 'get'):
-        raise AssertionError('Photos-Dateiinformationen müssen per Metadatenabruf geladen werden.')
+        raise AssertionError('The Photos file information must be loaded by a metadata request.')
     return {'metadatenfelder': len(fields), 'abrufe': len(backend.requests),
             'dauer_ms': round((perf_counter() - started) * 1000, 3)}
 
@@ -239,9 +239,9 @@ def photo_live_details_step(runner, path):
         runner.extra.update(dauer_ms=elapsed)
         if error:
             runner.extra['photos_fehler'] = error
-            raise AssertionError('Photos hat den Metadatenabruf für das angegebene Bild abgelehnt.')
+            raise AssertionError('Photos rejected the metadata request for the given image.')
         if details is None:
-            raise AssertionError('Photos hat keine Metadatenzeile für das angegebene Bild geliefert.')
+            raise AssertionError('Photos returned no metadata row for the given image.')
         fields = [label for label, _ in details.rows()]
         runner.extra.update(metadatenfelder=len(fields), vorhandene_felder=fields,
                             gps_vorhanden=details.coordinates is not None)
@@ -277,7 +277,7 @@ def photo_search_step():
     filtered = sum(filters.matches(hit, path) for hit, path in model.rows)
     merged = sum(hit.from_photos and hit.source == 'universal' for hit, _ in model.rows)
     if not outcome.complete or (len(model.rows), merged, filtered, len(model.photo_primary)) != (4, 1, 4, 2):
-        raise AssertionError('Photos-Suche muss Treffer filtern, zusammenführen und JPG mit DNG verbinden.')
+        raise AssertionError('The Photos search must filter and merge results and join JPG with DNG.')
     return {'photo_treffer': len(outcome.rows), 'zusammengefuehrt': merged, 'gefiltert': filtered,
             'aufnahmepaare': len(model.photo_primary),
             'dauer_ms': round((perf_counter() - started) * 1000, 3)}
@@ -329,9 +329,9 @@ def photo_pair_step():
     owner.model, owner.selected_rows, owner.selected = model, controller.selected_rows, controller.selected
     model.append_rows(((jpg, None), (dng, None)))
     if (len(model.rows), proxy.visible_hits, proxy.rowCount()) != (2, 1, 1):
-        raise AssertionError('Ein Dateipaar muss in der Liste als ein Treffer erscheinen.')
+        raise AssertionError('A file pair must appear as one result in the list.')
     if (proxy.index(0, 0).data(), proxy.index(0, 1).data()) != ('Probe · JPG + DNG', 'JPG + DNG'):
-        raise AssertionError('Name und Typ des Paars fehlen.')
+        raise AssertionError('Name and type of the pair are missing.')
     facets = counts(tuple(projected_photo_rows(model)), ResultFilters())
     table.selectRow(0)
     menu = controller.result_context_menu(jpg, None)
@@ -339,27 +339,27 @@ def photo_pair_step():
     actions['open_dng'].trigger()
     actions['download_dng'].trigger()
     if calls != [(dng, 'open'), (dng, 'download')]:
-        raise AssertionError('Dateiaktionen für DNG zeigen auf die falsche Datei.')
+        raise AssertionError('File actions for DNG point to the wrong file.')
     if transfer_hits(model, controller.selected_rows()) != (jpg, dng):
-        raise AssertionError('Download muss beide Dateien aufnehmen.')
+        raise AssertionError('A download must include both files.')
     model.clear()
     model.append_rows(((dng, None),))
     table.selectRow(0)
     model.append_rows(((jpg, None),))
     if controller.selected()[0] != jpg or controller.selected_rows()[0][0] != jpg:
-        raise AssertionError('Die Auswahl muss beim Nachladen auf derselben Aufnahme bleiben.')
+        raise AssertionError('The selection must stay on the same shot when loading more.')
     model.clear()
     model.append_rows(((jpg, None), (other, None)))
     if proxy.visible_hits != 2:
-        raise AssertionError('Aufnahmen mit unterschiedlichen Daten dürfen kein Paar bilden.')
+        raise AssertionError('Shots with different dates must not form a pair.')
     model.clear()
     model.append_rows(((jpg, None), (dng, None)))
     model.pair_photos = False
     model.update_photo_pairs()
     if proxy.visible_hits != 2 or proxy.index(0, 0).data(Qt.ItemDataRole.DisplayRole) != jpg.name:
-        raise AssertionError('Ausgeschaltete Paare zeigen beide Einzeldateien.')
+        raise AssertionError('With pairs switched off, both single files must appear.')
     if facets['photos']['photo_tags'] != {'Probe': 1}:
-        raise AssertionError('Die Filterzähler müssen das Paar einmal zählen.')
+        raise AssertionError('The filter counters must count the pair once.')
     table.clearSelection()
     universal = replace(jpg, source='universal', from_photos=False)
     outside = replace(universal, share_path='/music/Probe.jpg', nas_path='/music/Probe.jpg')
@@ -367,10 +367,10 @@ def photo_pair_step():
     outside_menu = controller.result_context_menu(outside, None)
     action = next((action for action in inside_menu.actions() if action.data() == "open_photos"), None)
     if action is None or any(action.data() == "open_photos" for action in outside_menu.actions()) or opened:
-        raise AssertionError('Photos-Menüeintrag muss lokal anhand des Bereichs erscheinen.')
+        raise AssertionError('The Photos menu entry must appear locally based on the space.')
     action.trigger()
     if opened != ['https://photos.example.invalid/bilder/#/shared_space/folder/17/item/42']:
-        raise AssertionError('Die Photos-Adresse muss den Alias und beide IDs enthalten.')
+        raise AssertionError('The Photos address must contain the alias and both IDs.')
     table.close()
     owner.close()
     return {'photos_browser': opened[0], 'zeilen_mit_paar': 1, 'treffer_mit_paar': 1, 'zeilen_ohne_paar': proxy.visible_hits,
@@ -416,8 +416,8 @@ def photo_failure_step():
         'leer': PhotoSearchResult().status(),
     }
     if (photo_notice(PhotosUnavailable()) not in statuses['fehlt'] or photo_notice(ApiError(105)) not in statuses['verweigert']
-            or 'Keine passenden Fotos' not in statuses['leer']):
-        raise AssertionError('Die drei Photos-Zustände benötigen verständliche Hinweise.')
+            or 'No matching photos' not in statuses['leer']):
+        raise AssertionError('The three Photos states need understandable hints.')
     return {'fehlerfaelle': len(statuses)}
 
 
@@ -458,12 +458,12 @@ def photo_parallel_step(runner):
             pending = all(not task.finished_event.is_set() for task in photos)
             release.set()
             if not pending:
-                raise AssertionError('Die reguläre Suche muss vor den langsamen Photos-Aufträgen fertig sein.')
+                raise AssertionError('The regular search must finish before the slow Photos jobs.')
             runner.extra.update(times, photos_waehrend_suche=2)
             return True
         if perf_counter() - begin > 3:
             release.set()
-            raise AssertionError('Die Photos-Aufträge blockieren die reguläre Suche.')
+            raise AssertionError('The Photos jobs block the regular search.')
         if all(flag.is_set() for flag in started) and 'eingereiht_ms' not in times:
             times['eingereiht_ms'] = round((perf_counter() - begin) * 1000, 2)
             task = make_task('testlauf_photos_regulaere_suche', normal_search)
@@ -487,10 +487,10 @@ def photo_permissions_step():
                                              username='synthetic', limit=50)
         disallowed = [request for request in backend.requests if request[0].startswith(SHARED + '.')]
         if not complete or errors or not hits or (bool(disallowed) != (permission == 'management')):
-            raise AssertionError('Photos-Abfragen beachten die Rechte des freigegebenen Bereichs nicht.')
+            raise AssertionError('Photos requests do not respect the permissions of the shared space.')
         entry = PhotoFolders().find(api, (SHARED, '/Album', 'Beispiel.jpg'))
         if (entry is None) != (permission == 'none'):
-            raise AssertionError('Ordnerbezogener Photos-Abruf beachtet die Rechte nicht.')
+            raise AssertionError('The folder-based Photos request does not respect the permissions.')
         observed[permission] = {'suchtreffer': len(hits), 'ordnerzugriff': entry is not None}
     return {'freigegebener_bereich': observed}
 
@@ -501,10 +501,10 @@ def photo_thumbnail_step():
     api = PhotosApi(DsmClient(backend, session=Session('synthetic', time() + 600, False)), Event(), PhotosCatalog())
     entry = PhotoFolders().find(api, (SHARED, '/Album', 'Beispiel.jpg'))
     if any(not api.thumbnail(entry, size) for size in ('sm', 'xl')) or api.thumbnail(entry, 'm') is not None:
-        raise AssertionError('Miniatur oder Vorschau wurde trotz Zustand ready nicht geladen.')
+        raise AssertionError('Thumbnail or preview was not loaded despite the state ready.')
     transfers = sum(name.endswith('.Thumbnail') for name, _ in backend.requests)
     if transfers != 2:
-        raise AssertionError('Für eine defekte Miniatur darf kein Bildtransfer erfolgen.')
+        raise AssertionError('No image transfer may happen for a broken thumbnail.')
     return {'miniatur_abrufe': transfers, 'defekte_groesse_uebersprungen': True}
 
 
@@ -533,7 +533,7 @@ def photo_diff_step():
         assert updated.find(api, location).item_id == 19
         refreshed = len([call for call in backend.requests if call[0].endswith('.Browse.Folder')])
         if (baseline, retained, refreshed) != (1, 1, 2):
-            raise AssertionError('Die Ordnerzuordnung muss einen Neustart überleben und bei Änderungen neu geladen werden.')
+            raise AssertionError('The folder mapping must survive a restart and be reloaded after changes.')
     return {'neustart_ohne_ordnerabruf': True, 'ordner_nach_aenderung_erneuert': True}
 
 
@@ -546,9 +546,9 @@ def photo_rating_step():
 
     def post(params):
         if params['method'] == 'list_with_filter' and json.loads(params.get('rating', '[]')) != [4, 5]:
-            raise AssertionError('Bei vier Sternen müssen vier und fünf abgefragt werden.')
+            raise AssertionError('With four stars, four and five must be requested.')
         if 'favorite_only' in params and json.loads(params['favorite_only']) is not True:
-            raise AssertionError('Favoriten müssen serverseitig eingegrenzt werden.')
+            raise AssertionError('Favorites must be narrowed on the server.')
         return original(params)
 
     original = backend.post
@@ -557,7 +557,7 @@ def photo_rating_step():
     query = NasQuery(photos=True, photo_rating=4, photo_favorite=True)
     hits, complete, errors = search_photos(api, query, username='synthetic', limit=50)
     if not complete or errors or len(hits) != 4:
-        raise AssertionError('Die Schnittmenge für Bewertung und Favoriten fehlt.')
+        raise AssertionError('The intersection of rating and favorites is missing.')
     return {'bewertung_ab': 4, 'nur_favoriten': True, 'treffer': len(hits)}
 
 
@@ -576,11 +576,11 @@ def photo_album_step():
         index = AlbumIndex(cache)
         index.refresh(api, shared=True)
         if index.memberships(SHARED, 19) != ('Probealbum',) or index.memberships(PERSONAL, 500) != ('Probealbum',):
-            raise AssertionError('Albumzuordnung muss persönliche und freigegebene Fotos unterscheiden.')
+            raise AssertionError('The album mapping must distinguish personal and shared photos.')
         AlbumIndex(cache).refresh(api, shared=True)
         reads = backend.requests.count((PERSONAL + '.Browse.Item', 'list'))
         if reads != 1:
-            raise AssertionError('Der unveränderte Albuminhalt wurde erneut komplett gelesen.')
+            raise AssertionError('The unchanged album content was read again completely.')
     return {'zuordnungen': 2, 'inhaltsabrufe': reads}
 
 
@@ -601,13 +601,13 @@ def photo_inventory_step():
         inventory.refresh(api, SHARED)
         rows = list(inventory.named_dates(SHARED, day, day))
         if [row['id'] for row in rows] != [19]:
-            raise AssertionError('Das Aufnahmedatum aus WhatsApp-Dateinamen fehlt im Verzeichnis.')
+            raise AssertionError('The date taken from WhatsApp filenames is missing in the directory.')
         if inventory.inferred(SHARED, day, days=0, share=75) != ('Beispielstadt', (48, 9)):
-            raise AssertionError('Der vermutete Ort wurde nicht aus eigenen GPS-Fotos bestimmt.')
+            raise AssertionError('The presumed place was not determined from the user\'s own GPS photos.')
         if inventory.inferred(SHARED, day, days=0, share=76) is not None:
-            raise AssertionError('Bei zu geringer Übereinstimmung darf kein Ort vermutet werden.')
+            raise AssertionError('With too little agreement no place may be presumed.')
         backend.version = 2
         inventory.refresh(api, SHARED)
         if list(inventory.named_dates(SHARED, day, day)):
-            raise AssertionError('Gelöschte Dateien müssen aus dem Verzeichnis verschwinden.')
+            raise AssertionError('Deleted files must disappear from the directory.')
     return {'namensdatum': day.isoformat(), 'stadt_mit_75_prozent': True, 'per_diff_entfernt': True}

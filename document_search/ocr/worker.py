@@ -43,8 +43,8 @@ def run_with_page_progress(command, directory, env):
             if match:
                 page = int(match[1])
                 if page not in seen and len(seen) < 100000:
-                    # Bei mehreren Kernen kommen Seiten durcheinander; gemeldet
-                    # wird die Zahl begonnener Seiten, damit die Anzeige steigt.
+                    # With several cores pages arrive out of order; reported is the
+                    # number of started pages so that the display rises.
                     seen.add(page)
                     staging.write_text(json.dumps({'page': page, 'count': len(seen), 'done': False}), encoding='utf-8')
                     try:

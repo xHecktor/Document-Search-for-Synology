@@ -116,7 +116,7 @@ class StorageController(QObject):
         self.windows_pending = self.run('storage_windows', discover)
 
     def nas_services(self, config=None):
-        """Dienste aller Konten derselben NAS (für den Home-Abgleich, Teil M1)."""
+        """Services of all accounts of the same NAS (for the home comparison)."""
         config = config or self.config
         accounts = self.window.config.with_account_settings().accounts
         services = {}
@@ -179,11 +179,11 @@ class StorageController(QObject):
         if not folder:
             return
         if row is None:
-            settings.add_mapping(prefix, folder, "Lokal")
+            settings.add_mapping(prefix, folder, "local")
             row = settings.mappings.rowCount() - 1
         else:
             settings.mappings.item(row, 1).setText(folder)
-            settings.set_mapping_kind(row,'Lokal')
+            settings.set_mapping_kind(row,'local')
             settings.set_mapping_status(row, 'not_checked')
         settings.mappings.setCurrentCell(row, 0)
         settings.suggestions_status.setText(StorageControllerTexts.tr("Assignment selected. Save the settings to apply it."))

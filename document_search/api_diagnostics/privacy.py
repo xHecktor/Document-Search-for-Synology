@@ -164,9 +164,9 @@ def schema(value, depth=0):
 
 def clean(value, key="", depth=0):
     if depth > 10:
-        return "[begrenzt]"
+        return "[truncated]"
     if SECRET.search(key):
-        return "[entfernt]"
+        return "[removed]"
     if isinstance(value, dict):
         return {
             key_name(k): clean(v, str(k), depth + 1)
@@ -209,7 +209,7 @@ def clean(value, key="", depth=0):
         and ".." not in value
     ):
         return value
-    return "[anonymisiert]"
+    return "[anonymized]"
 
 
 def parameters(values):
@@ -231,11 +231,11 @@ def parameters(values):
 def credential_free(value, secrets=(), depth=0):
     """Extended encrypted captures still never keep authentication material."""
     if depth > 12:
-        return "[begrenzt]"
+        return "[truncated]"
     if isinstance(value, dict):
         return {
             str(k): (
-                "[entfernt]"
+                "[removed]"
                 if SECRET.search(str(k))
                 else credential_free(v, secrets, depth + 1)
             )
@@ -246,12 +246,12 @@ def credential_free(value, secrets=(), depth=0):
     if isinstance(value, str):
         for secret in secrets:
             if secret:
-                value = value.replace(secret, "[entfernt]")
+                value = value.replace(secret, "[removed]")
         return value[:16000]
     return value
 
 
-# „Diagnose teilen“ (Auftrag 45 P5): bereinigt, bevor Text das Gerät verlässt.
+# "Share diagnosis": cleaned before any text leaves the device.
 FILE_EXTENSIONS = (
     "pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|md|csv|json|xml|html?|eml|msg|zip|7z|rar|"
     "jpe?g|png|gif|bmp|tiff?|heic|webp|svg|mp[34]|mov|avi|mkv|wav|ini|log|db|sqlite|py|exe|msi|lnk"
@@ -282,13 +282,13 @@ def _terms(values, minimum=2):
 
 
 def share_text(text, *, full=False, words=(), users=(), hosts=()):
-    """Text für „Diagnose teilen“: ohne Wahl ``full`` ohne Dateinamen, Pfade, Suchwörter, Hosts und Benutzer.
+    """Text for "Share diagnosis": without the choice ``full`` no filenames, paths, search words, hosts and users.
 
-    Zugangsdaten fehlen immer, auch bei ``full``. Was ersetzt wird, steht in eckigen Klammern
-    (``[Pfad]``, ``[Datei]``, ``[Host]``, ``[Adresse]``, ``[E-Mail]``, ``[Benutzer]``, ``[Suchwort]``, ``[Text]``).
+    Credentials are always left out, even with ``full``. Replacements stand in square brackets
+    (``[path]``, ``[file]``, ``[host]``, ``[address]``, ``[e-mail]``, ``[user]``, ``[search-word]``, ``[text]``).
     """
     text = str(text or "")
-    text = re.sub(r"(?i)\b(passwor[dt]|kennwort|token|otp|sid|secret|_sid|synotoken|did)\b(\s*[:=]\s*)\S+", r"\1\2[entfernt]", text)
+    text = re.sub(r"(?i)\b(passwor[dt]|kennwort|token|otp|sid|secret|_sid|synotoken|did)\b(\s*[:=]\s*)\S+", r"\1\2[removed]", text)
     if full:
         return text
     kept = []
@@ -298,17 +298,17 @@ def share_text(text, *, full=False, words=(), users=(), hosts=()):
         return f"\x00{len(kept) - 1}\x00"
 
     text = KEEP.sub(hold, text)
-    text = URL.sub("[Adresse]", text)
-    text = EMAIL.sub("[E-Mail]", text)
-    text = PATH.sub("[Pfad]", text)
-    text = QUOTED.sub(lambda match: match.group(0)[0] + "[Text]" + match.group(0)[-1], text)
-    text = IPV4.sub("[Adresse]", text)
-    text = FILE.sub("[Datei]", text)
+    text = URL.sub("[address]", text)
+    text = EMAIL.sub("[e-mail]", text)
+    text = PATH.sub("[path]", text)
+    text = QUOTED.sub(lambda match: match.group(0)[0] + "[text]" + match.group(0)[-1], text)
+    text = IPV4.sub("[address]", text)
+    text = FILE.sub("[file]", text)
     for host in _terms(hosts, 3):
-        text = re.sub(r"(?<![\w-])" + re.escape(host) + r"(?![\w-])", "[Host]", text, flags=re.IGNORECASE)
-    text = HOST.sub("[Host]", text)
+        text = re.sub(r"(?<![\w-])" + re.escape(host) + r"(?![\w-])", "[host]", text, flags=re.IGNORECASE)
+    text = HOST.sub("[host]", text)
     for user in _terms(users):
-        text = re.sub(r"(?<![\w\[])" + re.escape(user) + r"(?![\w\]])", "[Benutzer]", text, flags=re.IGNORECASE)
+        text = re.sub(r"(?<![\w\[])" + re.escape(user) + r"(?![\w\]])", "[user]", text, flags=re.IGNORECASE)
     for word in _terms(words, 3):
-        text = re.sub(r"(?<![\w\[])" + re.escape(word) + r"(?![\w\]])", "[Suchwort]", text, flags=re.IGNORECASE)
+        text = re.sub(r"(?<![\w\[])" + re.escape(word) + r"(?![\w\]])", "[search-word]", text, flags=re.IGNORECASE)
     return re.sub("\x00(\\d+)\x00", lambda match: kept[int(match.group(1))], text)

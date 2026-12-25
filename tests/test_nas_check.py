@@ -1,4 +1,4 @@
-""""NAS prüfen": orchestration of existing checks and per-NAS operator status."""
+"""NAS check: orchestration of existing checks and per-NAS operator status."""
 
 import os
 
@@ -24,7 +24,7 @@ class NasCheckTests(unittest.TestCase):
         self.path = Path(self.folder.name) / "operator-status.json"
 
     def test_check_runs_every_area_and_updates_open_combinations(self):
-        # The published state has no open combination left; use the 16.10. one.
+        # The published state has no open combination left; use the reconstructed one.
         operator_status.activate(dict(table=dict(operator_status.RECONSTRUCTED_2026_10_16)))
         backend = FilterBackend()
         report, lights, table = run_check(
@@ -87,6 +87,22 @@ class NasCheckTests(unittest.TestCase):
         stored = json.loads(self.path.read_text(encoding="utf-8"))[key]["status"]
         self.assertEqual(stored["SYNOMDAperture|exact"], "confirmed")
         self.assertTrue(set(stored.values()) <= set(operator_status.STATUSES))
+
+    def test_status_file_of_0_47_0_with_unknown_versions(self):
+        # 0.47.0 stored English states, but "unbekannt" for a version the NAS did not report.
+        key = operator_status.nas_key("https://nas.example.invalid:5001")
+        self.path.write_text(json.dumps({key: dict(
+            date="2026-01-02", dsm_version="unbekannt", package_version="unbekannt",
+            status={"SYNOMDAperture|exact": "confirmed", "SYNOMDTitle|contains": "refuted"},
+        )}, ensure_ascii=False, indent=1), encoding="utf-8")
+        entry = operator_status.load_local(self.path, key, "unbekannt")
+        self.assertEqual((entry["dsm_version"], entry["package_version"], entry["stale"]), ("unknown", "unknown", False))
+        self.assertEqual(entry["table"][("SYNOMDTitle", "contains")], operator_status.REFUTED)
+        operator_status.save_local(self.path, key, entry["table"], date=entry["date"],
+                                   dsm_version=entry["dsm_version"], package_version=entry["package_version"])
+        self.assertEqual(operator_status.load_local(self.path, key, "unknown"), entry | {
+            "status": operator_status.load_local(self.path, key)["status"]})
+        self.assertNotIn("unbekannt", self.path.read_text(encoding="utf-8"))
 
     def test_cancelled_check_reports_grey_areas(self):
         cancelled = threading.Event()

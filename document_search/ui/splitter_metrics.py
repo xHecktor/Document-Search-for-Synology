@@ -29,7 +29,7 @@ class QtEventApplication(MeasuredApplication):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if environ.get('SDS_QT_EREIGNISSE') == '1':
+        if environ.get('SDS_QT_EVENTS') == '1':
             from .window_input import application_filters
 
             application_filters(self)
@@ -195,7 +195,7 @@ class TestlaufEventMetrics:
         self.sidebar = window.filter_scroll
 
     def sidebar_region(self, receiver, event, event_type):
-        """Bereich der Seitenleiste für ``qt_sidebar_event``; beim Beginn der Zustellung gelesen."""
+        """Area of the sidebar for ``qt_sidebar_event``; read when delivery begins."""
         if (event_type not in self.TIMED_EVENTS or not isinstance(receiver, QWidget)
                 or not isValid(receiver) or not isValid(self.sidebar)):
             return None

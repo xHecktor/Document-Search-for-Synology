@@ -16,7 +16,7 @@ def preview_head(pane):
 def compare_preview_heads(main, audit):
     if main['symbole'] != 1 or audit['symbole'] != 1 or any(
             abs(main[key] - audit[key]) > 1 for key in ('hoehe', 'text_links', 'werkzeugleiste_links')):
-        raise AssertionError('Die Vorschauköpfe weichen voneinander ab.')
+        raise AssertionError('The preview headers differ from each other.')
 
 
 def view_entries(menu, level=1, *, structural=False):
@@ -38,7 +38,7 @@ def check_view_menu(menu, *, audit=False):
         actions = menu.actions()
         if (len(actions) != 3 or not actions[0].isCheckable() or not actions[1].isSeparator()
                 or actions[2].menu() is None or actions[2].menu().objectName() != "previewToolbarMenu"):
-            raise AssertionError('Das Menü Ansicht hat eine andere Gliederung.')
+            raise AssertionError('The menu View has another structure.')
         return view_entries(menu)
 
     def structure(menu):
@@ -54,7 +54,7 @@ def check_view_menu(menu, *, audit=False):
         ("reset_layout", "action"),
     ]
     if structure(menu) != expected:
-        raise AssertionError('Das Menü Ansicht hat eine andere Gliederung.')
+        raise AssertionError('The menu View has another structure.')
     entries = {action.data(): action for action in menu.actions() if action.data()}
     preview = entries["preview_options"].menu()
     expected_preview = [
@@ -63,17 +63,17 @@ def check_view_menu(menu, *, audit=False):
         ("preview_details", "action"), ("previewToolbarMenu", "menu"),
     ]
     if structure(preview) != expected_preview:
-        raise AssertionError('Das Untermenü Vorschau hat eine andere Gliederung.')
+        raise AssertionError('The submenu Preview has another structure.')
     map_menu = entries["map"].menu()
     if [action.data() for action in map_menu.actions()] != [
         "fit", "follow", "crop", "map_list", "compact", "tiles_medium",
         "map_position", "right", "bottom", "map", None, "detach", "map_source",
     ]:
-        raise AssertionError('Das Untermenü Karte hat eine andere Gliederung.')
+        raise AssertionError('The submenu Map has another structure.')
     checkable = {"filters", "preview", "sections", "folders_first", "preview_details", "follow", "crop"}
     if any(not entry.isCheckable() for surface in (menu, preview, map_menu) for entry in surface.actions()
            if entry.data() in checkable):
-        raise AssertionError('Im Menü Ansicht fehlt ein Häkchen.')
+        raise AssertionError('A checkmark is missing in the menu View.')
     return view_entries(menu)
 
 
@@ -102,9 +102,9 @@ def check_placement_form(values):
     if not all(option['formular_vorhanden'] and option['trennlinien'] == 0
                and option['offen'] == (mode == values['aktiv'])
                for mode, option in values['optionen'].items()):
-        raise AssertionError('Jede aufgeklappte Ablageoption muss ein Formular ohne Trennlinien zeigen.')
+        raise AssertionError('Every expanded filing option must show a form without separator lines.')
     if not values['ordneraktion_gleiche_zeile'] or not values['ordnerstruktur_eigene_zeile']:
-        raise AssertionError('Ordneraktion und Ordnerstruktur stehen in den falschen Formularzeilen.')
+        raise AssertionError('Folder action and folder structure are in the wrong form rows.')
 
 
 def mark_header_data(header):
@@ -133,4 +133,4 @@ def check_mark_header(values):
     if (values['text'] or values['gekuerzt'] or values['spaltenbreite'] != values['sollbreite']
             or not values.get('spaltenname') or values['tooltip'] != values['spaltenname']
             or values['accessible_name'] != values['spaltenname']):
-        raise AssertionError('Der Markierungskopf benötigt ein vollständiges Kästchen ohne Text und den Namen der Markierungsspalte.')
+        raise AssertionError('The marking header needs a full checkbox without text and the name of the marking column.')

@@ -1,4 +1,4 @@
-"""Formula for the line "Gesucht wird" (Auftrag 44 O2, points 1 and 2).
+"""Formula for the line "Searching for".
 
 Top-level conditions stand side by side with "·"; AND appears only inside a
 function. Legacy operators (``a OR b``, ``-a``) are shown in function form.
@@ -46,7 +46,7 @@ def formula_items(expression, word_item):
         if node.operator == 'REQUIRED':
             visit(node.arguments[0])
             return
-        # Auftrag 44 Nacharbeit (6): Funktionsname hervorgehoben (``kind='function'``), dann „(“.
+        # Function name highlighted (``kind='function'``), then "(".
         items.append({'text': names[node.operator], 'kind': 'function'})
         syntax('(')
         for index, argument in enumerate(node.arguments):
@@ -77,7 +77,7 @@ def formula_text(items, separator=None):
 
 
 def completion_notices(expression):
-    """Nacharbeit (4): „Klammer ergänzt“ und „Anführungszeichen ergänzt“ als ``notice`` hinter der Formel."""
+    """ "Closing parenthesis added" and "Closing quotation mark added" as ``notice`` after the formula."""
     notices = {diagnostic.code: diagnostic for diagnostic in expression.diagnostics
                if diagnostic.code in ('paren_completed', 'quote_completed')}
     return [{'text': diagnostic.message, 'kind': 'notice'} for diagnostic in notices.values()]

@@ -1,4 +1,4 @@
-"""Teil Z: KitDelegate rechnet Farben je Bild und gekürzte Texte nur einmal."""
+"""KitDelegate computes colors per frame and elided texts only once."""
 import unittest
 
 from PySide6.QtCore import QSettings, Qt
@@ -102,7 +102,7 @@ class KitDelegateFrameTests(unittest.TestCase):
 
 
 class UnchangedTextTests(unittest.TestCase):
-    """Testlauf 0500b: gleiche Zusammenfassung nach jeder Seite löst nichts aus."""
+    """Test plan 0500b: the same summary after each page triggers nothing."""
 
     def test_section_summary_unchanged_is_skipped(self):
         section = kit.Section('Photos', collapsible=True, expanded=False, summary='keine Fotos in den Treffern')
@@ -138,7 +138,7 @@ class UnchangedTextTests(unittest.TestCase):
 
 
 class StartScreenCounterTests(unittest.TestCase):
-    """Q-c: Der Zähler des Startbilds hat Platz für den längsten Text."""
+    """The counter of the splash screen has room for the longest text."""
 
     def test_counter_reserves_width_for_long_text(self):
         screen = kit.StartScreen('Synology Document Search', 'Version 0.44.0', steps=4, hint='Hinweis')
@@ -155,7 +155,7 @@ class StartScreenCounterTests(unittest.TestCase):
 
 
 class IconCacheTests(unittest.TestCase):
-    """Teil Z: Symbole je Name, Größe und Farben einmal gezeichnet; Kopie schützt den Speicher."""
+    """Icons are drawn once per name, size and colors; a copy protects the store."""
 
     def test_same_icon_reused_and_copy_is_independent(self):
         from PySide6.QtGui import QIcon, QPixmap
@@ -178,7 +178,7 @@ class IconCacheTests(unittest.TestCase):
 
 
 class TextViewLinesTests(unittest.TestCase):
-    """Z2 (Entwurf 0550): Ausschnitt so hoch wie der Text, höchstens vier Zeilen, dann Rollbalken."""
+    """Section as high as the text, at most four lines, then a scrollbar."""
 
     def view(self, text):
         root = QWidget()
@@ -213,8 +213,8 @@ class TextViewLinesTests(unittest.TestCase):
             kit.TextView('x', max_lines=0)
 
 
-class FundstelleKitTests(unittest.TestCase):
-    """Z2-Lücken (Runde Z2): Marke kürzt lange Texte, Fußzeile mit Hinweis in Warnfarbe."""
+class MatchKitTests(unittest.TestCase):
+    """The badge elides long texts, footer with a hint in the warning color."""
 
     def test_badge_elides_long_text_and_keeps_tooltip(self):
         section = kit.Section('Fundstelle', collapsible=True)
@@ -255,8 +255,8 @@ class FundstelleKitTests(unittest.TestCase):
         settle()
         self.assertEqual(flat.boxes[0].y(), flat.boxes[1].y())
 
-class LadenKitTests(unittest.TestCase):
-    """Lücken aus Runde L: gedämpfter Zustandstext, Tausendertrennzeichen."""
+class LoadingKitTests(unittest.TestCase):
+    """Muted state text, thousands separators."""
 
     def setUp(self):
         from PySide6.QtCore import QLocale
@@ -318,7 +318,7 @@ if __name__ == '__main__':
 
 
 class WordLineReuseTests(unittest.TestCase):
-    """Runde A (7b, 0480 Schritt 18): ``WordLine.set_words`` verwendet vorhandene Wörter wieder."""
+    """Test plan 0480, step 18: ``WordLine.set_words`` reuses existing words."""
 
     WORDS = ('qy', 'zor', 'reifn', 'rechung', 'beleg', 'konto', 'steuer', 'urlaub', 'quittung', 'vertrag')
 
@@ -359,7 +359,7 @@ class WordLineReuseTests(unittest.TestCase):
         settle()
         links = line.links()
         self.assertIs(links[0], first)
-        self.assertIs(first.menu, menu, 'Das Menü bleibt; wer ``menu_requested`` bedient, ersetzt es beim Öffnen.')
+        self.assertIs(first.menu, menu, 'The menu stays; whoever serves ``menu_requested`` replaces it when it opens.')
         self.assertEqual([link.text_value() for link in links], ['qy', 'zor', 'Reifen'])
         self.assertEqual([link.kind for link in links], ['plain', 'typo', 'choice'])
         self.assertEqual(links[1].toolTip(), 'Tippfehler')
@@ -371,11 +371,11 @@ class WordLineReuseTests(unittest.TestCase):
         self.addCleanup(fresh.deleteLater)
         fresh.set_words(items)
         self.assertEqual([link.text() for link in links], [link.text() for link in fresh.links()],
-                         'Wiederverwendet sieht ein Wort aus wie neu angelegt.')
+                         'A reused word looks like a newly created one.')
         keys = []
         line.menu_requested.connect(keys.append)
         links[2].open_menu()
-        self.assertEqual(keys, ['w:neu'], 'Das Signal nennt den Schlüssel des neuen Worts.')
+        self.assertEqual(keys, ['w:neu'], 'The signal names the key of the new word.')
         line.set_words([])
         settle()
         self.assertEqual(line.links(), [])
@@ -395,6 +395,6 @@ class WordLineReuseTests(unittest.TestCase):
         for _ in range(30):
             line.set_words(self.items())
         same = (perf_counter() - started) / 30 * 1000
-        print(f'\nWordLine.set_words, 10 Wörter: geändert {reused:.2f} ms, gleich {same:.3f} ms')
+        print(f'\nWordLine.set_words, 10 words: changed {reused:.2f} ms, same {same:.3f} ms')
         self.assertLess(same, reused)
         self.assertLess(reused, 50)

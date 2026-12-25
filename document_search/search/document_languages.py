@@ -1,4 +1,4 @@
-"""Task 43 C: the languages the user's documents are written in.
+"""The languages the user's documents are written in.
 
 The only place that knows which languages are chosen and which of them is the main language. Spelling, spellings
 in the content, word forms, synonyms and translations ask here; the interface language plays no part.
@@ -12,7 +12,7 @@ import re
 
 GERMAN = 'de'
 ENGLISH = 'en'
-MAIN_OVERRIDE = None  # Teil S10: the test run sets the main language for the duration of a step
+MAIN_OVERRIDE = None  # the test run sets the main language for the duration of a step
 
 
 def normalized(language):

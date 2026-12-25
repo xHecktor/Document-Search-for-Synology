@@ -43,7 +43,7 @@ def observed_ci_run():
         # CI fixtures are synthetic. Never use this capture for live DSM tests.
         message = f"Test subprocess exit code: {code}\n" + "".join(tail)[-3000:]
         message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::error title=Testprozess beendet::{message}", flush=True)
+        print(f"::error title=Test process ended::{message}", flush=True)
     return 1 if code else 0
 
 
@@ -83,7 +83,7 @@ def main():
         for stream in (sys.stdout, sys.stderr):
             if hasattr(stream, "reconfigure"):
                 stream.reconfigure(encoding="utf-8")
-    # Teil S4: Fenstertests laden keine Wortlisten aus dem Netz (Rechner mit LibreOffice).
+    # Window tests load no word lists from the network (computers with LibreOffice).
     os.environ.setdefault("SDS_WORDLISTS_OFFLINE", "1")
     from PySide6.QtWidgets import QApplication
     from acceptance_fonts import configure_application

@@ -191,7 +191,7 @@ class MainWindow(QMainWindow):
         self.suggestion_timer.setSingleShot(True)
         self.suggestion_timer.setInterval(300)
         self.suggestion_timer.timeout.connect(self.refresh_suggestions)
-        # Teil R7 (0452c, G): frühere Suchen nur auf Wunsch; Tippen öffnet keine Liste und schließt eine offene.
+        # Earlier searches only on request; typing opens no list and closes an open one.
         self.search_input.textEdited.connect(self.close_suggestions_on_typing)
         self.saved_store = SavedSearches(account_data / "saved-searches.json")
         from .scrolling import install_wheel_routing
@@ -224,8 +224,8 @@ class MainWindow(QMainWindow):
         self.logout_button.clicked.connect(
             lambda: self.start("logout", lambda event: self.service.logout())
         )
-        # Abnahme L, Punkt 2 und 3: „Nächste N“ setzt an derselben Stelle fort; „Alle laden“ lädt bis zum
-        # Ende (nach einem vorübergehenden Fehler heißt derselbe Knopf „Erneut versuchen“).
+        # "Next N" continues at the same place; "Load all" loads to the end (after a temporary
+        # error the same button reads "Try again").
         self.next_button.clicked.connect(lambda: self.search_flow_part.load_next_step())
         self.more_button.clicked.connect(lambda: self.search_flow_part.more_clicked())
         self.table.doubleClicked.connect(lambda index: self.activate_selected())
@@ -235,8 +235,8 @@ class MainWindow(QMainWindow):
         self.nas_filters.directory_requested.connect(self.load_directory)
         self.nas_filters.changed.connect(self.filters_changed)
         self.mode.currentIndexChanged.connect(self.prepare_query)
-        # Teil R7 (Entwurf 0452c): Knopf „Ähnliche Begriffe“ ausgeblendet und dauerhaft an; Auswahl der
-        # Suchart ausgeblendet (Menü Suche › „Suchen in“). Versteckte Einstellungen holen beides zurück.
+        # The "Similar terms" button is hidden and permanently on; the search mode choice is hidden
+        # (menu Search › "Search in"). Hidden settings bring both back.
         self.expand_check.setChecked(self.layout_settings.value('search/related',config.expand_default,type=bool) if config.related_button_visible else True)
         self.expand_check.setVisible(config.related_button_visible);self.mode.setVisible(config.mode_selector_visible)
         self.expand_check.toggled.connect(lambda checked:self.layout_settings.setValue('search/related',checked))
@@ -389,7 +389,7 @@ class MainWindow(QMainWindow):
         from .results_status import ResultsFooter
         from .network_location import NetworkLocation
         self.network_location = NetworkLocation(self)
-        # Auftrag 44 Nacharbeit (12): Zustandstext und Ladeknöpfe stehen in ``result_status`` um „Details“.
+        # State text and load buttons are placed around "Details" in ``result_status``.
         controls = (self.files.show_folder, self.transfers.button, self.network_location.button,
                     self.account_controls.button)
         hidden = [widget.isHidden() for widget in controls]
@@ -430,7 +430,7 @@ class MainWindow(QMainWindow):
         if not demo:
             def cleanup(event):
                 self.service.storage().cleanup()
-            QTimer.singleShot(0,self,lambda:None if self.closing else self.drive.action('ablage_aufraeumen',cleanup,lambda _:None))
+            QTimer.singleShot(0,self,lambda:None if self.closing else self.drive.action('downloads_cleanup',cleanup,lambda _:None))
         from .main.settings_flow import SettingsFlow, SettingsFlowControls
         self.settingsFlow = SettingsFlow(self._controls(SettingsFlowControls), dialogs=self._dialogs, preview_state=self._preview_state, progress=self._search_progress, query_state=self._query_state, runtime=self._runtime, services=self._legacy_services, tool_state=self._tool_state)
         from .main.auxiliary_windows import AuxiliaryWindows, AuxiliaryWindowsControls
@@ -508,7 +508,7 @@ class MainWindow(QMainWindow):
         if record_first_paint(self):
             self.search_flow_part.related.schedule_sources()
             QTimer.singleShot(11000, self, self.prepare_pdf_audit_in_idle)
-            from .share_autostart import schedule;schedule(self, demo=self._runtime.demo)  # Runde nach 0460g (5c)
+            from .share_autostart import schedule;schedule(self, demo=self._runtime.demo)
         updates,tools=getattr(self,'_startup_checks',(False,False))
         if updates or tools:
             self._startup_checks=(False,False)
@@ -563,8 +563,8 @@ class MainWindow(QMainWindow):
         panel = getattr(self, "start_panel", None)
         if (
             panel is not None
-            and (watched is self.table.viewport() or hasattr(self,"tiles") and watched is self.tiles.view.viewport())
             and event.type() in (QEvent.Type.Resize, QEvent.Type.Show)
+            and (watched is self.table.viewport() or hasattr(self,"tiles") and watched is self.tiles.view.viewport())
         ):
             self.place_start_panel()
         return super().eventFilter(watched, event)

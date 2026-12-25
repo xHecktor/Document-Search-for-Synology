@@ -11,7 +11,7 @@ from pypdf.generic import DictionaryObject,NameObject,DecodedStreamObject
 from document_search.config.settings import Config
 from document_search.ocr.abbyy import AbbyyProvider,PreparedAbbyyJob,JOB_STATES
 from document_search.errors import ConfigurationError
-from scripts import abbyy_hotfolder_pruefung as probe
+from scripts import abbyy_hotfolder_check as probe
 
 
 class AbbyyPreparationTests(unittest.TestCase):
@@ -52,18 +52,18 @@ class AbbyyPreparationTests(unittest.TestCase):
         root=self.root/'private-probe'
         with patch('document_search.external.open_program') as launch:
             result=probe.prepare(root)
-        launch.assert_not_called();self.assertFalse(result['automatische_faehigkeit'])
-        reader=PdfReader(root/'Eingang'/probe.SAMPLE);self.assertEqual(len(reader.pages),1)
+        launch.assert_not_called();self.assertFalse(result['automatic_capability'])
+        reader=PdfReader(root/'Input'/probe.SAMPLE);self.assertEqual(len(reader.pages),1)
         self.assertFalse(reader.pages[0].extract_text())
         with self.assertRaises(ConfigurationError):probe.prepare(root)
-        self.assertEqual(probe.verify(root,timeout=0)['status'],'ausgabe_oder_textschicht_nicht_bestaetigt')
+        self.assertEqual(probe.verify(root,timeout=0)['status'],'output_or_text_layer_not_confirmed')
     def test_output_integrity_and_exact_test_text_required_no_private_filename_reported(self):
         root=self.root/'private-probe';probe.prepare(root)
-        target=root/'Ausgabe'/probe.SAMPLE
+        target=root/'Output'/probe.SAMPLE
         target.write_bytes(b'not a PDF')
         ticks=iter((0,0,1,2))
         result=probe.verify(root,timeout=1,clock=lambda:next(ticks),wait=lambda value:None)
-        self.assertFalse(result['textschicht'])
+        self.assertFalse(result['text_layer'])
         writer=PdfWriter();page=writer.add_blank_page(200,200)
         fonts=DictionaryObject({NameObject('/F1'):DictionaryObject({NameObject('/Type'):NameObject('/Font'),NameObject('/Subtype'):NameObject('/Type1'),NameObject('/BaseFont'):NameObject('/Helvetica')})})
         page[NameObject('/Resources')]=DictionaryObject({NameObject('/Font'):fonts})
@@ -71,13 +71,13 @@ class AbbyyPreparationTests(unittest.TestCase):
         with target.open('wb') as handle:writer.write(handle)
         ticks=iter((0,0,1,1,1))
         result=probe.verify(root,timeout=5,clock=lambda:next(ticks),wait=lambda value:None)
-        self.assertTrue(result['textschicht']);self.assertFalse(result['automatische_faehigkeit'])
+        self.assertTrue(result['text_layer']);self.assertFalse(result['automatic_capability'])
         self.assertNotIn(str(root),str(result));self.assertNotIn(probe.SAMPLE,str(result))
     def test_reparse_output_and_unowned_directory_rejected(self):
         root=self.root/'private-probe';root.mkdir()
         with self.assertRaises(ConfigurationError):probe.verify(root,0)
         root.rmdir();probe.prepare(root)
         foreign=self.root/'foreign.pdf';foreign.write_bytes(b'synthetic')
-        (root/'Ausgabe'/probe.SAMPLE).symlink_to(foreign)
+        (root/'Output'/probe.SAMPLE).symlink_to(foreign)
         with self.assertRaises(ConfigurationError):probe.verify(root,0)
         self.assertEqual(foreign.read_bytes(),b'synthetic')

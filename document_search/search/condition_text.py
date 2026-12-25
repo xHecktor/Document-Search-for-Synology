@@ -198,7 +198,7 @@ def describe(condition, directory=None):
             value = ConditionTexts.tr("stored ID %1").replace("%1", condition["value"])
     if kind == "extensions" and operator == "exact":
         values = [v.strip().lstrip(".") for v in condition["value"].replace(";", ",").split(",")]
-        # Own list, never named like a Synology category (round 2, 3.5).
+        # Own list, never named like a Synology category.
         return ConditionTexts.tr("Extension: %1").replace("%1", ", ".join(v for v in values if v))
     if kind == "extensions" and operator == "synology":
         return category_text(condition["value"])
@@ -226,7 +226,7 @@ def describe(condition, directory=None):
             text = ConditionTexts.tr("%1 (points in time)").replace("%1", text)
         return ConditionTexts.tr("%1 (legacy)").replace("%1", text) if legacy else text
     if label is None:
-        # Only reachable under "Erweitert" or from older saved searches.
+        # Only reachable under "Advanced" or from older saved searches.
         if operator.startswith("synology"):
             label = native_label(field, operator)
         elif operator == "exact" and kind == "text":
@@ -235,12 +235,12 @@ def describe(condition, directory=None):
         else:
             label = OWN_LABELS[operator]() if operator in OWN_LABELS else operator
         return ConditionTexts.tr("%1: %2 %3").replace("%3", value).replace("%2", label).replace("%1", name)
-    # "ungefähr (±5 %)" in menus, "ungefähr" on the chip; the tooltip explains it.
+    # "about (±5 %)" in menus, "about" on the chip; the tooltip explains it.
     return ConditionTexts.tr("%1 %2 %3", "field, comparison, value").replace("%3", value).replace(
         "%2", label.split(" (")[0]).replace("%1", name)
 
 
-# ----- One sentence for text and filters (round 2, 3.2) ----------------------
+# ----- One sentence for text and filters ------------------------------------
 
 def mode_words():
     return {
@@ -266,7 +266,7 @@ def _join(parts, last=None):
 
 
 def condition_sentence(condition, directory=None):
-    """One condition as a sentence part; an OR group reads "(A oder B)"."""
+    """One condition as a sentence part; an OR group reads "(A or B)"."""
     if "group" in condition:
         members = [_plain(describe(dict(m), directory)) for m in condition["group"]]
         text = "(" + (" " + ConditionTexts.tr("or") + " ").join(members) + ")"
@@ -275,12 +275,12 @@ def condition_sentence(condition, directory=None):
 
 
 def _plain(text):
-    # Chips write "Endung: pdf"; a sentence reads "Endung pdf".
+    # Chips write "Extension: pdf"; a sentence reads "Extension pdf".
     return text.replace(": ", " ", 1)
 
 
 def describe_conditions(conditions, directory=None):
-    """Filters only, AND-joined: "A, B und (C oder D)"."""
+    """Filters only, AND-joined: "A, B and (C or D)"."""
     return _join([condition_sentence(dict(c), directory) for c in conditions])
 
 
@@ -290,7 +290,7 @@ def reading_words():
 
 
 def describe_text(segments):
-    """Search words as quoted terms with "und", "oder", "ohne"; dates separately."""
+    """Search words as quoted terms with "and", "or", "without"; dates separately."""
     from .interpretation import describe as reading
 
     joined = lambda term: ConditionTexts.tr("%1 (as one term)").replace("%1", term)
@@ -307,7 +307,7 @@ def describe_text(segments):
 
 
 def describe_query(query, segments=None, directory=None):
-    """"Gesucht wird: …" for search text and every NAS filter in their real logic.
+    """"Searching for: …" for search text and every NAS filter in their real logic.
 
     ``segments`` come from ``interpretation.interpret(query.text)``; the filter
     parts from ``query.summary_items()``. The chips stay the controls, this
@@ -322,7 +322,7 @@ def describe_query(query, segments=None, directory=None):
     for word, _terms in getattr(query, 'word_terms', ()):
         extra = query.word_additions(word)
         if extra:
-            # Teil S-b: Schlüssel sind kleingeschrieben, im Satz steht das Wort wie im Feld („Rechnung“).
+            # The keys are in lower case; the sentence shows the word as in the field ("Rechnung").
             import re
             quoted = re.escape(ConditionTexts.tr("“%1”")).replace(re.escape("%1"), f"({re.escape(word)})")
             addition = ConditionTexts.tr("%1 (or %2)").replace("%2", ", ".join(extra))

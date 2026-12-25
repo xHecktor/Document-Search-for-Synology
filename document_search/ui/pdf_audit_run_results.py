@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QTableWidgetItem
 
+from ..config.legacy_names import LEGACY_CERTIFICATE, LEGACY_SEARCHABLE
 from ..errors import ConfigurationError
 from ..formatting import number
 from ..pdf_audit.analyzer import PdfResult
@@ -68,7 +69,7 @@ def result_label(result):
             parts.append(RunResultTexts.tr("Skipped: text not readable, Tesseract with text layer not available"))
         return ' · '.join(parts)
     # Results saved before the reason key existed hold only the German message.
-    if result.reason == 'searchable' or result.message.startswith('Übersprungen: bereits durchsuchbar'):
+    if result.reason == 'searchable' or result.message.startswith(LEGACY_SEARCHABLE):
         return RunResultTexts.tr("Skipped: already searchable")
     return ocr_message(result)
 
@@ -171,7 +172,7 @@ class RunResults:
             if result.status in {'created', 'replaced', 'error'}:
                 self.table.item(index, 1).setData(STATE_ROLE, 'error' if result.status == 'error' else 'ready')
             # Results saved before the reason key existed hold only the German message.
-            if result.reason == 'certificate' or 'Zertifikatsverschlüsselung' in result.message:
+            if result.reason == 'certificate' or LEGACY_CERTIFICATE in result.message:
                 self.table.item(index, 1).setToolTip(
                     RunResultTexts.tr("Certificate encryption is not supported. A PDF printer creates the pages again."))
         self.tabs.setTabText(1, RunResultTexts.tr("OCR results · last run (%1)").replace('%1', str(len(self.rows))))

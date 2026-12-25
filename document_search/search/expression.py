@@ -39,7 +39,7 @@ OPERATOR_LANGUAGES = {
 SYMBOLS = {'&&': 'AND', '||': 'OR', '!': 'NOT', '-': 'NOT', '+': 'REQUIRED'}
 QUOTES = {'"': '"', '„': '“', '“': '”'}
 ESCAPED = re.compile(r'\\(.)', re.DOTALL)
-# O2 point 6: placeholders from the operator hint (`Wort1`, `[Wort2]`, `…`) are never searched.
+# Placeholders from the operator hint (`Wort1`, `[Wort2]`, `…`) are never searched.
 PLACEHOLDER = re.compile(r'\[[^\[\]\s]+\]|…|(?:Wort|Word)\d+')
 
 

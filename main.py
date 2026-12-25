@@ -20,14 +20,14 @@ if getattr(sys, "frozen", False) and sys.argv[1:2] == ["--wait-restart-pid"]:
     wait_for_exit(int(sys.argv[2]))
     del sys.argv[1:3]
 
-if sys.argv[1:] == ["--zeichnen-messhuelle"]:
+if sys.argv[1:] == ["--painting-measurement-check"]:
     from document_search.testlauf_zeichnen import measurement_installed
 
     os.write(1, b"true\n" if measurement_installed() else b"false\n")
     raise SystemExit(0)
 
-if len(sys.argv) == 4 and sys.argv[1] == "--speicher-messung":
-    # Abnahme L, Punkt 10: Speicher je Treffer in einem frischen Prozess (Testlauf, erfundene Treffer).
+if len(sys.argv) == 4 and sys.argv[1] == "--memory-measurement":
+    # Memory per result in a fresh process (test run, invented results).
     from document_search.testlauf_laden import measure_child
 
     raise SystemExit(measure_child(int(sys.argv[2]), int(sys.argv[3])))
@@ -67,7 +67,7 @@ if len(sys.argv) == 3 and sys.argv[1] == "--vocabulary-worker":
     raise SystemExit(run_worker(sys.argv[2]))
 
 if len(sys.argv) == 3 and sys.argv[1] == "--wordlist-worker":
-    # Teil S4: Aufbau der Vorschlagssuche in eigenem Prozess (gepackt über die eigene .exe).
+    # Build the suggestion search in its own process (packaged: through the app's .exe).
     from document_search.search.wordlists import run_worker
     raise SystemExit(run_worker(sys.argv[2]))
 
@@ -75,19 +75,21 @@ if len(sys.argv) == 4 and sys.argv[1] == "--tool-process":
     from document_search.tool_processes import run_job
     raise SystemExit(run_job(sys.argv[2], sys.argv[3]))
 
-if len(sys.argv) in (3, 4) and sys.argv[1] == "--startbild":
-    # Auftrag 42 Q-c: Startbild als eigener Prozess; lädt nur QApplication und kit.StartScreen.
-    from document_search.ui.startbild_fenster import run as run_startbild
-    raise SystemExit(run_startbild(sys.argv[2:]))
+from document_search.config import legacy_names
 
-# Auftrag 42 Q-c: Startbild vom Bootstrap übernehmen oder selbst starten (gepackt: eigene .exe),
-# dann „Programmteile laden …“. Testlauf, Prüfaufträge und --ohne-startbild bleiben ohne.
-from document_search import startbild
-from document_search import __version__ as STARTBILD_VERSION
+if len(sys.argv) in (3, 4) and sys.argv[1] in ("--splash", legacy_names.SPLASH_OPTION):
+    # Splash screen as its own process; loads only QApplication and kit.StartScreen.
+    from document_search.ui.splash_window import run as run_splash
+    raise SystemExit(run_splash(sys.argv[2:]))
 
-STARTBILD = (startbild.verbinden(sys.argv[1:], version=STARTBILD_VERSION)
-             if __name__ == "__main__" else None)  # Import in Tests startet kein Startbild
-START = startbild.Startschritte(STARTBILD, STARTED_AT)
+# Take over the splash screen from the bootstrap or start it here (packaged: the app's .exe), then
+# "Loading program parts …". Test run, check jobs and --no-splash stay without it.
+from document_search import splash
+from document_search import __version__ as APP_VERSION
+
+SPLASH = (splash.connect(sys.argv[1:], version=APP_VERSION)
+             if __name__ == "__main__" else None)  # importing in tests starts no splash screen
+START = splash.StartSteps(SPLASH, STARTED_AT)
 
 from PySide6.QtCore import QObject, QStandardPaths
 from PySide6.QtGui import QIcon
@@ -121,11 +123,11 @@ def __getattr__(name):
 def application_class(*, testlauf):
     if testlauf:
         return TestlaufApplication
-    return QtEventApplication if environ.get('SDS_QT_EREIGNISSE') == '1' else QApplication
+    return QtEventApplication if environ.get('SDS_QT_EVENTS') == '1' else QApplication
 
 
-def startmessung_ausgeben(**values):
-    """Nur ``--startmessung``: eine JSON-Zeile auf stdout (Zeiten in ``perf_counter``)."""
+def print_measurement(**values):
+    """Only ``--measure-start``: one JSON line on stdout (times in ``perf_counter``)."""
     import json
     try:
         os.write(1, (json.dumps(values, ensure_ascii=False) + "\n").encode("utf-8"))
@@ -133,32 +135,32 @@ def startmessung_ausgeben(**values):
         pass
 
 
-STARTMESSUNG_PROTOKOLL = None
+START_TRACE = None
 
 
-def startmessung_protokoll(settings):
-    """Runde A, Punkt 5: bei ``--startmessung`` meldet ``faulthandler`` einen Absturz in eine Datei.
+def open_start_trace(settings):
+    """With ``--measure-start``, ``faulthandler`` reports a crash to a file.
 
-    Der Testlauf (``update_case``) nennt die Datei im Berichtsordner über ``SDS_STARTMESSUNG_PROTOKOLL``;
-    sonst liegt sie neben den Einstellungen. Wegmarken (``startmessung_marke``) zeigen, wie weit der Start
-    kam. ``faulthandler.enable`` schreibt nur bei einem Absturz (keine Stapelausgabe zur Laufzeit wie das
-    entfernte ``dump_traceback_later``, Runde nach 0461 c)."""
+    The test run (``update_case``) names the file in the report folder through ``SDS_START_TRACE``;
+    otherwise it is next to the settings. Marks (``trace_mark``) show how far the start
+    got. ``faulthandler.enable`` writes only on a crash (no stack output at run time like the
+    removed ``dump_traceback_later``, which ended the program)."""
     import faulthandler
 
-    global STARTMESSUNG_PROTOKOLL
-    path = Path(environ.get('SDS_STARTMESSUNG_PROTOKOLL') or Path(settings).parent / 'startmessung-faulthandler.txt')
+    global START_TRACE
+    path = Path(environ.get('SDS_START_TRACE') or Path(settings).parent / 'start-trace.txt')
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        STARTMESSUNG_PROTOKOLL = open(path, 'w', encoding='utf-8')
+        START_TRACE = open(path, 'w', encoding='utf-8')
     except OSError:
         return None
-    faulthandler.enable(STARTMESSUNG_PROTOKOLL, all_threads=True)
-    startmessung_marke('Start')
+    faulthandler.enable(START_TRACE, all_threads=True)
+    trace_mark('Start')
     return path
 
 
-def startmessung_marke(text):
-    handle = STARTMESSUNG_PROTOKOLL
+def trace_mark(text):
+    handle = START_TRACE
     if handle is not None:
         try:
             handle.write(f'{round((perf_counter() - STARTED_AT) * 1000)} ms: {text}\n')
@@ -167,41 +169,41 @@ def startmessung_marke(text):
             pass
 
 
-def startmessung_beenden():
-    """Runde A, Punkt 5: ``--startmessung`` endet nach dem sichtbaren Fenster sofort.
+def end_measured_start():
+    """``--measure-start`` ends immediately after the window is visible.
 
-    Unter Windows endet ``os._exit`` über ``ExitProcess``: Es beendet die anderen Threads mitten in ihrer
-    Arbeit und ruft danach die Abmelderoutinen aller DLLs (Qt, Python, COM) mit dem noch lebenden
-    ``QApplication``. Das ist die wahrscheinliche Quelle von ``0xC0000005`` (0500c ``update_lang``,
-    06.12.). ``TerminateProcess`` beendet den Prozess ohne diese Routinen; die Messzeilen stehen schon
-    ungepuffert auf stdout."""
+    On Windows ``os._exit`` ends through ``ExitProcess``: it stops the other threads in the middle of
+    their work and then calls the detach routines of all DLLs (Qt, Python, COM) with the
+    ``QApplication`` still alive. That is the probable source of ``0xC0000005`` (test plan 0500c,
+    ``update_lang``). ``TerminateProcess`` ends the process without these routines; the measurement lines are
+    already on stdout, unbuffered."""
     if os.name == 'nt':
         import ctypes
 
-        startmessung_marke('Ende über TerminateProcess')
+        trace_mark('End through TerminateProcess')
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.GetCurrentProcess.restype = ctypes.c_void_p
         kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, ctypes.c_uint)
         kernel32.TerminateProcess(kernel32.GetCurrentProcess(), 0)
-    startmessung_marke('Ende über os._exit')
+    trace_mark('End through os._exit')
     os._exit(0)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Document Search for Synology – eigenständige Qt-Anwendung"
+        description="Document Search for Synology – standalone Qt application"
     )
     parser.add_argument(
-        "--demo", action="store_true", help="Offline mit simulierten Treffern starten"
+        "--demo", action="store_true", help="start offline with simulated results"
     )
     parser.add_argument(
         "--settings",
         type=Path,
-        help="Alternative nicht geheime lokale Einstellungsdatei",
+        help="another non-secret local settings file",
     )
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--restore-language-session", help=argparse.SUPPRESS)
-    parser.add_argument("--sprachneustart-probe", choices=("auto", "de", "en"), help=argparse.SUPPRESS)
+    parser.add_argument("--language-restart-probe", choices=("auto", "de", "en"), help=argparse.SUPPRESS)
     parser.add_argument("--self-test-report", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--credential-test-target", help=argparse.SUPPRESS)
     parser.add_argument(
@@ -212,20 +214,20 @@ def main():
     parser.add_argument(
         "--verify-dsm-cases",
         type=Path,
-        help="Lokale DSM-Vergleichsfälle (keine Geheimnisse)",
+        help="local DSM comparison cases (no secrets)",
     )
     parser.add_argument(
         "--verify-dsm-report",
         type=Path,
-        help="Metadatenbericht des lokalen DSM-Vergleichs",
+        help="metadata report of the local DSM comparison",
     )
     parser.add_argument(
         "--benchmark-dsm-cases",
         type=Path,
-        help="Lesender Search/Indicate-Laufzeitvergleich mit bestehender Sitzung",
+        help="read-only Search/Indicate run-time comparison with an existing session",
     )
     parser.add_argument(
-        "--benchmark-dsm-report", type=Path, help="Bereinigter JSON-Laufzeitbericht"
+        "--benchmark-dsm-report", type=Path, help="cleaned JSON run-time report"
     )
     parser.add_argument(
         "--benchmark-mode", choices=["both", "sequential", "parallel"], default="both"
@@ -235,36 +237,37 @@ def main():
     parser.add_argument(
         "--benchmark-cancel-file",
         type=Path,
-        help="Anlegen dieser Datei beendet den Vergleich nach laufenden Requests",
+        help="creating this file ends the comparison after the running requests",
     )
     parser.add_argument('--testlauf', type=Path, action='extend', nargs='+',
-                        help='Lesende UI-Testläufe aus einer oder mehreren JSON-Dateien ausführen')
-    parser.add_argument('--bericht',type=Path,help='Lokaler Ordner für Testlauf-Bericht und Screenshots')
+                        help='run read-only UI test runs from one or more JSON files')
+    parser.add_argument('--bericht',type=Path,help='local folder for the test-run report and screenshots')
     parser.add_argument('--testlauf-downloadziel-original', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('--ohne-startbild', action='store_true', help='Ohne Startbild starten')
-    # Q-c (Testlauf startbild/echt_start): Start bis sichtbares Fenster messen, Werte als JSON-Zeile
-    # ausgeben und sofort enden; ohne Anmeldung, Prüfungen und Speichern.
-    parser.add_argument('--startmessung', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--no-splash', action='store_true', help='start without a splash screen')
+    parser.add_argument(legacy_names.SPLASH_OFF_OPTION, action='store_true', help=argparse.SUPPRESS)
+    # Test run startbild/echt_start: measure from start to visible window, print the values as a JSON line
+    # and end at once; without sign-in, checks and saving.
+    parser.add_argument('--measure-start', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
-    parser.add_argument('--setup-extras',type=parse_selection,help='Optionale Zusatzprogramme im sichtbaren Assistenten anbieten: libreoffice,tesseract,ocrmypdf,paddleocr')
+    parser.add_argument('--setup-extras',type=parse_selection,help='offer optional programs in the visible assistant: libreoffice,tesseract,ocrmypdf,paddleocr')
     args = parser.parse_args()
-    if args.sprachneustart_probe and (not args.demo or not args.settings or args.startmessung):
-        parser.error("--sprachneustart-probe benötigt Demo und eigene Einstellungen")
+    if args.language_restart_probe and (not args.demo or not args.settings or args.measure_start):
+        parser.error("--language-restart-probe needs the demo and separate settings")
     if args.setup_extras and (args.demo or args.self_test or args.testlauf or args.verify_dsm_cases or args.benchmark_dsm_cases):
-        parser.error('--setup-extras separat und ohne Demo oder Prüfauftrag starten')
+        parser.error('start --setup-extras separately, without the demo or a check job')
     if args.bericht and not args.testlauf:
-        parser.error('--bericht benötigt --testlauf')
+        parser.error('--bericht needs --testlauf')
     if args.testlauf_downloadziel_original and not args.testlauf:
-        parser.error('--testlauf-downloadziel-original benötigt --testlauf')
-    if args.startmessung and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
-        parser.error('--startmessung läuft separat und nur mit --settings (eigener Ordner)')
-    if args.startmessung:
-        # Runde Q-c1 (1): eigene Prozessnummer zuerst; unter Windows startet python.exe der
-        # virtuellen Umgebung das echte Python als eigenen Prozess.
-        startmessung_ausgeben(pid=os.getpid())
-        startmessung_protokoll(args.settings)
+        parser.error('--testlauf-downloadziel-original needs --testlauf')
+    if args.measure_start and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
+        parser.error('--measure-start runs separately and only with --settings (own folder)')
+    if args.measure_start:
+        # Own process number first; on Windows the python.exe of the virtual
+        # environment starts the real Python as a separate process.
+        print_measurement(pid=os.getpid())
+        open_start_trace(args.settings)
     if args.testlauf and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
-        parser.error('--testlauf benötigt eine vorhandene echte DSM-Sitzung und läuft separat')
+        parser.error('--testlauf needs an existing real DSM session and runs separately')
     if args.benchmark_dsm_cases and (
         not args.benchmark_dsm_report
         or args.verify_dsm_cases
@@ -272,10 +275,10 @@ def main():
         or args.self_test
     ):
         parser.error(
-            "Benchmark benötigt --benchmark-dsm-report und darf nicht mit Demo, Selbsttest oder Verifikation kombiniert werden"
+            "the benchmark needs --benchmark-dsm-report and cannot be combined with the demo, self-test or verification"
         )
     if args.self_test and args.self_test_report is None:
-        parser.error("--self-test-report erforderlich")
+        parser.error("--self-test-report is required")
     if args.testlauf:
         from document_search.ui.result_paint_metrics import enable_measurement
         enable_measurement()
@@ -324,32 +327,32 @@ def main():
         except OSError:
             pass
     error = None
-    # Q-c 3: „Einstellungen übernehmen …“ nur, wenn die Übernahme alter Daten noch aussteht.
-    START.schritt('einstellungen',
-                  'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
+    # "Taking over settings …" only if old data still has to be taken over.
+    START.step('settings',
+               'take_over' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
     if not args.demo:
         from document_search.data_migration import migrate
         try:
             migrate(store.path)
         except (SearchError, OSError, ValueError, sqlite3.Error):
             install_translations(app, resolve_language())
-            closed = START.vor_dialog()
-            if args.startmessung:
-                startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
+            closed = START.before_dialog()
+            if args.measure_start:
+                print_measurement(dialog='take over old data', dialog_at=perf_counter(), splash_closed=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox
             QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
                 MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
             return 1
     try:
-        config = store.load() if not args.demo or args.restore_language_session or args.sprachneustart_probe else Config()
+        config = store.load() if not args.demo or args.restore_language_session or args.language_restart_probe else Config()
     except SearchError as exc:
         config, error = Config(), exc
     diagnostics.configure(store.path.parent / "logs", config.diagnostic_logging)
     language = resolve_language(config.ui_language)
     install_translations(app, language)
     watchdog = getattr(app, 'ui_watchdog', None)
-    # Runde nach 0461 (c): keine native Stapelausgabe mehr (faulthandler beendete das Programm);
-    # ui_stall und ui_stall_ongoing schreiben die Stapel aller Threads ins Protokoll.
+    # No native stack output (faulthandler ended the program);
+    # ui_stall and ui_stall_ongoing write the stacks of all threads to the log.
     from document_search.ui.exceptions import install as install_exception_hooks
     install_exception_hooks()
     diagnostics.event(
@@ -374,7 +377,7 @@ def main():
             )
         if args.verify_dsm_cases:
             if not args.verify_dsm_report:
-                parser.error("--verify-dsm-report erforderlich")
+                parser.error("--verify-dsm-report is required")
             from document_search.search.service import DocumentService
             from document_search.verification import run
 
@@ -399,17 +402,17 @@ def main():
         from PySide6.QtCore import QSettings
         from document_search.ui.layout_migration import initialize_layout
         initialize_layout(QSettings(str(store.path.with_name("layout.ini")),QSettings.Format.IniFormat))
-        START.schritt('fenster')
-        startmessung_marke('Fenster wird gebaut')
+        START.step('window')
+        trace_mark('Building window')
         window_started_at = perf_counter()
         window = window_class(
             config,
             store,
             service=DemoService(config) if args.demo else None,
             demo=args.demo,
-            auto_check_updates=not args.demo and not args.setup_extras and not args.startmessung,
-            auto_check_tools=not args.demo and not args.startmessung,
-            check_session_on_start=not args.demo and not args.setup_extras and not args.startmessung,
+            auto_check_updates=not args.demo and not args.setup_extras and not args.measure_start,
+            auto_check_tools=not args.demo and not args.measure_start,
+            check_session_on_start=not args.demo and not args.setup_extras and not args.measure_start,
         )
         if error is not None:
             window.status.setText(str(error))
@@ -417,20 +420,20 @@ def main():
         if language_session is not None:
             session_restore.restore(window, language_session)
         window.show()
-        if args.sprachneustart_probe:
+        if args.language_restart_probe:
             from document_search.testlauf_44_43_a import run_restart_probe
 
-            run_restart_probe(window, args.sprachneustart_probe, bool(args.restore_language_session))
-        startmessung_marke('Fenster sichtbar')
-        START.fertig()
-        # Q-c 5: Startmessung (zwei Ereignisse je Start), dann Startzeiten für das nächste Startbild.
+            run_restart_probe(window, args.language_restart_probe, bool(args.restore_language_session))
+        trace_mark('Window visible')
+        START.done()
+        # Start measurement (two events per start), then the start times for the next splash screen.
         ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
-                                       window_started_at=window_started_at, startbild=STARTBILD is not None)
+                                       window_started_at=window_started_at, splash=SPLASH is not None)
         startup_clock.watch_search_ready(window.search_flow_part.connection_checked)
-        START.sichern(store.path.parent, __version__)
-        if args.startmessung:
-            startmessung_ausgeben(fertig_um=START.fertig_um, schritte=START.dauer, app_ready=ready)
-            startmessung_beenden()
+        START.save(store.path.parent, __version__)
+        if args.measure_start:
+            print_measurement(done_at=START.done_at, steps=START.durations, app_ready=ready)
+            end_measured_start()
         if not args.demo and not args.setup_extras and config.dsm_url:
             from document_search.ui.credential_panel import offer_legacy_cleanup
             from PySide6.QtCore import QTimer
@@ -438,7 +441,7 @@ def main():
         if args.setup_extras:window.open_setup_extras(args.setup_extras)
         return run_event_loop(app)
     finally:
-        START.fertig()
+        START.done()
         from document_search.preview.office_service import shutdown as stop_office
         if watchdog is not None:
             watchdog.stop()

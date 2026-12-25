@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-a: synthetische Hänger und Messung am echten Suchweg."""
+"""Synthetic stalls and a measurement on the real search path."""
 from collections import Counter
 from contextlib import contextmanager
 import ctypes
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication
 
 from .testlauf_echter_weg import _Events, _wait
 from .testlauf_rechtschreibung import type_text
+from .testlauf_report import stall_rows
 from .testlauf_validation import SORT_COLUMNS
 from .testlauf_wait import wait_ms
 
@@ -121,17 +122,17 @@ def haenger_art_step(runner, step):
                 wait_ms(duration + 100)
             else:
                 timer.start(0)
-            _wait(lambda: any(row.get('art') == step['art'] for row in stalls())
+            _wait(lambda: any(row.get('kind') == step['art'] for row in stalls())
                   and (case != 'gil' or gil_waits()), 4,
-                  f'Kein passender Hänger der Art {step["art"]} mit den erwarteten Messwerten.')
+                  f'No matching stall of kind {step["art"]} with the expected measured values.')
             if step.get('qt_ereignis') and debug and not any(
                     row['event'] == 'qt_ui_event' and row.get('object_name') == PROBE_TIMER
                     and row['elapsed_ms'] >= duration - 25 for row in events.records):
-                raise AssertionError('Kein qt_ui_event für den blockierten Qt-Timer.')
+                raise AssertionError('No qt_ui_event for the blocked Qt timer.')
             if 'rahmen_enthaelt' in step and not any(
-                    row.get('art') == step['art'] and step['rahmen_enthaelt'] in row.get('frames', '')
+                    row.get('kind') == step['art'] and step['rahmen_enthaelt'] in row.get('frames', '')
                     for row in stalls()):
-                raise AssertionError('Die erwartete Python-Funktion fehlt im Stapel.')
+                raise AssertionError('The expected Python function is missing in the stack.')
         finally:
             release.set()
             timer.stop()
@@ -143,10 +144,10 @@ def haenger_art_step(runner, step):
 
 def stall_report(records):
     stalls = [row for row in records if row['event'] == 'ui_stall']
-    counts = Counter(row['art'] for row in stalls)
+    counts = Counter(row['kind'] for row in stalls)
     return dict(haenger_nach_art={art: counts[art] for art in ARTEN},
-                ui_stall=stalls, gil_wait=[row for row in records if row['event'] == 'gil_wait'],
-                ui_startup_stall=[row for row in records if row['event'] == 'ui_startup_stall'],
+                ui_stall=stall_rows(stalls), gil_wait=[row for row in records if row['event'] == 'gil_wait'],
+                ui_startup_stall=stall_rows(row for row in records if row['event'] == 'ui_startup_stall'),
                 ui_stall_ongoing=[row for row in records if row['event'] == 'ui_stall_ongoing'],
                 qt_ui_event=[row for row in records if row['event'] == 'qt_ui_event'],
                 qt_dispatch_cycle=[row for row in records if row['event'] == 'qt_dispatch_cycle'])
@@ -160,13 +161,13 @@ def click_menu_sort(window, name):
     left = Qt.MouseButton.LeftButton
     QTest.mouseClick(menu_bar, left, pos=menu_bar.actionGeometry(view.menuAction()).center())
     try:
-        _wait(view.isVisible, 2, 'Das Menü „Ansicht“ öffnet sich nicht.')
+        _wait(view.isVisible, 2, 'The menu “View” does not open.')
         QTest.mouseClick(view, left, pos=view.actionGeometry(submenu).center())
-        _wait(sort_menu.isVisible, 2, 'Das Menü „Sortieren nach“ öffnet sich nicht.')
+        _wait(sort_menu.isVisible, 2, 'The menu “Sort by” does not open.')
         action = window.sort_menu.columns[SORT_COLUMNS[name]]
         QTest.mouseClick(sort_menu, left, pos=sort_menu.actionGeometry(action).center())
         if window.proxy.inner.sortColumn() != SORT_COLUMNS[name]:
-            raise AssertionError(f'Die Sortierung nach {action.text()} wurde nicht übernommen.')
+            raise AssertionError(f'Sorting by {action.text()} had no effect.')
     finally:
         sort_menu.close()
         view.close()
@@ -208,12 +209,12 @@ def sort_load_step(runner, step):
                 expected = sorted(range(len(rows)), key=lambda row: (
                     rows[row][0].variant_index, -rows[row][0].size if descending else rows[row][0].size))
                 if list(proxy.entries) != expected:
-                    raise AssertionError(f'Falsche Reihenfolge beim Sortieren nach {name} ({label}).')
+                    raise AssertionError(f'Wrong order when sorting by {name} ({label}).')
     finally:
         table.deleteLater()
         runner.extra.update(zeilen=len(rows), sortierdauer_ms=durations)
     if any(duration > step['hoechstens_ms'] for values in durations.values() for duration in values.values()):
-        raise AssertionError(f'Sortieren dauerte länger als {step["hoechstens_ms"]} ms.')
+        raise AssertionError(f'Sorting took longer than {step["hoechstens_ms"]} ms.')
 
 
 def tls_context_step(runner, step):
@@ -228,10 +229,10 @@ def tls_context_step(runner, step):
         contexts.add(handler._context)
         transport._opener.open = lambda *args, **kwargs: BytesIO(b'{"success": true}')
         if not transport.post({'api': 'SYNO.API.Info', 'method': 'query'})['success']:
-            raise AssertionError('Die gestellte HTTPS-Anfrage ist fehlgeschlagen.')
+            raise AssertionError('The staged HTTPS request failed.')
     runner.extra.update(anfragen=step['anfragen'], tls_kontexte=len(contexts))
     if len(contexts) > step['kontexte_hoechstens']:
-        raise AssertionError(f'{len(contexts)} TLS-Kontexte für dieselbe CA-Konfiguration.')
+        raise AssertionError(f'{len(contexts)} TLS contexts for the same CA configuration.')
 
 
 def network_location_step(runner, step):
@@ -270,14 +271,14 @@ def network_location_step(runner, step):
             location.interface_addresses = addresses
             with measure_action_stalls(step['kein_haenger_ueber_ms']) as events:
                 location.check_interfaces()
-                _wait(lambda: location.interface_task is None, 10, 'Schnittstellenprüfung wurde nicht fertig.')
+                _wait(lambda: location.interface_task is None, 10, 'The interface check did not finish.')
             stalls = [row for row in events.records if row['event'] == 'ui_stall'
                       and row['elapsed_ms'] > step['kein_haenger_ueber_ms']]
             changed = location.addresses == address and states[-1] is None
             background = bool(workers and workers[0] != threading.get_ident())
-            runner.extra.update(aenderung_erkannt=changed, im_arbeiter=background, haenger=stalls)
+            runner.extra.update(aenderung_erkannt=changed, im_arbeiter=background, haenger=stall_rows(stalls))
             if changed != step['aenderung_erkannt'] or not background or stalls:
-                raise AssertionError('Schnittstellenprüfung blockiert die Oberfläche oder übernimmt die Änderung nicht.')
+                raise AssertionError('The interface check blocks the user interface or does not take over the change.')
             return
 
         resolved = [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('192.0.2.1', 443))]
@@ -298,7 +299,7 @@ def network_location_step(runner, step):
                 def connect(address):
                     attempts.append(address)
                     if len(attempts) > expected_connections:
-                        raise AssertionError(f'Messung {number}: zu viele TCP-Aufbauten.')
+                        raise AssertionError(f'Measurement {number}: too many TCP connections opened.')
 
                 connection = SimpleNamespace(settimeout=lambda _: None, connect=connect)
                 elapsed, active = measure_with_activity(url, cancelled, measure=lambda url, stop: measure_latency(
@@ -310,17 +311,18 @@ def network_location_step(runner, step):
                 readings.append(dict(latenz_ms=round(elapsed, 2), aufbauten=len(attempts), netzlage=actual,
                                      anfragen_laufen=active, wiederholung_ms=wait))
                 if len(attempts) != expected_connections or round(elapsed, 2) != round(expected_latency, 2):
-                    raise AssertionError(f'Messung {number}: Anzahl der TCP-Aufbauten oder Mindestlatenz weicht ab.')
+                    raise AssertionError(f'Measurement {number}: the number of TCP connections opened or the minimum'
+                                         ' latency differs.')
                 if active != step['anfragen_laufen']:
-                    raise AssertionError(f'Messung {number}: Belegung der NAS-Anfrageplätze weicht ab.')
+                    raise AssertionError(f'Measurement {number}: the use of the NAS request slots differs.')
                 expected_wait = CONFIRM_MS if number < len(measurements) else None
                 if wait != expected_wait or (wait is not None and location.home is not True):
-                    raise AssertionError(f'Messung {number}: Netzlage oder geplante Wiederholung weicht ab.')
+                    raise AssertionError(f'Measurement {number}: network location or planned repetition differs.')
                 # Advance to the scheduled retry without making the synthetic plan wait five seconds.
                 location.retry.stop()
         runner.extra.update(latenz_ms=round(location.latency, 2), anfragen_laufen=active, netzlage=actual)
         if actual != step['erwartet']:
-            raise AssertionError('Die abschließende Netzlage weicht vom Prüfplan ab.')
+            raise AssertionError('The final network location differs from the test plan.')
     finally:
         location.stop()
         owner.deleteLater()
@@ -336,12 +338,12 @@ def search_stall_failures(step, records):
     for row in stalls:
         frames = ';'.join(row.get(key, '') for key in ('frames', 'end_frames')).split(';')
         locations = [frame.split(':', 2)[:2] for frame in frames if frame.count(':') >= 2]
-        if (limit is not None and row.get('art') == 'python' and row['elapsed_ms'] > limit
+        if (limit is not None and row.get('kind') == 'python' and row['elapsed_ms'] > limit
                 and any(function in Q_B_STACKS.get(file, ()) for file, function in locations)):
             over_limit.append(row)
         if step.get('kein_haenger_import') and any(function == '_find_and_load' for _, function in locations):
             import_stalls.append(row)
-        if row.get('art') == 'qt' and any(
+        if row.get('kind') == 'qt' and any(
                 file == 'search_presentation.py' and function in qt_limits and row['elapsed_ms'] > qt_limits[function]
                 for file, function in locations):
             qt_stalls.append(row)
@@ -377,35 +379,35 @@ def echt_haenger_step(runner, step):
             field.setFocus()
             type_text(field, search)
             if field.text() != search:
-                raise AssertionError('Der Suchtext aus dem Prüfplan steht nicht im Suchfeld.')
+                raise AssertionError('The search text from the test plan is not in the search field.')
             _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
-                  'Der Suchknopf zeigt weiter „Abbrechen“.')
+                  'The search button still shows “Cancel”.')
             QTest.mouseClick(window.search_button, left)
             _wait(lambda: progress.query_generation > previous_generation
                   and window.search_state.active is not None
                   and window.search_state.active.query.text == search, 5,
-                  'Die Suche aus dem Prüfplan ist nicht angelaufen.')
+                  'The search from the test plan did not start.')
 
             def finished():
                 if flow.search_running():
                     return False
                 if (progress.search_aborted or progress.server_warning or progress.stalled_offset is not None
                         or (window.drive.enabled and window.drive.status.startswith('unvollständig'))):
-                    raise AssertionError('Die Suche wurde unterbrochen; siehe Suchstatus und API-Bericht.')
+                    raise AssertionError('The search was interrupted; see the search status and the API report.')
                 if step['alle_seiten'] and window.more_button.isVisible() and window.more_button.isEnabled():
                     QTest.mouseClick(window.more_button, left)
                     return False
                 return progress.last_results is not None
 
-            _wait(finished, 300, 'Die Suche wurde nicht fertig geladen.')
+            _wait(finished, 300, 'The search did not finish loading.')
             page = progress.last_results.page
             if step['alle_seiten'] and (page.next_offset is not None or progress.expansion_waiting):
-                raise AssertionError('Es sind weitere Seiten offen, aber „Alle laden“ ist nicht verfügbar.')
+                raise AssertionError('More pages are open, but “Load all” is not available.')
             runner.extra.update(gesucht=search, treffer=len(window.model.rows), letzte_seite_ab=page.offset)
             if limit is not None:
                 filters = window.filters_part
                 _wait(lambda: not filters.facet_timer.isActive() and filters.filter_state.facet_id is None,
-                      10, 'Der Trefferfilter wurde nach der letzten Seite nicht fertig aktualisiert.')
+                      10, 'The result filters were not updated completely after the last page.')
             wait_ms(100)
             for name in step['sortieren']:
                 click_menu_sort(window, name)
@@ -418,12 +420,15 @@ def echt_haenger_step(runner, step):
                 runner.extra.update(stall_report(events.records))
     over_limit, import_stalls, qt_stalls = search_stall_failures(step, events.records)
     if limit is not None:
-        runner.extra.update(python_haenger_ueber_grenze=over_limit, import_haenger=import_stalls)
+        runner.extra.update(python_haenger_ueber_grenze=stall_rows(over_limit),
+                            import_haenger=stall_rows(import_stalls))
     if 'kein_haenger_qt_an' in step:
-        runner.extra['qt_haenger_ueber_grenze'] = qt_stalls
+        runner.extra['qt_haenger_ueber_grenze'] = stall_rows(qt_stalls)
     maximum = step.get('suchleiste_neu_gemessen_hoechstens')
     if over_limit or import_stalls or qt_stalls:
-        raise AssertionError(f'Python-Hänger über der Grenze an den Messstellen: {len(over_limit)}, '
-                             f'Hänger beim Import: {len(import_stalls)}, Qt-Hänger an den Messstellen: {len(qt_stalls)}.')
+        raise AssertionError(f'Python stalls above the limit at the measuring points: {len(over_limit)}, stalls'
+                             f' during imports: {len(import_stalls)}, Qt stalls at the measuring points: '
+                             f'{len(qt_stalls)}.')
     if maximum is not None and runner.extra[metric] > maximum:
-        raise AssertionError(f'Suchleiste {runner.extra[metric]}-mal neu vermessen, erlaubt sind höchstens {maximum}.')
+        raise AssertionError(f'The search bar was measured again {runner.extra[metric]} time(s), at most {maximum}'
+                             ' are allowed.')

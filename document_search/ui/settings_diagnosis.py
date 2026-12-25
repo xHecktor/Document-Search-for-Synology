@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QLabel,QTableWidgetItem,QApplication,QWidget,QHBox
 from ..formatting import datetime_text, number
 from ..data_paths import laboratory,acceptance
 from .. import external,diagnostics
+from ..config.legacy_names import LOG_AREAS, LOG_REASONS, new_name
 from ..tool_states import has_status
 from .layout_items import clear_layout
 from .kit import Section,Form,StatusLine,Button,CheckBox,NumberField,PathLabel,Hint,TableWidget
@@ -305,30 +306,27 @@ KINDS = {
     'connection': ('connection', lambda: DiagnosisShareTexts.tr("The connection could not be confirmed.")),
     'session_check': ('connection', lambda: DiagnosisShareTexts.tr("The session could not be confirmed.")),
 }
-# Areas stored in German by earlier versions in the diagnostics log.
-OLD_AREAS = {'Programme': 'programs', 'Suche': 'search', 'Verbindung': 'connection', 'Wörterbuch': 'dictionary',
-             'Vorschau': 'preview'}
 
 
 def area_text(area):
-    """An area key or a stored area name, as shown in the error list."""
-    key = OLD_AREAS.get(area, area)
+    """An area key or an area name of an earlier log, as shown in the error list."""
+    key = new_name(LOG_AREAS, area)
     return AREAS[key]() if key in AREAS else area
 
 
 def recorded_reason(reason):
-    """Display text of a reason the diagnostics log records in German."""
+    """Display text of a reason in the diagnostics log; logs of earlier versions hold it in German."""
     texts = {
-        'Voraussetzung oder Anfrage konnte nicht bestätigt werden.': DiagnosisShareTexts.tr("A requirement or request could not be confirmed."),
-        'Netzwerk- oder Dateizugriff fehlgeschlagen.': DiagnosisShareTexts.tr("Network or file access failed."),
-        'Ungültiger Wert bei der Darstellung': DiagnosisShareTexts.tr("Invalid value while drawing"),
-        'Unpassender Datentyp bei der Darstellung': DiagnosisShareTexts.tr("Wrong data type while drawing"),
-        'Erwarteter Wert fehlt': DiagnosisShareTexts.tr("Expected value is missing"),
-        'Ungültiger Zellindex': DiagnosisShareTexts.tr("Invalid cell index"),
-        'Dateizugriff fehlgeschlagen': DiagnosisShareTexts.tr("File access failed"),
-        'Unerwarteter Fehler in der Oberfläche': DiagnosisShareTexts.tr("Unexpected error in the interface"),
+        'A requirement or request could not be confirmed.': DiagnosisShareTexts.tr("A requirement or request could not be confirmed."),
+        'Network or file access failed.': DiagnosisShareTexts.tr("Network or file access failed."),
+        'Invalid value while drawing': DiagnosisShareTexts.tr("Invalid value while drawing"),
+        'Wrong data type while drawing': DiagnosisShareTexts.tr("Wrong data type while drawing"),
+        'Expected value is missing': DiagnosisShareTexts.tr("Expected value is missing"),
+        'Invalid cell index': DiagnosisShareTexts.tr("Invalid cell index"),
+        'File access failed': DiagnosisShareTexts.tr("File access failed"),
+        'Unexpected error in the interface': DiagnosisShareTexts.tr("Unexpected error in the interface"),
     }
-    return texts.get(reason, reason)
+    return texts.get(new_name(LOG_REASONS, reason), reason)
 
 
 def friendly_error(entry):
@@ -337,11 +335,11 @@ def friendly_error(entry):
         stamp = entry['stamp']
         if isinstance(stamp, datetime):
             stamp = datetime_text(stamp, with_year=False)
-        kind = entry.get('kind', 'App')
+        kind = new_name(LOG_AREAS, entry.get('kind', 'App'))
         exception = entry.get('exception', '')
         if entry.get('reason'):
             area = entry.get('area') or {'tool_install': 'programs', 'search': 'search', 'session_check': 'connection'}.get(
-                kind, kind if kind in ('Ghostscript', 'Programme') else 'app')
+                kind, kind if kind in ('Ghostscript', 'programs') else 'app')
             message = (entry.get('state', '') + ': ' if entry.get('state') else '') + recorded_reason(entry['reason'])
             if entry.get('http_status'):
                 message += ' (HTTP ' + str(entry['http_status']) + ')'

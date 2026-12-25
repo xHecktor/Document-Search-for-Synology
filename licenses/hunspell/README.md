@@ -1,30 +1,30 @@
-# Hunspell für Windows (mitgeliefert, Teil S1/S9)
+# Hunspell for Windows (shipped with the app)
 
-Die App prüft die Rechtschreibung mit echtem Hunspell über `ctypes`
-(`document_search/search/hunspell.py`). Unter Windows liegen dafür vier DLLs in
-`vendor/hunspell/win64/` (zusammen etwa 3 MB); unter Linux nutzt die App
-`libhunspell-1.7` des Systems, unter macOS Homebrew (`brew install hunspell`).
+The app checks spelling with the real Hunspell through `ctypes`
+(`document_search/search/hunspell.py`). For Windows, four DLLs are in
+`vendor/hunspell/win64/` (about 3 MB together); on Linux the app uses
+`libhunspell-1.7` of the system, on macOS Homebrew (`brew install hunspell`).
 
-| Datei | Herkunft | Lizenz |
+| File | Origin | License |
 |---|---|---|
-| `libhunspell-1.7-0.dll` | Hunspell 1.7.2, MSYS2-Paket `mingw-w64-x86_64-hunspell` | MPL 1.1, GPL 2 oder LGPL 2.1 (Wahl der App: LGPL 2.1) |
-| `libstdc++-6.dll`, `libgcc_s_seh-1.dll` | GCC 13.1.0 (Rev6, Built by MSYS2 project), MSYS2-Paket `mingw-w64-x86_64-gcc-libs` | GPL 3 mit GCC Runtime Library Exception 3.1 |
-| `libwinpthread-1.dll` | mingw-w64 winpthreads, MSYS2-Paket `mingw-w64-x86_64-libwinpthread` | MIT/BSD (siehe `winpthreads-COPYING`) |
+| `libhunspell-1.7-0.dll` | Hunspell 1.7.2, MSYS2 package `mingw-w64-x86_64-hunspell` | MPL 1.1, GPL 2 or LGPL 2.1 (chosen by the app: LGPL 2.1) |
+| `libstdc++-6.dll`, `libgcc_s_seh-1.dll` | GCC 13.1.0 (Rev6, Built by MSYS2 project), MSYS2 package `mingw-w64-x86_64-gcc-libs` | GPL 3 with GCC Runtime Library Exception 3.1 |
+| `libwinpthread-1.dll` | mingw-w64 winpthreads, MSYS2 package `mingw-w64-x86_64-libwinpthread` | MIT/BSD (see `winpthreads-COPYING`) |
 
-Bezug: Die DLLs sind unverändert aus dem Rad `pyenchant-3.3.0-py3-none-win_amd64.whl`
+Source of the files: the DLLs are taken unchanged from the wheel `pyenchant-3.3.0-py3-none-win_amd64.whl`
 (PyPI, SHA256 `04a5bd0e022ebe2e8c6d9e498ec3d650602e264ec5486e9c6a1b7f99c9507c49`,
-Ordner `enchant/data/mingw64/bin/`) entnommen, das die MSYS2-Builds bündelt; dieselben
-DLLs liefen im Labor (01.12.2026). Das MSYS2-Repository
-war aus der Arbeitsumgebung nicht erreichbar. Prüfsummen in `licenses/SHA256.json`
-(Schlüssel `../vendor/hunspell/win64/…`), Herkunft in `licenses/SOURCES.json`.
-`scripts/build_windows.py` prüft die Prüfsummen vor dem Packen.
+folder `enchant/data/mingw64/bin/`), which bundles the MSYS2 builds; the same
+DLLs were tried out before they were adopted. The MSYS2 repository
+could not be reached from the working environment. Checksums in `licenses/SHA256.json`
+(keys `../vendor/hunspell/win64/…`), origin in `licenses/SOURCES.json`.
+`scripts/build_windows.py` verifies the checksums before packaging.
 
-Quelltext: https://github.com/hunspell/hunspell/tree/v1.7.2 ,
+Source code: https://github.com/hunspell/hunspell/tree/v1.7.2 ,
 https://github.com/gcc-mirror/gcc/tree/releases/gcc-13.1.0 ,
 https://github.com/mingw-w64/mingw-w64/tree/v11.0.0/mingw-w64-libraries/winpthreads ,
-Paketrezepte https://github.com/msys2/MINGW-packages (hunspell, gcc).
-Die DLLs sind austauschbar (gewöhnliche Dateien neben der Anwendung, keine Signaturprüfung).
+package recipes https://github.com/msys2/MINGW-packages (hunspell, gcc).
+The DLLs can be replaced (ordinary files next to the application, no signature check).
 
-Wortlisten (FrequencyWords 2018, Hermit Dave, CC BY-SA 4.0) und LibreOffice-Wörterbücher
-sind nicht Teil des Installers; die Listen lädt die App bei Bedarf wie OpenThesaurus
-(mit Lizenzdatei, Seite „Programme und Updates“).
+Word lists (FrequencyWords 2018, Hermit Dave, CC BY-SA 4.0) and LibreOffice dictionaries
+are not part of the installer; the app downloads the lists on demand like OpenThesaurus
+(with a license file, page "Programs and updates").

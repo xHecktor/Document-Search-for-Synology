@@ -30,7 +30,8 @@ def settings_height_step(runner, page):
             runner.extra.update(geometry)
             excess = runner.extra['scrollbarer_leerraum_unten']
             if excess > 40:
-                raise AssertionError(f'Einstellungsseite {page}: {excess} px leerer Bildlauf statt höchstens 40 px.')
+                raise AssertionError(f'Settings page {page}: {excess} px of empty scroll range instead of at most 40'
+                                     ' px.')
         finally:
             dialog.reject()
             window.finish_settings(dialog, dialog.result())
@@ -73,12 +74,12 @@ def result_filter_step(runner):
                 timings.append(round((perf_counter() - started) * 1000, 2))
                 counts.append(proxy.visible_hits)
                 if any(table.columnSpan(row, 0) != proxy.columnCount() for row in proxy.header_positions):
-                    raise AssertionError('Die Gruppenköpfe nutzen nicht alle Spalten.')
+                    raise AssertionError('The group headers do not use all columns.')
         finally:
             table.deleteLater()
     runner.extra.update(filter_ms=max(timings), filter_wechsel_ms=timings, treffer=counts)
     if counts != [2500, 5000] or max(timings) >= 500:
-        raise AssertionError('Trefferfilter oder Zurücksetzen überschreitet die Vorgabe für 5000 Treffer.')
+        raise AssertionError('The result filters or their reset exceed the limit for 5000 results.')
 
 
 def handbook_step(runner):
@@ -89,7 +90,7 @@ def handbook_step(runner):
     first = actions[0] if actions else None
     runner.extra.update(eintrag=first.text() if first else '', ziel_url='')
     if first is None or first.data() != 'manual':
-        raise AssertionError('Das Handbuch fehlt am Anfang des Hilfemenüs.')
+        raise AssertionError('The manual is missing at the start of the help menu.')
 
     start = len(runner.action_events)
     first.trigger()
@@ -97,7 +98,7 @@ def handbook_step(runner):
     if len(events) == 1 and events[0]['art'] == 'browser':
         runner.extra['ziel_url'] = events[0]['ziel']
     if runner.extra['ziel_url'] != runner.report.clean(handbook_url()):
-        raise AssertionError('Das Handbuch fehlt am Anfang des Hilfemenüs oder hat eine andere Zieladresse.')
+        raise AssertionError('The manual is missing at the start of the help menu or has another target address.')
 
 
 def overlay_step(runner):
@@ -156,9 +157,9 @@ def overlay_step(runner):
                             ui_stall_max_ms=max(stalls, default=0),
                             ocr_flow_step=[entry for entry in events if entry['event'] == 'ocr_flow_step'])
         if result.status != 'created' or len(result.overlay_pages) != 10:
-            raise AssertionError('Die zehn synthetischen Seiten wurden nicht vollständig überlagert.')
+            raise AssertionError('The ten synthetic pages did not all get a text layer.')
         if max(stalls, default=0) > 500:
-            raise AssertionError('Die Oberfläche hing während OCR länger als 500 ms.')
+            raise AssertionError('The interface stalled for more than 500 ms during OCR.')
         return True
 
     runner.wait_for(ready, config.ocr_timeout_seconds + 30)

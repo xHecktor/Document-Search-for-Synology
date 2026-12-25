@@ -61,7 +61,7 @@ class MyThesTests(unittest.TestCase):
             ('en-GB', True), ('en-US', True), ('es-ES', False), ('es-MX', True)))
         self.assertEqual([entry.language for entry in correction_dictionaries(dictionaries, 'de_CH')],
                          ['de-CH-frami', 'en-US', 'es-ES'])
-        # Teil R7: Hauptsprache zuerst (hier Englisch), keine feste Bevorzugung von Deutsch.
+        # Main language first (English here), no fixed preference for German.
         self.assertEqual([entry.language for entry in correction_dictionaries(dictionaries, 'en_GB')],
                          ['en-GB', 'de-DE-frami', 'es-ES'])
 

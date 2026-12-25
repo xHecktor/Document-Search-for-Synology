@@ -523,7 +523,7 @@ class PreviewToolbar(QObject):
         self.zoom_percent.blockSignals(True);self.zoom_percent.setRange(1,1600) if image else self.zoom_percent.setRange(1,500);self.zoom_percent.blockSignals(False)
         if image:self.sync_image_zoom(image_factor)
         has_hit=bool(getattr(getattr(self.host,'info',None),'storage_hit',None))
-        loading = has_hit and getattr(self.host, 'preview_state', '') == 'laden' and kind == 'pdf'
+        loading = has_hit and getattr(self.host, 'preview_state', '') == 'loading' and kind == 'pdf'
         self.available={'open':supported or has_hit,'view':pdf or csv,'zoom':pdf or image,'layout':pdf,'tool':pdf,'page':pdf,'search':pdf or text or csv or loading,'more':supported}
         for item in self.image_controls:item.setVisible(image)
         for item in self.text_controls:item.setVisible(text)

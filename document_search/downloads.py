@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from .config.accounts import account_id as account_scope
+from .config.legacy_names import DOWNLOAD_MARKERS
 from .config.settings import MEGABYTE
 from .errors import ConfigurationError, UserCancelled, ProtocolError
 from .download_lock import entry_lock, unsafe
@@ -23,6 +24,10 @@ from PySide6.QtCore import QObject
 
 class DownloadsTexts(QObject):
     pass
+
+
+# Manifest of a cached copy; no NAS file gets a name with this prefix (``safe_name``).
+MARKER = '.sds-entry.json'
 
 
 def destination_folder(config, selected=None):
@@ -58,7 +63,7 @@ def safe_name(name, directory, *, internal=False):
     stem = name.split('.')[0].rstrip(' .').upper()
     if stem in {'CON','PRN','AUX','NUL'} or re.fullmatch(r'(COM|LPT)[1-9¹²³]',stem):
         name = '_'+name
-    if internal and (name.casefold() in {'eintrag.json','eintrag.json.tmp'} or name.casefold().startswith('.sds-')):
+    if internal and (name.casefold() in DOWNLOAD_MARKERS or name.casefold().startswith('.sds-')):
         name = '_'+name
     suffix = Path(name).suffix[:20]
     stem = name[:-len(suffix)] if suffix else name
@@ -70,7 +75,9 @@ def safe_name(name, directory, *, internal=False):
 
 
 def cache_directory():
-    return application_data() / 'Ablage'  # legacy on-disk name
+    # The folder keeps its German name of earlier versions: it holds downloaded copies that may be open in other
+    # programs and that the user reaches through the file history. Renaming it could fail halfway.
+    return application_data() / 'Ablage'
 
 
 @dataclass(frozen=True)
@@ -143,7 +150,7 @@ class DownloadStore:
     def _manifest(self,folder,*,legacy=False):
         try:
             if unsafe(self.root) or unsafe(folder): return None
-            entry=self._read_json(folder/'eintrag.json')
+            entry=self._read_json(folder/MARKER)
             if not entry or entry.get('scope') not in (self.legacy_scopes if legacy else {self.scope}): return None
             source,identity=entry.get('source'),entry.get('identity')
             if source not in ('drive','universal') or not isinstance(identity,str) or not identity: return None
@@ -165,7 +172,7 @@ class DownloadStore:
                 if not isinstance(generation,str) or not re.fullmatch('v-[0-9a-f]{16}',generation): return None
                 location=folder/generation
                 if unsafe(location): return None
-                marker=self._read_json(location/'eintrag.json')
+                marker=self._read_json(location/MARKER)
                 if marker!=entry: return None
             path=location/name
             if unsafe(path) or not path.is_file(): return None
@@ -241,6 +248,16 @@ class DownloadStore:
             os.replace(temporary,path)
         finally: temporary.unlink(missing_ok=True)
 
+    @staticmethod
+    def _adopt_markers(folder):
+        """Rename the manifests of 0.47.0 and earlier, the pointer last. Call it with the lock of the entry."""
+        locations=[path for path in folder.iterdir() if re.fullmatch('v-[0-9a-f]{16}',path.name) and not unsafe(path)]
+        for location in (*locations,folder):
+            old=location/DOWNLOAD_MARKERS[0]
+            if unsafe(old) or not old.is_file(): continue
+            if (location/MARKER).exists(): old.unlink()  # superseded by a newer manifest
+            else: os.replace(old,location/MARKER)
+
     def _versions(self,folder):
         """Only generation markers belonging to this physical account key."""
         if unsafe(self.root) or unsafe(folder): return []
@@ -250,7 +267,7 @@ class DownloadStore:
         for location in locations:
             if not re.fullmatch('v-[0-9a-f]{16}',location.name) or unsafe(location): continue
             try:
-                marker=self._read_json(location/'eintrag.json')
+                marker=self._read_json(location/MARKER)
                 if (not marker or marker.get('scope')!=self.scope or marker.get('generation')!=location.name
                     or marker.get('source') not in ('drive','universal') or not isinstance(marker.get('identity'),str)
                     or self.key(marker['source'],marker['identity'])!=folder.name): continue
@@ -276,8 +293,8 @@ class DownloadStore:
                         if path.exists(): path.chmod(stat.S_IRUSR)
                         return False
             children=list(location.iterdir())
-            if any(p.name!='eintrag.json' for p in children): return False
-            (location/'eintrag.json').unlink(missing_ok=True)
+            if any(p.name!=MARKER for p in children): return False
+            (location/MARKER).unlink(missing_ok=True)
             location.rmdir()
             return True
         except OSError: return False
@@ -391,7 +408,7 @@ class DownloadStore:
                         self._make_space(key, size, cancelled, approved=make_space, protected=protected,
                                          replacement=replacement_bytes)
                     self.reservations[key] = staging, size
-                    self._write_manifest(location/'eintrag.json', entry)
+                    self._write_manifest(location/MARKER, entry)
                 if old: shutil.copyfile(old,staging)
                 else: loader(staging)
                 if cancelled.is_set(): raise UserCancelled()
@@ -408,10 +425,10 @@ class DownloadStore:
                     os.replace(staging, target)
                     target.chmod(stat.S_IRUSR)
                     entry.update(size=actual, sha256=digest, pending=False)
-                    self._write_manifest(location/'eintrag.json', entry)
+                    self._write_manifest(location/MARKER, entry)
                     if cancelled.is_set():
                         raise UserCancelled()
-                    self._write_manifest(folder/'eintrag.json', entry)
+                    self._write_manifest(folder/MARKER, entry)
                     published = True
                     self.reservations.pop(key, None)
                     self._index[key] = dict(entry, key=key, path=str(target))
@@ -451,8 +468,8 @@ class DownloadStore:
                         if not self._discard_version(location,marker): failed=True
                     if failed: return False
                 # Remove the pointer last, and leave unknown files untouched.
-                if any(p.name not in {'eintrag.json', '.sds-usage.json'} for p in folder.iterdir()): return False
-                (folder/'eintrag.json').unlink()
+                if any(p.name not in {MARKER, '.sds-usage.json'} for p in folder.iterdir()): return False
+                (folder/MARKER).unlink()
                 (folder/'.sds-usage.json').unlink(missing_ok=True)
                 folder.rmdir()
                 self._index.pop(key,None)
@@ -482,7 +499,7 @@ class DownloadStore:
 
     def _remove_metadata_only(self, folder, *, allow_versions=False):
         """Remove managed remnants without following links or removing payloads."""
-        marker = folder / 'eintrag.json'
+        marker = folder / MARKER
         try:
             manifest = self._read_json(marker)
         except (OSError, ValueError):
@@ -496,7 +513,7 @@ class DownloadStore:
                 if not self._remove_metadata_only(child):
                     return False
             elif not child.is_file() or not (
-                child.name in {'eintrag.json', 'eintrag.json.tmp', '.sds-usage.json'}
+                child.name in {MARKER, *DOWNLOAD_MARKERS, '.sds-usage.json'}
                 or re.fullmatch(r'\.sds-manifest-[\w-]+\.tmp', child.name)
             ):
                 return False
@@ -517,6 +534,7 @@ class DownloadStore:
                 continue
             try:
                 with entry_lock(self.root, folder.name, timeout=0):
+                    self._adopt_markers(folder)
                     current = self._manifest(folder, legacy=len(folder.name) == 16)
                     if len(folder.name) == 32 and current is not None:
                         for location, marker in self._versions(folder):
@@ -524,7 +542,7 @@ class DownloadStore:
                                 self._discard_version(location, marker)
                     if current is None:
                         try:
-                            manifest = self._read_json(folder / 'eintrag.json')
+                            manifest = self._read_json(folder / MARKER)
                         except (OSError, ValueError):
                             manifest = None
                         if not manifest or manifest.get('scope') in self.legacy_scopes | {None}:

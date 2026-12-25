@@ -1,18 +1,18 @@
-"""Testlauf-Schritte für Auftrag 42, Nachtrag P (Testlauf 0440l und Sichtung).
+"""Test-run steps for network shares, remembered terms, the typing list, the word menu and the map filters.
 
-Alle Schritte arbeiten mit erzeugten Konten, Diensten und Windows-Backends;
-keine echten Namen, keine Verbindungen, nichts in den Einstellungen des Anwenders.
+All steps work with generated accounts, services and Windows backends; no real names, no connections, nothing in the
+user's settings.
 """
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from dataclasses import replace
 from types import SimpleNamespace
 
-DICTIONARIES_READY_S = 120  # the first word indexes on a new computer, as in ``testlauf_rechtschreibung``
+DICTIONARIES_READY_S = 120  # the first word indexes on a new computer take long
 
 
 class _Controller:
-    """Speicher-Controller mit Aufgaben im nächsten Ereignisdurchlauf (wie der echte)."""
+    """Storage controller with tasks in the next event loop pass (like the real one)."""
 
     def __init__(self):
         self.next_id = 0
@@ -31,7 +31,7 @@ class _Controller:
                 return
             try:
                 value = operation(Event())
-            except Exception as error:  # Anzeige wie im echten Controller
+            except Exception as error:  # shown as in the real controller
                 receiver.failed(identifier, kind, str(error), False)
                 return
             receiver.completed(identifier, kind, value)
@@ -77,7 +77,7 @@ def _accounts():
 
 
 def network_shares_accounts_step():
-    """P1/P2: „Anmelden als“ wechselt Baum, Zugriffsprüfung, Kennwort und Adresse des Kontos."""
+    """"Sign in as" changes the tree, access check, password and address of the account."""
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QWidget
 
@@ -96,7 +96,7 @@ def network_shares_accounts_step():
     owner.service = services[first]
     owner.storage = _Controller()
     owner._runtime = SimpleNamespace(service_for_account=lambda identifier: services[identifier])
-    # Einstellungsseite mit Bestand und Zuordnungen des ersten Kontos (Liste des Anwenders).
+    # Settings page with the inventory and assignments of the first account (the user's list).
     settings = QWidget(owner)
     settings.config = config
     settings.storage_controller = owner.storage
@@ -123,28 +123,27 @@ def network_shares_accounts_step():
         second_address, second_state = dialog.address_value(), (dialog.status.word.text(), dialog.status.detail.text())
         password = dialog.account_password()
         if first_tree != ['fotos', 'rechnungen'] or second_tree != ['projekte']:
-            raise AssertionError(f'Ordnerbaum je Konto falsch: {first_tree} / {second_tree}')
+            raise AssertionError(f'Folder tree per account wrong: {first_tree} / {second_tree}')
         if '/projekte' not in services[second].access:
-            raise AssertionError(f'Zugriffsprüfung nicht über das gewählte Konto: {services[second].access}')
+            raise AssertionError(f'The access check does not use the chosen account: {services[second].access}')
         if password != 'kennwort-b':
-            raise AssertionError('Verbinden muss das Kennwort des gewählten Kontos verwenden.')
-        # Runde nach 0460g (5e): Zustand ohne Pfad, der Name steht gedämpft daneben.
-        # Task 43 D3: expected texts in the interface language.
+            raise AssertionError('Connecting must use the password of the chosen account.')
+        # State without a path, the name is shown muted next to it. Expected texts in the interface language.
         from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
         from .ui.result_filter_labels import fill
         state = NetworkSharesTexts.tr("In Windows: %1")
         if first_address != '192.0.2.10' or first_state != (
                 fill(state, NetworkSharesTexts.tr("not connected")), fill(NetworkShareStateTexts.tr("“Connect” uses %1"), '192.0.2.10')):
-            raise AssertionError(f'Vorauswahl unter dem ersten Konto: {first_address!r}, {first_state!r}')
+            raise AssertionError(f'Preselection under the first account: {first_address!r}, {first_state!r}')
         if second_address != 'nas.example.invalid' or second_state != (
                 fill(state, fill(NetworkShareStateTexts.tr("connected through %1"), 'Z:')), fill(NetworkShareStateTexts.tr("to %1 as %2"), 'nas.example.invalid', 'Konto B')):
-            raise AssertionError(f'Vorauswahl unter Konto B: {second_address!r}, {second_state!r}')
+            raise AssertionError(f'Preselection under account B: {second_address!r}, {second_state!r}')
         index = dialog.address.findData('nas.example.invalid')
         dialog.account_choice.setCurrentIndex(dialog.account_choice.findData(first))
         wait_ms(500)
         if dialog.address.model().item(dialog.address.findData('nas.example.invalid')).isEnabled() or index < 0:
-            raise AssertionError('Der Name eines anderen Kontos muss gesperrt sein.')
+            raise AssertionError('The name of another account must be locked.')
         return {'baum_konto_a': first_tree, 'baum_konto_b': second_tree, 'adresse_a': first_address,
                 'adresse_b': second_address, 'in_windows_a': first_state, 'in_windows_b': second_state}
     finally:
@@ -154,7 +153,7 @@ def network_shares_accounts_step():
 
 
 def connect_without_password_step():
-    """P3: ohne Kennwort keine Windows-Abfrage, klare Meldung; share_connect mit password/interactive."""
+    """Without a password no Windows prompt, a clear message; share_connect with password/interactive."""
     from . import diagnostics
     from .drive.windows_shares import MissingPassword, WindowsShares, connect_flags
 
@@ -180,31 +179,31 @@ def connect_without_password_step():
         except MissingPassword as error:
             message = str(error)
         else:
-            raise AssertionError('Ohne Kennwort muss eine klare Meldung folgen.')
+            raise AssertionError('Without a password a clear message must follow.')
         without = list(calls)
         calls.clear()
         shares._mpr = lambda: Mpr(1326)
         try:
             shares.connect('\\\\nas.example.invalid\\home', 'Y:', username='synthetic-b', password='example-synthetisch')
         except MissingPassword:
-            raise AssertionError('Mit Kennwort gilt die bisherige Windows-Fehlermeldung.') from None
+            raise AssertionError('With a password the existing Windows error message applies.') from None
         except Exception:
             pass
         with_password = list(calls)
     finally:
         diagnostics.remove_listener(listen)
     if without != [(False, connect_flags('Y:', False))] or without[0][1] & 8:
-        raise AssertionError(f'Ohne Kennwort darf Windows nicht fragen: {without}')
+        raise AssertionError(f'Without a password Windows must not ask: {without}')
     if not with_password or not with_password[0][1] & 8:
-        raise AssertionError(f'Mit Kennwort bleibt die Windows-Abfrage erlaubt: {with_password}')
+        raise AssertionError(f'With a password the Windows prompt stays allowed: {with_password}')
     events = [record for record in records if record.get('event') == 'share_connect']
     if not events or any('password' not in record or 'interactive' not in record for record in events):
-        raise AssertionError(f'share_connect ohne Feld password/interactive: {events}')
+        raise AssertionError(f'share_connect without the field password/interactive: {events}')
     from .drive.windows_shares import WindowsShareTexts
     from .ui.result_filter_labels import fill
     expected = fill(WindowsShareTexts.tr("The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user."), 'synthetic-b')
     if message != expected:
-        raise AssertionError(f'Meldung unklar: {message}')
+        raise AssertionError(f'The message is unclear: {message}')
     return {'ohne_kennwort': message, 'versuche_ohne_kennwort': len(without), 'ereignisse': len(events)}
 
 
@@ -212,7 +211,7 @@ TERMS_FIELDS = ('own_words', 'entries', 'choices')
 
 
 def terms_snapshot(window):
-    """Teil P4: Schlüssel des Begriffsspeichers des Anwenders (eigene Wörter, Bearbeitungen, Merk-Auswahlen)."""
+    """Keys of the user's store of terms (own words, edits, remembered selections)."""
     store = getattr(getattr(window, '_runtime', None), 'related', None)
     if store is None:
         return None
@@ -220,10 +219,10 @@ def terms_snapshot(window):
 
 
 def terms_unchanged_step(runner):
-    """P4: Testlauf-Schritte hinterlassen keine eigenen Wörter, Ausnahmen oder Merk-Auswahlen.
+    """Test-run steps leave no own words, exceptions or remembered selections.
 
-    Was seit Beginn des Testlaufs hinzugekommen ist, wird entfernt (nur Hinzugefügtes;
-    nichts, was vorher da war). Bericht nur mit Anzahlen, ohne Wörter.
+    What was added since the start of the test run is removed (only additions; nothing that was there before). The
+    report holds only counts, no words.
     """
     store = getattr(getattr(runner.window, '_runtime', None), 'related', None)
     baseline = getattr(runner, 'terms_baseline', None)
@@ -237,12 +236,12 @@ def terms_unchanged_step(runner):
             for key in keys:
                 values.pop(key, None)
         store.save()
-        raise AssertionError(f'Der Testlauf hat Einträge im Begriffsspeicher hinterlassen (entfernt): {counts}')
+        raise AssertionError(f'The test run left entries in the term store (removed): {counts}')
     return {'begriffsspeicher': True, 'hinzugefuegt': counts}
 
 
 def typing_list_correction_step(runner):
-    """P4: „Meinten Sie“ aus der Tippliste mit Enter; Zeile und Menü behalten getipptes Wort und Korrektur."""
+    """"Did you mean" from the typing list with Enter; line and menu keep the typed word and the correction."""
     from time import monotonic
 
     from PySide6.QtCore import Qt
@@ -263,10 +262,10 @@ def typing_list_correction_step(runner):
     requests = []
 
     class EmptySearch(StagedSearch):
-        # Runde A, Punkt 4: Sitzung, Konfiguration und ``resolver`` vom echten Dienst wie ``StagedSearch``;
-        # sonst warf ``StorageRefresh.refresh`` (Windows, alle 2 s) beim Zugriff auf ``service.resolver``.
+        # Session, configuration and ``resolver`` from the real service as in ``StagedSearch``; otherwise
+        # ``StorageRefresh.refresh`` (Windows, every 2 s) raised an error on access to ``service.resolver``.
         def search(self, keyword, mode, offset, event, **options):
-            if not options.get('probe_only'):  # Teil S-c: Proben zählen nicht als Suche des Schritts
+            if not options.get('probe_only'):  # probes do not count as a search of the step
                 requests.append(keyword)
             return SearchResults(SearchPage((), 0, offset, 20), (), keyword, mode)
 
@@ -281,29 +280,29 @@ def typing_list_correction_step(runner):
         return word_links(bar)
 
     if saved[0] is not None and saved[0].background:
-        wait(lambda: saved[0].sources_ready, lambda: 'Wörterbücher laden noch.', DICTIONARIES_READY_S)
+        wait(lambda: saved[0].sources_ready, lambda: 'Dictionaries are still loading.', DICTIONARIES_READY_S)
     with testlauf_work():
         runtime.dictionary = fixture(runner.directory / 'synthetische-tippliste')
     try:
         runtime.config = replace(runtime.config, spelling_enabled=True, suggest_few=False, include_drive_shared=False)
-        # Runde K: ohne Fotosuche und Konten (wie ``_stage_search``); sonst ruft die Photos-Aufgabe
-        # ``photos_search`` des Platzhalters auf (AttributeError ``photos_account_error``).
+        # Without photo search and accounts (as in ``_stage_search``); otherwise the Photos task calls
+        # ``photos_search`` of the placeholder (AttributeError ``photos_account_error``).
         _stage_search(runtime, EmptySearch(runtime.service))
-        # Teil S-b (Entwurf 0452e A): das Wort mit dem Cursor bleibt beim Tippen wie getippt (wellig);
-        # Enter ersetzt die eindeutige Korrektur im Feld und sucht das Getippte mit.
+        # The word with the cursor stays as typed while typing (wavy); Enter replaces the unambiguous correction in
+        # the field and also searches for the typed word.
         flow.related.word_results().clear()
         window.search_input.clear()
         window.search_input.setFocus()
         QTest.keyClicks(window.search_input, 'Rechung')
         wait(lambda: flow.related.word_result('Rechung') is not None,
-             lambda: f'Prüfung von „Rechung“ fehlt: {[(l.text_value(), l.kind) for l in links()]}')
+             lambda: f'The check of “Rechung” is missing: {[(l.text_value(), l.kind) for l in links()]}')
         if window.search_input.text() != 'Rechung':
-            raise AssertionError(f'Das Wort mit dem Cursor wird nie ersetzt: {window.search_input.text()!r}')
+            raise AssertionError(f'The word with the cursor is never replaced: {window.search_input.text()!r}')
         if window.completer.popup().isVisible():
-            raise AssertionError('Beim Tippen darf keine Liste aufgehen.')
+            raise AssertionError('No list may open while typing.')
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
         wait(lambda: requests and not flow.search_running(),
-             lambda: f'Suche fehlt: {requests}, {window.search_input.text()!r}')
+             lambda: f'Search is missing: {requests}, {window.search_input.text()!r}')
         link = next(link for link in links() if link.property('wordMenu'))
         link.menu_requested.emit()
         menu = link.menu
@@ -311,15 +310,15 @@ def typing_list_correction_step(runner):
         texts = menu_sections(menu)
         checks = {action.data(): action.isChecked() for action in menu.actions() if action.isCheckable()}
         if window.search_input.text() != 'Rechnung' or requests[-1] != '(Rechnung OR Rechung)':
-            raise AssertionError(f'Enter ersetzt im Feld und sucht das Getippte mit: {requests}, '
-                                 f'{window.search_input.text()!r}')
+            raise AssertionError('Enter replaces the word in the field and also searches for the typed one: '
+                                 f'{requests}, {window.search_input.text()!r}')
         if menu_section_ids(menu)[:1] != ["word_search"] or not any(a.data() == "did_you_mean" for a in menu.actions()):
-            raise AssertionError(f'Das Menü muss getipptes Wort und „Gemeint“ zeigen: {texts}')
+            raise AssertionError(f'The menu must show the typed word and “Did you mean”: {texts}')
         if checks.get('meant:Rechnung') is not True or checks.get('term:Rechung') is not True:
-            raise AssertionError(f'„Rechnung“ gemeint und „Rechung“ mitgesucht: {checks}')
+            raise AssertionError(f'“Rechnung” meant and “Rechung” also searched: {checks}')
         notes = [action.text() for action in menu.actions()]
         if not menu._meant['auto']:
-            raise AssertionError(f'Hinweis „von selbst gewählt“ fehlt: {notes}')
+            raise AssertionError(f'The hint “chosen automatically” is missing: {notes}')
         return {'gesucht': requests[-1], 'menue': [text for text in texts if text], 'haken': checks}
     finally:
         flow.related.clear_spelling()
@@ -330,8 +329,8 @@ def typing_list_correction_step(runner):
 
 
 def search_words_limits_step():
-    """P5/P6, seit S-b (Abnahme 10): nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2
-    Übersetzungen; „Weitere Begriffe und Bedeutungen …“ öffnet das Fenster (kein Aufklappen im Menü)."""
+    """Only the first meaning, at most 4 dictionary terms and 2 translations; "More terms and meanings …" opens the
+    window (nothing expands in the menu)."""
     from PySide6.QtWidgets import QApplication
 
     from .search.expansion import SearchVariant, SuggestionMeaning
@@ -359,14 +358,14 @@ def search_words_limits_step():
         flow.word_variants = (query, tuple(variants))
         flow.show_spelling()
         link = word_links(bar)[0]
-        # Auftrag 44 O3: Menügruppen aus ``term_groups``; das Wörterbuch nur für den Aufbau des Menüs.
+        # Menu groups from ``term_groups``; the dictionary only while the menu is built.
         from .testlauf_nachtrag_l import StandInDictionary
         flow.runtime.dictionary = StandInDictionary({query: [list(terms) for terms in groups]},
                                                     {query: [('en', ['invoice', 'bill', 'facture'])]})
         try:
             link.menu_requested.emit()
         finally:
-            flow.runtime.dictionary = None  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+            flow.runtime.dictionary = None  # the menu is created when it is opened
         menu = link.menu
         menu.popup(bar.mapToGlobal(bar.rect().bottomLeft()))
         QApplication.processEvents()
@@ -375,16 +374,16 @@ def search_words_limits_step():
         synonyms = [term for term in visible if term not in ('invoice', 'bill', 'facture')]
         translations = [term for term in visible if term in ('invoice', 'bill', 'facture')]
         if len(synonyms) > 4 or len(translations) > 2 or not set(synonyms) <= set(groups[0]):
-            raise AssertionError(f'Nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2 Übersetzungen: {visible}')
+            raise AssertionError(f'Only the first meaning, at most 4 dictionary terms and 2 translations: {visible}')
         if any(caption in captions for caption in ('Faktura, Liquidation', 'Formel, Gleichung', 'Kalkulation, Berechnung')):
-            raise AssertionError(f'Weitere Bedeutungen gehören ins Fenster: {captions}')
+            raise AssertionError(f'Further meanings belong in the window: {captions}')
         more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
         if more is None or more.isCheckable() or more.menu() is not None:
-            raise AssertionError('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist kein einfacher Eintrag.')
+            raise AssertionError('“More terms and meanings …” is missing or is not a simple entry.')
         sections = menu_sections(menu)
         everything = visible
         if menu_section_ids(menu) != ['word_search', 'word_related']:
-            raise AssertionError(f'Abschnitte nach Entwurf suchwoerter-0452e: {sections}')
+            raise AssertionError(f'The sections are not as designed: {sections}')
         menu.close()
         return {'gezeigt': visible, 'unterueberschriften': captions, 'nach_weitere': len(everything),
                 'abschnitte': sections}
@@ -395,7 +394,7 @@ def search_words_limits_step():
 
 
 def map_filters_step(runner):
-    """P8: Tag ohne Ort und Kartengruppe – Karte bleibt sichtbar, zeigt nur Fotos der übrigen Trefferfilter."""
+    """Tag without a place and map group: the map stays visible and shows only photos of the other result filters."""
     from PySide6.QtWidgets import QApplication
 
     from .search.models import SearchHit
@@ -439,17 +438,18 @@ def map_filters_step(runner):
         chips = chip_keys(panel)
         visible = proxy.visible_hits
         if everything != 5:
-            raise AssertionError(f'Ohne Trefferfilter zeigt die Karte alle verorteten Fotos: {everything}')
+            raise AssertionError(f'Without a result filter the map shows all located photos: {everything}')
         if tagged != {'points': 0, 'without': 37, 'empty': True}:
-            raise AssertionError(f'Tag ohne Ort: keine Punkte, 37 ohne Ort, Hinweis auf der Karte erwartet: {tagged}')
+            raise AssertionError('Tag without a location: expected no points, 37 without a location and a hint on the'
+                                 f' map: {tagged}')
         if visible != 0 or page is not window.tiles.stack or window.tiles.stack.currentWidget() is not view:
-            raise AssertionError('Bei null Treffern muss die Kartenansicht sichtbar bleiben.')
+            raise AssertionError('With zero results the map view must stay visible.')
         if view.empty_list.isHidden() and view.result_list().isVisible():
-            raise AssertionError('Die Liste neben der Karte braucht bei null Treffern einen Hinweis.')
+            raise AssertionError('With zero results the list next to the map needs a hint.')
         if not any(key == 'map_group' for key, _member in chips):
-            raise AssertionError(f'Kartengruppe als Chip erwartet: {chips}')
+            raise AssertionError(f'Expected the map group as a chip: {chips}')
         if len(view.points) != 0 or view.without_location != 37:
-            raise AssertionError('Die Karte ignoriert ihren eigenen Filter (Gruppe) und folgt dem Tag.')
+            raise AssertionError('The map ignores its own filter (group) and follows the tag.')
         return {'alle_punkte': everything, 'tag_ohne_ort': tagged, 'karte_sichtbar': True, 'chips': chips}
     finally:
         model.clear()
@@ -461,7 +461,7 @@ def map_filters_step(runner):
 
 
 def search_button_width_step():
-    """P7: „Suche aktualisieren“ passt mit Symbol und Abstand in den Knopf (breit und schmal)."""
+    """"Update search" fits into the button with symbol and spacing (wide and narrow)."""
     from PySide6.QtWidgets import QApplication
 
     from .config.settings import Config
@@ -482,7 +482,7 @@ def search_button_width_step():
                 needed = SearchBar.button_width(button, button.text())
                 results[f'{width}:{button.text()}'] = (button.width(), needed)
                 if button.width() < needed:
-                    raise AssertionError(f'„{button.text()}“ abgeschnitten: {button.width()} < {needed} px')
+                    raise AssertionError(f'“{button.text()}” cut off: {button.width()} < {needed} px')
         finally:
             bar.close()
             bar.deleteLater()

@@ -65,7 +65,7 @@ class DriveApiTests(unittest.TestCase):
         hit = to_hit(value)
         self.assertEqual((hit.source, hit.doc_id, hit.match_source), ("drive", "drive:unique", "drive"))
         self.assertEqual(hit.labels, ("7",))
-        self.assertEqual(dict(hit.metadata)["Besitzer"], "Beispielnutzer")
+        self.assertEqual(dict(hit.metadata)["Owner"], "Beispielnutzer")
         value.update(type="dir", size=0)
         self.assertIsNone(to_hit(value).size)
         with self.assertRaises(ConfigurationError):

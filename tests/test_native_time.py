@@ -173,7 +173,7 @@ class NativeTimeTests(unittest.TestCase):
         )
 
     def test_content_spelling_queries_pass_unchanged(self):
-        """Abnahme S-e, Punkt 3: Anfragen A und B bleiben wie gebaut (Phrasen, Gruppen, NOT)."""
+        """Requests A and B stay as built, with their phrases, groups and exclusions, whatever the search text contains."""
         from dataclasses import replace
         from document_search.search.nas_query import NasQuery
 

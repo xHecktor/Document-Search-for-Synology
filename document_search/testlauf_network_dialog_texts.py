@@ -1,4 +1,4 @@
-"""Synthetic network share, mapping, NAS folder and NAS check windows for tests and Testlauf.
+"""Synthetic network share, mapping, NAS folder and NAS check windows for tests and the test run.
 
 Every value is invented: no NAS, no Windows connection and no user settings are read.
 Background tasks are queued by a fake controller and run in the GUI thread when the
@@ -35,7 +35,8 @@ FAILED_AT = datetime(2026, 3, 5, 8, 30)
 
 
 def german_reference():
-    return json.loads(BASELINE.read_text(encoding="utf-8"))
+    # The snapshot was taken when the kind of a drive mapping still had a German key; its texts are the same.
+    return json.loads(BASELINE.read_text(encoding="utf-8").replace("choice[Lokal]", "choice[local]"))
 
 
 @contextmanager
@@ -51,7 +52,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -527,7 +528,7 @@ def _mapping_states(capture, own, prompts):
     music = Connection(rf"\\{SERVER}\music", "Z:", "synthetic")
     messages = {}
 
-    def dialog(*, prefix="/music", root="", kind="Lokal", rows=(), drive_user="", accounts=True, controller=True,
+    def dialog(*, prefix="/music", root="", kind="local", rows=(), drive_user="", accounts=True, controller=True,
                mappings=(), locations=()):
         config = _config(network_servers=(ADDRESS,))
         fake = _Controller(_Service(config), config) if controller else None
@@ -576,7 +577,7 @@ def _mapping_states(capture, own, prompts):
         window.failed(identifier, "mapping_wizard", "Synthetic", False)
         show("mapping_check_failed", window)
         # Conflict: the chosen Windows folder is already used; outside a Drive folder.
-        host.add_mapping("/photo", "C:\\Users\\example\\Synthetisch", "Lokal")
+        host.add_mapping("/photo", "C:\\Users\\example\\Synthetisch", "local")
         prompts.answers = ["C:\\Users\\example\\Synthetisch"]
         window.browse_windows()
         show("mapping_duplicate", window)
@@ -716,7 +717,7 @@ def _folder_states(capture, own):
     config = _config()
     host = _Host(config, None)
     host.add_mapping("/music", rf"\\{SERVER}\music", "SMB")
-    host.add_mapping("/Ältere", "C:\\Users\\example", "Lokal")
+    host.add_mapping("/Ältere", "C:\\Users\\example", "local")
     host.add_mapping("/Beispielordner/Teil", rf"\\{SERVER}\Beispielordner\Teil", "SMB")
     host.add_mapping("/extern", "https://nas.example", "Web")
     controller, window = dialog(network=host)
@@ -867,7 +868,7 @@ def _folder_choices(capture, own):
 def network_dialog_texts(*, inspect=None, own=None):
     """Exercise the network and NAS windows with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
@@ -878,7 +879,7 @@ def network_dialog_texts(*, inspect=None, own=None):
 
     def capture(name, root, show=False):
         if show:
-            # Recorded prompts are shown for the capture only; they belong to the Testlauf step.
+            # Recorded prompts are shown for the capture only; they belong to the test-run step.
             with _owned(own, root):
                 root.show()
                 wait_ms(0)

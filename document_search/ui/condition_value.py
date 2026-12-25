@@ -210,7 +210,7 @@ class ConditionValue(QWidget):
             button.setMenu(self.selection_menu)
             layout.addWidget(button)
         elif kind == "category":
-            # Synology's own categories, as in its search UI (round 2, 3.5).
+            # Synology's own categories, as in its search UI.
             from ..search.condition_text import SYNOLOGY_NAMES, category_name, category_text, category_tooltip
 
             self.editor = Choice()
@@ -228,7 +228,7 @@ class ConditionValue(QWidget):
             self.editor.setAccessibleName(ConditionValueTexts.tr("Synology category"))
         elif kind == "identity":
             # Names arrive from the NAS on demand; until then a uid/gid can be
-            # typed (round 3, phase 4).
+            # typed.
             self.editor = Choice()
             self.editor.setEditable(True)
             self.editor.setInsertPolicy(Choice.InsertPolicy.NoInsert)

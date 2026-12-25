@@ -1,4 +1,4 @@
-"""Non-modal search help below the search field (3.2). Inserts, never sends."""
+"""Non-modal search help below the search field. Inserts, never sends."""
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
@@ -148,7 +148,7 @@ class SearchHelpPopup(QFrame):
         # Work in top-level coordinates, then map the result back to the actual parent.
         self.resize(width,self.height());self.layout().activate()
         margin=self.layout().contentsMargins()
-        # Vor dem ersten Zeigen ist der Sichtbereich noch nicht angepasst: für die Zielbreite messen.
+        # Before the first show the viewport has not been adapted yet: measure for the target width.
         content=self.scroll.height_for_width(width-margin.left()-margin.right()-2*self.scroll.frameWidth())
         chrome=self.chrome_height(width)
         height=max(300,min(content+max(0,chrome),window.height()-point.y()-40))
@@ -171,7 +171,7 @@ class SearchHelpPopup(QFrame):
 
     def eventFilter(self,watched,event):
         from PySide6.QtCore import QEvent,QTimer
-        if watched is self.window() and event.type()==QEvent.Type.Resize and self._anchor is not None and self.isVisible():
+        if event.type()==QEvent.Type.Resize and watched is self.window() and self._anchor is not None and self.isVisible():
             QTimer.singleShot(0,self,lambda:self.place_below(self._anchor))
         return super().eventFilter(watched,event)
 

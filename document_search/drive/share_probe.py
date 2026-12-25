@@ -55,7 +55,7 @@ class ShareProbe:
             if self.username:return ShareProbeTexts.tr("Reachable without drive letter (Windows sign-in as %1)").replace('%1',self.username)
             return ShareProbeTexts.tr("Reachable without drive letter")
         if self.state=='disconnected':
-            # Round after 0460g (5d): drive saved, not connected since Windows started.
+            # Drive saved, not connected since Windows started.
             #: %1 is a drive letter such as Z:.
             return ShareProbeTexts.tr("%1 not connected").replace('%1',self.route) if self.route else ShareProbeTexts.tr("Not connected")
         if self.state=='unchecked':return ShareProbeTexts.tr("Not checked")
@@ -64,7 +64,7 @@ class ShareProbe:
 
 
 def disconnected_letter(path,backend,cancelled):
-    """Laufwerk von ``path``, wenn Windows es gespeichert, aber nicht verbunden hat; sonst ``''``."""
+    """Drive of ``path`` if Windows has saved it but not connected it; otherwise ``''``."""
     drive=ntpath.splitdrive(path)[0]
     if not drive or drive.startswith('\\\\'):return ''
     try:

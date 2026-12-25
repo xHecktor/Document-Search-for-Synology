@@ -1,14 +1,14 @@
 """Text snapshots on the real Windows desktop, inside a used application.
 
-The Testlauf steps "textvergleich" and "sprachpruefung" run in the running
-application of the maintainer: main window open, searched and filtered before,
+The test run steps "textvergleich" and "sprachpruefung" run in the running
+application of a user: main window open, searched and filtered before,
 German Windows region, Windows font rendering (DirectWrite, Segoe UI). The CI
 tests otherwise run with ``QT_QPA_PLATFORM=offscreen``. This test starts its own
 process with the real ``windows`` platform plugin (the GitHub Windows runner has
 a desktop session), builds the used application there and measures the filter
 bar, the search conditions and the main window (``tests/snapshot_desktop_probe.py``).
 It prints the differences and the text geometry and fails on any of them, on a
-pseudo defect or on a task error that reached the Testlauf runner. Skipped
+pseudo defect or on a task error that reached the test run runner. Skipped
 outside Windows.
 """
 

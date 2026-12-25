@@ -59,6 +59,17 @@ class PreviewPartsTests(unittest.TestCase):
   part.show_details(hit,None,'Rechnung');self.assertEqual(terms[-1],['Rechnung'])
   part.move_snippet(1);self.assertEqual(offsets,[1]);self.assertGreater(part.metadata.rowCount(),8)
 
+ def test_open_state_of_the_match_area_is_taken_over_from_0470(self):
+  from document_search.ui.preview.details import PreviewDetails
+  # Version 0.47.0: settings.setValue('preview/fundstelle_expanded', value)
+  self.settings.setValue('preview/fundstelle_expanded',False);self.settings.sync()
+  self.assertFalse(PreviewDetails(QLabel(),settings=self.settings,parent=self.host).match_section.expanded)
+  self.settings.sync();stored=QSettings(self.settings.fileName(),QSettings.Format.IniFormat)
+  self.assertFalse(stored.contains('preview/fundstelle_expanded'))
+  again=PreviewDetails(QLabel(),settings=stored,parent=self.host)
+  self.assertFalse(again.match_section.expanded);again.match_section.set_expanded(True)
+  self.assertTrue(PreviewDetails(QLabel(),settings=stored,parent=self.host).match_section.expanded)
+
  def test_nas_excerpt_scrolls_to_the_index_mark_after_each_navigation(self):
   from PySide6.QtWidgets import QVBoxLayout
   from document_search.search.content_spellings import snippet_marks
@@ -68,7 +79,7 @@ class PreviewPartsTests(unittest.TestCase):
   from document_search.ui.preview.excerpt import span_rect
 
   part = PreviewDetails(QLabel(), settings=self.settings, parent=self.host)
-  QVBoxLayout(self.host).addWidget(part.fundstelle)
+  QVBoxLayout(self.host).addWidget(part.match_section)
   self.host.resize(500, 300)
   self.host.show()
   padding = 'Eine Zeile ohne Fund.\r\n' * 12
@@ -103,7 +114,7 @@ class PreviewPartsTests(unittest.TestCase):
   part=PreviewContent(controls,settings=self.settings,display_key='synthetic/display',parent=self.host)
   states=[];part.state_changed.connect(states.append);part.text_requested.connect(lambda value,name:text.setPlainText(value));part.clear_requested.connect(text.clear)
   part.show_preview(Preview('text','Synthetic content'),'synthetic.txt')
-  self.assertIs(stack.currentWidget(),text);self.assertEqual(states,['laden','geladen']);self.assertTrue(part.content_ready())
+  self.assertIs(stack.currentWidget(),text);self.assertEqual(states,['loading','loaded']);self.assertTrue(part.content_ready())
   part.show_message('Nothing selected');self.assertIs(stack.currentWidget(),message);self.assertEqual(text.toPlainText(),'')
 
  def test_pdf_display_wraps_as_a_whole_without_clipping_its_segments(self):

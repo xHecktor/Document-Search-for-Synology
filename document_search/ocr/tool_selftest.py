@@ -27,7 +27,7 @@ def synthetic_image(text=None,*,font=None):
 def tesseract_test(path,config,event,runner):
     from .discovery import environment
     with private_directory(prefix='sds-tess-check-') as folder:
-        source=Path(folder)/'synthetisch.png'
+        source=Path(folder)/'synthetic.png'
         if not synthetic_image().save(str(source)):raise ConfigurationError(OcrSelfTestTexts.tr("The synthetic test image could not be created."))
         code,text=runner([path,str(source),'stdout','-l',config.ocr_languages],event,timeout=60,env=environment(path,config.ocr_tessdata))
         if code or '4826' not in text or 'OCR' not in text.upper():
@@ -44,7 +44,7 @@ def ocr_test(config,event,*,probe=None,processor=None,image_factory=None,expecte
     if not tools.ready:raise ConfigurationError(tools.message)
     image=(image_factory or synthetic_image)()
     with private_directory(prefix='sds-ocr-check-') as folder:
-        root=Path(folder);source=root/'synthetisch.pdf'
+        root=Path(folder);source=root/'synthetic.pdf'
         writer=PdfWriter();page=writer.add_blank_page(width=595,height=842)
         stream=DecodedStreamObject();stream.set_data(bytes(image.constBits()))
         for key,value in {'/Type':NameObject('/XObject'),'/Subtype':NameObject('/Image'),

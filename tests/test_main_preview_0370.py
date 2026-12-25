@@ -20,7 +20,7 @@ class PreviewTests(unittest.TestCase):
     def test_failed_document_is_shown_as_error(self):
         self.part.preview_state.preview_id=2
         self.assertTrue(self.part.failed(2,'preview','Synthetischer Fehler',False))
-        self.part.controls.preview.show_message.assert_called_once_with('Synthetischer Fehler',state='fehler')
+        self.part.controls.preview.show_message.assert_called_once_with('Synthetischer Fehler',state='error')
     def test_composition_connects_selection(self):
         window=composition(self)
         self.assertEqual(window.preview_control_part.selected(),window.selected())

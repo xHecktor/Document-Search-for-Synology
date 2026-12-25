@@ -97,7 +97,7 @@ def build_menus(w):
     w.saved_update_action.changed.connect(saved_state)
     saved_state()
     action(search, AboutTexts.tr("My searches …"), w.manage_saved_searches)
-    # Teil R7 (Entwurf 0452c): Suchart über das Menü statt über die (ausgeblendete) Auswahl.
+    # Search mode through the menu instead of the (hidden) choice.
     search.addSeparator()
     within = search.addMenu(AboutTexts.tr("Search in"))
     w.search_in_actions = {}
@@ -204,7 +204,7 @@ def build_menus(w):
     crop.setData("crop")
     crop.setCheckable(True)
     crop.triggered.connect(lambda enabled: active_map().couple(enabled))
-    # Entwurf kartenkopf-0447 Fall C (Teil L10): Überschriften, Häkchen, keine Untermenüs.
+    # Headings and check marks, no submenus.
     map_menu.addSection(AboutTexts.tr("List next to map")).setData("map_list")
     lists = {}
     for label, mode in ((AboutTexts.tr("Details"), 'compact'), (AboutTexts.tr("Tiles"), 'tiles_medium')):

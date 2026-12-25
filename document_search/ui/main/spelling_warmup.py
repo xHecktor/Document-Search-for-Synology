@@ -1,10 +1,9 @@
-"""Teil Q11, seit S6: Rechtschreibung nach dem Laden vorwärmen.
+"""Warm up the spelling check after loading.
 
-Nach ``vocabulary_sources`` (und wenn eine Wortliste fertig wird) lädt ``warm_up`` je
-gewählter Sprache das Hunspell-Wörterbuch und öffnet die SQLite-Datei der
-Vorschlagssuche, im Hintergrund. Tippen bricht das Vorwärmen ab; nach einer kurzen
-Pause geht es mit den restlichen Sprachen weiter. Protokolliert wird nur
-``dictionaries_ready`` (Teil Q10), einmal je geladenem Wörterbuchstand.
+After ``vocabulary_sources`` (and when a word list is finished) ``warm_up`` loads the Hunspell
+dictionary of each selected language and opens the SQLite file of the suggestion search, in the
+background. Typing cancels the warm-up; after a short pause it continues with the remaining
+languages. Only ``dictionaries_ready`` is logged, once per loaded dictionary state.
 """
 from PySide6.QtCore import QTimer
 
@@ -16,7 +15,7 @@ class SpellingWarmup:
     def setup_warm_up(self):
         self._warm_task = None
         self._warm_reported = False
-        # 0460c: Zähler, damit Neustarts durch Tippen oder neues Laden belegbar sind.
+        # Counters, so that restarts caused by typing or reloading can be proven.
         self.warm_state = dict(starts=0, resets=0, pauses=0, finished_runs=0, times={})
         self.warm_timer = QTimer(self)
         self.warm_timer.setSingleShot(True)
@@ -25,14 +24,14 @@ class SpellingWarmup:
         self.controls.search_input.textEdited.connect(self.pause_warm_up)
 
     def warm_selection(self):
-        """Je gewählter Sprache das Wörterbuch, das die Prüfung nimmt (Hauptsprache zuerst)."""
+        """For each selected language the dictionary that the check uses (main language first)."""
         dictionary = self.runtime.dictionary
         if dictionary is None or not self.runtime.config.spelling_enabled:
             return ()
         return self.spelling_inputs()[2].dictionaries
 
     def reset_warm_up(self):
-        """Neuer Wörterbuchstand (``vocabulary_sources``): neu vorwärmen und neu melden."""
+        """New dictionary state (``vocabulary_sources``): warm up again and report again."""
         if self.tasks.closing:
             return
         self.cancel_warm_up()
@@ -100,10 +99,10 @@ class SpellingWarmup:
             dictionary.warmed_spelling = tuple(dict.fromkeys((*dictionary.warmed_spelling, *times)))
             if set(times) == {item.language for item in pending}:
                 self.start_warm_up()
-            # Sonst wurde abgebrochen; ``pause_warm_up`` setzt später fort.
+            # Otherwise it was canceled; ``pause_warm_up`` continues later.
 
         task = submit(self.controls.panel, 'spelling_warmup', operation, publish,
-                      lambda _: setattr(self, '_warm_task', None), pool=lane(self.controls.panel, 'rechtschreibung'))
+                      lambda _: setattr(self, '_warm_task', None), pool=lane(self.controls.panel, 'spelling'))
         self.warm_state['starts'] += 1
         self._warm_task = task
 
@@ -119,21 +118,21 @@ class SpellingWarmup:
                           route_details=details)
 
     def warm_report(self):
-        """Stand des Vorwärmens für den Testlauf (keine Wörter, nur Sprachen und Zeiten)."""
+        """State of the warm-up for the test run (no words, only languages and times)."""
         dictionary = self.runtime.dictionary
         selection = self.warm_selection()
         warmed = set(getattr(dictionary, 'warmed_spelling', ()) or ())
-        return dict(laeuft=getattr(self, '_warm_task', None) is not None,
-                    fortsetzen_geplant=self.warm_timer.isActive(),
-                    fertig=[item.language for item in selection if item.language in warmed],
-                    offen=[item.language for item in selection if item.language not in warmed],
-                    ms_je_sprache=dict(self.warm_state['times']), starts=self.warm_state['starts'],
-                    neu_geladen=self.warm_state['resets'], pausen=self.warm_state['pauses'],
-                    beendete_laeufe=self.warm_state['finished_runs'])
+        return dict(running=getattr(self, '_warm_task', None) is not None,
+                    resume_planned=self.warm_timer.isActive(),
+                    done=[item.language for item in selection if item.language in warmed],
+                    open=[item.language for item in selection if item.language not in warmed],
+                    ms_per_language=dict(self.warm_state['times']), starts=self.warm_state['starts'],
+                    reloaded=self.warm_state['resets'], pauses=self.warm_state['pauses'],
+                    finished_runs=self.warm_state['finished_runs'])
 
 
 class low_priority:
-    """Arbeits-Thread unter Windows mit niedrigerer Priorität; sonst ohne Wirkung."""
+    """Worker thread with lower priority on Windows; no effect elsewhere."""
 
     def __enter__(self):
         self.restore = None

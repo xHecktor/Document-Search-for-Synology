@@ -407,7 +407,7 @@ class ExchangePanel(QWidget):
             caption=(ExchangeTexts.tr("Hand off to ABBYY (%Ln PDF(s))","",len(self.dialog.model.marked_results())) if task
                      else ExchangeTexts.tr("Copy to handoff folder (%Ln PDF(s))","",len(self.dialog.model.marked_results())))
         self.export_button.setText(caption)
-        # Round S-a1 (3): check mark as a kit icon instead of a text glyph (no fallback font on Windows).
+        # Check mark as a kit icon instead of a text glyph (no fallback font on Windows).
         from .kit import icons
         from PySide6.QtGui import QIcon
         self.export_button.setIcon(icons.icon('check',self.export_button) if handed else QIcon())

@@ -58,8 +58,10 @@ class SuggestionCompleter(QCompleter):
         return True
 
     def eventFilter(self,watched,event):
-        # Unter Windows gehen Tasten bei offener Liste an das Popup, unter
-        # Linux/offscreen an das Suchfeld; beide Wege gleich behandeln.
+        # With the list open, keys go to the popup on Windows and to the search field
+        # on Linux/offscreen; treat both ways the same.
+        if event.type() != QEvent.Type.KeyPress:
+            return super().eventFilter(watched, event)
         popup = self.popup()
         if (watched in (self.widget(), popup) and event.type() == QEvent.Type.KeyPress
                 and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.activate_spelling()):
@@ -68,7 +70,7 @@ class SuggestionCompleter(QCompleter):
                 and event.type() == QEvent.Type.KeyPress):
             key = event.key()
             if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                # Getippter Text hat Vorrang; ein leeres Feld hat nichts zu schützen.
+                # Typed text has priority; an empty field has nothing to protect.
                 typed = self.widget() is not None and self.widget().text().strip()
                 if not self.history_selected and typed:
                     popup.hide()
@@ -95,8 +97,8 @@ class SuggestionCompleter(QCompleter):
         payload=index.data(int(Qt.ItemDataRole.UserRole)+1)
         if isinstance(payload, dict):
             return self.widget().text()
-        # Verlauf: Markieren (Maus, Pfeiltaste) überschreibt den getippten Text
-        # nicht; erst das Übernehmen lädt den Eintrag (Testlauf 0.41.2, 242).
+        # History: highlighting an entry (mouse, arrow key) does not overwrite the typed
+        # text; only accepting it loads the entry.
         return index.data(Qt.ItemDataRole.UserRole) or ""
 
     def add_history_footer(self, *, grouped=False):

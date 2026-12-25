@@ -24,7 +24,7 @@ class ConfigTests(unittest.TestCase):
         )
         self.assertEqual(config, Config.from_settings(config.to_settings()))
         self.assertEqual(config.page_size, 10)
-        # Abnahme L, Punkt 8: „Nachladen“ aus wird zu Ladeschritt 1.000, cache_limit entfällt.
+        # Loading more switched off becomes a load step of 1,000; cache_limit is dropped.
         self.assertEqual(config.load_step, 1000)
         self.assertNotIn("cache_limit", config.to_settings())
         self.assertNotIn("preload_results", config.to_settings())

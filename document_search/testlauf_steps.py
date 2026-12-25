@@ -9,6 +9,7 @@ from document_search.ui.message_dialog import MessageBox, MessageDialog
 from PySide6.QtTest import QTest
 from . import external, observations
 from .errors import ConfigurationError
+from .testlauf_report import REPORT_NAMES, SECTION_NAMES, preview_state, report_names
 from .testlauf_validation import VIEWS, ACTIONS, SORT_COLUMNS
 from .testlauf_widgets import WindowObserver, environment, menu_data, editor_data, rect_data
 
@@ -16,6 +17,10 @@ from .testlauf_widgets import WindowObserver, environment, menu_data, editor_dat
 from .testlauf_actions import InspectionActions as SurfaceSteps
 
 from .testlauf_geometry import WindowSizeSteps
+
+# Kinds of ``external.dispatch`` as report values.
+OPENING_KINDS={'file':'datei','program':'programm'}
+
 
 class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
     def setup_extended(self):
@@ -92,7 +97,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def record_diagnostic(self,record):
         with self.report.lock:
-            if not (record['event']=='ui_stall' and record.get('quelle')=='testlauf'):
+            if not (record['event']=='ui_stall' and record.get('source')=='testlauf'):
                 name = record['event']
                 if name == 'result_table_paint' and getattr(self, 'result_paint_samples', None) is not None:
                     self.result_paint_samples.append({key: record[key] for key in
@@ -120,13 +125,14 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 if record['event']=='close_timeout':
                     self.active['fehler']=dict(typ='TimeoutError',meldung='close_timeout')
                     self.pending_failure=True
-                # Runde nach 0461b (8): ok vor dem Kopieren setzen; wahr ohne close_timeout.
+                # Set ok before copying; true without close_timeout.
                 self.active['ok']=record['event']=='close_step' and not self.extra.get('close_timeout')
                 self.active['messwerte']=dict(self.extra)
                 self.report.data['schliessen']=self.report.clean(self.active)
                 self.report.data['bestanden']=not self.pending_failure and record['event']=='close_step' and record.get('step')=='destroy_window'
                 self.report.write(self.directory)
     def record_metric(self,kind,identity):
+        kind=REPORT_NAMES.get(kind,kind)
         with self.report.lock:
             self.metrics[kind]+=1
             if kind=='kachel_anfrage':
@@ -139,7 +145,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             # A timed-out or cancelled action loses its permission, even if
             # another explicitly enabled action is already running.
             allowed=allowed and self.active is not None and number==self.active['nummer'] and bool(self.effect_step)
-            record=self.report.clean(dict(art=kind,ziel=target,ausgefuehrt=bool(allowed),schritt=number))
+            record=self.report.clean(dict(art=OPENING_KINDS.get(kind,kind),ziel=target,ausgefuehrt=bool(allowed),schritt=number))
             self.action_events.append(record)
             self.report.data.setdefault('externe_aktionen',[]).append(record)
             return allowed
@@ -156,7 +162,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 try:
                     self.extra.setdefault('dialoge',[]).append(dict(titel=title,text=dialog.message.text(),antwort='Abbrechen',bestaetigt=False))
                     self.extra['oeffnen_abgebrochen']=True
-                    self.extra['oeffnen_rueckfrage']=dialog.open_request
+                    self.extra['oeffnen_rueckfrage']=report_names(dialog.open_request)
                     self.extra['rueckfrage_knoepfe']=[button.text() for button in dialog.buttons.values()]
                     self.extra['rueckfrage_bild']=self.surface_picture(dialog,'oeffnen-rueckfrage')
                 except Exception as error:self.dialog_error=error
@@ -164,7 +170,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 if not self.active or not (self.active['aktion']=='aktion' or self.active['aktion']=='oberflaeche' and self.active.get('parameter',{}).get('name')=='oeffnen_rueckfrage'
                                            or self.active['aktion']=='nacharbeit_36' and self.active.get('parameter',{}).get('fall')=='groessengrenzen'
                                            or self.active['aktion']=='nacharbeit_37_38'):
-                    self.dialog_error=ConfigurationError('Unerwartete Öffnen-Rückfrage wurde abgebrochen.')
+                    self.dialog_error=ConfigurationError('An unexpected question before opening was canceled.')
                 return
             if dialog.property('question')=='nas_address':
                 self.extra.setdefault('adressfrage',[]).append(dict(adresse=dialog.message.text(),antwort='Später'))
@@ -180,10 +186,10 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             if button is not None:button.click()
             else:dialog.reject()
             if not allowed:
-                self.dialog_error=ConfigurationError('Unerwarteter Dialog wurde nicht bestätigt: '+title)
+                self.dialog_error=ConfigurationError('An unexpected dialog was not confirmed: '+title)
         elif self.dialog_inspector:
-            # 0460c: Ein angemeldeter Inspektor mit ``waits`` bleibt angemeldet und das Fenster
-            # offen, bis er ein Ergebnis liefert (nicht None); erst dann wird geschlossen.
+            # A registered inspector with ``waits`` stays registered and the window stays open until it returns a
+            # result (not None); only then is the window closed.
             inspector=self.dialog_inspector
             done=True
             try:
@@ -199,7 +205,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                     dialog.reject()
         else:
             # Unexpected modals must not leave the CLI waiting forever.
-            self.dialog_error=ConfigurationError('Unerwartetes Dialogfenster: '+dialog.windowTitle())
+            self.dialog_error=ConfigurationError('Unexpected dialog window: '+dialog.windowTitle())
             dialog.reject()
 
     def select_names(self,names,step):
@@ -209,7 +215,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         w=self.window
         if w.filter_timer.isActive():
             w.filter_timer.stop();w.commit_filters()
-        if not references:raise AssertionError('Die Trefferliste ist leer.')
+        if not references:raise AssertionError('The result list is empty.')
         identities=[]
         rows=[]
         filtered=set(self.filtered_rows())
@@ -219,11 +225,11 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                   and ('quelle' not in reference or w.model.rows[row][0].source==reference['quelle'])
                   and ('ordner_enthaelt' not in reference or reference['ordner_enthaelt'] in w.model.rows[row][0].share_path.rsplit('/',1)[0])]
             visible=[row for row in matches if row in filtered]
-            if not matches:raise AssertionError(f'Referenz {number}: nicht geladen oder falsche Quelle/Ordnerbedingung.')
-            if not visible:raise AssertionError(f'Referenz {number}: durch Ergebnisfilter ausgeschlossen.')
-            if len(visible)!=1:raise AssertionError(f'Referenz {number}: mehrdeutig ({len(visible)} passende Treffer); quelle oder ordner_enthaelt ergänzen.')
+            if not matches:raise AssertionError(f'Reference {number}: not loaded, or wrong source/folder condition.')
+            if not visible:raise AssertionError(f'Reference {number}: excluded by the result filters.')
+            if len(visible)!=1:raise AssertionError(f'Reference {number}: ambiguous ({len(visible)} matching results); add quelle or ordner_enthaelt.')
             row=visible[0];identity=hit_identity(w.model.rows[row][0])
-            if identity in identities:raise AssertionError(f'Referenz {number}: derselbe Treffer wurde doppelt angegeben.')
+            if identity in identities:raise AssertionError(f'Reference {number}: the same result was given twice.')
             rows.append(row);identities.append(identity)
         # Rebuild once before creating indexes. Rebuilding for a later source
         # invalidates indexes already collected for an earlier reference.
@@ -232,7 +238,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             self.extra['automatisch_aufgeklappte_abschnitte']=sorted(collapsed)
             w.proxy.collapsed.difference_update(collapsed);w.proxy.rebuild()
         indexes=[w.proxy.mapFromSource(w.model.index(row,0)) for row in rows]
-        if any(not index.isValid() for index in indexes):raise AssertionError('Auswahl nach Filter-/Ansichtswechsel nicht mehr verfügbar.')
+        if any(not index.isValid() for index in indexes):raise AssertionError('The selection is no longer available after changing the filter or the view.')
         self.last_selection=(w.query_generation,identities)
         selection=w.table.selectionModel()
         with QSignalBlocker(selection):
@@ -241,7 +247,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 selection.select(index,QItemSelectionModel.SelectionFlag.Select|QItemSelectionModel.SelectionFlag.Rows)
             selection.setCurrentIndex(indexes[0],QItemSelectionModel.SelectionFlag.NoUpdate)
         if {hit_identity(hit) for hit,_ in w.selected_rows()}!=set(identities):
-            raise AssertionError('Mehrfachauswahl wurde nicht vollständig übernommen.')
+            raise AssertionError('The multiple selection was not taken over completely.')
         w.batch.update_controls();w.queue_preview()
         view=w.tiles.view if w.tiles.mode.startswith('tiles_') else w.table
         view.scrollTo(indexes[0])
@@ -251,7 +257,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
     def context_menu_step(self,step):
         w=self.window
         hit,path=w.selected()
-        if hit is None: raise ConfigurationError('Zuerst einen Treffer markieren.')
+        if hit is None: raise ConfigurationError('Mark a result first.')
         menu=w.result_context_menu(hit,path)
         def ready():
             if w.jobs: return False
@@ -260,7 +266,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 self.extra['eintraege']=entries
                 actual=[e['text'] for e in entries if not e['trenner']]
                 if 'erwartet' in step and actual!=step['erwartet']:
-                    raise AssertionError('Kontextmenü-Reihenfolge weicht ab: '+repr(actual))
+                    raise AssertionError('The order of the context menu differs: '+repr(actual))
             finally:
                 menu.close()
                 menu.deleteLater()
@@ -278,7 +284,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 refs=[dict(name=h.name,quelle=h.source,ordner_enthaelt=h.share_path.rsplit('/',1)[0]) for h,p in w.model.rows if hit_identity(h) in identities]
                 if len(refs)==len(identities):self.select_references(refs)
         hit,path=w.selected()
-        if hit is None: raise ConfigurationError('Zuerst einen Treffer markieren.')
+        if hit is None: raise ConfigurationError('Mark a result first.')
         name=step['name']
         effective=w.config.doubleclick_action if name=='doppelklick' else name
         if name=='doppelklick' and step.get('taste'):effective='browser' if step['taste']=='umschalt' else 'open'
@@ -319,7 +325,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 key = keys.get(name)
                 candidates = [a for a in menu.actions() if key and (a.objectName() == key or a.data() == key)]
                 if len(candidates)!=1 or not candidates[0].isEnabled():
-                    raise ConfigurationError('Aktion nicht verfügbar: '+caption)
+                    raise ConfigurationError('Action not available: '+caption)
                 candidates[0].trigger()
                 state['triggered']=True
                 menu.close()
@@ -353,7 +359,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 files=sorted(set((self.directory/'downloads').glob('*'))-existing_downloads)
             self.extra['heruntergeladen']=[dict(name=p.name,groesse=p.stat().st_size,sha256=file_digest(p)) for p in files if p.is_file()]
             self.extra['ereignisziel']=effective
-            self.extra['vorschauzustand']=getattr(w.preview,'preview_state','leer')
+            self.extra['vorschauzustand']=preview_state(w.preview)
             if (name=='herunterladen' or effective=='download') and self.extra['heruntergeladen']:
                 self.extra['ziel']=str(files[-1])
             self.effect_step=False
@@ -361,35 +367,35 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             transfer_failed=any(row.identifier>transfer_before and row.state in {'failed','cancelled'}
                 for row in w.transfers.manager.snapshots())
             if failures or transfer_failed:
-                raise AssertionError('Dateiaktion fehlgeschlagen; siehe API- und Oberflächenfehler.')
+                raise AssertionError('File action failed; see the API and interface errors.')
             expected=step.get('erwarteter_weg')
             if expected=='abbrechen':
                 if not self.extra.get('oeffnen_abgebrochen') or events or self.extra['heruntergeladen']:
-                    raise AssertionError('Die Größenrückfrage wurde nicht ohne Öffnen/Herunterladen abgebrochen.')
+                    raise AssertionError('The question about the size was not canceled without opening or downloading.')
                 self.extra['weg']='abbrechen';return True
             if expected=='file_station':
                 from .drive.browser import file_station_url
                 target=QUrl(file_station_url(w.config,hit.share_path)).toString()
                 if not any(e['art']=='browser' and e['ziel']==target and not e['ausgefuehrt'] for e in events):
-                    raise AssertionError('Der fehlende lokale Ordner wurde nicht lesend an File Station übergeben.')
+                    raise AssertionError('The missing local folder was not passed read-only to File Station.')
                 self.extra['weg']='file_station'
             if (name=='vorschau_laden' or effective=='preview') and not w.preview.content_ready():
-                raise AssertionError('Für die markierte Datei wurde keine Dokumentvorschau geliefert.')
+                raise AssertionError('No document preview was returned for the marked file.')
             if (name=='herunterladen' or effective=='download') and not self.extra['heruntergeladen']:
-                raise AssertionError('Kein Download im Zielordner gespeichert.')
+                raise AssertionError('No download was saved in the target folder.')
             if name=='herunterladen' or effective=='download':
                 transfers=[row for row in w.transfers.manager.snapshots() if row.identifier>transfer_before]
                 if len(files)!=len(selected_files) or len({p.resolve() for p in files})!=len(files):
-                    raise AssertionError('Nicht für jede ausgewählte Datei wurde eine eigene Zieldatei erzeugt.')
+                    raise AssertionError('Not every selected file got its own target file.')
                 if len(transfers)!=len(selected_files) or any(row.state!='completed' for row in transfers):
-                    raise AssertionError('Nicht alle ausgewählten Übertragungen wurden bestätigt.')
+                    raise AssertionError('Not all selected transfers were confirmed.')
                 if {Path(row.result).resolve() for row in transfers}!={p.resolve() for p in files}:
-                    raise AssertionError('Downloadziele und bestätigte Übertragungen stimmen nicht überein.')
+                    raise AssertionError('Download targets and confirmed transfers do not match.')
                 if any(row.total is not None and Path(row.result).stat().st_size!=row.total for row in transfers):
-                    raise AssertionError('Eine Zieldateigröße stimmt nicht mit der bestätigten Übertragung überein.')
+                    raise AssertionError('The size of a target file does not match the confirmed transfer.')
                 self.extra['datenpruefung']=True
             if name not in ('vorschau_laden','herunterladen') and effective not in ('preview','download') and not events and not hit.is_dir:
-                raise AssertionError('Die Aktion hat kein externes Ziel geliefert.')
+                raise AssertionError('The action returned no external target.')
             return True
         self.wait_for(completed,step.get('timeout_s',120))
 
@@ -407,7 +413,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 found=[i for i,b in enumerate(picker.options) if step['waehle'] in (b.field,names[b.field])]
                 if not found:
                     picker.hide()
-                    raise AssertionError('Filter ist in der Auswahl nicht sichtbar.')
+                    raise AssertionError('The filter is not visible in the selection.')
                 self.dialog_inspector=True
                 picker.set_current(found[0])
                 QTest.keyClick(picker.search,Qt.Key.Key_Return)
@@ -418,7 +424,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                     labels.reject()
                 if self.dialog_inspector:
                     self.dialog_inspector=False
-                    raise AssertionError('Einzelfilterdialog wurde nicht geöffnet.')
+                    raise AssertionError('The dialog for a single filter was not opened.')
             picker.hide()
             return True
         self.wait_for(collect)
@@ -458,7 +464,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
     def pdf_search_step(self,step):
         pane=self.window.preview
         if pane.stack.currentWidget() is not pane.pdf:
-            raise ConfigurationError('Zuerst ein PDF in der Vorschau laden.')
+            raise ConfigurationError('Load a PDF in the preview first.')
         pane.local_search.setText(step['wort'])
         pane.local_search.textEdited.emit(step['wort'])
         state=dict(moves=[1]*step.get('weiter',0)+[-1]*step.get('zurueck',0),initial=True,due=time.monotonic()+.15)
@@ -502,7 +508,8 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         w = self.window
         column = w.proxy.inner.sortColumn()
         return dict(
-            abschnittskoepfe=[w.proxy.entries[row] for row in w.proxy.header_positions],
+            abschnittskoepfe=[SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row])
+                              for row in w.proxy.header_positions],
             sortierung=dict(spalte=next((name for name, index in SORT_COLUMNS.items() if index == column), column),
                             absteigend=w.table.horizontalHeader().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder),
         )
@@ -554,7 +561,6 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def check_result_order(self, grouped):
         from .ui.results_model import SECTION_ROLE
-        from .ui.result_sections import section_visible
         p = self.window.proxy
         ranks = {source: rank for rank, source in enumerate(p.ordered_source_rows())}
         heads = []
@@ -566,11 +572,11 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             else:
                 rank = ranks.get(entry, -1)
                 if rank <= previous or (grouped and (not heads or p.section_for(p.sourceModel().rows[entry][0]) != heads[-1])):
-                    raise AssertionError('Der Treffer liegt in der falschen Reihenfolge oder im falschen Abschnitt.')
+                    raise AssertionError('The result is in the wrong order or in the wrong section.')
                 previous = rank
-        expected = [key for key in p.section_titles if section_visible(p.filtered_counts.get(key), p.section_status.get(key))]
+        expected = [key for key in p.section_titles if p.shows_section(key, p.filtered_counts.get(key))]
         if heads != (expected if grouped else []):
-            raise AssertionError('Abschnittsköpfe entsprechen nicht der gewählten Darstellung.')
+            raise AssertionError('The section headers do not match the chosen display.')
         self.extra['sortierte_abschnitte'] = grouped
 
     def sort_results(self, step):
@@ -578,7 +584,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         direction = Qt.SortOrder.DescendingOrder if step['absteigend'] else Qt.SortOrder.AscendingOrder
         self.window.table.sortByColumn(column, direction)
         if self.result_list_measurements()['sortierung'] != {k: step[k] for k in ('spalte', 'absteigend')}:
-            raise AssertionError('Die Ergebnistabelle hat die angeforderte Sortierung nicht übernommen.')
+            raise AssertionError('The result table did not take over the requested sorting.')
         self.check_result_order(self.window.proxy.sections)
 
     def check_extended(self,step):
@@ -586,7 +592,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             startup = getattr(self, 'startup_stalls', ())
             stalls = [record for before_paint, record in startup if not before_paint]
             stalls.extend(record for record in self.diagnostic_events
-                          if record['event'] == 'ui_stall' and record.get('quelle') != 'testlauf')
+                          if record['event'] == 'ui_stall' and record.get('source') != 'testlauf')
             count = sum(record.get('elapsed_ms', 0) >= 1000 for record in stalls)
             first_paint = getattr(self.window, 'first_paint_at', None)
             window_started = getattr(self, 'window_started_at', first_paint)
@@ -600,9 +606,10 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                               fensteraufbau_ms=construction, startimporte_ms=imports,
                               start_gesamt_ms=total, start_ereignisse=before_paint_count)
             if built or count:
-                raise AssertionError('Beim Start wurde Suchhilfe gebaut oder ein UI-Hänger ab 1000 ms gemessen.')
+                raise AssertionError('The search help was built at the start, or a UI stall of 1000 ms or more was'
+                                     ' measured.')
             if construction > 3000:
-                raise AssertionError(f'Aufbau des Hauptfensters {construction} ms, höchstens 3000 ms.')
+                raise AssertionError(f'Building the main window took {construction} ms, at most 3000 ms.')
         if 'vorschau_laden_sichtbar' in step or step.get('vorschau_laden_oder_textanfang'):
             from .preview.reader import ReaderTexts
 
@@ -619,7 +626,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 expected = (available or prefix) if step.get('vorschau_laden_oder_textanfang') else (
                     available == step['vorschau_laden_sichtbar'])
                 if not expected:
-                    raise AssertionError('„Vorschau laden“ hat den falschen Zustand.')
+                    raise AssertionError('“Load preview” has the wrong state.')
                 return True
             self.wait_for(ready, 30)
         if step.get('trefferfilter_leer'):
@@ -630,14 +637,14 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                      and self.window.proxy.filters == ResultFilters())
             self.extra['trefferfilter_leer'] = empty
             if not empty:
-                raise AssertionError('Beim Start sind noch lokale Trefferfilter aktiv.')
+                raise AssertionError('Local result filters are still active at the start.')
         if step.get('vorschau_kopf'):
             from .testlauf_sichtung import preview_head
 
             self._main_preview_head = preview_head(self.window.preview)
             self.extra['vorschau_kopf'] = self._main_preview_head
             if self._main_preview_head['symbole'] != 1:
-                raise AssertionError('Für den Dateinamen wird genau ein Dateitypsymbol erwartet.')
+                raise AssertionError('Exactly one file type icon is expected for the filename.')
         if 'fehlende_endung' in step:
             ending = step['fehlende_endung'].casefold().lstrip('.')
             panel = self.window.filters
@@ -650,13 +657,13 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             if (panel.extension_counts.get(ending, 0) or not self.window.model.rows
                     or ending not in self.window.proxy.filters.extensions.split(', ')
                     or not self.extra['filter_sichtbar']):
-                raise AssertionError('Die fehlende, weiterhin wirksame Endung muss angehakt sichtbar sein.')
+                raise AssertionError('The missing extension that is still in effect must be visible and checked.')
         if 'sortierte_abschnitte' in step:
             self.check_result_order(step['sortierte_abschnitte'])
         if 'nachgeladene_seiten_mindestens' in step:
             self.extra.update(nachgeladene_seiten=self.sorted_pages, modell_resets_beim_nachladen=self.paging_resets)
             if self.sorted_pages < step['nachgeladene_seiten_mindestens'] or self.paging_resets:
-                raise AssertionError('Nachladen hat zu wenige Seiten eingefügt oder das Ergebnismodell zurückgesetzt.')
+                raise AssertionError('Loading more inserted too few pages or reset the result model.')
         if 'anwendungsfilter' in step:
             count = self.measurements()['anwendungsfilter']
             expected = step['anwendungsfilter']
@@ -665,18 +672,18 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 expected = int(getattr(QApplication.instance(), 'event_timing', None) is not None)
             self.extra.update(anwendungsfilter_erwartet=expected, anwendungsfilter_im_plan=step['anwendungsfilter'])
             if count != expected:
-                raise AssertionError(f'Anwendungsfilter: {count} statt {expected}.')
+                raise AssertionError(f'Application filters: {count} instead of {expected}.')
         w=self.window
         hit,path=w.selected()
         index=w.table.currentIndex()
         if any(k in step for k in ('groesse_text','oeffnen_ueber_enthaelt')) and hit is None:
-            raise AssertionError('Zuerst einen Treffer markieren.')
+            raise AssertionError('Mark a result first.')
         for key,column in (('groesse_text',3),('oeffnen_ueber_enthaelt',6)):
             if key in step:
                 value=index.siblingAtColumn(column).data() or ''
                 self.extra[key]=value
                 if not (value==step[key] if key=='groesse_text' else step[key] in value):
-                    raise AssertionError(f'{key}: {value!r} entspricht nicht der Erwartung.')
+                    raise AssertionError(f'{key}: {value!r} does not match the expectation.')
         calls=self.report.data['nas_aufrufe'][self.assertion_cursor:]
         self.assertion_cursor=len(self.report.data['nas_aufrufe'])
         if 'nas_aufruf_anzahl' in step:
@@ -685,24 +692,26 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             self.extra['nas_aufruf_anzahl']=count
             wanted=condition['wert']
             ok={'gleich':count==wanted,'hoechstens':count<=wanted,'mindestens':count>=wanted}[condition['vergleich']]
-            if not ok: raise AssertionError(f'NAS-Aufrufanzahl {count}, erwartet {condition["vergleich"]} {wanted}.')
+            if not ok: raise AssertionError(f'Number of NAS calls {count}, expected {condition["vergleich"]} {wanted}.')
 
     def section_step(self,step):
         from .ui.results_model import SECTION_ROLE
         w=self.window;source=step['quelle'];expanded=step['zustand']=='ein'
         if w.filter_timer.isActive():w.filter_timer.stop();w.commit_filters()
         index=next((w.proxy.index(row,0) for row in w.proxy.header_positions if w.proxy.index(row,0).data(SECTION_ROLE)==source),None)
-        if index is None:raise AssertionError('Abschnittskopf fehlt; zuerst eine Suche mit Abschnitten laden.')
+        if index is None:raise AssertionError('The section header is missing; load a search with sections first.')
         count=w.proxy.visible_hits
         if (source in w.proxy.collapsed)==expanded:w.table.clicked.emit(index)
         def measure():
             notice=w.connection_notice;page=notice.body_stack.currentWidget()
             self.extra.update(sichtbare_seite='liste' if page is notice.result_widget else 'leerseite' if page is notice.empty_scroll else 'startseite',
-                kopfzeilen=[dict(quelle=w.proxy.entries[row],text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed) for row in w.proxy.header_positions],
+                kopfzeilen=[dict(quelle=SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row]),
+                    text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed)
+                    for row in w.proxy.header_positions],
                 trefferfilter_kopf=w.filters.pane_header.detail.text(),treffer_nach_filtern=w.proxy.visible_hits,dargestellte_treffer=len(w.proxy.source_rows))
-            if w.proxy.visible_hits!=count:raise AssertionError('Einklappen verändert die Zahl nach Trefferfiltern.')
-            if count and self.extra['sichtbare_seite']!='liste':raise AssertionError('Ergebnisabschnitt ist hinter der Leerseite verschwunden.')
-            if (source in w.proxy.collapsed)==expanded:raise AssertionError('Abschnitt hat den angeforderten Zustand nicht erreicht.')
+            if w.proxy.visible_hits!=count:raise AssertionError('Collapsing changes the number after result filters.')
+            if count and self.extra['sichtbare_seite']!='liste':raise AssertionError('The result section disappeared behind the empty page.')
+            if (source in w.proxy.collapsed)==expanded:raise AssertionError('The section did not reach the requested state.')
             return True
         self.wait_for(measure)
 
@@ -727,12 +736,12 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                     for row in self.diagnostic_events if row['event'] in timed and 'elapsed_ms' in row]
         total=sum(counts.values())
         self.extra.update(ereignis_anzahlen=counts,ereignis_anzahl=total,hoechstens=step['hoechstens'])
-        if total>step['hoechstens']:raise AssertionError(f'Protokoll enthält {total} Ereignisse; höchstens {step["hoechstens"]} erwartet.')
+        if total>step['hoechstens']:raise AssertionError(f'The log contains {total} events; at most {step["hoechstens"]} expected.')
         if 'erstes_bild_ms' in step:
-            times=[record.get('erstes_bild_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
+            times=[record.get('first_picture_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
             maximum=max(times,default=0)
             self.extra['erstes_bild_ms']=maximum
-            if maximum>step['erstes_bild_ms']:raise AssertionError(f'Erstes Bild: {maximum} ms statt höchstens {step["erstes_bild_ms"]}.')
+            if maximum>step['erstes_bild_ms']:raise AssertionError(f'First picture: {maximum} ms instead of at most {step["erstes_bild_ms"]}.')
 
     def execute_extra(self,step):
         w=self.window
@@ -757,7 +766,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             w.edit_all_filters()
             if self.dialog_inspector:
                 self.dialog_inspector=False
-                raise AssertionError('Alle Suchfilter wurden nicht geöffnet.')
+                raise AssertionError('All search filters was not opened.')
             self.extra.update(self.extra.pop('filterdialog',{}))
         elif action=='ansicht':
             w.set_result_view(VIEWS[step['wert']],save=False)
@@ -770,7 +779,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 breite=header.sectionSize(i),kopf_vollstaendig_lesbar=header.sectionSize(i)>=header.sectionSizeHint(i))
                 for i in range(header.count()) if not header.isSectionHidden(i)],
                 horizontaler_scrollbalken=w.table.horizontalScrollBar().isVisible(),tabellenbreite=w.table.viewport().width())
-            if any(not column['kopf_vollstaendig_lesbar'] for column in self.extra['spalten']):raise AssertionError('Ein Spaltenkopf ist abgeschnitten.')
+            if any(not column['kopf_vollstaendig_lesbar'] for column in self.extra['spalten']):raise AssertionError('A column header is cut off.')
         elif action=='fenster': self.extra.update(self.window_observer.snapshot())
         elif action=='bildschirmfoto': self.desktop_step(step)
         elif action=='ablage':
@@ -785,7 +794,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         if step.get('vordergrund'):
             from .windows_foreground import foreground_kind,focus_kind
             expected=step['vordergrund']
-            if foreground_kind()=='unsupported':raise ConfigurationError('Vordergrundprüfung benötigt Windows.')
+            if foreground_kind()=='unsupported':raise ConfigurationError('The foreground check needs Windows.')
             if step.get('fokussieren'):focus_kind(expected)
             def ready():
                 current=foreground_kind()
@@ -810,7 +819,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             painter.drawPixmap(screen.geometry().translated(-area.topLeft()),shot)
         painter.end()
         name=step['name'] if step['name'].endswith('.png') else step['name']+'.png'
-        if not ok or not image.save(str(self.directory/name)): raise OSError('Bildschirmfoto nicht verfügbar.')
+        if not ok or not image.save(str(self.directory/name)): raise OSError('Screenshot not available.')
         self.extra['bildschirmfoto']=name
         self.extra['bildschirme']=len(screens)
 

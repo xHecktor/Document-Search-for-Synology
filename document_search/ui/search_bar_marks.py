@@ -1,17 +1,17 @@
-"""Auftrag 44 Nacharbeit (3, 5): Fehler und Platzhalter, die erst beim Abschicken gelten (Teil von
-``SearchBar``; ausgelagert, damit ``search_bar.py`` unter der Grenze für UI-Dateien bleibt)."""
+"""Errors and placeholders that apply only on submitting (part of ``SearchBar``;
+separate so that ``search_bar.py`` stays below the limit for UI files)."""
 
 
 class SubmittedMarks:
-    """Erwartet ``search_input``, ``_syntax_marks``, ``submitted_errors``, ``searched_placeholders``,
-    ``set_syntax_errors``, ``update_field_highlights``, ``render_words`` und ``word_text``."""
+    """Expects ``search_input``, ``_syntax_marks``, ``submitted_errors``, ``searched_placeholders``,
+    ``set_syntax_errors``, ``update_field_highlights``, ``render_words`` and ``word_text``."""
 
     def inserted_placeholders(self):
         field = self.search_input
         return field.inserted_spans() if hasattr(field, 'inserted_spans') else []
 
     def search_text(self):
-        """Suchtext für die Anfrage: ohne eingefügte, unveränderte Platzhalter (Nacharbeit 5)."""
+        """Search text for the request: without inserted, unchanged placeholders."""
         from .search_placeholders import without
 
         text = self.search_input.text()
@@ -19,7 +19,7 @@ class SubmittedMarks:
         return without(text, spans) if spans else text
 
     def mark_placeholders_searched(self):
-        """Beim Suchen: eingefügte Platzhalter werden rot unterstrichen und in „Gesucht wird“ genannt."""
+        """On searching: inserted placeholders get a red underline and are named in "Searching for"."""
         spans = tuple(self.inserted_placeholders())
         self.searched_placeholders = (self.search_input.text(), spans)
         self.update_field_highlights()
@@ -35,15 +35,15 @@ class SubmittedMarks:
         self.search_input.set_highlights('error', [*ranges, *self.searched_placeholder_spans()])
 
     def submit_errors(self, errors):
-        """Auftrag 44 Nacharbeit (3): Abschicken mit Syntaxfehler. Erst jetzt Meldung in „Gesucht wird“
-        (``kind='error'``) und Stelle im Feld (``error``); gilt, bis sich der Text ändert."""
+        """Submitting with a syntax error. Only now the message in "Searching for" (``kind='error'``)
+        and the place in the field (``error``); valid until the text changes."""
         self.submitted_errors = (self.search_input.text(), tuple(errors))
         self.set_syntax_errors(errors)
         self.word_text = self.search_input.text().strip()
         self.render_words()
 
     def drop_submitted_errors(self, text):
-        """Nach dem Abschicken geändert: Markierung und „nicht gesucht“ sofort zurücknehmen."""
+        """Changed after submitting: take back the mark and "not searched" at once."""
         if self.submitted_errors[1] and text != self.submitted_errors[0]:
             self.submitted_errors = ('', ())
             self.set_syntax_errors(())
@@ -52,6 +52,6 @@ class SubmittedMarks:
             self.apply_error_marks()
 
     def shown_errors(self):
-        """Beim Abschicken gemeldete Fehler, solange der Text derselbe ist; beim Tippen keine."""
+        """Errors reported on submitting, as long as the text is the same; none while typing."""
         text, errors = self.submitted_errors
         return errors if text == self.search_input.text() else ()

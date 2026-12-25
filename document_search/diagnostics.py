@@ -58,36 +58,36 @@ def recent_errors():
 
 REQUEST = ContextVar("diagnostic_request", default=None)
 ACCOUNT = ContextVar('diagnostic_account', default='')
-FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "quelle", "name", "aufbau_ms", "erstes_bild_ms", "nachladen_ms", "end_frames", "thread_frames", "force", "remembered", "phase", "step", "details_ms", "toolbar_ms", "window_geometry", "anchor_geometry", "popup_geometry", "content_height", "scrollbar", "letter", "retry_prompt", "mode", "list_ms", "preview_ms", "headers_ms", "paint_frames", "paint_mean_ms", "paint_max_ms", "profile_ms", "convert_ms", "bytes", "extension", "cached", "movements", "mean_ms", "max_ms", "window", "splitter", "outcome", "root", "requests","version", "platform", "python", "kind", "request", "offset", "size", "hits", "total",
+FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "name", "build_ms", "first_picture_ms", "loading_ms", "end_frames", "thread_frames", "force", "remembered", "phase", "step", "details_ms", "toolbar_ms", "window_geometry", "anchor_geometry", "popup_geometry", "content_height", "scrollbar", "letter", "retry_prompt", "mode", "list_ms", "preview_ms", "headers_ms", "paint_frames", "paint_mean_ms", "paint_max_ms", "profile_ms", "convert_ms", "bytes", "extension", "cached", "movements", "mean_ms", "max_ms", "window", "splitter", "outcome", "root", "requests","version", "platform", "python", "kind", "request", "offset", "size", "hits", "total",
           "elapsed_ms", "proxy_ms", "cell_ms", "kit_ms", "delegate_ms", "code", "exception", "attempt", "has_error", "unavailable", "cache_count",
           "timeout_seconds", "generation", "state", "frames", "cancelled", "target_version",
           "program", "purpose", "hidden", "occurred_at", "area", "cause", "http_status", "row_key", "source", "widget", "origin", "count", "reason", "field", "routes", "route_details",
-          # Teil N6: Felder der Ereignisse aus Teil L bis N (keine Namen).
+          # Fields of account, share and search events (no names).
           "match", "accounts", "overlap", "windows_count", "nas_count", "complete", "errors",
           "detached", "location", "attribute", "drafts", "delay_seconds",
-          # Teil P3: share_connect.
+          # share_connect.
           "user", "password", "interactive", "letter", "retry_prompt",
-          # Runde nach 0460g (5c): share_autoconnect (drive letter or the key no_drive, never a path).
-          "verbindung", "ergebnis", "anzahl", "verbunden", "fehlgeschlagen", "ohne_kennwort",
-          # Runde nach 0461b (3): search_batch_ready (Zeiten je Block, Zustand und Grund ohne Pfad).
+          # share_autoconnect (drive letter or the key no_drive, never a path).
+          "connection", "result", "connected", "failed", "without_password", "error_kind",
+          # search_batch_ready (times per block, state and reason without a path).
           "own_ms", "route_ms", "route_max_ms", "route_state", "route_reason", "route_part", "route_part_ms",
           "route_parts",
-          # Runde nach 0461b (4, 5, 6b): share_autoconnect, storage_share_unreachable.
-          "geprueft", "nicht_verbunden", "zuordnungen", "art", "freigabe",
+          # share_autoconnect, storage_share_unreachable.
+          "checked", "not_connected", "mappings", "share_kind",
+          # share_autoconnect, route "app" or "windows".
+          "route",
           # ui_stall of kind "qt" (task 50): event type, class and kit name of its receiver, timers, focus.
           "last_event", "receiver", "receiver_kit", "event_age_ms", "timers", "window_active",
-          # Runde nach 0461b (9): share_autoconnect, Weg „app“ oder „windows“.
-          "weg",
-          # Teil Q-a: qt_ui_event (Objektname und Fenstertitel).
+          # qt_ui_event (object name and window title).
           "object_name",
-          # Runde A2: Qt-Dispatcher-Signale ohne Empfänger.
+          # Qt dispatcher signals without a receiver.
           "dispatch_from", "dispatch_to",
-          # Teil Q-c: app_ready (Importe, Bootstrap, mit oder ohne Startbild).
-          "imports_ms", "bootstrap_ms", "startbild",
-          # Abnahme L: Speichergrenze und Abbruch schließt die Verbindung (Punkt 6, 8a).
+          # app_ready (imports, bootstrap, with or without splash screen).
+          "imports_ms", "bootstrap_ms", "splash",
+          # Memory limit, and closing the connection on cancel.
           "aborted", "open_reads", "used_bytes", "limit_bytes",
           "worker_joined", "active_processes", "total_processes"} | SEARCH_LOAD_FIELDS
-# Teil P3: diese Felder nur als Ja/Nein, nie als Text (kein Kennwort, kein Benutzername).
+# These fields only as yes/no, never as text (no password, no user name).
 BOOLEAN_FIELDS = frozenset({"user", "password"})
 
 
@@ -161,7 +161,7 @@ def event(event_name, **values):
     if REQUEST.get() is not None:
         safe.setdefault("request", REQUEST.get())
     if ACCOUNT.get():
-        safe['konto'] = ACCOUNT.get()
+        safe['account'] = ACCOUNT.get()
     record={"event":event_name,"version":__version__,**safe}
     for listener in tuple(_LISTENERS):
         try:listener(dict(record))
@@ -173,8 +173,8 @@ def failure(kind, exc, **values):
     reason=getattr(exc,'diagnostic_reason','')
     if not reason:
         from .errors import SearchError
-        if isinstance(exc,SearchError):reason='Voraussetzung oder Anfrage konnte nicht bestätigt werden.'
-        elif isinstance(exc,(OSError,TimeoutError)):reason='Netzwerk- oder Dateizugriff fehlgeschlagen.'
+        if isinstance(exc,SearchError):reason='A requirement or request could not be confirmed.'
+        elif isinstance(exc,(OSError,TimeoutError)):reason='Network or file access failed.'
     details=dict(occurred_at=datetime.now().astimezone().isoformat(),area=getattr(exc,'diagnostic_area',''),state=getattr(exc,'diagnostic_state',''),reason=reason,http_status=getattr(exc,'http_status',0))
     values={**details,**values}
     RECENT_ERRORS.append(dict(kind=kind,exception=type(exc).__name__,**values))

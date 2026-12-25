@@ -88,7 +88,7 @@ def matches(clause, value, kind):
     if expression.startswith('"') and expression.endswith('"'):
         expression = expression[1:-1]
     elif len(expression) > 1 and expression.startswith("*") and expression.endswith("*"):
-        # "*wert*" for fields stored as one term (criteria.WILDCARD_CONTAINS).
+        # "*value*" for fields stored as one term (criteria.WILDCARD_CONTAINS).
         expression = expression[1:-1]
     expression = re.sub(r"\\(.)", r"\1", expression).casefold()
     found = any(
@@ -102,7 +102,7 @@ def matches(clause, value, kind):
     return not found if excluded else found
 
 
-# ----- Fast path for the UI (brief 0.12.0, 3.6) -----------------------------
+# ----- Fast path for the UI -------------------------------------------------
 
 _BASE_FIELDS = {
     "SYNOMDExtension": "extension",
@@ -139,7 +139,7 @@ def hit_value(hit, field):
 
 def _clause_matches(clause, value, kind):
     expression = clause["value"]
-    # "ist eines von": the encoder joins single values with OR; each part is a
+    # "is one of": the encoder joins single values with OR; each part is a
     # clause matches() already covers.
     if kind == "extensions" and " OR " in expression:
         return any(
@@ -274,7 +274,7 @@ def narrowing(old, new):
         remaining.remove(replacement)
         delta.append(replacement)
     if any("group" in c for c in remaining):
-        return None  # a new OR group: always ask the NAS (brief round 2, R2)
+        return None  # a new OR group: always ask the NAS
     return delta + remaining
 
 

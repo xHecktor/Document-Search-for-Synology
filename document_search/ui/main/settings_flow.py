@@ -106,7 +106,7 @@ class SettingsFlow:
             self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
 
     def edit_storage_settings(self, account_id=None):
-        # Teil M2: Die Seite öffnet mit dem Konto des Treffers bzw. Aufrufs.
+        # The page opens with the account of the result or of the call.
         self.storage_account_request = account_id if isinstance(account_id, str) else None
         try:
             self.controls.entry_edit_settings(page='storage')
@@ -126,7 +126,7 @@ class SettingsFlow:
             QTimer.singleShot(0, dialog, lambda: dialog.edit_mapping(prefill=prefill))
 
     def edit_storage_mapping(self, account_id, prefix, root, kind='SMB'):
-        """„Als Speicherort zuordnen …“: Seite Speicherorte mit Konto, Dialog vorausgefüllt (Teil M5)."""
+        """"Map as storage location …": storage locations page with the account, dialog filled in."""
         self.storage_mapping_request = (prefix, root, kind)
         self.edit_storage_settings(account_id)
 
@@ -154,7 +154,7 @@ class SettingsFlow:
             self.cached_dialog = dialog
             self.dialogs.cached_settings_dialog = dialog
         from ..latency import OpenMeasurement
-        OpenMeasurement(dialog,'einstellungen',started)
+        OpenMeasurement(dialog,'settings',started)
         dialog._settings_open_started=started
         if dialog.config!=self.runtime.config:
             from ..settings_pages import ensure_page
@@ -261,11 +261,11 @@ class SettingsFlow:
                 self.runtime.dictionary.disabled_translations = dialog.config.disabled_translations
                 if any(getattr(previous_config, field) != getattr(dialog.config, field)
                        for field in ('document_languages', 'disabled_thesauri')):
-                    # Teil Q12: gewählte Sprachen neu vorbereiten (und vorwärmen), abgewählte freigeben.
+                    # Prepare (and warm up) the selected languages again, release deselected ones.
                     self.runtime.dictionary.invalidate_vocabulary()
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
-                        flow.related.cancel_content_spellings('sprachen_geaendert')
+                        flow.related.cancel_content_spellings('languages_changed')
                         flow.related.load_sources(include_open=False)
                 elif previous_config.office_executable != dialog.config.office_executable:
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
