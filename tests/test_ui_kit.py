@@ -15,7 +15,7 @@ from PySide6.QtGui import QColor
 from document_search.ui import kit
 from document_search.ui.kit import table as table_module
 from document_search.ui.kit import tokens
-from document_search.ui.kit.widgets import middle_path, wrap_path
+from document_search.ui.kit.texts import middle_path, wrap_path
 
 
 def settle(widget=None):

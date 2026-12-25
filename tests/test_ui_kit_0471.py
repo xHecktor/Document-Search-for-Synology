@@ -128,7 +128,7 @@ class FallbackGlyphTests(unittest.TestCase):
 
     def test_kit_shows_no_fallback_glyphs(self):
         from pathlib import Path
-        from document_search.ui.kit.widgets import FALLBACK_GLYPHS
+        from document_search.ui.kit.menus import FALLBACK_GLYPHS
         kit_dir = Path(kit.__file__).parent
         found = []
         for path in sorted(kit_dir.glob('*.py')):
@@ -140,7 +140,8 @@ class FallbackGlyphTests(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_menu_mark_is_an_image_not_a_glyph(self):
-        from document_search.ui.kit.widgets import FALLBACK_GLYPHS, menu_mark
+        from document_search.ui.kit.menus import FALLBACK_GLYPHS
+        from document_search.ui.kit.menus import menu_mark
         mark = menu_mark('#1d6a8a')
         self.assertTrue(mark.startswith('<img src="data:image/png;base64,'))
         link = kit.ChoiceLink('Rechnung')

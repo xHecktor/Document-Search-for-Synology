@@ -11,9 +11,16 @@ from .layout import (Banner, ButtonRow, CheckGroup, CodeLabel, DragFrame, EmptyS
 from .style import layout_settings, refresh, refresh_tree, set_layout_settings, set_theme, web_css
 from .table import (CHIPS_ROLE, GROUP_DETAIL_ROLE, GROUP_ROLE, STATE_ROLE, TITLE_ROLE, ActionDelegate, KitDelegate, ChipDelegate, RadioDelegate, ColumnLayout, Table, TableWidget, Tree, TreeWidget,
                     configure as configure_table)
-from .widgets import (AccountButton, ColorChoice, Rating, Button, CheckBox, CheckRow, Chip, Choice, DateField, DateTimeField, DecimalField, NumberField, TextField,
-                      ExampleBox, Heading, Hint, IconButton, InfoMark, LimitField, Link, ChoiceLink, PathLabel, SegmentedGroup, SizeField, StatusButton, MenuButton, SplitButton, StatusDot,
-                      StatusLine, Swatch, menu_row, CheckMenu, AccountTag, ToolGroup, middle_path, ElidedLabel, SearchField, WordLine)
+from .buttons import (
+    Button, IconButton, Link, ChoiceLink, SegmentedGroup, StatusButton, MenuButton, SplitButton, ToolGroup)
+from .fields import (
+    CheckBox, CheckRow, Choice, DateField, DateTimeField, DecimalField, NumberField, TextField, LimitField,
+    SizeField)
+from .marks import AccountButton, ColorChoice, Rating, Chip, Swatch, AccountTag
+from .menus import menu_row, CheckMenu
+from .search_field import SearchField
+from .texts import ExampleBox, Heading, Hint, InfoMark, PathLabel, StatusDot, StatusLine, middle_path, ElidedLabel
+from .word_line import WordLine
 from .views import List, ListWidget, StepList, ProgressBar, StartScreen, RadioButton, RadioGroup, Tabs, TabStrip, TextArea, TextView
 from .decision import DecisionDialog, DecisionSection
 

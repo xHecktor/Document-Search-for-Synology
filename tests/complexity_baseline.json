@@ -500,7 +500,7 @@
  "document_search/ui/kit/table.py:KitDelegate.paint": {
   "max": 24
  },
- "document_search/ui/kit/widgets.py:WordLine._place": {
+ "document_search/ui/kit/word_line.py:WordLine._place": {
   "max": 54
  },
  "document_search/ui/latency.py:StallWatchdog.watch": {

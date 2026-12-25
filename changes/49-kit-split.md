@@ -1,0 +1,1 @@
+- For developers: the controls of the kit are split by kind (`texts`, `buttons`, `menus`, `fields`, `marks`, `search_field`, `word_line`) instead of one file `widgets.py`. The interface is unchanged.

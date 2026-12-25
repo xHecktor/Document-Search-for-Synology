@@ -16,7 +16,8 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QApplication, QMenu, QTableView, QWidget
 
 from document_search import i18n
-from document_search.ui.kit import decision, file_icons, layout, table, tokens, views, widgets
+from document_search.ui import kit
+from document_search.ui.kit import decision, file_icons, layout, table, texts as kit_labels, tokens, views
 
 
 def menu_entries(module, open_menu):
@@ -51,7 +52,7 @@ def kit_texts():
 
     helper = layout.HelpList(holder)
     helper.add_row("a OR b", "eines von beiden", action=lambda: None)
-    texts["help.insert"] = helper.findChildren(widgets.IconButton)[-1].accessibleName()
+    texts["help.insert"] = helper.findChildren(kit.IconButton)[-1].accessibleName()
 
     texts["step_badge"] = layout._StepBadge(3, holder).accessibleName()
     splitter = layout.Splitter(Qt.Orientation.Horizontal, holder)
@@ -82,30 +83,30 @@ def kit_texts():
     texts["start.stall"] = start.stall.text()
     start.close()
 
-    chip = widgets.Chip("PDF", holder, removable=True)
+    chip = kit.Chip("PDF", holder, removable=True)
     texts["chip.remove"] = chip.remove_button.accessibleName()
-    path = widgets.PathLabel(holder)
+    path = kit.PathLabel(holder)
     path.set_path("/a/b")
-    texts["path.menu"] = " | ".join(menu_entries(widgets, lambda: path._menu(QPoint(0, 0))))
-    texts["size.unit"] = widgets.SizeField(holder).unit.accessibleName()
-    row = widgets.CheckRow("Ordner", holder, expandable=True)
+    texts["path.menu"] = " | ".join(menu_entries(kit_labels, lambda: path._menu(QPoint(0, 0))))
+    texts["size.unit"] = kit.SizeField(holder).unit.accessibleName()
+    row = kit.CheckRow("Ordner", holder, expandable=True)
     texts["checkrow.expand"] = row.arrow.accessibleName()
-    split = widgets.SplitButton("search", "Öffnen", parent=holder)
+    split = kit.SplitButton("search", "Öffnen", parent=holder)
     texts["split.arrow"] = split.arrow.accessibleName()
     texts["split.arrow_tip"] = split.arrow.toolTip()
-    tag = widgets.AccountTag("erika", "blue", "nas1", holder)
+    tag = kit.AccountTag("erika", "blue", "nas1", holder)
     texts["account_tag"] = tag.accessibleName()
     tag.set_account("erika", "blue")
     texts["account_tag_no_nas"] = tag.accessibleName()
-    texts["account_button"] = widgets.AccountButton("erika", "blue", parent=holder).accessibleName()
-    colors = widgets.ColorChoice("green", holder)
+    texts["account_button"] = kit.AccountButton("erika", "blue", parent=holder).accessibleName()
+    colors = kit.ColorChoice("green", holder)
     texts["color_choice"] = colors.accessibleName()
-    rating = widgets.Rating(3, holder)
+    rating = kit.Rating(3, holder)
     texts["rating.name"] = rating.accessibleName()
     texts["rating.tip"] = rating.toolTip()
-    texts["rating.none"] = widgets.Rating(0, holder).toolTip()
-    texts["search.changed_tip"] = widgets.SearchField.changed_tip("Rechung")
-    texts["wordline.label"] = widgets.WordLine(parent=holder).label.text()
+    texts["rating.none"] = kit.Rating(0, holder).toolTip()
+    texts["search.changed_tip"] = kit.SearchField.changed_tip("Rechung")
+    texts["wordline.label"] = kit.WordLine(parent=holder).label.text()
 
     for kind in file_icons.KINDS:
         texts[f"file_kind.{kind}"] = file_icons.kind_label(kind)

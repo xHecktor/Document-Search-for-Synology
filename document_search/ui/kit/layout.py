@@ -7,7 +7,8 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout
 
 from . import icons, tokens
 from .style import font, refresh, styled
-from .widgets import Button, ElidedLabel, Hint, IconButton, InfoMark
+from .buttons import Button, IconButton
+from .texts import ElidedLabel, Hint, InfoMark
 
 
 class KitTexts(QObject):
@@ -171,7 +172,7 @@ class Section(QFrame):
         self._leading.setSpacing(tokens.SPACE_M)
         self.title_label = QLabel(title, self.header)
         font(self.title_label, tokens.FONT_SMALL if sub else tokens.FONT_BODY, bold=True)
-        from .widgets import Chip
+        from .marks import Chip
         self.badge = Chip('', self.header, removable=False)
         self.badge.hide()
         # Next to the title the summary ends with "…" if space is short instead of
@@ -182,7 +183,7 @@ class Section(QFrame):
         head.addWidget(self.toggle)
         self.head_check = None
         if checkable:
-            from .widgets import CheckBox
+            from .fields import CheckBox
             self.head_check = CheckBox('', self.header, wrap=False)
             self.head_check.setTristate(False)
             self.head_check.setAccessibleName(KitTexts.tr('%1: select all').replace('%1', title))

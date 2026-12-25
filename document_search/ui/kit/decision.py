@@ -13,7 +13,9 @@ from PySide6.QtWidgets import QDialog, QSizePolicy, QVBoxLayout, QWidget
 from . import tokens
 from .layout import ButtonRow, ScrollPane, Section
 from .views import ListWidget, RadioGroup
-from .widgets import Button, CheckBox, Hint, TextField
+from .buttons import Button
+from .fields import CheckBox, TextField
+from .texts import Hint
 
 
 class KitTexts(QObject):
