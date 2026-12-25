@@ -142,10 +142,6 @@ def attach_steps(dialog, page):
         reset_photos.clicked.connect(reset_photo_indexes)
         reset_photos.setEnabled(bool(dialog.config.account_id))
         yield
-    probe = Button(DiagnosisShareTexts.tr("Check current PDF …"))
-    form.add_row(DiagnosisShareTexts.tr("Check preview"), Hint(DiagnosisShareTexts.tr("Compares the current PDF with pdfium and opens the result folder.")), probe)
-    yield
-    probe.clicked.connect(lambda: __import__('document_search.preview_probe', fromlist=['check_current']).check_current(owner))
     for title, path in ((DiagnosisShareTexts.tr("Laboratory folder"), laboratory()), (DiagnosisShareTexts.tr("Acceptance folder"), acceptance())):
         button = Button(DiagnosisShareTexts.tr("Open folder"))
 
