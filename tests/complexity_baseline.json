@@ -413,23 +413,11 @@
  "document_search/tool_proofs.py:fingerprint": {
   "max": 25
  },
- "document_search/ui/close_coordinator.py:CloseCoordinator.wait": {
-  "max": 25
- },
  "document_search/ui/component_table.py:ComponentTable._build": {
   "max": 30
  },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
   "max": 24
- },
- "document_search/ui/download_history.py:DownloadHistory.remove": {
-  "max": 23
- },
- "document_search/ui/facet_choices.py:FacetChoices.refresh_visibility": {
-  "max": 25
- },
- "document_search/ui/facet_choices.py:FacetChoices.sync": {
-  "max": 22
  },
  "document_search/ui/file_actions.py:FileActions.perform": {
   "max": 26
@@ -467,14 +455,8 @@
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
  },
- "document_search/ui/preview/details.py:PreviewDetails.populate_metadata": {
-  "max": 24
- },
  "document_search/ui/preview/toolbar.py:PreviewToolbar._build": {
   "max": 32
- },
- "document_search/ui/processing_tasks.py:ProcessingTasks.refresh": {
-  "max": 24
  },
  "document_search/ui/result_cell_formatting.py:ResultCellFormatting.format_cell": {
   "max": 38
@@ -482,23 +464,11 @@
  "document_search/ui/result_facet_view.py:ResultFacetView.set_facets": {
   "max": 27
  },
- "document_search/ui/result_filter_panel.py:ResultFilterPanel.restore": {
-  "max": 23
- },
- "document_search/ui/result_filter_panel.py:ResultFilterPanel.sync_list": {
-  "max": 24
- },
  "document_search/ui/results_model.py:ResultsModel.row_data": {
   "max": 25
  },
- "document_search/ui/results_model.py:ResultsProxy.set_sections": {
-  "max": 23
- },
  "document_search/ui/settings_processing.py:build": {
   "max": 23
- },
- "document_search/ui/settings_programs.py:ProgramSettings.refresh": {
-  "max": 24
  },
  "document_search/ui/share_autostart.py:connected": {
   "max": 22
