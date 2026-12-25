@@ -44,32 +44,38 @@ class SuggestionCompleter(QCompleter):
         all_entries=menu.addAction(SuggestionPopupTexts.tr("Show all …"));all_entries.triggered.connect(self.all_requested.emit)
         menu.exec(self.popup().viewport().mapToGlobal(position));menu.deleteLater()
 
+    def history_key(self,watched,event):
+        """A key while recent searches are shown: the answer for the event filter, None to go on."""
+        key = event.key()
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            # Typed text has priority; an empty field has nothing to protect.
+            typed = self.widget() is not None and self.widget().text().strip()
+            if not self.history_selected and typed:
+                self.popup().hide()
+                self.history_mode = False
+                if watched is self.popup() and self.widget() is not None:
+                    QCoreApplication.sendEvent(self.widget(), QKeyEvent(
+                        QEvent.Type.KeyPress, key, event.modifiers(), event.text()))
+                    return True
+                return False
+        elif key in (Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_PageUp, Qt.Key.Key_PageDown):
+            if event.modifiers() == Qt.KeyboardModifier.NoModifier:
+                self.history_selected = True
+        elif event.text() or key in (Qt.Key.Key_Backspace, Qt.Key.Key_Delete):
+            self.history_selected = False
+        return None
+
     def eventFilter(self,watched,event):
         # With the list open, keys go to the popup on Windows and to the search field
         # on Linux/offscreen; treat both ways the same.
         if event.type() != QEvent.Type.KeyPress:
             return super().eventFilter(watched, event)
         popup = self.popup()
-        if (watched in (self.widget(), popup) and self.history_mode and popup.isVisible()
-                and event.type() == QEvent.Type.KeyPress):
-            key = event.key()
-            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                # Typed text has priority; an empty field has nothing to protect.
-                typed = self.widget() is not None and self.widget().text().strip()
-                if not self.history_selected and typed:
-                    popup.hide()
-                    self.history_mode = False
-                    if watched is popup and self.widget() is not None:
-                        QCoreApplication.sendEvent(self.widget(), QKeyEvent(
-                            QEvent.Type.KeyPress, key, event.modifiers(), event.text()))
-                        return True
-                    return False
-            elif key in (Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_PageUp, Qt.Key.Key_PageDown):
-                if event.modifiers() == Qt.KeyboardModifier.NoModifier:
-                    self.history_selected = True
-            elif event.text() or key in (Qt.Key.Key_Backspace, Qt.Key.Key_Delete):
-                self.history_selected = False
-        if watched is self.popup() and event.type()==QEvent.Type.KeyPress and event.key()==Qt.Key.Key_Delete:
+        if watched in (self.widget(), popup) and self.history_mode and popup.isVisible():
+            handled = self.history_key(watched, event)
+            if handled is not None:
+                return handled
+        if watched is popup and event.key()==Qt.Key.Key_Delete:
             if event.modifiers()&Qt.KeyboardModifier.ControlModifier:self.all_requested.emit()
             else:
                 value=self.popup().currentIndex().data(int(Qt.ItemDataRole.UserRole)+1)
@@ -94,6 +100,28 @@ class SuggestionCompleter(QCompleter):
         item.setData({'history_all':True},int(Qt.ItemDataRole.UserRole)+1)
         self.items.appendRow(item)
 
+    @staticmethod
+    def group_header(source):
+        title = {
+            "history": SuggestionPopupTexts.tr("Recently searched"),
+            "saved": SuggestionPopupTexts.tr("My searches"),
+        }[source]
+        header = QStandardItem(title)
+        font = header.font()
+        font.setBold(True)
+        header.setFont(font)
+        header.setFlags(Qt.ItemFlag.NoItemFlags)
+        return header
+
+    def grouped_item(self, text, caption, source, history):
+        item = QStandardItem(caption if source != 'history' or history is None else text or SuggestionPopupTexts.tr("Search with filters only"))
+        icon = {'history': 'history', 'saved': 'star'}[source]
+        item.setIcon(icons.icon(icon, self.widget()))
+        stamp = history_time(history) if history is not None else (
+            SuggestionPopupTexts.tr("saved") if source == 'saved' else '')
+        item.setData(stamp, int(Qt.ItemDataRole.UserRole) + 2)
+        return item
+
     def update(self, proposals, *, grouped=False):
         self.history_selected = False
         self.items.clear()
@@ -110,23 +138,9 @@ class SuggestionCompleter(QCompleter):
             history=payload.get('history') if isinstance(payload,dict) else None
             if grouped:
                 if source != last_group:
-                    title = {
-                        "history": SuggestionPopupTexts.tr("Recently searched"),
-                        "saved": SuggestionPopupTexts.tr("My searches"),
-                    }[source]
-                    header = QStandardItem(title)
-                    font = header.font()
-                    font.setBold(True)
-                    header.setFont(font)
-                    header.setFlags(Qt.ItemFlag.NoItemFlags)
-                    self.items.appendRow(header)
+                    self.items.appendRow(self.group_header(source))
                     last_group = source
-                item = QStandardItem(caption if source != 'history' or history is None else text or SuggestionPopupTexts.tr("Search with filters only"))
-                icon = {'history': 'history', 'saved': 'star'}[source]
-                item.setIcon(icons.icon(icon, self.widget()))
-                stamp = history_time(history) if history is not None else (
-                    SuggestionPopupTexts.tr("saved") if source == 'saved' else '')
-                item.setData(stamp, int(Qt.ItemDataRole.UserRole) + 2)
+                item = self.grouped_item(text, caption, source, history)
                 if payload.get('empty'):
                     item.setFlags(Qt.ItemFlag.NoItemFlags)
             else:
