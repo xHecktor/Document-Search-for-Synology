@@ -149,7 +149,6 @@ def attach_steps(dialog, page):
     row.addStretch()
     yield
     form.add_row(DiagnosisShareTexts.tr("NAS check"), limits, button)
-    dialog.diagnosis_result = Hint('')
     layout.addStretch()
     yield
     def refresh():
@@ -161,7 +160,6 @@ def attach_steps(dialog, page):
     timer.timeout.connect(lambda: refresh() if dialog.isVisible() else None)
     timer.start()
     yield
-    dialog.diagnosis_timer = timer
     dialog.refresh_diagnosis = refresh
     yield
 
@@ -238,7 +236,6 @@ def share_diagnosis(dialog):
     text = share_report(dialog, full)
     QApplication.clipboard().setText(text)
     dialog.diagnosis_share_full.setChecked(False)
-    dialog.diagnosis_shared = text
     return text
 
 

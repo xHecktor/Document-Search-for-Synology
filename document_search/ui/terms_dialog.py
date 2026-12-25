@@ -139,7 +139,7 @@ class DictionaryModel(QAbstractListModel):
   return words, folded, word_text, languages, german, haystacks, lookup if haystacks is not None else None
 
  def set_index(self, index):
-  self.words, self.word_haystack, self.word_text, *rest = index
+  self.words, _, self.word_text, *rest = index
   self.languages = rest[0] if rest else {}
   self.german = rest[1] if len(rest) > 1 else frozenset(self.words)
   self._summaries = {}

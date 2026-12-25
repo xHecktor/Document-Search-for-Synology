@@ -269,7 +269,7 @@ class PreviewToolbar(QObject):
         for name,widget in list(self.groups.items()):
             self.groups[name]=DragFrame(widget,self.toolbar)
         yield
-        self.navigation_menu=IconButton('more',ToolbarTexts.tr("Page navigation and matches"));self.navigation_menu.hide();self.navigation_actions=[]
+        self.navigation_menu=IconButton('more',ToolbarTexts.tr("Page navigation and matches"));self.navigation_menu.hide()
         yield
         self.toolbar.resized.connect(self.resize_navigation)
         yield

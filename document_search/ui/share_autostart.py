@@ -62,7 +62,6 @@ def start(window):
     passwords = account_passwords(window, config)
 
     def done(summary):
-        window.share_autoconnect_summary = summary
         if summary.get('connected'):
             connected(window)
         # Open windows show the new state (storage locations, network shares).

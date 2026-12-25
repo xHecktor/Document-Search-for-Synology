@@ -46,9 +46,6 @@ class WrapToolbar(QWidget):
   self._actions.insert(self._actions.index(before) if before in self._actions else 0,action)
  def addSeparator(self):
   action=QAction(self);action.setSeparator(True);self._actions.append(action);return action
- def setMovable(self,value):pass
- def setFloatable(self,value):pass
- def setIconSize(self,value):pass
  def sizeHint(self):return self.flow.sizeHint()
  def minimumSizeHint(self):return QSize(160,32)
  def group(self,widgets,*,connected=False,plain_labels=()):
