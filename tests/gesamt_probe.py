@@ -104,10 +104,13 @@ def main(plan, report):
     bad = 0
     if steps.get("error"): print("START", steps["error"])
     for (number, _), step in zip(kept, done):
+        if step['action'] == 'start_input':
+            v = step.get('values', {})
+            print('PAUSEN', v.get('stall_over_100_ms'), 'max', v.get('gui_interval_max_ms'), json.dumps(v.get('gui_pauses')), json.dumps(v.get('start_diagnosis'), default=str)[:1500])
         if step.get("error"):
             bad += 1
             print(f"FEHLER Schritt {number} {step['action']}: {json.dumps(step['error'], ensure_ascii=False)[:700]}")
-            print("   WERTE", json.dumps(step.get("values", {}), ensure_ascii=False, default=str)[:2500])
+            print("   WERTE", json.dumps(step.get("values", {}), ensure_ascii=False, default=str)[:300])
     ms = sum(s.get("duration_ms", 0) or 0 for s in done)
     ok = not bad and len(done) >= len(kept) and not steps.get("error")
     print(f"ERGEBNIS {plan} {os.environ.get('QT_QPA_PLATFORM')} {'GRUEN' if ok else 'ROT'} "
