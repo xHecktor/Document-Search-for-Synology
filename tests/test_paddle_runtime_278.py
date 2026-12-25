@@ -1,5 +1,5 @@
 """Activation and rollback use synthetic executables/models, never real installers."""
-from dataclasses import replace,asdict
+from dataclasses import replace
 import io
 import json
 from pathlib import Path
@@ -10,8 +10,7 @@ from unittest.mock import Mock,patch
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError,UserCancelled
 from document_search.external_tools import ToolInfo,ToolPlan
-from document_search.ocr.paddle_runtime import PaddleProvider,PINS,SCHEMA,VERSION_COMMAND,binding,canonical_package_name,locked_packages,package_difference_summary,python_file,write_json
-from document_search.ocr import paddle_models as models
+from document_search.ocr.paddle_runtime import PaddleProvider,VERSION_COMMAND,canonical_package_name,locked_packages,package_difference_summary,write_json
 from tests.test_paddle_models_278 import specs,DATA
 
 class RuntimeTests(unittest.TestCase):

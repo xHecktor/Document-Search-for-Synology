@@ -1,7 +1,7 @@
 """Live widgets repaint at each drag step; only PDF raster requests may wait."""
 import tempfile,unittest
 from pathlib import Path
-from PySide6.QtCore import Qt,QEvent,QPoint
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel
 from document_search.ui.kit import Splitter

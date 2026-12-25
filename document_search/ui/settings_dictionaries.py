@@ -10,7 +10,7 @@ from ..formatting import file_size
 from ..search.document_languages import DocumentLanguages, base_code
 from ..search.mythes import language_name
 from ..search.related_terms import DOWNLOAD_URL, OPEN_THESAURUS_LANGUAGE, THESAURUS_REGIONS, date_label, iso_date
-from ..search.wikdict import LICENSE, source_date
+from ..search.wikdict import LICENSE, source_date  # noqa: F401 (used by other modules)
 
 
 

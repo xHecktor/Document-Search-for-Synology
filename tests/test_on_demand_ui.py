@@ -14,7 +14,7 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 
 from document_search.config.settings import Config, SettingsStore
@@ -88,7 +88,7 @@ class OnDemandUiTests(unittest.TestCase):
         self.directory.cleanup()
 
     def test_selection_layout_and_scrolling_never_request_full_content(self):
-        with patch("document_search.ui.main.preview_control.MessageBox.question") as question:
+        with patch("document_search.ui.message_dialog.MessageBox.question") as question:
             self.window.table.scrollToBottom()
             self.window.set_preview_position("right")
             self.select(1)
@@ -156,7 +156,7 @@ class OnDemandUiTests(unittest.TestCase):
         self.assertFalse(watch.timer.isActive())
 
     def test_explicit_load_click_starts_full_preview_without_confirmation(self):
-        with patch('document_search.ui.main.preview_control.MessageBox.question',side_effect=AssertionError('Explicit click authorizes this preview')) as question:
+        with patch('document_search.ui.message_dialog.MessageBox.question',side_effect=AssertionError('Explicit click authorizes this preview')) as question:
             QTest.mouseClick(self.window.preview.full_preview_button,Qt.MouseButton.LeftButton)
             self.wait(lambda:not self.window.jobs)
         question.assert_not_called();self.assertTrue(any(kind=='full' for kind,_,_ in self.calls))
@@ -185,7 +185,7 @@ class OnDemandUiTests(unittest.TestCase):
         action = next(action for action in menu.actions() if action.data() == 'preview')
         self.assertTrue(action.isEnabled())
         self.window.preview_button.setChecked(False)
-        with patch("document_search.ui.main.preview_control.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with patch("document_search.ui.message_dialog.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             action.trigger()
             self.wait(lambda: not self.window.jobs)
         self.assertTrue(self.window.preview_button.isChecked())
@@ -193,7 +193,7 @@ class OnDemandUiTests(unittest.TestCase):
         self.assertEqual(sum(kind == "full" for kind, _, _ in self.calls), 1)
 
     def test_confirmed_preview_uses_pdf_viewer_and_background_workers(self):
-        with patch("document_search.ui.main.preview_control.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with patch("document_search.ui.message_dialog.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             QTest.mouseClick(self.window.preview.full_preview_button, Qt.MouseButton.LeftButton)
             self.wait(lambda: not self.window.jobs)
         self.wait(lambda: self.window.preview.document.status() == QPdfDocument.Status.Ready)
@@ -205,7 +205,7 @@ class OnDemandUiTests(unittest.TestCase):
     def test_prepare_failure_and_size_limit_keep_results_and_allow_retry(self):
         rows = tuple(self.window.model.rows)
         self.service.prepare_full_preview = lambda hit, event: (_ for _ in ()).throw(ConfigurationError("Die Datei ist zu groß."))
-        with patch("document_search.ui.main.preview_control.MessageBox.question") as question:
+        with patch("document_search.ui.message_dialog.MessageBox.question") as question:
             QTest.mouseClick(self.window.preview.full_preview_button, Qt.MouseButton.LeftButton)
             self.wait(lambda: not self.window.jobs)
             question.assert_not_called()
@@ -234,7 +234,7 @@ class OnDemandUiTests(unittest.TestCase):
             return Preview("text", "STALE CONTENT")
 
         self.service.preview_full = blocked
-        with patch("document_search.ui.main.preview_control.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with patch("document_search.ui.message_dialog.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             QTest.mouseClick(self.window.preview.full_preview_button, Qt.MouseButton.LeftButton)
             self.wait(started.is_set)
         self.assertEqual(self.window.preview.online_progress.maximum(), 0)
@@ -254,7 +254,7 @@ class OnDemandUiTests(unittest.TestCase):
             return Preview("text", "STALE CONTENT")
 
         self.service.preview_full = blocked
-        with patch("document_search.ui.main.preview_control.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with patch("document_search.ui.message_dialog.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             QTest.mouseClick(self.window.preview.full_preview_button, Qt.MouseButton.LeftButton)
             self.wait(started.is_set)
         QTest.mouseClick(self.window.preview.full_cancel_button, Qt.MouseButton.LeftButton)

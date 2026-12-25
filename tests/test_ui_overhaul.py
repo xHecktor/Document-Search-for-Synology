@@ -2,8 +2,7 @@
 from dataclasses import replace
 import json
 import unittest
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QDialogButtonBox
+from PySide6.QtWidgets import QApplication
 from tests import test_ui
 from tests.waiting import wait_for_stable
 from document_search.search.nas_query import NasQuery

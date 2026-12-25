@@ -11,7 +11,7 @@ from shiboken6 import isValid
 
 from .. import diagnostics
 from .latency import StallWatchdog, window_for
-from .splitter_drag_metrics import watch_splitters
+from .splitter_drag_metrics import watch_splitters  # noqa: F401 (used by other modules)
 
 
 class MeasuredApplication(QApplication):

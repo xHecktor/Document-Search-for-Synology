@@ -627,7 +627,6 @@ def spelling_notice_step():
     from .search.nas_query import NasQuery
     from .search.related_terms import TermsStore
     from .search.spelling_correction import word_check
-    from .ui.kit import ChoiceLink
     from .ui.main.related_flow import RelatedControls, RelatedFlow
     from .ui.main.state import SearchProgress
     from .ui.related_terms_panel import RelatedTermsPanel

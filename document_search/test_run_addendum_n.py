@@ -92,7 +92,6 @@ def _synthetic_search(window, service, *, drive):
 
 
 def _wait(predicate, seconds, message):
-    from PySide6.QtTest import QTest
 
     deadline = monotonic() + seconds
     while not predicate():

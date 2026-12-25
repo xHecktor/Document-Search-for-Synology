@@ -1,5 +1,5 @@
 import unittest
-from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout
+from PySide6.QtWidgets import QApplication
 from document_search.ui.result_filter_panel import ResultFilterPanel
 from document_search.ui.kit import CheckRow,Button
 from document_search.ui.chip_bar import ChipBar

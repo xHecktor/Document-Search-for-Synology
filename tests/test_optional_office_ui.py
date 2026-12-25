@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan,stamp
 from document_search.errors import UserCancelled

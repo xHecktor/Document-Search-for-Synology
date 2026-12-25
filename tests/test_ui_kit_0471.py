@@ -1,7 +1,6 @@
 """Kit: disabled checkboxes gray, columns measured again after filling."""
 import unittest
 
-from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication, QTableWidgetItem
 

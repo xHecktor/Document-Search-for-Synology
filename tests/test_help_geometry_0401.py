@@ -3,7 +3,7 @@ from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget,QLineEdit
 from document_search import i18n
 from document_search.ui.search_help import SearchHelpPopup,rows
-from document_search.ui.kit import HelpList,CodeLabel
+from document_search.ui.kit import HelpList
 class GeometryRegression(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])

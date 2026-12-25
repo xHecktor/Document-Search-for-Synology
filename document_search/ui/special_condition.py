@@ -4,7 +4,7 @@ from .kit import Choice
 
 from .theme import set_margins
 from PySide6.QtCore import QObject, Signal, Qt
-from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy, QStyle
+from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
 from .condition_row import remove_button
 from .label_selection import LabelSelection
@@ -44,7 +44,6 @@ class SpecialConditionRow(Frame):
         self.setToolTip(self.reason)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         outer = QVBoxLayout(self)
-        margin=max(2,self.style().pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin)//2)
         set_margins(outer, 'row')
         self.row = QHBoxLayout()
         self.row.setAlignment(Qt.AlignmentFlag.AlignLeft)

@@ -1,6 +1,6 @@
 """Build processing rows once, in their final sections, yielding between rows."""
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QLabel
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QFileDialog
 from ..formatting import megabytes, number
 from .kit import Section, Form, Hint, Link, TextField, Button, CheckBox, Heading
 

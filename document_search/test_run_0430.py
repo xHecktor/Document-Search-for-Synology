@@ -554,7 +554,6 @@ def spelling_step(runner):
     from .test_run_round_0460g import StagedSearch, _stage_search, _unstage_search
     from .test_run_vocabulary import fixture
     from .ui.latency import test_run_work
-    from .ui.kit import ChoiceLink
 
     window = runner.window
     flow = window.search_flow_part

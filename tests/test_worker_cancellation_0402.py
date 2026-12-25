@@ -1,5 +1,4 @@
 """Expected cancellation stays out of diagnostics and acceptance failures."""
-import threading
 import unittest
 from unittest.mock import Mock,patch
 from PySide6.QtWidgets import QApplication

@@ -11,7 +11,6 @@ import re
 
 
 def _wait(predicate, seconds, message):
-    from PySide6.QtTest import QTest
 
     deadline = monotonic() + seconds
     while not predicate():
@@ -97,7 +96,6 @@ def search_words_step(runner, step):
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
 
-    from .ui.kit import ChoiceLink
     from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
 
     window = runner.window

@@ -10,7 +10,7 @@ from .result_load_metrics import measure_load
 from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QAbstractProxyModel
 from PySide6.QtGui import QFont, QIcon
 from .. import i18n
-from ..search.result_filters import ResultFilters, is_recycle
+from ..search.result_filters import is_recycle
 from ..search.models import META_FIELDS
 from .result_sections import section_visible
 from ..storage_status import matches_availability

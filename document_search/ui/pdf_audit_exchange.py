@@ -2,17 +2,14 @@
 from ..formatting import datetime_text, number
 from .kit import Hint
 from .kit import Button, CheckBox, Choice, TextField
-from PySide6.QtGui import QBrush
-from .kit import Form
-from .theme import Section, ButtonRow, LinkButton, StepCardHeader, StatusDot, role, relative_font
-from .kit import ExampleBox, StepCard, TableWidget, ProgressBar, STATE_ROLE
+from .theme import ButtonRow, StatusDot, relative_font
+from .kit import Link as LinkButton, ExampleBox, StepCard, TableWidget, ProgressBar
 from datetime import datetime
 from pathlib import Path
 import threading
 from PySide6.QtCore import QObject,Qt,QThread,Signal,Slot,QStandardPaths,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableWidget, QTableWidgetItem
-from document_search.ui.message_dialog import MessageBox
-from .theme import set_margins,set_enabled,state_label,STATE_ROLE,color
+from .theme import set_margins,set_enabled,STATE_ROLE
 from .kit import PathLabel
 from ..ocr.exchange import ExchangeStore,open_jobs
 from ..errors import ConfigurationError,UserCancelled
@@ -239,7 +236,6 @@ class ExchangePanel(QWidget):
         yield
         self.poll_timer=QTimer(self);self.poll_timer.setInterval(60000);self.poll_timer.timeout.connect(self.poll)
         yield
-        from ..ocr.abbyy_tasks import task_metadata_signature
         self.task_signature=None;self.task_watch=QTimer(self);self.task_watch.setInterval(10000);self.task_watch.timeout.connect(self.poll_task_changes)
         yield
         if updates is not None:updates.changed.connect(self.refresh_tasks)
@@ -287,7 +283,6 @@ class ExchangePanel(QWidget):
         updates=getattr(self.dialog.parentWidget(),'tool_updates',None)
         if updates is None:return
         new={task.name:task for task in updates.abbyy_tasks}
-        from ..ocr.abbyy_tasks import task_metadata_signature
         if new!=self.tasks:
             self.task_signature=None
             selected=self.method.currentData();self.tasks=new
@@ -325,7 +320,7 @@ class ExchangePanel(QWidget):
         try:external.open_file(self.folders()[1])
         except (OSError,ConfigurationError):self.status.setText(ExchangeTexts.tr("The return folder could not be opened."))
     def eventFilter(self,watched,event):
-        from PySide6.QtCore import QEvent,QTimer
+        from PySide6.QtCore import QEvent
         if event.type()==QEvent.Type.Show and self.dialog.__dict__.get('_build_complete',True):
             self.start_polling()
         if event.type() in (QEvent.Type.Hide,QEvent.Type.Close):self.stop_polling()

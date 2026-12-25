@@ -1,8 +1,6 @@
 import json
 from pathlib import Path
-from types import SimpleNamespace
 import tempfile
-import threading
 import unittest
 from document_search.api.client import DsmClient
 from document_search.auth.session import Session

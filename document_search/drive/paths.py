@@ -323,7 +323,6 @@ class PathResolver:
         if not self._within(mapping, path):
             raise ConfigurationError(lambda: PathsTexts.tr("The containing folder lies outside the intended mapping."))
         if containing_folder and (reveal is not None or startfile is None):
-            from .explorer import reveal_files
             try:
                 external.reveal((resolved.path,), reveal)
             except OSError:

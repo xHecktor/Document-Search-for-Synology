@@ -3,13 +3,13 @@ from .layout_store import legacy_layout
 from .kit import icons  # group arrow as an icon of the cell
 from .kit import Button, TextField
 from datetime import datetime,timedelta
-from PySide6.QtCore import QObject,Qt,Signal,QSettings,QSize,QItemSelectionModel
-from PySide6.QtGui import QFont,QPen
+from PySide6.QtCore import QObject,Qt,Signal,QItemSelectionModel
+from PySide6.QtGui import QPen
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTableWidgetItem, QAbstractItemView, QHeaderView
 from document_search.ui.message_dialog import MessageBox
 from ..config.legacy_names import HISTORY_GROUPS
-from .theme import relative_font,color,selection_bar
-from .kit import TableWidget, Chip, Section, ButtonRow, EmptyState, GROUP_ROLE, ChipDelegate, CHIPS_ROLE, TITLE_ROLE
+from .theme import color
+from .kit import TableWidget, ButtonRow, EmptyState, GROUP_ROLE, ChipDelegate, CHIPS_ROLE, TITLE_ROLE
 from .field_dialog import FieldDialog
 from .history_presentation import history_identity,unique_entries,recent_time
 from .search_snapshot import snapshot_columns,timestamp

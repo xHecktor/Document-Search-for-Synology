@@ -15,7 +15,6 @@ class RelatedFilterTests(unittest.TestCase):
 
     def test_filter_inspection_checks_column_alignment_without_related_section(self):
         # “Similar terms” is no longer in the sidebar but in the menu of each word of the line “Search words”.
-        from document_search.ui.kit import Section
         self.run_steps([dict(action='search_word',value='Rechnung'),dict(action='search'),dict(action='wait_until',timeout_s=3)])
         self.window.expand_check.setChecked(True)
         self.app.processEvents()

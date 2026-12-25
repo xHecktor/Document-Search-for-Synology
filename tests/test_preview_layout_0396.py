@@ -2,8 +2,7 @@
 import tempfile, unittest
 from pathlib import Path
 from PySide6.QtCore import QSettings,Qt
-from PySide6.QtWidgets import QApplication,QWidget,QTableWidgetItem,QVBoxLayout
-from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout
 from document_search.ui.document_preview import DocumentPreview
 from document_search.ui.preview.toolbar import PreviewToolbar
 from document_search.preview.reader import Preview

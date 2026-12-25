@@ -45,7 +45,7 @@ class Preview0399Tests(unittest.TestCase):
     def test_network_measurement_minimum_excludes_resolution_and_socket_setup(self):
         import socket
         from unittest.mock import MagicMock, Mock
-        from document_search.ui.network_location import classify, is_home, measure_latency
+        from document_search.ui.network_location import is_home, measure_latency
 
         address = ('192.0.2.1', 5001)
         resolve = Mock(return_value=[(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, '', address)])

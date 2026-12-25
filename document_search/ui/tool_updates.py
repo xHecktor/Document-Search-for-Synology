@@ -1,6 +1,5 @@
 """Optional program checks/installations with independent jobs and per-tool state."""
 from dataclasses import replace
-from datetime import datetime,timezone
 import threading
 
 from PySide6.QtCore import QObject,QThreadPool,QTimer,Signal,Qt
@@ -566,7 +565,7 @@ class ToolUpdates(QObject):
         from ..ocr.tool_selftest import tesseract_test
         from ..tool_usage import using
         config=replace(self.window.config,ocr_languages='+'.join(codes))
-        provider=self.catalog.provider(key,config);baseline=self.states[key]
+        provider=self.catalog.provider(key,config)
         def operation(event,progress):
             with using('tesseract','ocrmypdf'):
                 info=provider.probe(event,updates=False)

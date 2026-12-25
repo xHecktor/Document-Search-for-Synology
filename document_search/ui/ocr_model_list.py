@@ -1,9 +1,7 @@
 """One scalable table model, no per-language widgets or second selection list."""
 from PySide6.QtCore import QObject,Qt,QAbstractTableModel,QModelIndex,QSortFilterProxyModel
-from PySide6.QtWidgets import QStyledItemDelegate,QStyleOptionButton,QStyle,QApplication
 from .theme import language_state
 from .kit import STATE_ROLE
-from .kit.table import KitDelegate
 
 
 class OcrModelListTexts(QObject):

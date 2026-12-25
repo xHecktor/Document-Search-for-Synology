@@ -2,7 +2,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
-from document_search.drive.paths import PathMapping
 from document_search.drive.discovery import LocalLocation
 from document_search.drive.windows_shares import Connection
 from document_search.ui.dialogs import SettingsDialog

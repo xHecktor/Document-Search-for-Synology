@@ -611,8 +611,7 @@ def _management_states(capture, window, own):
 
 def _update_flow_states(capture, recorder, window, folder):
     """Installation, removal and check results as the workers hand them over."""
-    from .component_lifecycle import RemovalPlan, execute_removal, prepare_removal
-    from .errors import ConfigurationError
+    from .component_lifecycle import RemovalPlan
     from .external_tools import ToolInfo
     from .ui.tool_updates import ToolUpdates
 

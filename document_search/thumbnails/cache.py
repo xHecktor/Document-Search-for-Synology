@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import threading
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice, QSize, Qt
-from PySide6.QtGui import QImage, QImageReader
+from PySide6.QtGui import QImageReader
 from ..config.legacy_names import THUMBNAIL_FOLDER
 from ..downloads import application_data
 from ..ocr.private_temp import protect_directory

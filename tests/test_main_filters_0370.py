@@ -1,5 +1,4 @@
 import unittest
-from unittest.mock import Mock
 from tests.main_parts_fixture import part,composition
 from document_search.ui.main.filters import FiltersController,FiltersControls
 

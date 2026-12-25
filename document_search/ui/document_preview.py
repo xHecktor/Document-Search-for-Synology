@@ -1,9 +1,8 @@
 """Compose independent preview parts; public aliases preserve caller contracts."""
 from .layout_store import legacy_layout
 from .kit import Button, ProgressBar, Tabs, tokens
-from PySide6.QtCore import QObject, Qt,Signal,Slot,QSettings,QTimer
+from PySide6.QtCore import QObject, Qt,Signal,Slot,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QSizePolicy
-from .field_dialog import FieldDialog
 from .theme import set_margins,set_enabled
 from .kit import Splitter,Section,PaneHeader
 from .preview.toolbar import PreviewToolbar

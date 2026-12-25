@@ -3,22 +3,20 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import json
 from pathlib import Path
-import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 from document_search.api.client import DsmClient,Session
 from document_search.api.file_station import FileStation
-from document_search.downloads import DownloadStore
 from document_search.drive.paths import Availability,PathResolver,ResolvedPath
 from document_search.errors import ConfigurationError,TransportError,UserCancelled
 from document_search.search.models import SearchHit,SearchPage
 from document_search.search.service import SearchResults
 from document_search.transfer_progress import report
-from document_search.transfers import TransferManager,TERMINAL
+from document_search.transfers import TransferManager
 from tests import test_ui as fixture
 from tests.waiting import wait_for
 
@@ -286,7 +284,6 @@ class AutomaticTransferUiTests(unittest.TestCase):
         finally:w.service=self.service
     def test_search_cancel_preserves_running_confirmed_preview_batch(self):
         from PySide6.QtCore import QItemSelectionModel
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;hits=[self.hit(1),self.hit(2)]
         self.backend.blocked.update(hit.name for hit in hits)

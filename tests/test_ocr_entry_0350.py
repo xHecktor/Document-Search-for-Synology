@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import threading
 import unittest
-from unittest.mock import Mock,patch
+from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
 from document_search.i18n import using_region
@@ -44,7 +44,7 @@ class EntryTests(unittest.TestCase):
         w=self.window;root=Path(self.directory.name);paths=[pdf(root/f'synthetic-{i}.pdf',scan=True) for i in range(2)]
         rows=[(hit(path.name),ResolvedPath(str(path),True,Availability.LOCAL,drive_mapping=True)) for path in paths]
         rows.append((hit('online.pdf'),ResolvedPath('C:/Synthetisch/online.pdf',True,Availability.ONLINE)))
-        with patch.object(w.results_part,'selected_rows',return_value=tuple(rows)),patch('document_search.pdf_audit.engine.candidates',side_effect=AssertionError('no folder scan')),patch('document_search.ui.pdf_audit_dialog.PdfAudit.scan',side_effect=AssertionError('no folder scan')):
+        with patch.object(w.results_part,'selected_rows',return_value=tuple(rows)),patch('document_search.pdf_audit.engine.candidates',side_effect=AssertionError('no folder scan')),patch('document_search.pdf_audit.engine.PdfAudit.scan',side_effect=AssertionError('no folder scan')):
             w.ocr_selected();dialog=w.pdf_audit_dialog;self.wait(lambda:dialog.worker is None,timeout=10)
         self.assertEqual({r.path for r in dialog.model.rows},{str(p) for p in paths})
         self.assertEqual(len(dialog.table.selectionModel().selectedRows()),2)

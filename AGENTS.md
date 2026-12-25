@@ -94,6 +94,12 @@ This repository is public. Every push is visible at once, including work-in-prog
 - Time-critical modules are listed in `tests/serial.txt`.
 - Blocked times of the interface: `python scripts/measure_ui.py`. Windows is several times slower than Linux, so
   measure there with `test_measure_ui.py` in `tests/ci-modules.txt`; the numbers are in the log of the Windows job.
+- Complexity: new functions of the application have a complexity of at most 20, existing ones do not grow
+  (`tests/test_complexity.py`, `python scripts/complexity.py`; the test run and the tests are not measured). After
+  simplifying run it with `--write`. An exception for a function that is long but easy to read needs an entry with a
+  `reason` in `tests/complexity_baseline.json` and the consent of the lead. Do not split a function only for the number.
+- `ruff check .` (rules in `ruff.toml`) finds unused imports and variables, names defined twice and unknown names. A name
+  that other modules import from here keeps `# noqa: F401`; better import it from its own module.
 - Comments, docstrings and developer documentation are English. `tests/test_german_comments.py` allows only the
   German lines counted in `tests/german_comments.json`; after translating run
   `python scripts/german_text_index.py --write`. `python scripts/same_code.py` proves that only comments and

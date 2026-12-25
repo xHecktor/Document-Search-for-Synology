@@ -384,7 +384,6 @@ def selection_step(window, view, hits):
 
 def live_map_step(runner, name):
     from .photos.albums import album_pages
-    from .photos.api import PERSONAL
     from .photos.metadata import from_item
     from .search.nas_query import NasQuery
     from .test_run_photos import run_photo_step, skip_photos

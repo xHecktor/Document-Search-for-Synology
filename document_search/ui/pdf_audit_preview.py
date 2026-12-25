@@ -1,15 +1,13 @@
 """Audit page selection around the shared PDF viewer, with bounded local reads."""
 from .kit import TextArea
-from .kit import Splitter,Button,Choice,StatusLine,tokens
+from .kit import Splitter,Button,Choice
 from dataclasses import replace
 from pathlib import Path
 from PySide6.QtCore import QEvent,QObject,Qt,QTimer,QThread,Signal,QThreadPool,QSize
-from PySide6.QtGui import QIcon,QPixmap
 from PySide6.QtPdf import QPdfDocument
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSizePolicy
-from .theme import set_margins,set_enabled,color,StatusDot,role,set_property
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QSizePolicy
+from .theme import set_margins,set_enabled
 from .preview_pane import DocumentPreview
-from .pdf_text_layer import text_layer
 from .workers import Task
 from ..errors import ConfigurationError,UserCancelled
 from ..pdf_audit.keys import AuditConfigurationError
@@ -245,7 +243,6 @@ class AuditPreview(QWidget):
                 return read_document_bytes(source, cancelled, allow_missing=True)
             except FileNotFoundError:
                 return None
-        dialog=self.dialog
         allow_smb = self.dialog.smb.isChecked() or result.path in self.dialog.source_smb
         task=Task(token,'pdf_audit_preview',read);self.tasks[token]=task
         task.signals.completed.connect(self.loaded)
@@ -327,7 +324,6 @@ class AuditPreview(QWidget):
         if dialog.worker or self.result is None or self.document.status()!=QPdfDocument.Status.Ready:return
         engine=self.trial_engine.currentData()
         
-        from document_search.ui.message_dialog import MessageBox
         config=replace(dialog.config,ocr_engine=engine,ocr_languages=dialog.ocr_language.text(),ocr_pdfa=False,ocr_rotate_pages=False)
         state=getattr(getattr(dialog.parentWidget(),'tool_updates',None),'states',{}).get('abbyy')
         task=PageTrial(config,self.path,self.viewer.pageNavigator().currentPage(),dialog,
@@ -393,5 +389,7 @@ class PageTrial(QThread):
                 self.ended.emit(AuditMessage('trial_done'))
         except UserCancelled:self.ended.emit(AuditMessage('trial_cancelled'))
         except ConfigurationError as error:self.ended.emit(worker_error(error))
-        except Exception:
+        except Exception as error:
+            from .. import diagnostics
+            diagnostics.failure('pdf_ocr_trial', error)
             self.ended.emit(AuditMessage('trial_failed'))

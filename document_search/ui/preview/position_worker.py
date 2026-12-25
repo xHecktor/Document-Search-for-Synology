@@ -76,7 +76,7 @@ def _binary_stream(stream, handle, mode):
 def run_worker():
     from PySide6.QtCore import QCoreApplication
 
-    app = QCoreApplication([])
+    _app = QCoreApplication([])
     reader = _binary_stream(sys.stdin, -10, 'rb')
     writer = _binary_stream(sys.stdout, -11, 'wb')
     page, fields = json.loads(reader.readline())

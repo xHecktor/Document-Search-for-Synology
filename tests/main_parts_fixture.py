@@ -1,7 +1,6 @@
 """Ordinary-widget construction of a controller, without the composition root."""
 from dataclasses import fields
 import inspect
-from types import SimpleNamespace
 from unittest.mock import Mock
 from PySide6.QtWidgets import QApplication,QWidget,QLabel,QToolButton
 from document_search.config.settings import Config

@@ -25,7 +25,6 @@ def spelling_start_step():
     from .config.settings import Config
     from .search.nas_query import NasQuery
     from .search.related_terms import TermsStore
-    from .ui.kit import ChoiceLink
     from .ui.main.related_flow import RelatedControls, RelatedFlow
     from .ui.main.state import SearchProgress
     from .ui.related_terms_panel import RelatedTermsPanel
@@ -395,7 +394,6 @@ def suggestion_rows_step(window):
 def smb_owner_step():
     """Owner of an SMB sign-in through the home comparison, not through the Windows user."""
     from types import SimpleNamespace
-    from threading import Event
 
     from .drive.account_bindings import Bindings
     from .drive.smb_owner import resolve_owners
@@ -565,7 +563,6 @@ def storage_page_step():
 def mapping_dialog_step():
     """"Add storage location": fixed account, tree as the only way, connect directly."""
     from dataclasses import replace
-    from threading import Event
     from types import SimpleNamespace
     from unittest.mock import Mock
 
@@ -731,7 +728,6 @@ def shares_tool_step(window=None):
 def photos_accounts_step():
     """Photos search over two accounts; an internal error of one account does not stop the search."""
     from dataclasses import replace
-    from threading import Event
     from time import time
 
     from .api.client import DsmClient, Session

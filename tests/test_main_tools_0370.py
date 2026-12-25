@@ -1,11 +1,10 @@
 """Program orchestration runs with fixed inputs and signals, without MainWindow."""
 from pathlib import Path
-from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import Mock,patch
 from PySide6.QtCore import QSettings,QThreadPool
-from PySide6.QtWidgets import QApplication,QLabel,QWidget,QMessageBox
+from PySide6.QtWidgets import QApplication,QLabel,QWidget
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.config.settings import Config,SettingsStore
 from document_search.ui.main.runtime import Runtime
@@ -55,7 +54,6 @@ class ToolTests(unittest.TestCase):
 class CompositionTests(unittest.TestCase):
     def test_busy_signal_is_wired_to_the_main_window_controls(self):
         from tests.main_parts_fixture import composition
-        from unittest.mock import patch
         window=composition(self)
         window.tools.busy_requested.emit(True)
         self.assertFalse(window.login_button.isEnabled())

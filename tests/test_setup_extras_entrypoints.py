@@ -1,15 +1,10 @@
-from PySide6.QtCore import Qt
 """Installer wiring, startup isolation and settings share the existing backends."""
-from dataclasses import replace
 import io
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock,patch
-from PySide6.QtCore import QRect
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication,QMessageBox,QLabel
-from document_search.ui.message_dialog import MessageBox as QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.external_tools import ToolInfo
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.setup_assistant import SetupAssistant

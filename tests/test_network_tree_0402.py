@@ -1,5 +1,4 @@
 import unittest
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QSplitter
 from PySide6.QtTest import QTest
 from document_search.test_run_storage_surface import tree_geometry

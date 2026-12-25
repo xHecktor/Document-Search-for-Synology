@@ -309,7 +309,7 @@ class AccountKitTests(unittest.TestCase):
         button.grab()
 
     def test_color_choice(self):
-        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
         choice = kit.ColorChoice('blue', taken=('green',))
         self.addCleanup(choice.deleteLater)

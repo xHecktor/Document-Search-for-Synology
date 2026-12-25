@@ -5,7 +5,6 @@ from document_search import external
 import ctypes
 import os
 from pathlib import Path
-import subprocess
 from ..errors import ConfigurationError
 from PySide6.QtCore import QObject
 

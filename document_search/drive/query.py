@@ -1,12 +1,11 @@
 """Drive-only translation and bounded set algebra. Finder encoding is untouched."""
 from PySide6.QtCore import QObject
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import json
 import re
 from .api import DriveResult
-from ..errors import ConfigurationError
-from ..search.criteria import FIELDS, encode, field_name
+from ..search.criteria import encode, field_name
 from ..search.nas_query import thaw
 from ..search.criteria_migration import unified
 from ..search.expression import Group, Phrase, Word, parse_expression

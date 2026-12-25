@@ -7,8 +7,7 @@ from PySide6.QtCore import Qt, QObject
 from PySide6.QtWidgets import QScrollArea,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSizePolicy,QStackedWidget
 from ..result_filter_panel import ResultFilterPanel
 from ..preview_pane import PreviewPane
-from ..splitter import KeyboardSplitter
-from ..theme import set_margins,ButtonRow
+from ..theme import set_margins
 
 
 
@@ -194,7 +193,6 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.right_splitter.addWidget(view.results_container)
     results_layout = QVBoxLayout(view.results_container)
     set_margins(results_layout, 'flat')
-    from ..flow_layout import FlowLayout
     table_head = QHBoxLayout()
     set_margins(table_head, 'flat')
     from ..header_labels import elide_header
@@ -202,7 +200,6 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     result_header.setProperty("resultHeading", True)
     table_head=result_header.actions
     results_layout.addWidget(view.filters.active_bar)
-    from ..results_status import CountHeading
     view.results_heading=result_header.title;view.results_heading.pane_header=result_header
     view.results_heading.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);view.results_heading.setMinimumWidth(16);view.results_heading.setMaximumWidth(view.results_heading.sizeHint().width());result_header.layout().setStretchFactor(view.results_heading,1)
     from .view import start_panel

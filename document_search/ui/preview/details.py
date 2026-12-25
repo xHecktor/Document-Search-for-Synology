@@ -176,7 +176,7 @@ class PreviewDetails(QObject):
     def update_availability(self,path,*,mapping_confirmed=None):
         if mapping_confirmed is not None:self.mapping_confirmed=mapping_confirmed
         """Refresh metadata without resetting the document or its current page."""
-        from ...storage_status import details_status_text,storage_description,mapping_evidence
+        from ...storage_status import details_status_text,storage_description
         hit=getattr(self,"storage_hit",None)
         for row in range(self.metadata.rowCount()):
             label = self.metadata.item(row, 0)

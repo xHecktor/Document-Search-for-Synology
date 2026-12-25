@@ -465,7 +465,7 @@ def terms_window_step(runner, step):
 
     problems = []
     with _Events({'ui_stall'}) as events, meant_session(runner) as session:
-        window, field, bar, flow = session['window'], session['field'], session['bar'], session['flow']
+        field, bar, flow = session['field'], session['bar'], session['flow']
         store = flow.runtime.related
         word = step['word']
         owner = flow.controls.dialog_parent
@@ -567,7 +567,7 @@ def meant_notice_step(runner, step):
     variant = 'after_as_typed' if step.get('after_as_typed') else 'after_remembered' if step.get('after_remembered') else ''
     with _Events({'ui_stall'}) as events, meant_session(runner, hits=hits) as session, \
             (own_terms(runner, 'meant-you-' + variant) if variant else nullcontext()) as store:
-        window, field, related, flow = session['window'], session['field'], session['related'], session['flow']
+        window, field, flow = session['window'], session['field'], session['flow']
         bar = session['bar']
         word = step['search'].split()[0]
         if variant == 'after_remembered':

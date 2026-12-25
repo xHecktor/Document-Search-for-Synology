@@ -4,7 +4,6 @@ from document_search import console_process
 import ctypes
 import ntpath
 import os
-import subprocess
 from ..errors import ConfigurationError
 from PySide6.QtCore import QObject
 

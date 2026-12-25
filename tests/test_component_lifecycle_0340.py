@@ -2,7 +2,6 @@
 from dataclasses import replace
 import hashlib
 import io
-import json
 from pathlib import Path
 import tempfile
 import threading

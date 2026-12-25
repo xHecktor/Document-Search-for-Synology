@@ -1,9 +1,7 @@
 """Local long-running controlled session observations; no inferred keep-alive."""
 
-import hashlib
-import threading
 import time
-from ..errors import SearchError, SessionExpired, TransportError, UserCancelled
+from ..errors import SearchError, SessionExpired, UserCancelled
 from .values import UNKNOWN_VERSION
 
 

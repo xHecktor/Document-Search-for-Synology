@@ -1,4 +1,4 @@
-import ast,json,subprocess,tempfile,threading,tokenize,unittest
+import ast,json,subprocess,tempfile,tokenize,unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
 from document_search import console_process,diagnostics

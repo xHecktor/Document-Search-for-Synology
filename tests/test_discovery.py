@@ -1,8 +1,6 @@
 import json
 import os
 import unittest
-from unittest.mock import patch
-from types import SimpleNamespace
 from document_search.drive.discovery import discover
 from document_search.api.client import DsmClient, Session
 from document_search.auth.credentials import CredentialVault

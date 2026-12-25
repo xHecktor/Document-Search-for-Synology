@@ -4,7 +4,6 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
-from dataclasses import replace
 from document_search.ocr.exchange import ExchangeStore
 from document_search.pdf_audit.analyzer import analyze
 from document_search.config.settings import Config
@@ -68,7 +67,7 @@ class ExternalOcrTests(unittest.TestCase):
   self.assertNotIn('abbyy',ENGINES);self.assertNotIn('abbyy',dict((key,title) for title,key in CHOICES))
  def test_export_collisions_do_not_overwrite_or_leak_manifest_into_hotfolder(self):
   source,job=self.export();before=(Path(job['root'])/source.name).read_bytes()
-  another=self.store.export((analyze(source),),Path(job['root']),self.event,structure='flat',analyzer=lambda path,event:analyze(path))
+  self.store.export((analyze(source),),Path(job['root']),self.event,structure='flat',analyzer=lambda path,event:analyze(path))
   self.assertEqual((Path(job['root'])/source.name).read_bytes(),before)
   self.assertEqual(len(list(Path(job['root']).glob('*.pdf'))),2)
   self.assertEqual(list(Path(job['root']).glob('*.json')),[])

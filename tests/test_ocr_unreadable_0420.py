@@ -9,6 +9,8 @@ from unittest.mock import Mock
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QSettings
+
+from document_search.errors import ConfigurationError
 from pypdf import PdfReader, PdfWriter
 
 from document_search.config.settings import Config
@@ -246,7 +248,6 @@ class ReadabilityTests(TestCase):
         import os
         from sys import executable
         from document_search import diagnostics
-        from document_search.errors import ConfigurationError
         from document_search.ocr.engine import run_process
 
         with TemporaryDirectory() as folder:

@@ -875,7 +875,7 @@ def network_dialog_texts(*, inspect=None, own=None):
     states = {}
     from .ui import mapping_dialog, message_dialog, network_shares_dialog
     from .ui.field_dialog import FieldDialog
-    from PySide6.QtWidgets import QFileDialog, QMenu
+    from PySide6.QtWidgets import QMenu
 
     def capture(name, root, show=False):
         if show:

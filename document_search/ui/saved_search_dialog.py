@@ -2,8 +2,7 @@
 from .kit import Tabs
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QDialog, QVBoxLayout
-from .kit import Section
-from .searches_page import SearchesPage,SearchTable as SavedTable
+from .searches_page import SearchesPage
 
 class SavedSearchDialogTexts(QObject):
  pass

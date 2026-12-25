@@ -12,8 +12,7 @@ class RelatedFlowTexts(QObject):
 
 
 if TYPE_CHECKING:
-    from ...search.expansion import SearchVariant
-    from ...search.service import SearchResults
+    pass
 from ..workers import Task
 from .runtime import Runtime
 from .spelling_flow import SpellingFlow

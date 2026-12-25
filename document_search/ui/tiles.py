@@ -2,12 +2,11 @@
 from .kit import List
 
 from .theme import set_spacing
-from .layout_items import take_widget
 import hashlib
 import math
 from .activity import timed_ui
 from PySide6.QtCore import QObject, QSignalBlocker, Qt, QSize, QRect, QRectF, QTimer, QEvent, QThreadPool, QItemSelectionModel
-from PySide6.QtGui import QColor, QPalette, QShortcut, QTextLayout, QTextOption, QIcon
+from PySide6.QtGui import QColor, QPalette, QShortcut, QIcon
 from PySide6.QtWidgets import QAbstractItemView, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem, QStyle
 from .workers import Task
 from .results_model import SECTION_ROLE, LABEL_COLORS_ROLE, PATH_ROLE

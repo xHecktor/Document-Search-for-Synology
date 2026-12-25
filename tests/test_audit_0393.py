@@ -3,7 +3,6 @@ from pathlib import Path
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
-from document_search.ui.document_preview import DocumentPreview
 from document_search.search.models import SearchHit
 
 class AuditPreviewTests(unittest.TestCase):

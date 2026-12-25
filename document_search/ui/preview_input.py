@@ -53,7 +53,6 @@ class PreviewInput(QObject):
             event.accept()
             if event.type()==QEvent.Type.KeyPress:toolbar.set_customizing(False)
             return True
-        control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
         key = event.key()
         pdf = self.pane.stack.currentWidget() is self.pane.pdf
         image = self.pane.stack.currentWidget() is self.pane.image_view

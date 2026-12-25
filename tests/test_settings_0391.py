@@ -2,7 +2,6 @@ import io,json,tempfile,threading,unittest,zipfile,hashlib
 from pathlib import Path
 from unittest.mock import patch
 from document_search.tool_messages import message_text
-from dataclasses import replace
 from document_search.search.related_terms import Thesaurus
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError

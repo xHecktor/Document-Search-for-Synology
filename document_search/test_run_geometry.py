@@ -6,7 +6,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QWidget, QLabel, QScrollArea, QAbstractScrollArea, QAbstractButton, QComboBox, QLineEdit, QAbstractSpinBox, QAbstractItemView, QSplitter
 from .test_run_widgets import rect_data
 from .ui.latency import test_run_work
-from .test_run_window_metrics import window_metrics, assert_window_metrics
+from .test_run_window_metrics import window_metrics
 
 
 @test_run_work()

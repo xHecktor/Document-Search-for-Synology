@@ -6,9 +6,9 @@ from pathlib import Path
 import threading
 import unittest
 from unittest.mock import patch
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
-from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan,NAMES
+from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan
 from document_search.errors import ConfigurationError
 from document_search.setup_extras import parse_selection,ORDER
 from document_search.ui.setup_programs import SetupPrograms

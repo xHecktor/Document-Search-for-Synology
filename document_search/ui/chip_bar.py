@@ -7,11 +7,11 @@ context menu and Ctrl+click are shortcuts only. The row wraps instead of
 hiding chips, so what is searched stays visible.
 """
 from ..i18n import key_text
-from .kit import Chip as KitChip, IconButton, Hint
+from .kit import Chip as KitChip, IconButton
 from .kit import ScrollPane
 from .kit import Button
 
-from .theme import set_margins, set_spacing
+from .theme import set_margins
 
 from .theme import set_enabled
 

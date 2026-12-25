@@ -31,7 +31,6 @@ def result_table(parent,model,proxy,layout_settings,column_menu, *, measure_load
     table._kit_columns.busy=True
     table.setModel(proxy)
     table.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-    icon_side = max(16,table.fontMetrics().height())
     table.setIconSize(QSize(16,16))
     table.setSortingEnabled(True)
     clearable_sort(table.horizontalHeader())

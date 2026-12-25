@@ -4,7 +4,7 @@ from .ui.latency import test_run_work
 import os
 import platform
 from weakref import WeakSet, ref
-from PySide6.QtCore import QObject, QEvent, QPoint, QTimer, Qt, Slot
+from PySide6.QtCore import QObject, QEvent, QPoint, QTimer, Slot
 from PySide6.QtWidgets import QApplication, QWidget
 from shiboken6 import isValid
 

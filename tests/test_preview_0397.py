@@ -1,12 +1,10 @@
 """Continuous spread geometry, tooltip coverage and deliberate toolbar movement."""
 import unittest,tempfile
-from pathlib import Path
 from PySide6.QtCore import QEvent,QSettings,Qt,QPoint
 from PySide6.QtGui import QHelpEvent
-from PySide6.QtWidgets import QApplication,QAbstractButton,QToolTip,QWidget,QVBoxLayout
+from PySide6.QtWidgets import QApplication,QAbstractButton,QToolTip
 from PySide6.QtTest import QTest
 from document_search.ui.document_preview import DocumentPreview
-from document_search.ui.preview.toolbar import PreviewToolbar
 from document_search.preview.reader import Preview
 from tests.test_pdf_viewer import pages_pdf
 

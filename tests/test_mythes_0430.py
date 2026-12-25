@@ -1,5 +1,4 @@
 """Synthetic LibreOffice thesaurus installations."""
-import os
 from pathlib import Path
 from threading import Event
 from unittest.mock import patch

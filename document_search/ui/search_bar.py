@@ -3,7 +3,7 @@
 The text in the search field is the only source of truth for search words.
 Menus and the help only edit that text; nothing here sends requests.
 """
-from .kit import Button, Hint, IconButton, Link, MenuButton, SearchField, TextField, WordLine
+from .kit import Button, Hint, Link, MenuButton, SearchField, TextField, WordLine
 from .shortcut_catalog import matches
 from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
@@ -13,7 +13,7 @@ import re
 
 from PySide6.QtCore import QEvent, QObject, Qt, Signal, QTimer
 from PySide6.QtGui import QAction, QActionGroup
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMenu, QLabel, QSizePolicy, QStyle
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMenu, QSizePolicy, QStyle
 from .theme import SEARCH_HEIGHT
 from .search_bar_marks import SubmittedMarks
 

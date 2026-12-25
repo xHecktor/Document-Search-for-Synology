@@ -2,12 +2,11 @@
 import json
 import tempfile
 import threading
-import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch, Mock
-from PySide6.QtCore import QObject, QEvent, QPoint, QPointF, QSettings, Qt, SIGNAL
+from PySide6.QtCore import QObject, QPoint, QPointF, QSettings, Qt, SIGNAL
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget

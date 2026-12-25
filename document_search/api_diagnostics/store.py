@@ -1,12 +1,10 @@
 """Sanitized run history, bounded retention and default-safe exports."""
 
-import html
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import sqlite3
 import time
-import uuid
 import secrets
 
 from .values import current_values

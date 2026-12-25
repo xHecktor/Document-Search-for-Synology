@@ -210,7 +210,7 @@ class ConnectionController(QObject):
         trust,remember=dialog.trust.isChecked(),dialog.remember.isChecked()
         self.set_connection_status('reauthenticating')
         self.request_started.emit('login',lambda event,p=password:self.login_automatically(service,p,event,trust,remember))
-        password,otp=None,None
+        password=None;del otp
 
     def confirm_success(self):
         if not self.runtime.demo:

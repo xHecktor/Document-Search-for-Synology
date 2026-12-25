@@ -4,7 +4,7 @@ import hashlib
 import time
 from functools import wraps
 from PySide6.QtCore import QObject,Signal,QEvent,Qt
-from PySide6.QtWidgets import QWidget,QApplication
+from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid
 from ..diagnostics import event
 

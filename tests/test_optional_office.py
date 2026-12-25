@@ -1,5 +1,4 @@
 """Optional office updates with fake processes, real ownership/lease decisions."""
-from dataclasses import replace
 import io
 from pathlib import Path
 import tempfile
@@ -12,8 +11,8 @@ import zipfile
 
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError,UserCancelled
-from document_search.external_tools import OfficeProvider,OFFICE_ID,ToolCatalog,office_managed,version
-from document_search.tool_usage import using,updating
+from document_search.external_tools import OfficeProvider,OFFICE_ID,office_managed,version
+from document_search.tool_usage import using
 
 
 class OfficeUpdateTests(unittest.TestCase):

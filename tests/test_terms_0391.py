@@ -64,7 +64,6 @@ class TermsTests(unittest.TestCase):
   from document_search.ui.main.state import SearchProgress
   from document_search.ui.main.tasks import TaskBus
   from document_search.ui.related_terms_panel import RelatedTermsPanel
-  from document_search.search.expansion import SearchExpansionPlanner
   from document_search.search.nas_query import NasQuery
   with tempfile.TemporaryDirectory() as folder:
    store=TermsStore(Path(folder)/'terms.json');dictionary=Thesaurus(Path(folder)/'dict.txt');dictionary.lookup={'urlaub':['Ferien']}
@@ -89,7 +88,6 @@ class TermsTests(unittest.TestCase):
  def test_summary_omits_zero_changes_and_origin_heading_fit(self):
   from document_search.ui.terms_dialog import word_summary
   from document_search.ui.theme import apply_theme
-  from PySide6.QtCore import Qt
   with tempfile.TemporaryDirectory() as folder:
    store=TermsStore(Path(folder)/'terms.json');dictionary=Thesaurus(Path(folder)/'dict.txt');dictionary.lookup={'urlaub':['Ferien','Reise']}
    self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'Ferien, Reise')

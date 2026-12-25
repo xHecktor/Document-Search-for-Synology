@@ -1,18 +1,14 @@
 import json
-import threading
 import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
-from PySide6.QtCore import Qt, QPoint
-from PySide6.QtGui import QFont
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QHeaderView, QToolButton
-from PySide6.QtTest import QTest
 
 from document_search.drive.api import FILES_API, LABELS_API, DriveResult, to_hit
 from document_search.search.nas_query import NasQuery
 from document_search.errors import ApiError
-from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.ui.dialog_kit import StandardButtons
 from tests import test_drive_service as service_fixture
 Backend = service_fixture.Backend
@@ -171,8 +167,6 @@ class ReworkUiTests(unittest.TestCase):
         pane.populate_tools()
         self.assertTrue(pane.tool_menu_button.isEnabled())
         self.assertTrue(pane.tool_menu_button.isVisible())
-        from PySide6.QtWidgets import QLabel
-        hidden = [(pane.toolbar.widgetForAction(a).text() if isinstance(pane.toolbar.widgetForAction(a), QLabel) else a.text()) for a in pane.toolbar.actions() if a.isVisible() and pane.toolbar.widgetForAction(a) and not pane.toolbar.widgetForAction(a).isVisible() and not a.isSeparator()]
         actions = [a.text() for a in pane.tool_menu_button.menu().actions()]
         self.assertEqual(actions[:2],['Show file information','Preview in a separate window'])
         self.assertIn('Toolbar',actions)

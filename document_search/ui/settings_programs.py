@@ -3,10 +3,9 @@ from .kit import Hint
 from .kit import Button, TextField
 from .kit import Form,ButtonRow
 
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QFileDialog, QSizePolicy
-from .theme import set_margins,set_enabled,role
-from .settings_structure import move_field
+from .theme import set_margins,set_enabled
 from ..errors import SearchError
 from ..tool_messages import message_text
 from ..tool_states import check_value
@@ -40,7 +39,6 @@ def field_title(key):
     return titles[key]()
 
 
-from .kit import Choice, CheckBox
 
 class ProgramSettings(QWidget):
     def __init__(self,dialog,components, *, deferred=False):

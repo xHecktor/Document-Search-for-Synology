@@ -1,8 +1,8 @@
 """Real Qt hover and geometry regressions, with synthetic search results."""
 import unittest
-from PySide6.QtCore import Qt,QEvent,QPoint
+from PySide6.QtCore import Qt,QEvent
 from PySide6.QtGui import QHelpEvent
-from PySide6.QtWidgets import QApplication,QToolTip
+from PySide6.QtWidgets import QToolTip
 from PySide6.QtTest import QTest
 from tests import test_ui as fixture
 from tests.test_client import hit,page
@@ -106,7 +106,6 @@ class FollowupUiTests(unittest.TestCase):
     def test_native_status_refresh_runs_off_ui_and_retains_exact_selection(self):
         from dataclasses import replace
         import threading
-        from unittest.mock import Mock
         from document_search.drive.native_storage import NativeStorage,NativeMetadataCache
         from document_search.drive.paths import PathResolver,PathMapping
         from document_search.search.models import SearchHit

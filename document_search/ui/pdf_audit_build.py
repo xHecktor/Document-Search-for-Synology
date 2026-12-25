@@ -2,7 +2,7 @@
 from PySide6.QtCore import QObject
 
 from .pdf_audit_dialog import (
-    AuditCache, AuditModel, AuditProxy, Button, ButtonRow, CheckBox, Choice, FILE_COLUMN, KitButtonRow, KitForm, ListWidget, MARK_COLUMN, OcrStack, PROTECTION_COLUMN, ProgressBar, QAbstractItemView, QHBoxLayout, QLabel, QMenuBar, QSizePolicy, QTableView, QTimer, QVBoxLayout, QWidget, Qt, Reason, Segmented, Splitter, StepCard, Table, set_enabled, set_margins, tokens
+    AuditCache, AuditModel, AuditProxy, Button, CheckBox, Choice, FILE_COLUMN, KitButtonRow, KitForm, ListWidget, MARK_COLUMN, OcrStack, PROTECTION_COLUMN, ProgressBar, QAbstractItemView, QHBoxLayout, QLabel, QMenuBar, QSizePolicy, QTableView, QTimer, QVBoxLayout, QWidget, Qt, Reason, Segmented, Splitter, StepCard, Table, set_enabled, set_margins, tokens
 )
 
 

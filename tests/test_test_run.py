@@ -2,7 +2,6 @@
 import json
 from pathlib import Path
 from dataclasses import replace
-import threading
 import time
 import unittest
 

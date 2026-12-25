@@ -3,19 +3,17 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
-import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QImage, QDesktopServices
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QWidget
 from document_search import external, observations
 from document_search.drive.paths import Availability, ResolvedPath
 from document_search.errors import ConfigurationError
 from document_search.search.models import SearchHit
 from document_search.test_run import validate_plan
-from document_search.test_run_widgets import menu_data
 from document_search.test_run_validation import EXTRA_KEYS
 from document_search.preview.reader import Preview
 from tests.waiting import COMPLETION_TIMEOUT, wait_for
@@ -508,7 +506,7 @@ class ValidationTests(unittest.TestCase):
         recorder=lambda kind,target:events.append((kind,target)) or False
         external.install(recorder)
         self.addCleanup(lambda:external.uninstall(recorder))
-        with patch.object(QDesktopServices,'openUrl') as url,patch('os.startfile',create=True) as start,patch('document_search.drive.explorer.subprocess.Popen') as process:
+        with patch.object(QDesktopServices,'openUrl') as url,patch('os.startfile',create=True) as start,patch('subprocess.Popen') as process:
             external.open_url('https://nas.example.invalid/?a=b%20c')
             external.open_file('synthetic.txt')
             external.reveal(['synthetic.txt'])

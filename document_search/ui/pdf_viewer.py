@@ -13,10 +13,10 @@ import math
 import time
 from collections import OrderedDict
 from PySide6.QtCore import QObject, Qt, QPointF, QRect, QRectF, QSize, Signal, QEvent, QTimer
-from PySide6.QtGui import QPainter, QColor, QKeySequence, QImage, QPainterPath
+from PySide6.QtGui import QPainter, QKeySequence, QImage, QPainterPath
 from PySide6.QtPdf import QPdfPageRenderer, QPdfDocumentRenderOptions
 from PySide6.QtPdfWidgets import QPdfView
-from PySide6.QtWidgets import QAbstractScrollArea, QApplication, QMenu,QStyle
+from PySide6.QtWidgets import QAbstractScrollArea, QApplication, QMenu
 from PySide6.QtCore import QThreadPool
 
 
@@ -420,7 +420,6 @@ class PdfViewer(QAbstractScrollArea):
             if bounds is None:self.viewport().update();return
         elif old_page!=page:
             self.relayout(fit=True);self._nav.currentPageChanged.emit(page)
-        target = self.viewport_point(page, point)
         if bounds is None and (self._mode==self.ZoomMode.FitInView or self.two_page_mode):
             self.verticalScrollBar().setValue(round(self.pages[page].center().y()-self.viewport().height()/2))
             self.horizontalScrollBar().setValue(0)

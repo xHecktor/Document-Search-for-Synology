@@ -13,7 +13,6 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox
 from document_search.errors import ConfigurationError
 from document_search.search.criteria import compile_criteria
 from document_search.search.nas_query import NasQuery
-from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.ui.nas_query_dialog import NasQueryDialog
 from document_search.ui.nas_filters import NasFilterState
 from tests.test_negation import condition, PDF, DOCX, OWNER, GROUP

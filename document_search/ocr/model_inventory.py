@@ -120,8 +120,8 @@ def tesseract_inventory(provider,info,event):
     system_root=None
     if owned and hasattr(provider,"locate") and provider.config.ocr_tessdata and Path(provider.config.ocr_tessdata).resolve()==owned.resolve():
         from .tessdata import listing
-        try:system_root,system_codes=listing(provider,event,system=True)
-        except (ConfigurationError,OSError,ValueError):system_codes=()
+        try:system_root,_=listing(provider,event,system=True)
+        except (ConfigurationError,OSError,ValueError):pass
         if system_root and system_root not in roots:roots.append(system_root)
     found={}
     for root in roots:
@@ -215,7 +215,6 @@ def packages(rows):
             result.extend(members);continue
         members=sorted(members,key=lambda row:(row.code not in {'deu','eng','fra'},row.name.casefold()))
         first=members[0]
-        names=', '.join(row.name for row in members[:3])+(' …' if len(members)>3 else '')
         #: %1 is the name of a recognition package.
         title=ModelInventoryTexts.tr("%1 · %n language(s)","",len(members)).replace('%1',package_name(family))
         result.append(replace(first,code=family,name=title,

@@ -4,8 +4,7 @@ from .kit import ScrollPane
 
 from .theme import set_margins, set_spacing
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt
-from PySide6.QtGui import QPainter, QPainterPath, QPalette, QPen, QTextLayout, QTextOption
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 

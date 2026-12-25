@@ -32,7 +32,6 @@ def settle_steps(dialog):
 def reload_values(dialog, config):
     dialog._dirty_ready = False
     try:
-        previous = dialog.config
         dialog.config = config
         dialog.requested_tool = ''
         dialog.restart_language = False

@@ -1,13 +1,12 @@
 """Actual Qt routes with fake package backends, no system modifications."""
 from dataclasses import replace
 from pathlib import Path
-import threading
 import unittest
 from unittest.mock import Mock,patch
 from document_search.tool_messages import message_text
 from PySide6.QtCore import Qt,QRect
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication,QMessageBox,QSplitter,QDialog
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.config.settings import Config
 from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan

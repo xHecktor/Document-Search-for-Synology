@@ -3,7 +3,6 @@ import posixpath
 import unicodedata
 
 from ..errors import ProtocolError
-from .highlights import START
 from PySide6.QtCore import QObject
 
 

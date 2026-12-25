@@ -1,15 +1,13 @@
 import unittest
 from pathlib import Path
 from dataclasses import replace
-from unittest.mock import patch,Mock
+from unittest.mock import patch
 from PySide6.QtCore import Qt,QItemSelectionModel,QPoint
-from PySide6.QtWidgets import QApplication,QMessageBox
-from document_search.ui.message_dialog import MessageBox as QMessageBox
+from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from document_search.ui.file_actions import browser_supported
 from document_search.search.models import SearchHit
 from document_search.drive.paths import ResolvedPath,Availability
-from document_search.preview.reader import Preview
 from tests import test_ui as fixture
 
 
@@ -172,7 +170,7 @@ class DownloadUiTests(unittest.TestCase):
         from document_search.drive.windows_files import open_in_browser
         target=Path(self.directory.name)/'Beispiel ä # &.pdf'
         target.write_bytes(b'fake')
-        with patch('document_search.drive.windows_files.browser_executable',return_value='synthetic-browser.exe'),patch('document_search.drive.windows_files.subprocess.Popen') as popen:
+        with patch('document_search.drive.windows_files.browser_executable',return_value='synthetic-browser.exe'),patch('subprocess.Popen') as popen:
             open_in_browser(target)
         command=popen.call_args.args[0]
         self.assertEqual(command[0],'synthetic-browser.exe')

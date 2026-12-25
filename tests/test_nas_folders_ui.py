@@ -3,7 +3,7 @@
 import threading
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import QThreadPool, QEvent, Qt
+from PySide6.QtCore import QThreadPool, QEvent
 from PySide6.QtWidgets import QApplication, QWidget, QDialog
 
 from document_search.config.settings import Config

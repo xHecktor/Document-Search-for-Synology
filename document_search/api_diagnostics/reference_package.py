@@ -8,7 +8,6 @@ import csv
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -23,7 +22,6 @@ from .filter_validation import (
     metadata,
     identity,
     CONFIRMED,
-    UNKNOWN,
     NOT_VERIFIED,
     matches,
 )

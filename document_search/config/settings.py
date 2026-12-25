@@ -14,7 +14,7 @@ from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
 from ..photos.map_tiles import DEFAULT_TILE_CONTACT, DEFAULT_TILE_URL, contact_address, tile_template
 from .legacy_names import ACCOUNT_COLORS, TEST_RUN_SETTING, new_name
-from .accounts import ACCOUNT_FIELDS, WEB_ACCESS, Account, account_id, storage_id
+from .accounts import WEB_ACCESS, Account, account_id, storage_id
 from ..errors import deferred
 
 

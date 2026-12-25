@@ -7,7 +7,6 @@ from ..data_paths import laboratory,acceptance
 from .. import external,diagnostics
 from ..config.legacy_names import LOG_AREAS, LOG_REASONS, new_name
 from ..tool_states import has_status
-from .layout_items import clear_layout
 from .kit import Section,Form,StatusLine,Button,CheckBox,NumberField,PathLabel,Hint,TableWidget
 
 class DiagnosisShareTexts(QObject):

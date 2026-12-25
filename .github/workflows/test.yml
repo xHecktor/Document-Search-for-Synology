@@ -56,6 +56,11 @@ jobs:
         if: matrix.shard == 1
         env:
           SDS_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - name: Unused and unknown names (rules in ruff.toml)
+        if: matrix.shard == 1 && runner.os == 'Linux'
+        run: |
+          python -m pip install ruff==0.16.9
+          ruff check .
       - name: Test modules of this part in fresh processes
         # Timing-sensitive modules from tests/serial.txt run one by one.
         run: python scripts/run_test_modules.py --jobs auto --slowest 15 --shard ${{ matrix.shard }}/4

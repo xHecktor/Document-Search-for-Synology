@@ -1,8 +1,8 @@
-import unittest,tempfile,threading,time
+import unittest,tempfile,threading
 from pathlib import Path
 from unittest.mock import Mock,patch
 from document_search.preview.office_service import OfficeService
-from document_search.preview.reader import read_preview,office_text
+from document_search.preview.reader import read_preview
 from document_search.errors import UserCancelled
 from scripts.measure_office_0401 import synthetic
 class OfficeServiceTests(unittest.TestCase):

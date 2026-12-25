@@ -3,7 +3,6 @@ from .kit import Button
 from dataclasses import replace
 from PySide6.QtCore import QObject,QTimer,Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QTableWidgetItem, QLabel
-from .theme import Section,relative_font
 from .kit import TableWidget, STATE_ROLE, RadioDelegate, Heading, ButtonRow
 from .abbyy_task_form import AbbyyTaskForm,checked_usage
 

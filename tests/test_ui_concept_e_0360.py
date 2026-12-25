@@ -1,5 +1,4 @@
 """Source-only installer scope and reviewed command arguments, never execute setup."""
-from dataclasses import replace
 import json
 import os
 from pathlib import Path

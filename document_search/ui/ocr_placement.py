@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDi
 from .theme import set_margins
 from .settings_storage_accounts import HeightForWidthFloor
 from .kit import Form, ExampleBox as ExamplePath
-from ..ocr.placement import FIELDS,modes,names_in,target_path
+from ..ocr.placement import modes,names_in,target_path
 from ..errors import ConfigurationError
 
 class PlacementTexts(QObject):

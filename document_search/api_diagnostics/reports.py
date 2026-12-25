@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..errors import ConfigurationError
-from .privacy import clean, schema
+from .privacy import clean
 from .values import CONFIRMED, CONTRADICTORY, UNKNOWN_VERSION, current_values
 
 VERSION = 1
