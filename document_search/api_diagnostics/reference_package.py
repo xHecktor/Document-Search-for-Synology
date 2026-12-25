@@ -46,6 +46,56 @@ ALIASES = {
 }
 
 
+def _clean_row(row):
+    """One row of the matrix with a relative file below the package; ValueError otherwise."""
+    if not isinstance(row, dict):
+        raise ValueError
+    relative = row.get("datei")
+    if not isinstance(relative, str) or len(relative) > 512:
+        raise ValueError
+    parts = PurePosixPath(relative).parts
+    if (
+        not parts
+        or relative.startswith("/")
+        or any(p in ("..", ".") for p in parts)
+        or any(c in "\\:" or ord(c) < 32 for c in relative)
+    ):
+        raise ValueError
+    expected = row.get("erwartete_metadaten", "")
+    if not isinstance(expected, str) or len(expected) > 8192:
+        raise ValueError
+    if type(row["bytes"]) is bool:
+        raise ValueError
+    size = int(row["bytes"])
+    sha = row.get("sha256", "")
+    if (
+        size < 0
+        or not isinstance(sha, str)
+        or not re.fullmatch("[0-9a-fA-F]{64}", sha)
+    ):
+        raise ValueError
+    return dict(
+        datei=relative,
+        erwartete_metadaten=expected,
+        bytes=size,
+        sha256=sha.lower(),
+        dateisystem_mtime=str(row.get("dateisystem_mtime", ""))[:100],
+    )
+
+
+def _clean_root(root):
+    root = root.strip().rstrip("/")
+    if (
+        not root.startswith("/")
+        or root.startswith("//")
+        or any(p in (".", "..") for p in root.split("/"))
+        or any(c == "\\" or ord(c) < 32 for c in root)
+        or len(root) > 1024
+    ):
+        raise ValueError
+    return root
+
+
 @dataclass(frozen=True)
 class ReferencePackage:
     rows: tuple
@@ -67,62 +117,10 @@ class ReferencePackage:
                 rows = json.loads(text)
             if not isinstance(rows, list) or not 1 <= len(rows) <= 100:
                 raise ValueError
-            cleaned = []
-            seen = set()
-            for row in rows:
-                if not isinstance(row, dict):
-                    raise ValueError
-                relative = row.get("datei")
-                if (
-                    not isinstance(relative, str)
-                    or len(relative) > 512
-                    or "\\" in relative
-                ):
-                    raise ValueError
-                parts = PurePosixPath(relative).parts
-                if (
-                    not parts
-                    or relative.startswith("/")
-                    or any(p in ("..", ".") for p in parts)
-                    or ":" in relative
-                    or any(ord(c) < 32 for c in relative)
-                ):
-                    raise ValueError
-                if relative in seen:
-                    raise ValueError
-                seen.add(relative)
-                expected = row.get("erwartete_metadaten", "")
-                if not isinstance(expected, str) or len(expected) > 8192:
-                    raise ValueError
-                if type(row["bytes"]) is bool:
-                    raise ValueError
-                size = int(row["bytes"])
-                sha = row.get("sha256", "")
-                if (
-                    size < 0
-                    or not isinstance(sha, str)
-                    or not re.fullmatch("[0-9a-fA-F]{64}", sha)
-                ):
-                    raise ValueError
-                cleaned.append(
-                    dict(
-                        datei=relative,
-                        erwartete_metadaten=expected,
-                        bytes=size,
-                        sha256=sha.lower(),
-                        dateisystem_mtime=str(row.get("dateisystem_mtime", ""))[:100],
-                    )
-                )
-            root = root.strip().rstrip("/")
-            if (
-                not root.startswith("/")
-                or root.startswith("//")
-                or "\\" in root
-                or any(p in (".", "..") for p in root.split("/"))
-                or any(ord(c) < 32 for c in root)
-                or len(root) > 1024
-            ):
+            cleaned = [_clean_row(row) for row in rows]
+            if len({row["datei"] for row in cleaned}) != len(cleaned):
                 raise ValueError
+            root = _clean_root(root)
             return cls(tuple(cleaned), root)
         except (ValueError, TypeError, KeyError, csv.Error, UnicodeError):
             raise ConfigurationError(
@@ -292,99 +290,145 @@ class ReferenceValidator(FilterValidator):
         self.identifications[name] = rows, partial, ended
         return rows, partial, ended
 
+    def _identify(self, index, row):
+        """Find one file of the matrix; returns its report entry and the hit if it is unique."""
+        path = self.package.path(row)
+        raw, partial, ended = self.identify_name(PurePosixPath(path).name)
+        found = [
+            h
+            for h in raw
+            if isinstance(h, dict) and h.get("SYNOMDSharePath") == path
+        ]
+        identified = len(found) == 1 and ended
+        entry = dict(
+            file=self.token("/witness/" + self.token(path)),
+            matrix_row=index + 1,
+            identified=identified,
+            identity_status=(
+                "identified"
+                if identified
+                else (
+                    "ambiguous"
+                    if len(found) > 1
+                    else "not_found_or_incomplete"
+                )
+            ),
+            metadata={},
+        )
+        self.reference_report["files"].append(entry)
+        if not identified:
+            self.snapshot.append((path, "not_identified"))
+            return entry, None
+        if partial:
+            entry["identified"] = False
+            entry["identity_status"] = "partial_response"
+            return entry, None
+        return entry, found[0]
+
+    def _compare_metadata(self, entry, hit, expected):
+        """Note for every field whether it is indexed as the matrix expects; returns the indexed values."""
+        actual = {}
+        for field in FIELDS:
+            try:
+                value = metadata(hit, field)
+                actual[field] = str(value)
+                self.reference_report["metadata_availability"][field] += 1
+                state = "not_specified"
+                if field in expected:
+                    state = (
+                        "matches"
+                        if expected_matches(field, expected[field], value)
+                        else "different_index_value"
+                    )
+                entry["metadata"][field] = dict(
+                    indexed=True,
+                    expected_comparison=state,
+                    value_token=self.token(value),
+                )
+            except (ValueError, InvalidOperation, OverflowError, OSError):
+                entry["metadata"][field] = dict(
+                    indexed=False,
+                    expected_comparison=(
+                        "not_indexed" if field in expected else "not_specified"
+                    ),
+                )
+        return actual
+
+    @staticmethod
+    def _compare_mtime(entry, hit, row):
+        # Filesystem dates, owner and group may change during copying. Report
+        # their actual availability, never mistake those differences for an encoder error.
+        entry["copy_sensitive_fields"] = [
+            "SYNOMDFSCreationDate",
+            "SYNOMDContentModificationDate",
+            "SYNOMDLastUsedDate",
+            "SYNOMDOwnerUserID",
+            "SYNOMDOwnerGroupID",
+        ]
+        entry["checksum_verified_on_nas"] = False
+        if row.get("dateisystem_mtime"):
+            try:
+                expected_time = int(
+                    datetime.fromisoformat(row["dateisystem_mtime"]).timestamp()
+                )
+                indexed_time = metadata(hit, "SYNOMDContentModificationDate")
+                entry["copied_mtime_comparison"] = (
+                    "matches"
+                    if indexed_time == expected_time
+                    else "copy_or_index_difference"
+                )
+            except (ValueError, InvalidOperation, OverflowError, OSError):
+                entry["copied_mtime_comparison"] = "not_verifiable"
+
+    def _context_fingerprint(self):
+        """Token of everything that earlier results depend on."""
+        context = dict(
+            application=self.runner.report["application_version"],
+            scope=self.runner.report["scope"],
+            dsm=self.runner.report["dsm_version"],
+            package=self.runner.report["package_version"],
+            matrix=self.package.rows,
+            root=self.package.root,
+            indexed_snapshot=self.snapshot,
+            matching_index_rows=self.identifications,
+            keyword=self.runner.keyword,
+            pagination_pages=self.pagination_pages,
+            native_references=[r.fingerprint for r in self.references],
+            native_source_confirmed=self.native_source_confirmed,
+        )
+        return self.token(
+            json.dumps(context, sort_keys=True, ensure_ascii=False)
+        )
+
+    def _collect_reusable(self, fingerprint):
+        """Confirmed rows of earlier runs with the same context."""
+        for report in self.history:
+            if (
+                report.get("reference_package", {}).get("context_fingerprint")
+                != fingerprint
+            ):
+                continue
+            for row in report.get("filter_validation", {}).get("rows", []):
+                if row.get("status") == CONFIRMED and not row.get("reused_from"):
+                    self.reuse_candidates.setdefault(
+                        (row["field"], row["operator"]), (report["id"], row)
+                    )
+
     def prepare(self):
         for index, row in enumerate(self.package.rows):
             self.gate()
-            path = self.package.path(row)
-            name = PurePosixPath(path).name
             self.runner.progress(
                 index, len(self.package.rows), "reference:identify", ""
             )
-            raw, partial, ended = self.identify_name(name)
-            matches_path = [
-                h
-                for h in raw
-                if isinstance(h, dict) and h.get("SYNOMDSharePath") == path
-            ]
-            entry = dict(
-                file=self.token("/witness/" + self.token(path)),
-                matrix_row=index + 1,
-                identified=len(matches_path) == 1 and ended,
-                identity_status=(
-                    "identified"
-                    if len(matches_path) == 1 and ended
-                    else (
-                        "ambiguous"
-                        if len(matches_path) > 1
-                        else "not_found_or_incomplete"
-                    )
-                ),
-                metadata={},
-            )
-            self.reference_report["files"].append(entry)
-            if not entry["identified"]:
-                self.snapshot.append((path, "not_identified"))
-                continue
-            hit = matches_path[0]
-            if partial:
-                entry["identified"] = False
-                entry["identity_status"] = "partial_response"
+            entry, hit = self._identify(index, row)
+            if hit is None:
                 continue
             self.reference_report["identified_files"] += 1
-            actual = {}
-            expected = self.package.expected(row)
-            for field in FIELDS:
-                try:
-                    value = metadata(hit, field)
-                    actual[field] = str(value)
-                    self.reference_report["metadata_availability"][field] += 1
-                    state = "not_specified"
-                    if field in expected:
-                        want = expected[field]
-                        state = (
-                            "matches"
-                            if expected_matches(field, want, value)
-                            else "different_index_value"
-                        )
-                    entry["metadata"][field] = dict(
-                        indexed=True,
-                        expected_comparison=state,
-                        value_token=self.token(value),
-                    )
-                except (ValueError, InvalidOperation, OverflowError, OSError):
-                    entry["metadata"][field] = dict(
-                        indexed=False,
-                        expected_comparison=(
-                            "not_indexed" if field in expected else "not_specified"
-                        ),
-                    )
-            # Filesystem dates, owner and group may change during copying. Report
-            # their actual availability, never mistake those differences for an encoder error.
-            entry["copy_sensitive_fields"] = [
-                "SYNOMDFSCreationDate",
-                "SYNOMDContentModificationDate",
-                "SYNOMDLastUsedDate",
-                "SYNOMDOwnerUserID",
-                "SYNOMDOwnerGroupID",
-            ]
-            entry["checksum_verified_on_nas"] = False
-            if row.get("dateisystem_mtime"):
-                try:
-                    expected_time = int(
-                        datetime.fromisoformat(row["dateisystem_mtime"]).timestamp()
-                    )
-                    indexed_time = metadata(hit, "SYNOMDContentModificationDate")
-                    entry["copied_mtime_comparison"] = (
-                        "matches"
-                        if indexed_time == expected_time
-                        else "copy_or_index_difference"
-                    )
-                except (ValueError, InvalidOperation, OverflowError, OSError):
-                    entry["copied_mtime_comparison"] = "not_verifiable"
-
+            actual = self._compare_metadata(entry, hit, self.package.expected(row))
+            self._compare_mtime(entry, hit, row)
             self.snapshot.append(
                 (
-                    path,
+                    self.package.path(row),
                     hit.get("SYNOMDFSSize"),
                     hit.get("SYNOMDContentModificationDate"),
                     actual,
@@ -402,23 +446,7 @@ class ReferenceValidator(FilterValidator):
             raise ConfigurationError(
                 "File name expression exceeds the safe request limit."
             )
-        context = dict(
-            application=self.runner.report["application_version"],
-            scope=self.runner.report["scope"],
-            dsm=self.runner.report["dsm_version"],
-            package=self.runner.report["package_version"],
-            matrix=self.package.rows,
-            root=self.package.root,
-            indexed_snapshot=self.snapshot,
-            matching_index_rows=self.identifications,
-            keyword=self.runner.keyword,
-            pagination_pages=self.pagination_pages,
-            native_references=[r.fingerprint for r in self.references],
-            native_source_confirmed=self.native_source_confirmed,
-        )
-        fingerprint = self.token(
-            json.dumps(context, sort_keys=True, ensure_ascii=False)
-        )
+        fingerprint = self._context_fingerprint()
         self.reference_report["context_fingerprint"] = fingerprint
         versions_known = all(
             self.runner.report[k] != UNKNOWN_VERSION
@@ -431,17 +459,7 @@ class ReferenceValidator(FilterValidator):
             and self.reference_report["complete"]
             and len(self.anchors) == len(self.package.rows)
         ):
-            for report in self.history:
-                if (
-                    report.get("reference_package", {}).get("context_fingerprint")
-                    != fingerprint
-                ):
-                    continue
-                for row in report.get("filter_validation", {}).get("rows", []):
-                    if row.get("status") == CONFIRMED and not row.get("reused_from"):
-                        self.reuse_candidates.setdefault(
-                            (row["field"], row["operator"]), (report["id"], row)
-                        )
+            self._collect_reusable(fingerprint)
 
     def baseline_witnesses(self):
         self.baseline_count = len(self.anchors)
