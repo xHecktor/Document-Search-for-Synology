@@ -199,6 +199,8 @@ def _read_progress(path):
         value=json.loads(path.read_text(encoding="utf-8"))
     except (OSError,ValueError):
         return None
+    if not isinstance(value,dict):
+        return None
     page=value.get("page")
     count=value.get("count", page)
     if type(page) is int and type(count) is int and 0<page<=100000 and 0<count<=100000:

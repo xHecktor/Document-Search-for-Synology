@@ -108,6 +108,23 @@ class ExportTests(ExchangeCase):
             return check(path, event)
         self.refused(self.document('one.pdf'), self.document('two.pdf'), analyzer=analyzer)
 
+    def test_a_copy_that_is_not_finished_does_not_stay(self):
+        for error in (UserCancelled(), OSError('read failed')):
+            def copy(incoming, outgoing, maximum, event, error=error):
+                outgoing.write(incoming.read(4))
+                raise error
+            with self.subTest(error), patch.object(exchange, 'copy_bounded', copy):
+                with self.assertRaises(type(error)):
+                    self.export(self.document())
+                self.assertEqual(self.exported(), [])
+
+    def test_a_file_of_another_program_stays(self):
+        target = self.out / 'taken.pdf'
+        target.write_bytes(b'other')
+        with self.assertRaises(FileExistsError):
+            exchange.copy_pdf(self.document(), target, self.event)
+        self.assertEqual(target.read_bytes(), b'other')
+
     def test_the_right_to_write_is_asked_for_each_folder(self):
         asked = []
         path = self.document('a/one.pdf')

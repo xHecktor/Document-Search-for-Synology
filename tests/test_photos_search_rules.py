@@ -232,6 +232,19 @@ class SpaceSearchTests(Folder):
         self.assertEqual(self.search(api, NasQuery(photos=True, photo_place='Beispielstadt', photo_tag='Dog'),
                                      inventory=inventory, infer=(1, 60))[0], ())
 
+    def test_an_unknown_place_counts_together_with_the_other_filters(self):
+        api, inventory = self.estimating()
+
+        def names(place, **filters):
+            query = NasQuery(photos=True, photo_place=place, **filters)
+            return [hit.name for hit in self.search(api, query, inventory=inventory, infer=(1, 60))[0]]
+        for filters in (dict(photo_rating=4), dict(photo_favorite=True)):
+            with self.subTest(filters):
+                self.assertEqual(names('Beispielstadt', **filters), ['IMG-20250504-WA0001.jpg'])
+                self.assertEqual(names('Musterdorf', **filters), [])
+        api.answers['Browse.Item', 'list_with_filter'] = lambda *_: dict(list=[])
+        self.assertEqual(names('Beispielstadt', photo_rating=5), [])
+
     def test_estimated_place_answers_a_search_word(self):
         api, inventory = self.estimating()
         hits, _, _ = self.search(api, NasQuery(text='beispielstadt', photos=True), inventory=inventory, infer=(1, 60))

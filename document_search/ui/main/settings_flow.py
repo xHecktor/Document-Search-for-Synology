@@ -133,9 +133,7 @@ class SettingsFlow:
         current = self.dialogs.settings_dialog
         if current is not None and current.isVisible():
             if page:
-                current.tabs.set_page(PAGE_OF.get(page, page))
-            if page == 'storage':
-                self.apply_storage_account(current)
+                self.open_page(current, page)
             current.raise_()
             current.activateWindow()
             return

@@ -56,9 +56,17 @@ def source_info(path,*,allow_smb=False):
 
 
 def copy_pdf(source,destination,event):
-    with Path(source).open('rb') as incoming,Path(destination).open('xb') as outgoing:
-        if os.name!='nt':Path(destination).chmod(0o600)
-        copy_bounded(incoming,outgoing,MAXIMUM,event)
+    """Copy to a new file; a copy that is not finished does not stay, because a Hot Folder would pick it up."""
+    destination=Path(destination)
+    with Path(source).open('rb') as incoming:
+        outgoing=destination.open('xb')
+        try:
+            with outgoing:
+                if os.name!='nt':destination.chmod(0o600)
+                copy_bounded(incoming,outgoing,MAXIMUM,event)
+        except BaseException:
+            destination.unlink(missing_ok=True)
+            raise
 
 
 def abbyy_errors(directory, created):

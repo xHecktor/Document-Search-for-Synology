@@ -472,6 +472,8 @@ class FilterValidator:
     def compact(self, raw, fields):
         compact = []
         for hit in raw:
+            # An entry that is no object counts as a file without any value.
+            hit = hit if isinstance(hit, dict) else {}
             path = identity(hit)
             evidence = {
                 "SYNOMDSharePath": "/witness/" + self.token(path) if path else None,

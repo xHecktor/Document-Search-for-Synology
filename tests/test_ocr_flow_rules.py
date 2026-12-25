@@ -477,7 +477,7 @@ class WorkerTests(FlowTestCase):
         with observe(seen.append), self.assertRaisesRegex(engine.OcrTimeout, 'at page 2'):
             self.work("p.write_text('{\"page\": 2}');time.sleep(30)", timeout=1.5)
         self.assertEqual(seen, ['Text recognition: page 2 of 3 in progress'])
-        for content in ('{', '{"page": "2"}', '{"page": 0}', '[' + ' ' * 2000):
+        for content in ('{', '[2]', '7', '{"page": "2"}', '{"page": 0}', '[' + ' ' * 2000):
             (self.root / 'progress.json').write_text(content, encoding='utf-8')
             with observe(seen.append), self.assertRaisesRegex(engine.OcrTimeout, 'before the first'):
                 self.work('time.sleep(30)', timeout=0.3)

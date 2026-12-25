@@ -281,6 +281,8 @@ class _SpaceSearch:
         self.inventory, self.infer = inventory, infer
         self.complete, self.failures = True, []
         self.candidates, self.allowed = {}, None
+        self.place_unknown = False  # only photos with an estimated place can match
+        self.eligible = None  # for an unknown place: photos that meet the other filters; None means all
         self.reasons = {}  # photo -> "Tag: …", "Album: …"
         self.matched = {}  # search word -> photos found by a property
         self.estimates = {}  # photo -> (place, coordinates) from the photos of the same days
@@ -296,8 +298,7 @@ class _SpaceSearch:
             if not (self.query.photo_place and self.infer is not None and self.inventory is not None
                     and len(self.query.photo_terms) == 1):
                 return
-            # Photos does not know the place; only photos with an estimated place can match.
-            criteria, self.allowed = {}, {}
+            criteria, self.place_unknown = {}, True
         self._read_text()
         if self.time_range.get('start_time', float('-inf')) > self.time_range.get('end_time', float('inf')):
             return
@@ -347,7 +348,6 @@ class _SpaceSearch:
         if criteria:
             if self.time_range:
                 criteria['time'] = [self.time_range]
-            self.allowed = None
             self._restrict(*self._items('list_with_filter', criteria))
         for value, kinds in ((query.photo_concept, {'concept'}), (query.photo_album, {'album', 'shared_with_me'})):
             if value:
@@ -356,6 +356,8 @@ class _SpaceSearch:
                 self.reasons.update(labels)
         if query.photo_favorite:
             self._restrict(*self._items('list', dict(self.time_range, favorite_only=True)))
+        if self.place_unknown:
+            self.eligible, self.allowed = self.allowed, {}
 
     def _search_words(self):
         places = self.places
@@ -400,7 +402,8 @@ class _SpaceSearch:
         query, identifier, label = self.query, item['id'], estimate[0].casefold()
         only_place = query.photo_place and not any((query.photo_tag, query.photo_person, query.photo_rating,
                                                     query.photo_favorite, query.photo_concept, query.photo_album))
-        if only_place and query.photo_place.casefold() in label:
+        by_place = only_place or self.place_unknown and (self.eligible is None or identifier in self.eligible)
+        if by_place and query.photo_place.casefold() in label:
             self.allowed[identifier] = item
         if self.allowed is not None and identifier not in self.allowed:
             return
@@ -408,7 +411,7 @@ class _SpaceSearch:
         words = [word for word in self.words if word in label]
         for word in words:
             self.matched[word].add(identifier)
-        if only_place or words:
+        if by_place or words:
             self.candidates.setdefault(identifier, item)
 
     def _space_of(self, item):
