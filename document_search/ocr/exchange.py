@@ -152,9 +152,9 @@ def hot_folder_state(row,root,errors):
     """What the log of the Hot Folder and the exported file say about a missing or unusable result."""
     relative=relative_name(row.name)
     logged=next((line for line in errors if re.search(rf'(?<![\w.-]){re.escape(relative.name)}(?![\w.-])',line,re.IGNORECASE)),'')
-    if logged:return replace(row,status='error',message=logged)
-    if row.status=='error':return row
-    return replace(row,status='waiting' if (root/relative).is_file() else 'processing')
+    if row.status=='error' and not logged:return row
+    state='error' if logged else 'waiting' if (root/relative).is_file() else 'processing'
+    return replace(row,status=state,message=logged or row.message)
 
 
 @dataclass(frozen=True)
