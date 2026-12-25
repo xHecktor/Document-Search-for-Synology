@@ -2388,6 +2388,7 @@ frage
 fragen
 fragt
 fragte
+fraktur
 framed
 frami
 franz
@@ -5432,6 +5433,7 @@ sechsstelligen
 sechzig
 see
 seeblick
+sees
 segoe
 sehen
 sehr
@@ -6939,6 +6941,7 @@ wav
 wavy
 wax
 waypoints
+weak
 webadresse
 webadressen
 webapi
@@ -7147,6 +7150,7 @@ xef
 xfb
 xfcr
 xfe
+xfex
 xff
 xffsynthetic
 xhecktor
