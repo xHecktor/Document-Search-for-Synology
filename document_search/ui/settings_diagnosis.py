@@ -120,27 +120,7 @@ def attach_steps(dialog, page):
     yield
     form.add_row(DiagnosisShareTexts.tr("Test run interface"), dialog.test_run_enabled, help_text=DiagnosisShareTexts.tr("Every test run needs your confirmation on screen within 60 seconds."))
     if owner is not None and hasattr(owner, '_runtime'):
-        from .deferred import submit
-
-        reset_photos = Button(DiagnosisShareTexts.tr("Rebuild Photos cache"))
-        reset_status = Hint(DiagnosisShareTexts.tr("Applies to the currently active account."))
-        form.add_row(SYNOLOGY_PHOTOS, reset_status, reset_photos)
-
-        def reset_photo_indexes():
-            runtime = owner._runtime
-            service = runtime.service_for_account(runtime.config.account_id)
-            reset_photos.setEnabled(False)
-
-            def finish(message):
-                reset_photos.setEnabled(True)
-                reset_status.setText(message)
-
-            submit(dialog, 'photos_cache_reset', service.clear_photo_indexes,
-                   lambda _: finish(DiagnosisShareTexts.tr("Cache cleared. It is rebuilt when needed.")),
-                   lambda _: finish(DiagnosisShareTexts.tr("The Photos cache could not be cleared.")))
-
-        reset_photos.clicked.connect(reset_photo_indexes)
-        reset_photos.setEnabled(bool(dialog.config.account_id))
+        add_photo_reset(dialog,owner,form)
         yield
     for title, path in ((DiagnosisShareTexts.tr("Laboratory folder"), laboratory()), (DiagnosisShareTexts.tr("Acceptance folder"), acceptance())):
         button = Button(DiagnosisShareTexts.tr("Open folder"))
@@ -173,36 +153,7 @@ def attach_steps(dialog, page):
     layout.addStretch()
     yield
     def refresh():
-        #: %1 is the date and time of the last automatic check.
-        checked.setText(DiagnosisShareTexts.tr("checked automatically · last %1").replace('%1', datetime_text(datetime.now().astimezone())))
-        service = getattr(owner, 'service', None)
-        manager = service.sessions() if hasattr(service, 'sessions') else None
-        values = dialog.diagnosis_states
-        from .main.connection import connection_presentation, session_code
-        from .settings_structure import connected
-        values['connection'].set_state('ready' if connected(manager) else 'warning', connection_presentation(session_code(manager)).text if manager else DiagnosisShareTexts.tr("Not signed in"))
-        progress = getattr(getattr(owner, 'search_flow_part', None), 'search_progress', None)
-        last = getattr(progress, 'last_successful_at', None)
-        values['last_search'].set_state('ready' if last else 'neutral', DiagnosisShareTexts.tr("Successful") if last else DiagnosisShareTexts.tr("No successful search yet"), datetime_text(datetime.fromtimestamp(last)) if last else '')
-        dictionary = getattr(getattr(owner, '_runtime', None), 'dictionary', None)
-        from .settings_dictionaries import search_status, state_text
-        values['dictionary'].set_state('ready' if dictionary and dictionary.installed() else 'neutral', state_text('ready') if dictionary and dictionary.installed() else state_text('not_loaded'), search_status(dictionary) if dictionary else '')
-        tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
-        from ..external_tools import NAMES
-        from .theme import update_available
-        failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
-        updates = [key for key, info in tools.items() if update_available(info)]
-        values['programs'].set_state('error' if failed else 'ready', DiagnosisShareTexts.tr("%n error(s)", '', len(failed)) if failed else state_text('ready'), ', '.join(failed))
-        #: %1 counts the available updates.
-        values['updates'].set_state('warning' if updates else 'neutral', DiagnosisShareTexts.tr("%1 available").replace('%1', str(len(updates))) if updates else DiagnosisShareTexts.tr("No confirmed update"))
-        rows = [friendly_error(entry) for entry in diagnostics.recent_errors()]
-        dialog.errors_table.setRowCount(len(rows))
-        for row, entry in enumerate(rows):
-            for col, value in enumerate(entry):
-                dialog.errors_table.setItem(row, col, QTableWidgetItem(str(value)))
-        dialog.errors_table.setVisible(bool(rows))
-        dialog.errors_empty.setVisible(not rows)
-        dialog.errors_table.setFixedHeight(dialog.errors_table.horizontalHeader().height() + max(1, min(10, len(rows))) * 32 + 2 * dialog.errors_table.frameWidth())
+        refresh_diagnosis(dialog,owner,checked)
     refresh()
     timer = QTimer(dialog)
     yield
@@ -213,6 +164,68 @@ def attach_steps(dialog, page):
     dialog.diagnosis_timer = timer
     dialog.refresh_diagnosis = refresh
     yield
+
+
+def add_photo_reset(dialog,owner,form):
+    """Row that rebuilds the Photos cache of the active account."""
+    from .deferred import submit
+
+    reset_photos = Button(DiagnosisShareTexts.tr("Rebuild Photos cache"))
+    reset_status = Hint(DiagnosisShareTexts.tr("Applies to the currently active account."))
+    form.add_row(SYNOLOGY_PHOTOS, reset_status, reset_photos)
+
+    def reset_photo_indexes():
+        runtime = owner._runtime
+        service = runtime.service_for_account(runtime.config.account_id)
+        reset_photos.setEnabled(False)
+
+        def finish(message):
+            reset_photos.setEnabled(True)
+            reset_status.setText(message)
+
+        submit(dialog, 'photos_cache_reset', service.clear_photo_indexes,
+               lambda _: finish(DiagnosisShareTexts.tr("Cache cleared. It is rebuilt when needed.")),
+               lambda _: finish(DiagnosisShareTexts.tr("The Photos cache could not be cleared.")))
+
+    reset_photos.clicked.connect(reset_photo_indexes)
+    reset_photos.setEnabled(bool(dialog.config.account_id))
+
+
+def refresh_diagnosis(dialog,owner,checked):
+    #: %1 is the date and time of the last automatic check.
+    checked.setText(DiagnosisShareTexts.tr("checked automatically · last %1").replace('%1', datetime_text(datetime.now().astimezone())))
+    service = getattr(owner, 'service', None)
+    manager = service.sessions() if hasattr(service, 'sessions') else None
+    values = dialog.diagnosis_states
+    from .main.connection import connection_presentation, session_code
+    from .settings_structure import connected
+    values['connection'].set_state('ready' if connected(manager) else 'warning', connection_presentation(session_code(manager)).text if manager else DiagnosisShareTexts.tr("Not signed in"))
+    progress = getattr(getattr(owner, 'search_flow_part', None), 'search_progress', None)
+    last = getattr(progress, 'last_successful_at', None)
+    values['last_search'].set_state('ready' if last else 'neutral', DiagnosisShareTexts.tr("Successful") if last else DiagnosisShareTexts.tr("No successful search yet"), datetime_text(datetime.fromtimestamp(last)) if last else '')
+    dictionary = getattr(getattr(owner, '_runtime', None), 'dictionary', None)
+    from .settings_dictionaries import search_status, state_text
+    loaded = bool(dictionary and dictionary.installed())
+    values['dictionary'].set_state('ready' if loaded else 'neutral', state_text('ready' if loaded else 'not_loaded'), search_status(dictionary) if dictionary else '')
+    tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
+    from ..external_tools import NAMES
+    from .theme import update_available
+    failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
+    updates = [key for key, info in tools.items() if update_available(info)]
+    values['programs'].set_state('error' if failed else 'ready', DiagnosisShareTexts.tr("%n error(s)", '', len(failed)) if failed else state_text('ready'), ', '.join(failed))
+    #: %1 counts the available updates.
+    values['updates'].set_state('warning' if updates else 'neutral', DiagnosisShareTexts.tr("%1 available").replace('%1', str(len(updates))) if updates else DiagnosisShareTexts.tr("No confirmed update"))
+    show_errors(dialog,[friendly_error(entry) for entry in diagnostics.recent_errors()])
+
+
+def show_errors(dialog,rows):
+    dialog.errors_table.setRowCount(len(rows))
+    for row, entry in enumerate(rows):
+        for col, value in enumerate(entry):
+            dialog.errors_table.setItem(row, col, QTableWidgetItem(str(value)))
+    dialog.errors_table.setVisible(bool(rows))
+    dialog.errors_empty.setVisible(not rows)
+    dialog.errors_table.setFixedHeight(dialog.errors_table.horizontalHeader().height() + max(1, min(10, len(rows))) * 32 + 2 * dialog.errors_table.frameWidth())
 
 
 def share_diagnosis(dialog):
@@ -240,47 +253,57 @@ def share_report(dialog, full=False):
 
 def share_context(owner, config=None):
     """Known users, hosts and search words of this device for the clean-up."""
-    import getpass, os
-    from urllib.parse import urlsplit
     config = config or getattr(owner, 'config', None)
+    words = []
+    field = getattr(owner, 'search_input', None)
+    if field is not None and hasattr(field, 'text'):
+        words.append(field.text())
+    words.extend(history_words(getattr(owner, 'search_history', None)))
+    return dict(users=known_users(config), hosts=known_hosts(config), words=words)
+
+
+def known_users(config):
+    import getpass, os
     users = [getattr(config, 'username', ''), os.environ.get('USERNAME', ''), os.environ.get('USER', '')]
     try:
         users.append(getpass.getuser())
     except (OSError, KeyError, ImportError):
         pass
+    return users
+
+
+def known_hosts(config):
+    from urllib.parse import urlsplit
     hosts = []
     for url in (getattr(config, 'dsm_url', ''), *(getattr(account, 'dsm_url', '') for account in getattr(config, 'accounts', ()) or ())):
         try:
             hosts.append(urlsplit(str(url or '')).hostname or '')
         except ValueError:
             pass
-    words = []
-    field = getattr(owner, 'search_input', None)
-    if field is not None and hasattr(field, 'text'):
-        words.append(field.text())
-    history = getattr(owner, 'search_history', None)
+    return hosts
+
+
+def history_words(history):
     try:
         entries = history.entries() if history is not None else []
     except (OSError, ValueError, TypeError):
         entries = []
+    return [text for entry in entries[:200] if isinstance(entry, dict)
+            for text in nested_texts({key: entry.get(key) for key in ('legacy_text', 'nas_query')})]
 
-    def collect(value, depth=0):
-        if depth > 6:
-            return
-        if isinstance(value, str):
-            words.append(value)
-        elif isinstance(value, dict):
-            for key, item in value.items():
-                if key not in ('schema', 'created_at', 'mode', 'kind'):
-                    collect(item, depth + 1)
-        elif isinstance(value, (list, tuple)):
-            for item in value[:50]:
-                collect(item, depth + 1)
 
-    for entry in entries[:200]:
-        if isinstance(entry, dict):
-            collect({key: entry.get(key) for key in ('legacy_text', 'nas_query')})
-    return dict(users=users, hosts=hosts, words=words)
+def nested_texts(value, depth=0):
+    if depth > 6:
+        return
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key not in ('schema', 'created_at', 'mode', 'kind'):
+                yield from nested_texts(item, depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for item in value[:50]:
+            yield from nested_texts(item, depth + 1)
 
 
 AREAS = {
