@@ -63,24 +63,49 @@ def _search_each(service, cancelled, operation):
     return [(account, targets[id(account)], value) for account, value in outcome]
 
 
-def run_word(service, plan, known, cancelled, gate):
-    """Requests A (and B) for one word; acceptance in the worker. Returns ``dict(rows, requests, …)``."""
-    import secrets
+def fetch_excerpt(target, hit, text, cancelled, gate):
+    """(Excerpt of a result that came without one, error text); at most one of them is filled."""
     from dataclasses import replace
 
-    from ...errors import SearchError, UserCancelled
-    from ...search.account_search import account_row
+    from ...errors import UserCancelled
     from ...search.search_load import request
-    from ...search.content_spellings import accept, base_forms, content_variants, queries_a, query_b
 
-    word, query, rest = plan['word'], plan['query'], plan['rest']
-    started = perf_counter()
-    bases = base_forms(word, known)
-    variants = content_variants(word, known)
-    requests, rows, fetched, full = [], [], 0, False
-    if not variants:
-        return dict(rows=[], requests=[], fetched=0, full=False, duration_ms=0.0)
-    query_id = 'e' + secrets.token_hex(8)
+    try:
+        with request('Match', cancelled=cancelled), request_slot(gate, cancelled):
+            fragment = target.highlight(replace(hit, highlight_keyword=text), text, 0, cancelled)
+    except UserCancelled:
+        raise
+    except Exception as error:  # seen in lab tests: codes 605, 121 → rejected
+        return '', f'{type(error).__name__}: {error}'[:200]
+    return (fragment.get('text', '') if isinstance(fragment, dict) else ''), ''
+
+
+def spelling_row(account, target, hit, finding, text, snippets):
+    """(Hit, path) for the result list."""
+    from dataclasses import replace
+
+    from ...search.account_search import account_row
+
+    path = None
+    if hit.readable and callable(getattr(target, 'route', None)):
+        try:
+            path = target.route(hit)
+        except Exception:
+            path = None
+    if account is not None:
+        hit, path = account_row(hit, account, path)
+    return replace(hit, spelling=finding.kind, spelling_source=CONTENT, spelling_found=finding.found,
+                   spelling_detail=finding.detail, highlight_keyword=text, snippets=tuple(snippets),
+                   match_source='content'), path
+
+
+def word_requests(service, query, query_id, records, cancelled, gate):
+    """``ask(kind, text)`` for the requests of one word; each request adds a record for the log."""
+    from dataclasses import replace
+
+    from ...errors import SearchError
+    from ...search.search_load import request
+
     serial = [0]
 
     def ask(kind, text):
@@ -103,18 +128,55 @@ def run_word(service, plan, known, cancelled, gate):
         found = []
         for account, target, value in _search_each(service, cancelled, one):
             record = dict(kind=kind, chars=len(text), account=getattr(account, 'name', ''))
+            records.append(record)
             if isinstance(value, SearchError):
                 record['error'] = f'{type(value).__name__}: {value}'[:200]
-                requests.append(record)
                 continue
             results, waited, elapsed = value
             hits = results.page.hits
             record.update(delivered=len(hits), wait_ms=waited, duration_ms=elapsed)
-            requests.append(record)
             found.append((account, target, hits))
         return found
 
-    accepted = {}
+    return ask
+
+
+def confirm_with_rest(ask, accepted, variants, rest, bases):
+    """Request B: (accepted files that also contain the other words, more than one page found)."""
+    from ...search.content_spellings import query_b
+
+    used = {item[3].kind for item in accepted.values()}
+    found, full = set(), False
+    for text in query_b([variant for variant in variants if variant.kind in used], rest, bases):
+        for account, _, hits in ask('B', text):
+            full |= len(hits) >= SEARCH_SIZE
+            found.update(file_key(account, hit) for hit in hits)
+    return {key: item for key, item in accepted.items() if key in found}, full
+
+
+def run_word(service, plan, known, cancelled, gate):
+    """Requests A (and B) for one word; acceptance in the worker. Returns ``dict(rows, requests, …)``."""
+    import secrets
+
+    from ...search.content_spellings import accept, base_forms, content_variants, queries_a
+
+    word, query, rest = plan['word'], plan['query'], plan['rest']
+    started = perf_counter()
+    bases = base_forms(word, known)
+    variants = content_variants(word, known)
+    requests, fetched, full = [], 0, False
+    if not variants:
+        return dict(rows=[], requests=[], fetched=0, full=False, duration_ms=0.0)
+    query_id = 'e' + secrets.token_hex(8)
+    ask = word_requests(service, query, query_id, requests, cancelled, gate)
+    accepted = {}  # file of an account → arguments of ``spelling_row``; the first finding counts
+
+    def examine(account, target, hit, text, group, snippets):
+        finding = accept(snippets, bases, group)
+        if finding is not None:
+            accepted.setdefault(file_key(account, hit), (account, target, hit, finding, text, snippets))
+        return finding is not None
+
     for text, group in queries_a(variants, bases):
         missing = []
         for account, target, hits in ask('A', text):
@@ -122,57 +184,32 @@ def run_word(service, plan, known, cancelled, gate):
             for hit in hits:
                 if hit.is_dir:
                     continue
-                if not any(value.strip() for value in hit.snippets):
+                if any(value.strip() for value in hit.snippets):
+                    examine(account, target, hit, text, group, hit.snippets)
+                else:
                     missing.append((account, target, hit))
-                    continue
-                finding = accept(hit.snippets, bases, group)
-                if finding is not None:
-                    accepted.setdefault((getattr(account, 'id', ''), hit.absolute_nas_path),
-                                        (account, target, hit, finding, text, hit.snippets))
         for account, target, hit in missing:
             if fetched >= HIGHLIGHT_LIMIT or cancelled.is_set():
                 break
             fetched += 1
-            try:
-                with request('Match', cancelled=cancelled), request_slot(gate, cancelled):
-                    fragment = target.highlight(replace(hit, highlight_keyword=text), text, 0, cancelled)
-            except UserCancelled:
-                raise
-            except Exception as error:  # seen in lab tests: codes 605, 121 → rejected
-                requests.append(dict(kind='Match', error=f'{type(error).__name__}: {error}'[:200]))
+            snippet, error = fetch_excerpt(target, hit, text, cancelled, gate)
+            if error:
+                requests.append(dict(kind='Match', error=error))
                 continue
-            snippet = (fragment or {}).get('text', '') if isinstance(fragment, dict) else ''
-            finding = accept([snippet], bases, group) if snippet else None
-            requests.append(dict(kind='Match', accepted=finding is not None))
-            if finding is not None:
-                accepted.setdefault((getattr(account, 'id', ''), hit.absolute_nas_path),
-                                    (account, target, hit, finding, text, (snippet,)))
-    in_b = None
-    if accepted and rest:
-        used = {item[3].kind: None for item in accepted.values()}
-        chosen = [variant for variant in variants if variant.kind in used]
-        in_b = set()
-        for text in query_b(chosen, rest, bases):
-            for account, target, hits in ask('B', text):
-                full |= len(hits) >= SEARCH_SIZE
-                in_b.update((getattr(account, 'id', ''), hit.absolute_nas_path) for hit in hits)
-    for key, (account, target, hit, finding, text, snippets) in accepted.items():
-        if in_b is not None and key not in in_b:
-            continue
-        path = None
-        if hit.readable and callable(getattr(target, 'route', None)):
-            try:
-                path = target.route(hit)
-            except Exception:
-                path = None
-        if account is not None:
-            hit, path = account_row(hit, account, path)
-        rows.append((replace(hit, spelling=finding.kind, spelling_source=CONTENT, spelling_found=finding.found,
-                             spelling_detail=finding.detail, highlight_keyword=text, snippets=tuple(snippets),
-                             match_source='content'), path))
-    return dict(rows=rows, requests=requests, fetched=fetched, full=full, query_id=query_id,
-                accepted_a=len(accepted), in_b=None if in_b is None else len(rows),
+            found = bool(snippet) and examine(account, target, hit, text, group, (snippet,))
+            requests.append(dict(kind='Match', accepted=found))
+    rows = accepted
+    searched_rest = bool(accepted and rest)
+    if searched_rest:
+        rows, more = confirm_with_rest(ask, accepted, variants, rest, bases)
+        full |= more
+    return dict(rows=[spelling_row(*item) for item in rows.values()], requests=requests, fetched=fetched, full=full,
+                query_id=query_id, accepted_a=len(accepted), in_b=len(rows) if searched_rest else None,
                 duration_ms=round((perf_counter() - started) * 1000, 1))
+
+
+def file_key(account, hit):
+    return getattr(account, 'id', ''), hit.absolute_nas_path
 
 
 def run_content(service, plans, dictionary_items, cancelled, languages=None):
@@ -202,7 +239,16 @@ def run_content(service, plans, dictionary_items, cancelled, languages=None):
     return dict(words=results, dictionary=known is not None)
 
 
+def request_record(word, value):
+    """What the log keeps of the requests for one word."""
+    return dict(word=word, query_id=value.get('query_id'), duration_ms=value.get('duration_ms'),
+                requests=value.get('requests', []), fetched=value.get('fetched', 0),
+                accepted_a=value.get('accepted_a'), in_b=value.get('in_b'),
+                taken=len(value.get('rows', ())), error=value.get('error', ''))
+
+
 WAITING = 'waiting'
+
 
 class ContentSpellings:
     """Mixin for ``RelatedFlow`` (before ``NameSpellings``): spellings in the content."""
@@ -349,11 +395,7 @@ class ContentSpellings:
         state = self.content_spelling_state()
         words = results.get('words', {})
         entry['dictionary'] = results.get('dictionary')
-        entry['requests'] = [dict(word=word, query_id=value.get('query_id'), duration_ms=value.get('duration_ms'),
-                                  requests=value.get('requests', []), fetched=value.get('fetched', 0),
-                                  accepted_a=value.get('accepted_a'), in_b=value.get('in_b'),
-                                  taken=len(value.get('rows', ())), error=value.get('error', ''))
-                             for word, value in words.items()]
+        entry['requests'] = [request_record(word, value) for word, value in words.items()]
         if entry['result'] is not None:
             return
         if self.controls.search_input.text().strip() != entry['text'] or not self.searched_with(entry['text']):
@@ -361,32 +403,12 @@ class ContentSpellings:
             state['status'] = ''
             self.show_name_spellings(refresh_results=True)
             return
-        errors = [value['error'] for value in words.values() if value.get('error')]
-        errors += [request['error'] for value in words.values() for request in value.get('requests', ())
-                   if request.get('error') and request.get('kind') in ('A', 'B')]
-        for reason in errors:
+        failed = [value['error'] for value in words.values() if value.get('error')]
+        for reason in (*failed, *(request['error'] for value in words.values() for request in value.get('requests', ())
+                                  if request.get('error') and request.get('kind') in ('A', 'B'))):
             diagnostics.event('content_spellings', state='error', reason=reason[:120])
-        model = self.controls.model
-        normal = {(hit.account_id, hit.absolute_nas_path) for hit, _ in model.rows if not hit.spelling}
-        named = {(hit.account_id, hit.absolute_nas_path) for hit, _ in model.rows
-                 if hit.spelling and hit.spelling_source != CONTENT}
-        seen, rows, already, by_name = set(), [], 0, 0
-        for value in words.values():
-            for hit, path in value.get('rows', ()):
-                key = (hit.account_id, hit.absolute_nas_path)
-                if key in normal:
-                    already += 1
-                    continue
-                if key in named:
-                    by_name += 1
-                    continue
-                if key in seen:
-                    continue
-                seen.add(key)
-                rows.append((hit, path))
-        entry.update(already_normal=already, already_by_name=by_name, new=len(rows))
-        state['normal'] = len(normal)
-        if not rows and any(value.get('error') for value in words.values()):
+        rows = self.new_content_rows(entry, state, words)
+        if not rows and failed:
             self.content_spellings_finished(entry, 'error')
             return
         state['found'] = dict(Counter(hit.spelling for hit, _ in rows))
@@ -396,3 +418,24 @@ class ContentSpellings:
         if rows:
             self.add_spelling_rows(rows)
         self.show_name_spellings(refresh_results=True)
+
+    def new_content_rows(self, entry, state, words):
+        """Each file once, without those the list already has; the numbers go into the log entry."""
+        def key(hit):
+            return hit.account_id, hit.absolute_nas_path
+
+        rows = self.controls.model.rows
+        normal = {key(hit) for hit, _ in rows if not hit.spelling}
+        named = {key(hit) for hit, _ in rows if hit.spelling and hit.spelling_source != CONTENT}
+        new, already, by_name = {}, 0, 0
+        for value in words.values():
+            for hit, path in value.get('rows', ()):
+                if key(hit) in normal:
+                    already += 1
+                elif key(hit) in named:
+                    by_name += 1
+                else:
+                    new.setdefault(key(hit), (hit, path))
+        entry.update(already_normal=already, already_by_name=by_name, new=len(new))
+        state['normal'] = len(normal)
+        return list(new.values())

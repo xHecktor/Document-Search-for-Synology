@@ -43,6 +43,26 @@ def more_text():
 
 
 
+def store_word_choices(related, context, state):
+    """Own word and "Remember selection" from the menu of a word."""
+    typed, word = context['typed'], context['word']
+    own_key = 'own:' + typed
+    if own_key in state:
+        own = {value.casefold() for value in related.own_words}
+        if state[own_key] and typed.casefold() not in own:
+            related.add_word(typed)
+        elif not state[own_key] and typed.casefold() in own:
+            related.remove_word(typed)
+    if not state.get('remember:' + typed):
+        return
+    for key, value in state.items():
+        if key.startswith('term:') and key[5:].casefold() != typed.casefold():
+            related.choose(typed, key[5:], value, notify=False)
+    if context['candidates']:
+        for value in (*context['candidates'], typed):
+            related.choose(typed, value, value.casefold() == word.casefold(), notify=False)
+
+
 class MeantWords:
     """Mixin for ``RelatedFlow`` (state per search field, not saved)."""
 
@@ -525,22 +545,9 @@ class MeantWords:
         if text != context['text']:
             return
         typed, word = context['typed'], context['word']
-        related = self.runtime.related
-        own_key = 'own:' + typed
-        if own_key in state and related is not None:
-            own = {value.casefold() for value in related.own_words}
-            if state[own_key] and typed.casefold() not in own:
-                related.add_word(typed)
-            elif not state[own_key] and typed.casefold() in own and hasattr(related, 'remove_word'):
-                related.remove_word(typed)
+        if self.runtime.related is not None:
+            store_word_choices(self.runtime.related, context, state)
         chosen = [key[5:] for key, value in state.items() if value and key.startswith('term:')]
-        if state.get('remember:' + typed) and related is not None:
-            for key, value in state.items():
-                if key.startswith('term:') and key[5:].casefold() != typed.casefold():
-                    related.choose(typed, key[5:], value, notify=False)
-            if context['candidates']:
-                for value in (*context['candidates'], typed):
-                    related.choose(typed, value, value.casefold() == word.casefold(), notify=False)
         terms, info = state_for(self.controls.search_bar, text)
         bar = self.controls.search_bar
         if context['replaced'] and ('term:' + typed) in state:
