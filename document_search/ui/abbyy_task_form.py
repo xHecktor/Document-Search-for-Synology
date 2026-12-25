@@ -34,6 +34,26 @@ class AbbyyTaskForm(QWidget):
         if not deferred:
             for _ in self.build_steps():pass
 
+    def _rebuild(self,displayed,shape):
+        """New fields in two columns, one row per step."""
+        if self.reserve_control is not None:self.reserve_control.setParent(self)
+        clear_layout(self.grid);self._values=[];self.floors=self.floors[:1]
+        forms=(Form(parent=self),Form(parent=self));self.grid.addWidget(forms[0],0,0);self.grid.addWidget(forms[1],0,1)
+        for index,row in enumerate(displayed):
+            text=PathLabel(row.value) if shape[index][1]=='path' else StatusLine(row.state,row.value)
+            text.setMinimumWidth(0)
+            if isinstance(text,StatusLine):
+                text.word.setWordWrap(True)
+                text.word.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+                self.floors.append(HeightForWidthFloor(text.word))
+                # Reserve readable text width in both forms. Otherwise Qt
+                # can leave one column with only room for the status dot.
+                text.setMinimumWidth(160)
+            forms[index%2].add_row(row.label,text);self._values.append(text)
+            if row.key=='quota' and self.reserve_control is not None:forms[index%2].add_row(AbbyyTaskFormTexts.tr("Reserve"),self.reserve_control)
+            yield
+        self.grid.setColumnStretch(0,1);self.grid.setColumnStretch(1,1);self._shape=shape
+
     def _present(self,task,rows):
         displayed=[row for row in rows if row.key not in {'task','postProcessAction'}]
         displayed[5]=TaskDetail(AbbyyTaskFormTexts.tr("Format"),displayed[5].value,displayed[5].state)
@@ -44,23 +64,7 @@ class AbbyyTaskForm(QWidget):
         yield
         shape=tuple((row.label,'path' if '/' in row.value or '\\' in row.value else 'status') for row in displayed)
         if shape!=getattr(self,'_shape',None):
-            if self.reserve_control is not None:self.reserve_control.setParent(self)
-            clear_layout(self.grid);self._values=[];self.floors=self.floors[:1]
-            forms=(Form(parent=self),Form(parent=self));self.grid.addWidget(forms[0],0,0);self.grid.addWidget(forms[1],0,1)
-            for index,row in enumerate(displayed):
-                text=PathLabel(row.value) if shape[index][1]=='path' else StatusLine(row.state,row.value)
-                text.setMinimumWidth(0)
-                if isinstance(text,StatusLine):
-                    text.word.setWordWrap(True)
-                    text.word.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-                    self.floors.append(HeightForWidthFloor(text.word))
-                    # Reserve readable text width in both forms. Otherwise Qt
-                    # can leave one column with only room for the status dot.
-                    text.setMinimumWidth(160)
-                forms[index%2].add_row(row.label,text);self._values.append(text)
-                if row.key=='quota' and self.reserve_control is not None:forms[index%2].add_row(AbbyyTaskFormTexts.tr("Reserve"),self.reserve_control)
-                yield
-            self.grid.setColumnStretch(0,1);self.grid.setColumnStretch(1,1);self._shape=shape
+            yield from self._rebuild(displayed,shape)
         else:
             for widget,row in zip(self._values,displayed):
                 if isinstance(widget,PathLabel):widget.set_path(row.value)
