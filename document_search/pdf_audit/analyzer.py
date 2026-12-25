@@ -119,6 +119,124 @@ def has_image(resources, depth=0, seen=None):
 
 
 
+def _uncheckable(path, reason, **values):
+    return PdfResult(str(path), "uncheckable", reason=reason, **values)
+
+
+def _has_signature(form):
+    """Whether a form contains a signature field, also below other fields."""
+    pending = list(form.get_object().get("/Fields", ())) if form else []
+    visited = set()
+    found = False
+    while pending:
+        if len(visited) > 10000:
+            raise ValueError("Too many form fields")
+        reference = pending.pop()
+        identity = getattr(reference, "idnum", id(reference))
+        if identity in visited:
+            continue
+        visited.add(identity)
+        field = reference.get_object()
+        found |= field.get("/FT") == "/Sig" or field.get("/Type") == "/Sig"
+        pending.extend(field.get("/Kids", ()))
+    return found
+
+
+class _PageFindings:
+    """Page numbers by finding, collected page by page; the text itself is never kept."""
+
+    def __init__(self):
+        self.empty, self.sparse, self.images, self.unreadable, self.scant_scan, self.graphics = ([] for _ in range(6))
+        self.first_text = self.suspicious = self.highest = 0
+
+    def add(self, number, page, text):
+        from .comparison import suspicion
+        useful = sum(character.isalnum() for character in text)
+        nonspace, unusable = unusable_fraction(text)
+        unreadable = nonspace >= MIN_TEXT_CHARACTERS and unusable > UNREADABLE_FRACTION
+        if unreadable:
+            self.unreadable.append(number)
+        elif useful == 0:
+            self.empty.append(number)
+        elif useful < 15:
+            self.sparse.append(number)
+        image, coverage, paths = self._graphics(page, useful)
+        if useful and not unreadable:
+            self.first_text = self.first_text or number
+            score = suspicion(text, page.get("/Resources"), coverage, unusable)
+            if score > self.highest:
+                self.suspicious, self.highest = number, score
+        if image:
+            self.images.append(number)
+            if (useful and not unreadable and coverage >= SCAN_IMAGE_FRACTION
+                    and sum(not c.isspace() and not unusable_character(c) for c in text) < SCAN_TEXT_LIMIT):
+                self.scant_scan.append(number)
+        elif not useful and paths:
+            self.graphics.append(number)
+
+    @staticmethod
+    def _graphics(page, useful):
+        """Image, its share of the page, and paths; a page with much text and no image is not read again."""
+        from .page_graphics import may_contain_inline_image, page_graphics
+        if useful < SCAN_TEXT_LIMIT or has_image(page.get("/Resources")) or may_contain_inline_image(page):
+            return page_graphics(page)
+        return False, 0.0, False
+
+    def status(self, count):
+        if self.unreadable:
+            return "partial" if self.scant_scan or set(self.empty) & set(self.images) else "unreadable"
+        return "none" if len(self.empty) == count else "partial" if self.empty else "text"
+
+
+def _inspect_pages(path, reader, form, **values):
+    """Result of a readable document; ``values`` are its document-wide findings."""
+    from .special import exceeds_a2, file_specs, filled_widgets
+    count = len(reader.pages)
+    if not 1 <= count <= MAX_PAGES:
+        return _uncheckable(path, "pages")
+    root = reader.root_object
+    findings = _PageFindings()
+    form_pages, large_pages = [], []
+    possible_attachments = bool(root.get('/Names') or root.get('/AF'))
+    for number, page in enumerate(reader.pages, 1):
+        possible_attachments |= bool(page.get('/Annots') or page.get('/AF'))
+        if form and next(filled_widgets(page), None) is not None:
+            form_pages.append(number)
+        if exceeds_a2(page):
+            large_pages.append(number)
+        text = page.extract_text() or ""
+        if len(text) > 1000000:
+            return _uncheckable(path, "text_limit")
+        findings.add(number, page, text)
+    return PdfResult(
+        str(path),
+        findings.status(count),
+        count,
+        tuple(findings.empty),
+        tuple(findings.sparse),
+        tuple(findings.images),
+        unreadable=tuple(findings.unreadable),
+        scant_scan=tuple(findings.scant_scan), graphics=tuple(findings.graphics),
+        attachments=possible_attachments and next(file_specs(reader), None) is not None,
+        form_pages=tuple(form_pages), large_pages=tuple(large_pages),
+        text_page=findings.first_text, suspicious_page=findings.suspicious, **values,
+    )
+
+
+def _unlock(path, reader, password):
+    """Protection of the document as values of its result, or the final result if it stays locked."""
+    if not reader.is_encrypted:
+        return dict(protection="none", encrypted=False, restricted=False), None
+    encryption = reader.trailer["/Encrypt"].get_object()
+    if encryption.get("/Filter") != "/Standard":
+        return {}, _uncheckable(path, "certificate", protection="certificate", encrypted=True)
+    permission = int(encryption.get("/P", 0))
+    restricted = not (permission & 8 and permission & 16)
+    if not reader.decrypt(password or ""):
+        return {}, _uncheckable(path, "password", protection="password", encrypted=True, restricted=restricted)
+    return dict(protection="permissions" if restricted else "encrypted", encrypted=True, restricted=restricted), None
+
+
 def analyze(path, password=None):
     logging.getLogger("pypdf").disabled = True
     from pypdf import PdfReader
@@ -134,148 +252,32 @@ def analyze(path, password=None):
 
     try:
         info = Path(path).stat()
-        if getattr(info, "st_file_attributes", 0) & (0x1000 | 0x40000 | 0x400000):
-            return PdfResult(
-                str(path),
-                "uncheckable",
-                reason="placeholder",
-            )
+        attributes = getattr(info, "st_file_attributes", 0)
+        if attributes & (0x1000 | 0x40000 | 0x400000):
+            return _uncheckable(path, "placeholder")
         if info.st_size > MAX_BYTES:
-            return PdfResult(
-                str(path),
-                "uncheckable",
-                reason="too_large",
-            )
+            return _uncheckable(path, "too_large")
         with open(path, "rb") as source:
             data = source.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES or not data.startswith(b"%PDF-"):
-            return PdfResult(
-                str(path),
-                "uncheckable",
-                reason="invalid",
-            )
+            return _uncheckable(path, "invalid")
         reader = InspectionReader(io.BytesIO(data), strict=True)
-        encrypted, restricted = reader.is_encrypted, False
-        protection = "none"
-        if encrypted:
-            encryption = reader.trailer["/Encrypt"].get_object()
-            if encryption.get("/Filter") != "/Standard":
-                return PdfResult(str(path), "uncheckable", protection="certificate", encrypted=True,
-                                 reason="certificate")
-            permission = int(encryption.get("/P", 0))
-            restricted = not (permission & 8 and permission & 16)
-            if not reader.decrypt(password or ""):
-                return PdfResult(str(path), "uncheckable", protection="password", encrypted=True,
-                                 restricted=restricted,
-                                 reason="password")
-            protection = "permissions" if restricted else "encrypted"
+        values, locked = _unlock(path, reader, password)
+        if locked:
+            return locked
         root = reader.root_object
-        signed = bool(root.get("/Perms"))
         form = root.get("/AcroForm")
         if form and '/XFA' in form.get_object():
-            return PdfResult(str(path), 'uncheckable', unsupported='xfa',
-                             reason='xfa')
+            return _uncheckable(path, 'xfa', unsupported='xfa')
         if '/Collection' in root:
-            return PdfResult(str(path), 'uncheckable', unsupported='collection',
-                             reason='collection')
-        pending = list(form.get_object().get("/Fields", ())) if form else []
-        visited = set()
-        while pending:
-            if len(visited) > 10000:
-                raise ValueError("Too many form fields")
-            reference = pending.pop()
-            identity = getattr(reference, "idnum", id(reference))
-            if identity in visited:
-                continue
-            visited.add(identity)
-            field = reference.get_object()
-            if field.get("/FT") == "/Sig" or field.get("/Type") == "/Sig":
-                signed = True
-            pending.extend(field.get("/Kids", ()))
-        count = len(reader.pages)
-        if not 1 <= count <= MAX_PAGES:
-            return PdfResult(
-                str(path),
-                "uncheckable",
-                reason="pages",
-            )
-        from .page_graphics import may_contain_inline_image, page_graphics
-        from .comparison import suspicion
-        from .special import exceeds_a2, file_specs, filled_widgets
-        empty, sparse, images, unreadable, scant_scan, graphics = [], [], [], [], [], []
-        form_pages, large_pages = [], []
-        possible_attachments = bool(root.get('/Names') or root.get('/AF'))
-        first_text = candidate = highest = 0
-        for number, page in enumerate(reader.pages, 1):
-            possible_attachments |= bool(page.get('/Annots') or page.get('/AF'))
-            if form and next(filled_widgets(page), None) is not None:
-                form_pages.append(number)
-            if exceeds_a2(page):
-                large_pages.append(number)
-            text = page.extract_text() or ""
-            if len(text) > 1000000:
-                return PdfResult(
-                    str(path),
-                    "uncheckable",
-                    reason="text_limit",
-                )
-            useful = sum(character.isalnum() for character in text)
-            nonspace, unusable = unusable_fraction(text)
-            unreadable_page = nonspace >= MIN_TEXT_CHARACTERS and unusable > UNREADABLE_FRACTION
-            if unreadable_page:
-                unreadable.append(number)
-            elif useful == 0:
-                empty.append(number)
-            elif useful < 15:
-                sparse.append(number)
-            resources = page.get('/Resources')
-            image_resource = has_image(resources) if useful >= SCAN_TEXT_LIMIT else False
-            if useful < SCAN_TEXT_LIMIT or image_resource or may_contain_inline_image(page):
-                image, coverage, paths = page_graphics(page)
-            else:
-                image, coverage, paths = False, 0.0, False
-            if useful and not unreadable_page:
-                if not first_text:
-                    first_text = number
-                score = suspicion(text, resources, coverage, unusable)
-                if score > highest:
-                    candidate, highest = number, score
-            if image:
-                images.append(number)
-                if (useful and number not in unreadable and coverage >= SCAN_IMAGE_FRACTION
-                        and sum(not c.isspace() and not unusable_character(c) for c in text) < SCAN_TEXT_LIMIT):
-                    scant_scan.append(number)
-            elif not useful and paths:
-                graphics.append(number)
-        if unreadable:
-            status = "partial" if scant_scan or set(empty) & set(images) else "unreadable"
-        else:
-            status = "none" if len(empty) == count else "partial" if empty else "text"
-        return PdfResult(
-            str(path),
-            status,
-            count,
-            tuple(empty),
-            tuple(sparse),
-            tuple(images),
-            signed=signed,
-            protection="signature" if signed else protection,
-            encrypted=encrypted, restricted=restricted,
-            writable=bool(info.st_mode & 0o222) and not bool(getattr(info, "st_file_attributes", 0) & 1),
-            unreadable=tuple(unreadable),
-            scant_scan=tuple(scant_scan), graphics=tuple(graphics),
-            attachments=possible_attachments and next(file_specs(reader), None) is not None,
-            form_pages=tuple(form_pages), large_pages=tuple(large_pages),
-            text_page=first_text, suspicious_page=candidate,
-        )
+            return _uncheckable(path, 'collection', unsupported='collection')
+        signed = _has_signature(form) or bool(root.get("/Perms"))
+        if signed:
+            values["protection"] = "signature"
+        return _inspect_pages(path, reader, form, signed=signed,
+                              writable=bool(info.st_mode & 0o222) and not attributes & 1, **values)
     except CertificateEncryption:
-        return PdfResult(str(path), "uncheckable", protection="certificate", encrypted=True,
-                         reason="certificate")
+        return _uncheckable(path, "certificate", protection="certificate", encrypted=True)
     except Exception:
         # Parser messages can contain document data; return only a fixed classification.
-        return PdfResult(
-            str(path),
-            "uncheckable",
-            reason="damaged",
-            protection="unknown",
-        )
+        return _uncheckable(path, "damaged", protection="unknown")

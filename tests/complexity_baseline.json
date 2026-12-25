@@ -149,12 +149,6 @@
  "document_search/pdf_audit/analyzer.py:PdfResult.from_dict": {
   "max": 25
  },
- "document_search/pdf_audit/analyzer.py:analyze": {
-  "max": 62
- },
- "document_search/pdf_audit/comparison.py:compare_results": {
-  "max": 29
- },
  "document_search/pdf_audit/page_graphics.py:page_graphics": {
   "max": 27
  },
