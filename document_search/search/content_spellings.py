@@ -174,10 +174,9 @@ def _not_clause(bases):
     return ''.join(f' NOT {base}' for base in bases)
 
 
-def queries_a(variants, bases, limit=QUERY_LIMIT):
-    """Query A "(variants) NOT base forms", spread over several if one would be longer than
-    ``limit`` characters. Result: list of ``(text, variants)``."""
-    tail = _not_clause(bases)
+def _spread(variants, tail, limit):
+    """Queries "(variants)" + ``tail``, spread over several if one would be longer than ``limit``
+    characters. Result: list of ``(text, variants)``."""
     result, group = [], []
 
     def text_for(items):
@@ -193,6 +192,11 @@ def queries_a(variants, bases, limit=QUERY_LIMIT):
     return result
 
 
+def queries_a(variants, bases, limit=QUERY_LIMIT):
+    """Query A "(variants) NOT base forms" as ``(text, variants)``, at most ``limit`` characters each."""
+    return _spread(variants, _not_clause(bases), limit)
+
+
 def rest_text(query, word):
     """Other words as in the normal search (with their terms), without ``word``."""
     from dataclasses import replace
@@ -204,19 +208,7 @@ def rest_text(query, word):
 def query_b(variants, rest, bases, limit=QUERY_LIMIT):
     """Query B "(variants) other words NOT base forms", at most ``limit`` characters each."""
     tail = (' ' + rest if rest else '') + _not_clause(bases)
-    result, group = [], []
-
-    def text_for(items):
-        return '(' + ' OR '.join(item.text for item in items) + ')' + tail
-
-    for variant in variants:
-        if group and len(text_for([*group, variant])) > limit:
-            result.append(text_for(group))
-            group = []
-        group.append(variant)
-    if group:
-        result.append(text_for(group))
-    return result
+    return [text for text, _ in _spread(variants, tail, limit)]
 
 
 # Accepting results -------------------------------------------------------------------------------
@@ -263,34 +255,41 @@ def accept(snippets, bases, variants):
         if not isinstance(fragment, str):
             continue
         text = prepared(fragment)
-        marks = [(match.start(), match.end(), match.group(1)) for match in MARK.finditer(text)]
-        if not marks:
-            continue
-
-        def before(position):
-            return text[position - 1:position] if position else ''
-
-        def after(position):
-            return text[position:position + 1]
-
-        for number, (start, end, inner) in enumerate(marks):
-            free_left = not _letter(before(start))
-            if free_left and not _letter(after(end)):
-                folded = normalized(inner)
-                for value, kind in singles:
-                    if folded.startswith(value) and folded[len(value):] in ENDINGS:
-                        return Finding(kind, inner, kind)
-            if number + 1 < len(marks) and free_left:
-                start2, end2, inner2 = marks[number + 1]
-                between = text[end:start2]
-                if SEPARATOR.fullmatch(between) and not _letter(after(end2)):
-                    together = inner + (DIAERESIS if DIAERESIS in between else '') + inner2
-                    if _fits(together, bases):
-                        if DIAERESIS in between:
-                            return Finding(STORED, _joined(inner, between, inner2), STORED)
-                        line_end = '\n' in between or SOFT_HYPHEN in between
-                        return Finding(SPLIT, _joined(inner, between, inner2), LINE_END if line_end else SPLIT)
+        # Marked parts with whether a letter stands directly before or after them.
+        marks = [(match, not _letter(text[max(match.start() - 1, 0):match.start()]),
+                  not _letter(text[match.end():match.end() + 1])) for match in MARK.finditer(text)]
+        following = [*marks[1:], None]
+        for (match, free_left, free_right), after in zip(marks, following):
+            if not free_left:
+                continue
+            finding = _single_finding(match.group(1), singles) if free_right else None
+            if finding is None and after is not None and after[2]:
+                finding = _joined_finding(match.group(1), text[match.end():after[0].start()], after[0].group(1), bases)
+            if finding is not None:
+                return finding
     return None
+
+
+def _single_finding(marked, singles):
+    folded = normalized(marked)
+    for value, kind in singles:
+        if folded.startswith(value) and folded[len(value):] in ENDINGS:
+            return Finding(kind, marked, kind)
+    return None
+
+
+def _joined_finding(first, between, second, bases):
+    """Two marked parts that together are a base form: split, or an umlaut stored as two characters."""
+    if not SEPARATOR.fullmatch(between):
+        return None
+    stored = DIAERESIS in between
+    if not _fits(first + (DIAERESIS if stored else '') + second, bases):
+        return None
+    found = _joined(first, between, second)
+    if stored:
+        return Finding(STORED, found, STORED)
+    line_end = '\n' in between or SOFT_HYPHEN in between
+    return Finding(SPLIT, found, LINE_END if line_end else SPLIT)
 
 
 def snippet_marks(text):
