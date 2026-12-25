@@ -86,6 +86,17 @@ class TranslationSense:
 PAIR_VERSION = 2
 
 
+def _sense_row(source, row):
+    """Row for the table ``senses`` from one of the downloaded file, or ``None`` if it is unusable."""
+    position, word, text, score, number, description, importance, good = row
+    if not isinstance(word, str) or not isinstance(text, str) or not 0 < len(word) <= 80 or not 0 < len(text) <= 4096:
+        return None
+    return (source, word.casefold(), text, score if isinstance(score, (int, float)) else 0,
+            position, number, description if isinstance(description, str) else '',
+            importance if isinstance(importance, (int, float)) else None,
+            None if good is None else int(bool(good)))
+
+
 class WikDict:
     def __init__(self, root):
         self.root = Path(root)
@@ -284,15 +295,13 @@ class WikDict:
                     f'SELECT rowid, written_rep, trans_list, score, {fields} FROM translation')
                 batch = []
                 count = 0
-                for position, word, text, score, number, description, importance, good in rows:
+                for row in rows:
                     if cancelled.is_set():
                         raise UserCancelled()
-                    if not isinstance(word, str) or not isinstance(text, str) or not 0 < len(word) <= 80 or not 0 < len(text) <= 4096:
+                    sense = _sense_row(source, row)
+                    if sense is None:
                         continue
-                    batch.append((source, word.casefold(), text, score if isinstance(score, (int, float)) else 0,
-                                  position, number, description if isinstance(description, str) else '',
-                                  importance if isinstance(importance, (int, float)) else None,
-                                  None if good is None else int(bool(good))))
+                    batch.append(sense)
                     count += 1
                     if len(batch) >= 2000:
                         output.executemany('INSERT INTO senses VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', batch)
