@@ -99,9 +99,8 @@ def _verify_case(service, number, case, cancelled):
         "native_extra": None if native is None else len(seen - native),
         "verified": exhausted
         and not partial
-        and (count_match is True or paths_match is True)
-        and count_match is not False
-        and paths_match is not False,
+        and True in (count_match, paths_match)
+        and False not in (count_match, paths_match),
     }
 
 
