@@ -107,12 +107,6 @@
  "document_search/ocr/abbyy.py:AbbyyProvider.capabilities": {
   "max": 30
  },
- "document_search/ocr/abbyy_tasks.py:read_task": {
-  "max": 49
- },
- "document_search/ocr/abbyy_tasks.py:task_details": {
-  "max": 64
- },
  "document_search/ocr/character_mapping.py:codes_in": {
   "max": 26
  },
@@ -134,35 +128,14 @@
  "document_search/ocr/exchange.py:ExchangeStore.inspect": {
   "max": 50
  },
- "document_search/ocr/model_inventory.py:paddle_inventory": {
-  "max": 21
- },
- "document_search/ocr/model_inventory.py:tesseract_inventory": {
-  "max": 65
- },
- "document_search/ocr/paddle_family_install.py:_execute": {
-  "max": 40
- },
- "document_search/ocr/paddle_models.py:manifest": {
-  "max": 22
- },
  "document_search/ocr/paddle_models.py:validate": {
   "max": 24
  },
  "document_search/ocr/paddle_plugin.py:PaddleEngine.generate_ocr": {
   "max": 22
  },
- "document_search/ocr/paddle_runtime.py:PaddleProvider.execute": {
-  "max": 31
- },
- "document_search/ocr/paddle_runtime.py:PaddleProvider.probe": {
-  "max": 27
- },
  "document_search/ocr/replacement.py:replace_original": {
   "max": 34
- },
- "document_search/ocr/tool_models.py:install_models": {
-  "max": 44
  },
  "document_search/ocr/tools.py:OcrProvider.execute": {
   "max": 24

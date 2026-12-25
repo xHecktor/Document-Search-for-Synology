@@ -189,15 +189,6 @@
         <translation>Keine Aufgabe gewählt</translation>
     </message>
     <message>
-        <source>are not processed</source>
-        <extracomment>Kept as one sentence after the setting name “Subfolders”.</extracomment>
-        <translation>werden nicht mitverarbeitet</translation>
-    </message>
-    <message>
-        <source>are processed; the app export is flat</source>
-        <translation>werden mitverarbeitet; App-Export ist flach</translation>
-    </message>
-    <message>
         <source>Task</source>
         <translation>Aufgabe</translation>
     </message>
@@ -218,10 +209,6 @@
         <translation>Zeitplan</translation>
     </message>
     <message>
-        <source>Every minute</source>
-        <translation>Jede Minute</translation>
-    </message>
-    <message>
         <source>Subfolders</source>
         <translation>Unterordner</translation>
     </message>
@@ -230,20 +217,8 @@
         <translation>Aufteilung</translation>
     </message>
     <message>
-        <source>One document per file</source>
-        <translation>Ein Dokument je Datei</translation>
-    </message>
-    <message>
-        <source>Searchable PDF, image over text</source>
-        <translation>Durchsuchbares PDF, Bild über Text</translation>
-    </message>
-    <message>
         <source>Output name</source>
         <translation>Ausgabename</translation>
-    </message>
-    <message>
-        <source>same as source file</source>
-        <translation>wie Quelldatei</translation>
     </message>
     <message>
         <source>Post-processing</source>

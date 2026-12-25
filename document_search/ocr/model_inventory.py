@@ -104,28 +104,32 @@ def inventory(provider,event,previous=None):
     return info,rows
 
 
-def tesseract_inventory(provider,info,event):
+def _system_folder(provider,owned,event):
+    """Model folder of the system, if the app uses its own one instead."""
+    if not (owned and hasattr(provider,"locate") and provider.config.ocr_tessdata and Path(provider.config.ocr_tessdata).resolve()==owned.resolve()):
+        return None
+    from .tessdata import listing
+    try:return listing(provider,event,system=True)[0]
+    except (ConfigurationError,OSError,ValueError):return None
+
+
+def _listed_languages(provider,info,event):
+    """Model folder and languages that Tesseract itself reports."""
     from .discovery import environment
-    catalog=tesseract_catalog();recognized=set(info.languages)|set(getattr(provider,"discovered_language_models",()));roots=[]
-    if provider.config.ocr_tessdata:roots.append(Path(provider.config.ocr_tessdata))
-    elif info.path:
-        code,text=provider.call([info.path,'--list-langs'],event,timeout=15,env=environment(info.path,''))
-        if not code:
-            match=re.search(r'available languages in "([^"\r\n]+)"',text)
-            if match:roots.append(Path(match[1]))
-            recognized.update(line.strip() for line in text.splitlines() if re.fullmatch(r'[A-Za-z_]{2,30}(?:/[A-Za-z_]{2,30})?',line.strip()))
-    try:owned=tool_models.model_directory()
-    except ConfigurationError:owned=None
-    if owned and owned not in roots:roots.append(owned)
-    system_root=None
-    if owned and hasattr(provider,"locate") and provider.config.ocr_tessdata and Path(provider.config.ocr_tessdata).resolve()==owned.resolve():
-        from .tessdata import listing
-        try:system_root,_=listing(provider,event,system=True)
-        except (ConfigurationError,OSError,ValueError):pass
-        if system_root and system_root not in roots:roots.append(system_root)
+    code,text=provider.call([info.path,'--list-langs'],event,timeout=15,env=environment(info.path,''))
+    if code:return None,set()
+    match=re.search(r'available languages in "([^"\r\n]+)"',text)
+    lines=(line.strip() for line in text.splitlines())
+    return Path(match[1]) if match else None,{line for line in lines if re.fullmatch(r'[A-Za-z_]{2,30}(?:/[A-Za-z_]{2,30})?',line)}
+
+
+def _model_files(roots,event):
+    """Language code → model file; the first folder counts.
+
+    No reads of model contents or traversal through external junctions.
+    """
     found={}
     for root in roots:
-        # No reads of model contents or traversal through external junctions.
         if root.is_symlink() or not root.is_dir():continue
         for parent in (root,root/'script'):
             if parent.is_symlink() or not parent.is_dir():continue
@@ -135,35 +139,69 @@ def tesseract_inventory(provider,info,event):
                 if path.suffix!='.traineddata' or not re.fullmatch('[A-Za-z_]{2,30}',path.stem):continue
                 code=('script/' if parent!=root else '')+path.stem
                 if path.is_file():found.setdefault(code,path)
+    return found
+
+
+def _ownership(path,code,owned,catalog):
+    """Whether the file lies in the app's model folder, is a copy from the system, is verified, and may be changed."""
+    from .tessdata import copied_model,provenance
+    if not (path and owned and path==owned/(code+'.traineddata') and (code in catalog or code in provenance(owned))):
+        return False,False,False,False
+    copied=copied_model(path,code)
+    verified=bool(tool_models.verified_model(path,code) or copied)
+    record=provenance(owned).get(code,{})
+    tracked=isinstance(record,dict) and record.get('origin') in {'download','system'}
+    return True,copied,verified,bool(verified or tracked and code in catalog)
+
+
+def _model_folders(provider,info,event):
+    """Folders to look in, the app's own and the system's one, and the languages that Tesseract reports."""
+    folders=[];languages=set()
+    if provider.config.ocr_tessdata:folders.append(Path(provider.config.ocr_tessdata))
+    elif info.path:
+        folder,languages=_listed_languages(provider,info,event)
+        if folder:folders.append(folder)
+    try:owned=tool_models.model_directory()
+    except ConfigurationError:owned=None
+    system=_system_folder(provider,owned,event)
+    folders+=[folder for folder in (owned,system) if folder and folder not in folders]
+    return folders,owned,system,languages
+
+
+def _tesseract_row(code,path,*,catalog,owned,system_root,recognized,ready):
+    spec=catalog.get(code)
+    own,copied,verified,managed=_ownership(path,code,owned,catalog)
+    error=model_mismatch() if own and not verified else ''
+    origin=('copied' if copied else 'app' if managed and not error else 'unconfirmed' if own
+            else 'external' if path is not None or recognized else 'catalog')
+    return ModelLanguage(code,language_name(code,custom_model(code)) if spec else custom_model(code),
+        present=path is not None,recognized=recognized,ready=ready and recognized and not error,
+        managed=managed,installable=bool(spec and spec['size']<=tool_models.MAX_MODEL),origin=origin_text(origin),
+        path=str(path or ''),error=error,copied=copied,
+        system_missing=bool(path and system_root and path.is_relative_to(system_root) and not recognized))
+
+
+def tesseract_inventory(provider,info,event):
+    catalog=tesseract_catalog()
+    folders,owned,system_root,languages=_model_folders(provider,info,event)
+    recognized=set(info.languages)|set(getattr(provider,"discovered_language_models",()))|languages
+    found=_model_files(folders,event)
     ready=set(info.ready_languages or ('deu','eng')) if info.functional else set()
     result=[]
     for code in set(catalog)|recognized|set(found):
         if event.is_set():raise UserCancelled()
-        path=found.get(code);spec=catalog.get(code,{})
-        own_candidate=bool(path and owned and path.parent.resolve()==owned.resolve() and code in catalog)
-        from .tessdata import copied_model,provenance
-        own_candidate=bool(path and owned and (path==owned/(code+'.traineddata')) and (code in catalog or code in provenance(owned)))
-        copied=bool(own_candidate and copied_model(path,code))
-        verified=bool(own_candidate and (tool_models.verified_model(path,code) or copied))
-        origin_record=provenance(owned).get(code,{}) if own_candidate else {}
-        tracked=isinstance(origin_record,dict) and origin_record.get('origin') in {'download','system'}
-        managed=bool(verified or own_candidate and tracked and code in catalog)
-        error=model_mismatch() if own_candidate and not verified else ''
-        installed=path is not None or code in recognized
-        origin=origin_text('copied' if copied else 'app' if managed and not error else 'unconfirmed' if own_candidate else 'external' if installed else 'catalog')
-        result.append(ModelLanguage(code,language_name(code,custom_model(code)) if spec else custom_model(code),path is not None,code in recognized,
-            code in ready and code in recognized and not error,managed,bool(spec and spec['size']<=tool_models.MAX_MODEL),origin,str(path or ''),error,system_missing=bool(path and system_root and path.is_relative_to(system_root) and code not in recognized),
-            copied=copied))
+        result.append(_tesseract_row(code,found.get(code),catalog=catalog,owned=owned,system_root=system_root,
+                                     recognized=code in recognized,ready=code in ready))
     return tuple(sorted(result,key=lambda row:row.name.casefold()))
 
 
-def paddle_inventory(provider,info,event):
+def _paddle_package(provider,root,event):
+    """Receipt, models, installed and ready families of the runtime, own origin and problem."""
     from ..component_lifecycle import owned_paddle
     from .paddle_runtime import json_read,specs_from
     from .paddle_checks import installed_keys,ready_keys
-    from .paddle_families import FAMILIES
     from . import paddle_models
-    root=provider.active_root();keys=();ready=();managed=False;error='';receipt={}
+    keys=();ready=();managed=False;error='';receipt={};specs=()
     if root and Path(root).is_dir():
         try:
             receipt=json_read(Path(root)/'installed.json');specs=specs_from(receipt['models'])
@@ -174,18 +212,25 @@ def paddle_inventory(provider,info,event):
             except (ConfigurationError,OSError,ValueError):pass
         except UserCancelled:raise
         except (OSError,ValueError,KeyError,ConfigurationError):error=ModelInventoryTexts.tr("Model package not confirmed")
+    return receipt,specs,keys,ready,managed,error
+
+
+def paddle_inventory(provider,info,event):
+    from .paddle_families import FAMILIES
+    root=provider.active_root()
+    receipt,specs,keys,ready,managed,error=_paddle_package(provider,root,event)
     result=[]
     for key,family in FAMILIES.items():
         present=key in keys
-        for code,lang in family.languages:
-            origin=origin_text('family_own' if managed and present else 'family_external' if present else 'family_official',key)
-            state=receipt.get('families',{}).get(key,{})
-            problem=error if present else ''
-            unchecked=False
-            if present and key not in ready and state.get('message'):problem=state['message'];unchecked=state.get('unavailable') is True
-            result.append(ModelLanguage(code,language_name(code,code),present,present,key in ready,managed and present,True,origin,error=problem,shared=True,family=key,unchecked=unchecked,
-                path=str(Path(root)/'models'/family.model) if root else '',
-                version=next((s.revision for s in specs if s.name==family.model),'') if receipt and not error else ''))
+        state=receipt.get('families',{}).get(key,{})
+        failed=present and key not in ready and bool(state.get('message'))
+        problem=state['message'] if failed else error if present else ''
+        origin=origin_text('family_own' if managed and present else 'family_external' if present else 'family_official',key)
+        version=next((s.revision for s in specs if s.name==family.model),'') if receipt and not error else ''
+        result.extend(ModelLanguage(code,language_name(code,code),present=present,recognized=present,ready=key in ready,
+            managed=managed and present,installable=True,origin=origin,error=problem,shared=True,family=key,
+            unchecked=failed and state.get('unavailable') is True,
+            path=str(Path(root)/'models'/family.model) if root else '',version=version) for code,lang in family.languages)
     return tuple(sorted(result,key=lambda r:(not r.installed,r.name.casefold(),r.family)))
 
 
