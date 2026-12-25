@@ -47,88 +47,106 @@ def protected_file(result):
     return result.encrypted or result.restricted or result.signed
 
 
+def unreadable_text(files, pages):
+    if files == 1:
+        subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text cannot be read.", "", pages)
+    else:
+        subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text cannot be read.")
+                   .replace('%1', str(files)).replace('%2', str(pages)))
+    return subject + ' ' + OcrDecisionTexts.tr(
+        "The embedded fonts have no mapping to letters: extracting them yields only control characters. Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. The visible letters are themselves the broken text, so it cannot simply be replaced.")
+
+
+def mismatch_text(files, pages):
+    if files == 1:
+        subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).", "", pages)
+    else:
+        subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text does not match the page image (wrongly mapped font or faulty earlier text recognition).")
+                   .replace('%1', str(files)).replace('%2', str(pages)))
+    return subject + ' ' + OcrDecisionTexts.tr("Search does not find the visible words.")
+
+
+def add_text_actions(dialog, engine, textonly_pdf, repair_recommended, mismatch_files):
+    """Choice of what happens to pages with unusable text."""
+    section = dialog.section('')
+    force = force_option()
+    if engine == 'tesseract' and textonly_pdf:
+        section.choice('unreadable_action', [
+            (*overlay_option()[:4], not repair_recommended),
+            (*repair_option()[:4], repair_recommended),
+            force,
+        ])
+    else:
+        section.note(force[1])
+        section.note('\n'.join([*(f'+ {line}' for line in force[2]), *(f'− {line}' for line in force[3])]))
+        section.note(OcrDecisionTexts.tr("“Overlay a text layer” needs Tesseract with a text-only layer, which is not ready here. The selected OCR engine recognizes the pages."), tone='warning')
+    affected = (OcrDecisionTexts.tr("Only pages with unreadable or differing text are affected.") if mismatch_files
+                else OcrDecisionTexts.tr("Only pages with unreadable text are affected."))
+    section.note(affected + ' ' + OcrDecisionTexts.tr(
+        "Readable pages stay unchanged. With “Replace original”, a backup is created as always."))
+
+
+def add_forms(dialog, files, replacing):
+    section = dialog.section(OcrDecisionTexts.tr("Form values (%Ln PDF(s))", "", files),
+                             OcrDecisionTexts.tr("Form values are not in the page text; search does not find entries."))
+    if replacing:
+        section.note(OcrDecisionTexts.tr("Choose an OCR copy to merge form values into the page."))
+    else:
+        section.check('flatten_forms', OcrDecisionTexts.tr("Merge form values into the page"))
+
+
+def add_protected(dialog, protected):
+    """Explicit permissions per kind of protection."""
+    section = dialog.section(OcrDecisionTexts.tr("Protected (%Ln PDF(s))", "", len(protected)))
+    section.details(OcrDecisionTexts.tr("Affected files"), [
+        f'{result.path} · {protection_label(result)}' for result in protected
+    ])
+    supported = [result for result in protected if result.protection != 'certificate']
+    if any(result.protection == 'certificate' for result in protected):
+        section.note(OcrDecisionTexts.tr("Certificate encryption is skipped. A PDF printer can recreate the pages."),
+                     tone='warning')
+    if any(result.restricted for result in supported):
+        section.check('allow_restricted', OcrDecisionTexts.tr(
+            "I am authorized to lift the editing/copying restrictions of these files for OCR."))
+    if any(result.signed for result in supported):
+        section.check('allow_signed', OcrDecisionTexts.tr(
+            "Process these files despite a signature or signature field; signatures lose their validity. When replacing, an unchanged backup is kept."))
+    if any(result.encrypted for result in supported):
+        section.check('allow_unprotected_output', OcrDecisionTexts.tr(
+            "Explicitly allow unencrypted OCR output for these files. The source protection is not restored."))
+    if any(result.protection == 'password' for result in supported):
+        section.password('password', OcrDecisionTexts.tr("Open password (for this job only)"))
+
+
 def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
                  textonly_pdf=True, confirmation='', accept=None,
                  form_files=0, attachment_files=0, replacing=False, mismatch=(0, 0),
                  repair_recommended=False):
     started = perf_counter()
-    files, pages = unreadable
-    mismatch_files, mismatch_pages = mismatch
+    files, mismatch_files = unreadable[0], mismatch[0]
     title = (OcrDecisionTexts.tr("Text not readable") if files
              else OcrDecisionTexts.tr("Text differs from the page image") if mismatch_files
              else OcrDecisionTexts.tr("Confirm OCR job"))
-    intro = ''
+    paragraphs = []
     if files:
-        if files == 1:
-            subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text cannot be read.", "", pages)
-        else:
-            subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text cannot be read.")
-                       .replace('%1', str(files)).replace('%2', str(pages)))
-        intro = subject + ' ' + OcrDecisionTexts.tr(
-            "The embedded fonts have no mapping to letters: extracting them yields only control characters. Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. The visible letters are themselves the broken text, so it cannot simply be replaced.")
+        paragraphs.append(unreadable_text(*unreadable))
     if mismatch_files:
-        if mismatch_files == 1:
-            subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).", "", mismatch_pages)
-        else:
-            subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text does not match the page image (wrongly mapped font or faulty earlier text recognition).")
-                       .replace('%1', str(mismatch_files)).replace('%2', str(mismatch_pages)))
-        paragraph = subject + ' ' + OcrDecisionTexts.tr("Search does not find the visible words.")
-        intro = f'{intro}\n\n{paragraph}' if intro else paragraph
-    if not intro:
-        intro = confirmation
+        paragraphs.append(mismatch_text(*mismatch))
+    intro = '\n\n'.join(paragraphs) or confirmation
     dialog = DecisionDialog(title, intro, parent, accept=accept or OcrDecisionTexts.tr("Start OCR"))
     OpenMeasurement(dialog, 'pdf_permission', started)
     if files or mismatch_files:
-        section = dialog.section('')
-        force = force_option()
-        if engine == 'tesseract' and textonly_pdf:
-            section.choice('unreadable_action', [
-                (*overlay_option()[:4], not repair_recommended),
-                (*repair_option()[:4], repair_recommended),
-                force,
-            ])
-        else:
-            section.note(force[1])
-            section.note('\n'.join([*(f'+ {line}' for line in force[2]), *(f'− {line}' for line in force[3])]))
-            section.note(OcrDecisionTexts.tr("“Overlay a text layer” needs Tesseract with a text-only layer, which is not ready here. The selected OCR engine recognizes the pages."), tone='warning')
-        if files or mismatch_files:
-            affected = (OcrDecisionTexts.tr("Only pages with unreadable or differing text are affected.") if mismatch_files
-                        else OcrDecisionTexts.tr("Only pages with unreadable text are affected."))
-            section.note(affected + ' ' + OcrDecisionTexts.tr(
-                "Readable pages stay unchanged. With “Replace original”, a backup is created as always."))
+        add_text_actions(dialog, engine, textonly_pdf, repair_recommended, mismatch_files)
         if confirmation:
             dialog.section(OcrDecisionTexts.tr("Job and destination"), confirmation)
     if form_files:
-        section = dialog.section(OcrDecisionTexts.tr("Form values (%Ln PDF(s))", "", form_files),
-                                 OcrDecisionTexts.tr("Form values are not in the page text; search does not find entries."))
-        if replacing:
-            section.note(OcrDecisionTexts.tr("Choose an OCR copy to merge form values into the page."))
-        else:
-            section.check('flatten_forms', OcrDecisionTexts.tr("Merge form values into the page"))
+        add_forms(dialog, form_files, replacing)
     if attachment_files and replacing:
         section = dialog.section(OcrDecisionTexts.tr("Attachments (%Ln PDF(s))", "", attachment_files),
                                  OcrDecisionTexts.tr("The app checks the names and contents of all attachments before saving."))
         section.check('allow_attachment_replace', OcrDecisionTexts.tr("Replace originals with embedded attachments"))
     if protected:
-        section = dialog.section(OcrDecisionTexts.tr("Protected (%Ln PDF(s))", "", len(protected)))
-        section.details(OcrDecisionTexts.tr("Affected files"), [
-            f'{result.path} · {protection_label(result)}' for result in protected
-        ])
-        supported = [result for result in protected if result.protection != 'certificate']
-        if any(result.protection == 'certificate' for result in protected):
-            section.note(OcrDecisionTexts.tr("Certificate encryption is skipped. A PDF printer can recreate the pages."),
-                         tone='warning')
-        if any(result.restricted for result in supported):
-            section.check('allow_restricted', OcrDecisionTexts.tr(
-                "I am authorized to lift the editing/copying restrictions of these files for OCR."))
-        if any(result.signed for result in supported):
-            section.check('allow_signed', OcrDecisionTexts.tr(
-                "Process these files despite a signature or signature field; signatures lose their validity. When replacing, an unchanged backup is kept."))
-        if any(result.encrypted for result in supported):
-            section.check('allow_unprotected_output', OcrDecisionTexts.tr(
-                "Explicitly allow unencrypted OCR output for these files. The source protection is not restored."))
-        if any(result.protection == 'password' for result in supported):
-            section.password('password', OcrDecisionTexts.tr("Open password (for this job only)"))
+        add_protected(dialog, protected)
     return dialog
 
 

@@ -494,9 +494,6 @@
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
  },
- "document_search/ui/ocr_decision.py:ocr_decision": {
-  "max": 38
- },
  "document_search/ui/open_confirmation.py:confirm_remote_open": {
   "max": 33
  },
