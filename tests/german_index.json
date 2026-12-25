@@ -233,11 +233,24 @@
   "ü"
  ],
  "document_search/search/related_terms.py": [
+  "\\([^)]*(?:ugs\\.|umgangssprachlich|vulgär|derb|veraltet|archaisch)"
+ ],
+ "document_search/search/suggestions.py": [
+  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg"
+ ],
+ "document_search/search/synology_data.py": [
+  "bzw",
+  "des",
+  "erf",
+  "mit",
+  "ort",
+  "wer"
+ ],
+ "document_search/search/word_forms.py": [
   "Konten",
   "Themen",
   "[aeiouyäöü]+",
   "[äöüß]",
-  "\\([^)]*(?:ugs\\.|umgangssprachlich|vulgär|derb|veraltet|archaisch)",
   "au|ei|ie|eu|[aeiouäöüy]",
   "bände",
   "bänder",
@@ -255,17 +268,6 @@
   "äu",
   "ö",
   "ü"
- ],
- "document_search/search/suggestions.py": [
-  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg"
- ],
- "document_search/search/synology_data.py": [
-  "bzw",
-  "des",
-  "erf",
-  "mit",
-  "ort",
-  "wer"
  ],
  "document_search/self_test.py": [
   "Informationen"
