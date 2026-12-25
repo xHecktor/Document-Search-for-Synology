@@ -197,6 +197,20 @@ class AuditPreparationTests(StallTests):
             self.assertEqual(list(font_steps.read_font_families('linux')), [])
         self.assertEqual(read, ['Synthetic A', 'Synthetic B'])
 
+    def test_font_files_are_read_on_a_worker_before_the_build(self):
+        from document_search.ui import font_steps
+        threads, window = [], self.window()
+        with patch.object(font_steps, 'warm_font_files', lambda: threads.append(threading.get_ident())):
+            self.prepared(window)
+        self.assertEqual(len(threads), 1)
+        self.assertNotEqual(threads[0], threading.get_ident())
+
+    def test_missing_font_folder_and_unreadable_files_are_no_error(self):
+        from document_search.ui.font_steps import warm_font_files
+        warm_font_files(folder=self.root / 'missing', platform='win32')
+        (self.root / 'folder.pdf').mkdir()
+        warm_font_files(folder=self.root, platform='win32')
+
     def test_every_preloaded_module_exists(self):
         from importlib import import_module
         from document_search.ui.main.search_preload import AUDIT_MODULES, SETTINGS_MODULES

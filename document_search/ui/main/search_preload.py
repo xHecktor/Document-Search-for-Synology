@@ -79,6 +79,11 @@ def load_spelling_library():
     library()
 
 
+def warm_fonts():
+    from ..font_steps import warm_font_files
+    warm_font_files()
+
+
 def preload_modules(tasks, kind, names, ready=None, *, then=None):
     """Import on a worker: reading modules from the drive must not stop the interface.
 

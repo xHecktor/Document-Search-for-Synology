@@ -80,8 +80,8 @@ class ToolsController(QObject):
 
     def prepare_pdf_audit_in_idle(self):
         """Prepare the window without a click: import its modules on a worker first, then build in small steps."""
-        from .search_preload import AUDIT_MODULES, preload_modules
-        preload_modules(self.tasks, 'audit_preload', AUDIT_MODULES, self.prepare_pdf_audit)
+        from .search_preload import AUDIT_MODULES, preload_modules, warm_fonts
+        preload_modules(self.tasks, 'audit_preload', AUDIT_MODULES, self.prepare_pdf_audit, then=warm_fonts)
 
     def prepare_pdf_audit(self, *, layout_settings=None):
         from ..pdf_audit_dialog import PdfAuditDialog

@@ -19,7 +19,8 @@ Hint("Folder").sizeHint()
 print("plain text", round((time.perf_counter() - start) * 1000), "ms")
 families = sys.argv[1] == 'steps'
 if families:
-    from document_search.ui.font_steps import read_font_families
+    from document_search.ui.font_steps import read_font_families, warm_font_files
+    begin = time.perf_counter(); warm_font_files(); print('files', round((time.perf_counter() - begin) * 1000), 'ms')
     times, last = [], time.perf_counter()
     for _ in read_font_families():
         times.append(round((time.perf_counter() - last) * 1000)); last = time.perf_counter()
