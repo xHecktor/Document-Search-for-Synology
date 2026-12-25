@@ -11497,6 +11497,57 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>PhotosSearchTexts</name>
+    <message>
+        <source>in progress</source>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>No matching photos in accessible areas.</source>
+        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
+    </message>
+    <message>
+        <source>Loading failed</source>
+        <translation>Abruf fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
+        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
+    </message>
+    <message>
+        <source>This account lacks read permission for the Photos area.</source>
+        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
+    </message>
+    <message>
+        <source>Sign in to DSM again for Synology Photos.</source>
+        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Could not read Synology Photos.</source>
+        <translation>Synology Photos konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>incomplete · %1</source>
+        <translation>unvollständig · %1</translation>
+    </message>
+    <message>
+        <source>Result limit reached.</source>
+        <translation>Treffergrenze erreicht.</translation>
+    </message>
+</context>
+<context>
     <name>PlacementTexts</name>
     <message>
         <source>Choose folder …</source>
@@ -13919,54 +13970,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <message>
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
-    </message>
-    <message>
-        <source>in progress</source>
-        <translation>läuft</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>nicht verfügbar</translation>
-    </message>
-    <message>
-        <source>canceled</source>
-        <translation>abgebrochen</translation>
-    </message>
-    <message>
-        <source>complete</source>
-        <translation>vollständig</translation>
-    </message>
-    <message>
-        <source>No matching photos in accessible areas.</source>
-        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
-    </message>
-    <message>
-        <source>Loading failed</source>
-        <translation>Abruf fehlgeschlagen</translation>
-    </message>
-    <message>
-        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
-        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
-    </message>
-    <message>
-        <source>This account lacks read permission for the Photos area.</source>
-        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
-    </message>
-    <message>
-        <source>Sign in to DSM again for Synology Photos.</source>
-        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
-    </message>
-    <message>
-        <source>Could not read Synology Photos.</source>
-        <translation>Synology Photos konnte nicht gelesen werden.</translation>
-    </message>
-    <message>
-        <source>incomplete · %1</source>
-        <translation>unvollständig · %1</translation>
-    </message>
-    <message>
-        <source>Result limit reached.</source>
-        <translation>Treffergrenze erreicht.</translation>
     </message>
     <message>
         <source>Double-click to open a result. Sorting applies to loaded results within search groups.</source>
