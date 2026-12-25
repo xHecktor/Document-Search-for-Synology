@@ -290,9 +290,6 @@
  "document_search/search/content_spellings.py:accept": {
   "max": 25
  },
- "document_search/search/criteria.py:encode": {
-  "max": 87
- },
  "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
   "max": 44
  },
