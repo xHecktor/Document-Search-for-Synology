@@ -144,6 +144,7 @@ abzug
 abzweige
 acceptances
 accepting
+accepts
 accessed
 accessible
 accesstoken

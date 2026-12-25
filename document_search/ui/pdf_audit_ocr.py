@@ -16,6 +16,7 @@ from ..config.settings import Config
 from ..ocr.queue import OcrQueue
 
 
+from .pdf_audit_scan import job_controls
 from .pdf_audit_workers import OcrThread
 from .ocr_decision import ocr_decision, permissions_for, protected_file, retry_password
 
@@ -376,7 +377,7 @@ class AuditOcr:
         self.audit_state.worker.ended.connect(show)
         self.audit_state.worker.finished.connect(self.controls.on_worker_finished)
         self.audit_state.worker.finished.connect(owner.refresh_ocr_recovery)
-        for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
+        for widget in job_controls(self.controls):
             set_enabled(widget, False, locked_reason())
         self.controls.cancel.show()
         set_enabled(self.controls.cancel, True, AuditOcrTexts.tr("No job that can be canceled is running."))

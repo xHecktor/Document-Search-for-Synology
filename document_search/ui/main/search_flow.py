@@ -1,11 +1,10 @@
 """Start and stop the main search; connects paging, presentation, related terms and actions."""
-from dataclasses import replace
+from dataclasses import dataclass, fields, replace
 from ..theme import set_enabled
 from PySide6.QtCore import QTimer, QObject, Signal
 from PySide6.QtWidgets import QWidget
 from ...errors import SearchError
 from ...config.accounts import account_id
-from dataclasses import dataclass
 from ..workers import Task
 from typing import Any
 from .search_context import SearchContext
@@ -50,6 +49,11 @@ class SearchFlowControls:
     preview: Any
     reconnect_button: Any
     connection_notice: Any
+
+def part_controls(control_type, controls):
+    """The controls that one part of the search flow needs."""
+    return control_type(**{field.name: getattr(controls, field.name) for field in fields(control_type)})
+
 
 class SearchFlow(QObject):
     dictionary_changed=Signal()
@@ -106,15 +110,15 @@ class SearchFlow(QObject):
         self.related.interpretation_changed.connect(self.update_interpretation)
         self.related.schedule_requested.connect(self.schedule_fetch)
         from .search_presentation import SearchPresentation, SearchPresentationControls, SearchPresentationActions
-        self.search_presentation = SearchPresentation(SearchPresentationControls.from_controls(controls), context,
+        self.search_presentation = SearchPresentation(part_controls(SearchPresentationControls, controls), context,
             SearchPresentationActions(entry_count_presentation=callback(self, 'count_presentation'), entry_filter_scope_sentence=callback(self, 'filter_scope_sentence'), entry_update_results_heading=callback(self, 'update_results_heading'), maybe_probe_related=callback(self, 'maybe_probe_related'), restore_results_workspace=callback(self, 'restore_results_workspace'), search_running=callback(self, 'search_running'), show_offline=callback(self, 'show_offline'), is_offline=lambda: self.offline), related=self.related)
         from .search_actions import SearchActions, SearchActionsControls, SearchActionsActions
-        self.search_actions = SearchActions(SearchActionsControls.from_controls(controls), context,
+        self.search_actions = SearchActions(part_controls(SearchActionsControls, controls), context,
             SearchActionsActions(busy=callback(self, 'busy'), clear_preview=callback(self, 'clear_preview'), connection_checked=self.connection_checked, observe_connection_error=callback(self, 'observe_connection_error'), resume_loading=callback(self, 'resume_loading'), session_expired=callback(self, 'session_expired'), set_connection_status=callback(self, 'set_connection_status'), show_offline=callback(self, 'show_offline'), start=callback(self, 'start'), is_offline=lambda: self.offline))
 
         from .search_paging import SearchPaging, SearchPagingControls, SearchPagingActions
         self.related.spelling_search_requested.connect(self.start_search)
-        self.paging = SearchPaging(SearchPagingControls.from_controls(controls), context,
+        self.paging = SearchPaging(part_controls(SearchPagingControls, controls), context,
             SearchPagingActions(entry_advance_variant=callback(self, 'advance_variant'), entry_continue_after_count=callback(self, 'continue_after_count'), entry_fetch_results=callback(self, 'fetch_results'), entry_request_native_counts=callback(self, 'request_native_counts'), entry_resume_loading=callback(self, 'resume_loading'), entry_schedule_fetch=callback(self, 'schedule_fetch'), entry_scheduled_fetch=callback(self, 'scheduled_fetch'), entry_show_results=callback(self, 'show_results'), busy=callback(self, 'busy'), complete_related=callback(self, 'complete_related'), connection_confirmed=self.connection_confirmed, refresh_facets=callback(self, 'refresh_facets'), update_load_controls=callback(self, 'update_load_controls'), load_all=lambda: self.force_load_all), self.related)
 
     loaded_completely = forward('search_presentation', 'loaded_completely')

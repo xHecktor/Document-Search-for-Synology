@@ -318,12 +318,8 @@ class ContentSpellings:
         from ..deferred import lane, submit
 
         state = self.content_spelling_state()
-        pending, state['pending'] = state['pending'], None
-        if pending is None or getattr(self.tasks, 'closing', False):
-            return
-        if self.controls.search_input.text().strip() != pending['text']:
-            state['status'] = ''
-            self.show_name_spellings(refresh_results=True)
+        pending = self.take_pending_spellings(state)
+        if pending is None:
             return
         query = pending['query']
         plans = [dict(word=word, query=query, rest=rest_text(query, word)) for word in pending['words']]

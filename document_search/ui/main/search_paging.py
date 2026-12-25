@@ -1,5 +1,5 @@
 """Fetch pages, observe the result end and complete native counts."""
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, replace
 from math import ceil
 from time import monotonic, perf_counter
 from typing import Any, Callable
@@ -46,10 +46,6 @@ class SearchPagingControls:
     model: Any
     status: Any
     table: Any
-
-    @classmethod
-    def from_controls(cls, controls):
-        return cls(**{field.name: getattr(controls, field.name) for field in fields(cls)})
 
 @dataclass(frozen=True)
 class SearchPagingActions:

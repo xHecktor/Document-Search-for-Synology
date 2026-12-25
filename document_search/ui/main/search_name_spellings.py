@@ -249,6 +249,17 @@ class NameSpellings:
             proxy.set_spellings(False)
         self.show_name_spellings()
 
+    def take_pending_spellings(self, state):
+        """The planned searches; None while closing or when the search field has changed since."""
+        pending, state['pending'] = state['pending'], None
+        if pending is None or getattr(self.tasks, 'closing', False):
+            return None
+        if self.controls.search_input.text().strip() != pending['text']:
+            state['status'] = ''
+            self.show_name_spellings(refresh_results=True)
+            return None
+        return pending
+
     def name_spellings_first_page(self):
         """The first page of the normal search has arrived: run the variant searches once per search start."""
         from ... import diagnostics
@@ -257,12 +268,8 @@ class NameSpellings:
         from ..deferred import lane, submit
 
         state = self.name_spelling_state()
-        pending, state['pending'] = state['pending'], None
-        if pending is None or getattr(self.tasks, 'closing', False):
-            return
-        if self.controls.search_input.text().strip() != pending['text']:
-            state['status'] = ''
-            self.show_name_spellings(refresh_results=True)
+        pending = self.take_pending_spellings(state)
+        if pending is None:
             return
         query = pending['query']
         plans = [dict(word=word, variants=variants, query=variant_query(query, word, variants))

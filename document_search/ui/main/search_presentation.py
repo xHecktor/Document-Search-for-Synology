@@ -77,11 +77,6 @@ class SearchPresentationControls:
     status: Any
     total: Any
 
-    @classmethod
-    def from_controls(cls, controls):
-        from dataclasses import fields
-        return cls(**{field.name: getattr(controls, field.name) for field in fields(cls)})
-
 
 
 @dataclass(frozen=True)
