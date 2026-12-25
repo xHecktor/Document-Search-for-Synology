@@ -107,9 +107,6 @@
  "document_search/ocr/abbyy.py:AbbyyProvider.capabilities": {
   "max": 30
  },
- "document_search/ocr/abbyy_batch.py:Batch.run": {
-  "max": 102
- },
  "document_search/ocr/abbyy_tasks.py:read_task": {
   "max": 49
  },
