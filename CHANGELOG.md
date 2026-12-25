@@ -3,7 +3,7 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
-## 0.48.0 (not released yet)
+## 0.48.0
 
 - Closing a window right after opening it no longer logs an error of the dividers.
 - Comments, documentation, developer messages and names in the code are now in English; the behavior and both languages of the app are unchanged (task 49).
