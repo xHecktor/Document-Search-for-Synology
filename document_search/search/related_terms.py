@@ -13,7 +13,7 @@ import sqlite3
 from threading import Lock
 import urllib.request
 import zipfile
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 
 from ..config.legacy_names import DICTIONARY_DATE
 from ..formatting import date_text
@@ -151,6 +151,26 @@ def _plural_forms(word,*,dictionary_loaded=False):
     return ()
 
 
+def _plurals(word, dictionary, loaded, german_spelling):
+    """Plurals of a German word; with a dictionary only those it confirms."""
+    def confirmed(form):
+        if not loaded:
+            return True
+        if form in _plural_forms(word) or form.casefold() in ATTESTED_PLURALS.get(word.casefold(), ()):
+            # Hunspell decides what is known (``hunspell.known_in``), not the imitation.
+            from .hunspell import known_in
+            return dictionary.has_word(form) or bool(known_in(german_spelling, form))
+        # ``derives_suffix`` remains a lookup in the existing index.
+        return dictionary.has_word(form) and any(source.derives_suffix(word, form) for source in german_spelling)
+
+    if loaded and word.casefold() in ATTESTED_PLURALS:
+        attested = ATTESTED_PLURALS[word.casefold()]
+        candidates = [form.capitalize() if word[0].isupper() else form for form in attested]
+    else:
+        candidates = _plural_forms(word, dictionary_loaded=loaded)
+    return [form for form in candidates if confirmed(form)]
+
+
 def word_forms(word,*,filename=False,dictionary=None):
     """At most three ranked forms; inflections precede whole spelling changes."""
     if not valid_word(word):return ()
@@ -159,25 +179,8 @@ def word_forms(word,*,filename=False,dictionary=None):
     bases=[reverse,word] if loaded and reverse!=word and dictionary.has_word(reverse) else [word]
     german_spelling = tuple(source for source in dictionary.spelling
                             if source.language.split('-')[0] == GERMAN) if dictionary is not None else ()
-
-    def supported(base, form):
-        if not loaded:
-            return True
-        if form in _plural_forms(base) or form.casefold() in ATTESTED_PLURALS.get(base.casefold(), ()):
-            # Hunspell decides what is known (``hunspell.known_in``), not the imitation.
-            from .hunspell import known_in
-            return dictionary.has_word(form) or bool(known_in(german_spelling, form))
-        # ``derives_suffix`` remains a lookup in the existing index.
-        return dictionary.has_word(form) and any(source.derives_suffix(base, form) for source in german_spelling)
-
-    def candidates_for(base):
-        known = ATTESTED_PLURALS.get(base.casefold()) if loaded else None
-        if known:
-            return tuple(form.capitalize() if base[0].isupper() else form for form in known)
-        return _plural_forms(base, dictionary_loaded=loaded)
-
-    plurals = list(dict.fromkeys(form for base in bases for form in candidates_for(base)
-                                if supported(base, form)))
+    plurals = list(dict.fromkeys(
+        form for base in bases for form in _plurals(base, dictionary, loaded, german_spelling)))
     # Every inflection keeps its place before any spelling variant. Only an
     # attested plural may supply an ASCII spelling when a dictionary is loaded.
     candidates=(*plurals,*(variant for form in plurals for variant in spelling_forms(form,dictionary=dictionary)),
@@ -222,35 +225,51 @@ def atomic_json(path,value):
         if os.path.exists(name):os.unlink(name)
 
 
-from PySide6.QtCore import QObject,Signal
+def _pairs(group):
+    """Every word of a group with each of the others."""
+    return [(word, term) for word in group for term in group if term.casefold() != word.casefold()]
+
 
 class TermsStore(QObject):
     changed=Signal()
     def __init__(self,path,config=None):
         super().__init__();self.path=Path(path);self.entries={};self.offered=False;self.scores={};self.choices={};self.own_words={}
         if self.path.exists():
-            if self.path.stat().st_size>2*1024*1024:raise ConfigurationError(lambda: DictionaryTexts.tr("The remembered terms are too extensive."))
-            raw=json.loads(self.path.read_text(encoding='utf-8'));self.own_words=raw.get('own_words',{});self.entries=raw.get('entries',{});self.offered=bool(raw.get('offered'));self.scores=raw.get('scores',{});self.choices=raw.get('choices',{})
-            if not isinstance(self.own_words,dict) or len(self.own_words)>10000 or any(not valid_word(value) or key!=value.casefold() for key,value in self.own_words.items()):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid own search words."))
-            if not isinstance(self.entries,dict) or len(self.entries)>10000:raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid remembered terms."))
-            for word,entry in self.entries.items():
-                if not isinstance(word,str) or not isinstance(entry,dict) or any(not isinstance(entry.get(k,[]),list) or any(not isinstance(t,str) or len(t)>80 for t in entry.get(k,[])) for k in ('added','excluded','order','manual_added')):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid remembered terms."))
+            self._load()
         elif config is not None:
-            # Migration only: old groups become ordinary editable additions.
-            from .expansion import DEFAULT_ADDITIONS, DEFAULT_GROUPS, builtin_key
-            for word, terms in DEFAULT_ADDITIONS.items():
-                for term in terms:
-                    self.add(word.capitalize(), term, save=False, builtin=True)
-            for group in config.synonym_groups:
-                for word in group:
-                    for term in group:
-                        if term.casefold()!=word.casefold():self.add(word,term,save=False)
-            for group in DEFAULT_GROUPS:
-                if builtin_key(group) in config.disabled_synonym_groups:
-                    for word in group:
-                        for term in group:
-                            if term.casefold()!=word.casefold():self.exclude(word,term,True,save=False)
+            self._take_over_groups(config)
             self.save()
+
+    def _load(self):
+        if self.path.stat().st_size>2*1024*1024:raise ConfigurationError(lambda: DictionaryTexts.tr("The remembered terms are too extensive."))
+        raw=json.loads(self.path.read_text(encoding='utf-8'))
+        self.own_words=raw.get('own_words',{});self.entries=raw.get('entries',{});self.offered=bool(raw.get('offered'));self.scores=raw.get('scores',{});self.choices=raw.get('choices',{})
+        if not isinstance(self.own_words,dict) or len(self.own_words)>10000 or any(not valid_word(value) or key!=value.casefold() for key,value in self.own_words.items()):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid own search words."))
+        if not isinstance(self.entries, dict) or len(self.entries) > 10000 or any(
+                not isinstance(word, str) or not self._is_entry(entry) for word, entry in self.entries.items()):
+            raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid remembered terms."))
+
+    @staticmethod
+    def _is_entry(entry):
+        return isinstance(entry, dict) and all(
+            isinstance(terms, list) and all(isinstance(term, str) and len(term) <= 80 for term in terms)
+            for terms in (entry.get(key, []) for key in ('added', 'excluded', 'order', 'manual_added')))
+
+    def _take_over_groups(self, config):
+        """Migration only: old groups become ordinary editable additions."""
+        from .expansion import DEFAULT_ADDITIONS, DEFAULT_GROUPS, builtin_key
+
+        for word, terms in DEFAULT_ADDITIONS.items():
+            for term in terms:
+                self.add(word.capitalize(), term, save=False, builtin=True)
+        for group in config.synonym_groups:
+            for word, term in _pairs(group):
+                self.add(word, term, save=False)
+        for group in DEFAULT_GROUPS:
+            if builtin_key(group) in config.disabled_synonym_groups:
+                for word, term in _pairs(group):
+                    self.exclude(word, term, True, save=False)
+
     def save(self, *, notify=True):
         atomic_json(self.path,{'schema':2,'entries':self.entries,'own_words':self.own_words,'offered':self.offered,'scores':self.scores,'choices':self.choices})
         if notify:self.changed.emit()
@@ -622,51 +641,58 @@ class Thesaurus:
         if not valid_word(word):
             return VocabularyWord()
         open_data = self.open_word(word)
-        from .hunspell import known_in
-
-        languages = self.languages
-        first = languages.first
-        spelling = self.spelling
-        # Language of a word = languages whose Hunspell accepts it.
-        matches = set(known_in([item for item in spelling if languages.recognizes(item.language)], word))
-        headwords = set()
-        if not matches:
-            covered = {item.language.split('-')[0] for item in spelling}
-            for code in tuple(self.wikdict_status):
-                if code not in covered or first not in covered:
-                    headwords.update(found for found in self.wikdict.headword(code, word) - covered
-                                     if languages.recognizes(found, translated=True))
-        exclusive_foreign = bool(headwords) and first not in headwords
-        matches.update(headwords)
-        if not exclusive_foreign:
-            if not spelling:
-                matches.update(item.language.split('-')[0] for item in self.mythes
-                               if languages.recognizes(item.language) and item.contains(word))
-            elif not matches and any(item.language.split('-')[0] == first and item.contains(word)
-                                     for item in self.mythes):
-                matches.add(first)
-            if open_data.open_thesaurus:
-                matches.add(open_data.language)
-        matching = [item for item in languages.select(self.mythes) if item.language.split('-')[0] in matches]
-        open_preferred = OPEN_THESAURUS_LANGUAGE in matches and languages.german and _dictionary_loaded(self)
-        if first in matches:
-            language = first
-            own = [item for item in matching if item.language.split('-')[0] == first]
-            regions = THESAURUS_REGIONS.get(first)
-            source = next((item for preferred in regions for item in own
-                           if item.language == preferred or item.language.startswith(preferred + '-')),
-                          None) if regions else next((item for item in own if item.contains(word)), None)
-            source = source or (own[0] if own else None)
-        else:
-            source = next((item for item in matching if item.contains(word)), matching[0] if matching else None)
-            language = source.language.split('-')[0] if source else min(matches, default='')
+        matches = self._languages_of(word, open_data)
+        language, source = self._thesaurus_for(word, matches)
+        open_preferred = OPEN_THESAURUS_LANGUAGE in matches and self.languages.german and _dictionary_loaded(self)
         if open_preferred:
             synonyms = open_data.synonyms
         else:
             synonyms = source.senses(word) if source else ()
-        translations = self.read_translation_senses(word, language)
-        return VocabularyWord(language, synonyms, translations, open_preferred,
+        return VocabularyWord(language, synonyms, self.read_translation_senses(word, language), open_preferred,
                               self.read_unverified_translations(word, language))
+
+    def _languages_of(self, word, open_data):
+        """Languages of a word: those whose Hunspell accepts it, otherwise what the dictionaries know."""
+        from .hunspell import known_in
+
+        languages, first, spelling = self.languages, self.languages.first, self.spelling
+        matches = set(known_in([item for item in spelling if languages.recognizes(item.language)], word))
+        if not matches:
+            matches = self._translation_languages_of(word)
+            if matches and first not in matches:
+                return matches  # known only as a foreign word
+        if not spelling:
+            matches.update(item.language.split('-')[0] for item in self.mythes
+                           if languages.recognizes(item.language) and item.contains(word))
+        elif not matches and any(item.language.split('-')[0] == first and item.contains(word)
+                                 for item in self.mythes):
+            matches.add(first)
+        if open_data.open_thesaurus:
+            matches.add(open_data.language)
+        return matches
+
+    def _translation_languages_of(self, word):
+        """Languages without Hunspell in which WikDict has the word as a headword."""
+        covered = {item.language.split('-')[0] for item in self.spelling}
+        return {found for code in tuple(self.wikdict_status)
+                if code not in covered or self.languages.first not in covered
+                for found in self.wikdict.headword(code, word) - covered
+                if self.languages.recognizes(found, translated=True)}
+
+    def _thesaurus_for(self, word, matches):
+        """Language in which the word is looked up, and its LibreOffice thesaurus or None."""
+        first = self.languages.first
+        matching = [item for item in self.languages.select(self.mythes) if item.language.split('-')[0] in matches]
+        if first not in matches:
+            source = next((item for item in matching if item.contains(word)), matching[0] if matching else None)
+            return source.language.split('-')[0] if source else min(matches, default=''), source
+        own = [item for item in matching if item.language.split('-')[0] == first]
+        if regions := THESAURUS_REGIONS.get(first):
+            preferred = (item for region in regions for item in own
+                         if item.language == region or item.language.startswith(region + '-'))
+        else:
+            preferred = (item for item in own if item.contains(word))
+        return first, next(preferred, own[0] if own else None)
 
     def language(self, word, *, data=None):
         return (data if data is not None else self.word_data(word)).language

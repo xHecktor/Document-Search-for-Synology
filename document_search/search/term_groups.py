@@ -127,56 +127,66 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
                 result.append(term)
         return result
 
-    own = list(store.entry(word)['added']) if store is not None else []
-    own.extend(term for term in extra_own if term.casefold() not in {value.casefold() for value in own})
-    # Built-in defaults (``DEFAULT_ADDITIONS``) that nobody added personally are suggestions as up to
-    # 0.44.0 (after the meanings, not checked in advance), not own terms.
-    # Without German they are left out (``without_builtin``).
-    from .expansion import builtin_additions, without_builtin
-    manual = {term.casefold() for term in (store.entry(word).get('manual_added', ()) if store is not None else ())}
-    own = without_builtin(word, own, {*manual, *(term.casefold() for term in extra_own)}, languages)
-    automatic = {term.casefold() for term in builtin_additions(word, languages)} - manual
-    suggestions = [term for term in own if term.casefold() in automatic]
-    own = [term for term in own if term.casefold() not in automatic]
-    groups = [TermGroup('own', '', fresh(own, _own))]
+    own, suggestions = _own_terms(word, store, extra_own, languages)
     forms = (dictionary.inflections(word, filename=mode == 'name', data=data) if dictionary is not None
              else word_forms(word, filename=mode == 'name'))
-    groups.append(TermGroup('form', '', fresh(forms, _own)))
+    groups = [TermGroup('own', '', fresh(own, _own)), TermGroup('form', '', fresh(forms, _own))]
     if dictionary is not None:
         # Like the menu at the word (``related_groups``): a term belongs to the first meaning that
         # contains it; the meanings follow the frequency of their terms, the terms their rank.
-        senses = [(index, terms) for index, sense in enumerate(dictionary.synonym_senses(word, data=data))
-                  if (terms := fresh(sense))]
-        senses.sort(key=lambda item: -sum(frequency(term, language) for term in item[1]))
-        for number, (_, terms) in enumerate(senses, 1):
+        senses = [terms for sense in dictionary.synonym_senses(word, data=data) if (terms := fresh(sense))]
+        senses.sort(key=lambda terms: -sum(frequency(term, language) for term in terms))
+        for number, terms in enumerate(senses, 1):
             terms.sort(key=lambda term: rank(term, language))
             groups.append(TermGroup('meaning', ', '.join(terms[:3]), terms, number=number, language=language))
-        if suggestions := fresh(suggestions, _own):
-            groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions, language=language))
-        translations = {}
-        for code, meanings in dictionary.translation_senses(word, data=data):
-            for sense in meanings:
-                description = getattr(sense, 'description', '') or ''
-                topic, separator, _ = description.partition(':')
-                topic = topic.strip() if separator else ''
-                group = translations.get((code, topic))
-                if group is None:
-                    group = translations[(code, topic)] = TermGroup(
-                        'translation', '', [], language=code, topic=topic)
-                group.terms.extend(sorted(fresh(sense, _phrase), key=lambda term, code=code: rank(term, code)))
-        groups.extend(translations.values())
+    if suggestions := fresh(suggestions, _own):
+        groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions,
+                                language=language if dictionary is not None else ''))
+    if dictionary is not None:
+        groups.extend(_translation_groups(dictionary.translation_senses(word, data=data), fresh, rank))
         unverified = getattr(dictionary, 'unverified_translations', None)
         for code, terms in (unverified(word, data=data) if unverified is not None else ()):
             # Order of WikDict (score); only the saved rank of the window comes first.
             groups.append(TermGroup('unverified', '', fresh(terms, _phrase), language=code))
-    if dictionary is None and (suggestions := fresh(suggestions, _own)):
-        groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions))
-    order = {term.casefold(): index for index, term in enumerate(store.entry(word).get('order', ()))} if store else {}
-    for group in groups:
-        if order:
-            group.terms = [term for _, term in sorted(enumerate(group.terms), key=lambda pair: (
-                pair[1].casefold() not in order, order.get(pair[1].casefold(), 0), pair[0]))]
+    _apply_saved_order(groups, store.entry(word).get('order', ()) if store else ())
     return [group for group in groups if group.terms]
+
+
+def _own_terms(word, store, extra_own, languages):
+    """Personal terms of the word and the supplied ones that nobody added.
+
+    Supplied defaults (``DEFAULT_ADDITIONS``) are suggestions as up to 0.44.0 (after the meanings, not
+    checked in advance). Without German they are left out (``without_builtin``)."""
+    from .expansion import builtin_additions, without_builtin
+
+    entry = store.entry(word) if store is not None else {'added': ()}
+    own = list(entry['added'])
+    known = {value.casefold() for value in own}
+    own.extend(term for term in extra_own if term.casefold() not in known)
+    manual = {term.casefold() for term in entry.get('manual_added', ())}
+    own = without_builtin(word, own, {*manual, *(term.casefold() for term in extra_own)}, languages)
+    supplied = {term.casefold() for term in builtin_additions(word, languages)} - manual
+    return ([term for term in own if term.casefold() not in supplied],
+            [term for term in own if term.casefold() in supplied])
+
+
+def _translation_groups(senses, fresh, rank):
+    """One group per language and subject; the subject stands before the colon of a description."""
+    groups = {}
+    for code, meanings in senses:
+        for sense in meanings:
+            topic, separator, _ = (getattr(sense, 'description', '') or '').partition(':')
+            topic = topic.strip() if separator else ''
+            group = groups.setdefault((code, topic), TermGroup('translation', '', [], language=code, topic=topic))
+            group.terms.extend(sorted(fresh(sense, _phrase), key=lambda term, code=code: rank(term, code)))
+    return groups.values()
+
+
+def _apply_saved_order(groups, saved):
+    """Inside each group the terms of the saved order first; the others keep their order."""
+    order = {term.casefold(): index for index, term in enumerate(saved)}
+    for group in groups:
+        group.terms.sort(key=lambda term: order.get(term.casefold(), len(saved)))
 
 
 def checked_unverified(groups, word, store):

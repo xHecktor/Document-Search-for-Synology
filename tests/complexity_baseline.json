@@ -291,10 +291,7 @@
   "max": 25
  },
  "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
-  "max": 44
- },
- "document_search/search/expansion.py:SearchExpansionPlanner.stages_and_groups": {
-  "max": 23
+  "max": 21
  },
  "document_search/search/expression.py:_scan": {
   "max": 41
@@ -326,23 +323,8 @@
  "document_search/search/mythes.py:SpellingDictionary.parse_lexicon": {
   "max": 41
  },
- "document_search/search/nas_query.py:NasQuery.__post_init__": {
-  "max": 51
- },
- "document_search/search/nas_query.py:NasQuery.summary_items": {
-  "max": 26
- },
- "document_search/search/related_terms.py:TermsStore.__init__": {
-  "max": 30
- },
- "document_search/search/related_terms.py:Thesaurus.read_word": {
-  "max": 44
- },
  "document_search/search/related_terms.py:_plural_forms": {
   "max": 30
- },
- "document_search/search/related_terms.py:word_forms": {
-  "max": 28
  },
  "document_search/search/service.py:DocumentService.drive_search": {
   "max": 21
@@ -363,7 +345,7 @@
   "max": 35
  },
  "document_search/search/term_groups.py:term_groups": {
-  "max": 47
+  "max": 26
  },
  "document_search/search/wikdict.py:WikDict.import_direction": {
   "max": 21
