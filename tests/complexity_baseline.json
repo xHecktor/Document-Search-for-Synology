@@ -527,10 +527,10 @@
  "document_search/ui/pdf_audit_model.py:AuditProxy.filterAcceptsRow": {
   "max": 26
  },
- "document_search/ui/pdf_viewer.py:PdfViewer.paintEvent": {
+ "document_search/ui/pdf_page_images.py:PageImages.paintEvent": {
   "max": 35
  },
- "document_search/ui/pdf_viewer.py:PdfViewer.paint_page_image": {
+ "document_search/ui/pdf_page_images.py:PageImages.paint_page_image": {
   "max": 28
  },
  "document_search/ui/pdf_viewer.py:PdfViewer.relayout": {
