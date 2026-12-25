@@ -548,9 +548,6 @@
  "document_search/ui/main/search_meant.py:MeantWords.apply_meant_menu": {
   "max": 25
  },
- "document_search/ui/main/search_paging.py:SearchPaging.completed": {
-  "max": 44
- },
  "document_search/ui/main/settings_flow.py:SettingsFlow.prepare_settings": {
   "max": 23
  },

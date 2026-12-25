@@ -1,7 +1,7 @@
 """Fetch pages, observe the result end and complete native counts."""
 from dataclasses import dataclass, fields, replace
 from math import ceil
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Any, Callable
 from PySide6.QtCore import QTimer, Qt, SignalInstance, Slot, QObject
 from ..theme import set_enabled
@@ -346,8 +346,6 @@ class SearchPaging:
         list even if the new rows are below it; result filters and counter also count all loaded results.
         If a page arrives within ``PRESENT_MS`` of the last update, the list waits
         (``setUpdatesEnabled(False)``) and everything is caught up once."""
-        from time import perf_counter
-
         since = (perf_counter() - getattr(self, '_presented_at', 0.0)) * 1000
         timer = getattr(self, '_present_timer', None)
         if since >= PRESENT_MS and (timer is None or not timer.isActive()):
@@ -373,8 +371,6 @@ class SearchPaging:
             self.refresh_facets(flush_pending=True)
 
     def flush_presentation(self, *, final=False, update_controls=True):
-        from time import perf_counter
-
         timer = getattr(self, '_present_timer', None)
         if timer is not None:
             timer.stop()
@@ -391,121 +387,154 @@ class SearchPaging:
 
 
     def completed(self, identifier, kind, value):
+        """Take over the result of a job of the search; ``False`` for other jobs."""
         if kind == 'photos_search':
-            current = self.photos_current(identifier)
-            diagnostics.event('photos_result', count=len(value.rows), complete=bool(value.complete),
-                              errors=len(value.errors), outcome='applied' if current else 'stale')
-            if not current:
-                self.settle_photos_status()
-                self.update_load_controls()
-                return True
-            if current:
-                self.search_progress.photos_id = None
-                self.photos_result_outcome(value)
-                from ...photos.api import PhotosUnavailable
-                query = self.search_progress.query_filters
-                if (not value.rows and value.errors and all(isinstance(error, PhotosUnavailable) for error in value.errors)
-                        and query is not None and not query.photos):
-                    self.set_photos_outcome('')
-                if value.complete:
-                    self.refresh_photo_indexes()
-                if value.rows:
-                    self.controls.model.append_rows(value.rows)
-                    self.refresh_facets(coalesce=True)
-                self.update_load_controls()
-            return True
-        if kind in {'related_single','dictionary_download'}:
-            self.complete_related(identifier,kind,value);return True
-        if kind == 'native_counts':
-            # The job stays valid when the spelling searches are canceled, even if the page generation changes.
-            if identifier == self.search_progress.count_id:
-                self.search_progress.native_counts = value
-                self.search_progress.count_state = 'confirmed'
-                self.search_progress.count_id = None
-                self.entry_continue_after_count()
-                self.update_load_controls()
-            return True
-        if kind == 'fetch':
-            if identifier != self.search_progress.fetch_id:
-                return True
-            self.search_progress.fetch_id = None
-            self.search_progress.fetched_variants.add(self.search_progress.variant_index)
-            self.search_progress.loading = False
-            if self.search_progress.variant_index == 0 and value.page.offset == 0:
-                first_page_at = perf_counter()
-                if hasattr(self.related, 'first_page_arrived'):
-                    self.related.first_page_arrived()  # "Use as typed" probes
-                spelling_jobs = ()
-                if hasattr(self.related, 'name_spellings_first_page'):
-                    spelling_jobs = self.related.name_spellings_first_page() or ()
-                self.wait_for_native_counts(first_page_at, spelling_jobs)
-            self.search_progress.server_warning |= value.page.server_has_error or bool(value.page.unavailable_count)
-            if not value.page.hits and (not self.search_progress.server_warning):
-                self.search_progress.reported_total = value.page.total
-                self.search_progress.last_results = value
-                probe = (self.search_progress.variant_index, value.page.offset)
-                if value.page.offset < value.page.total and self.search_progress.empty_probe != probe:
-                    self.search_progress.empty_probe = probe
-                    self.search_progress.end_state = 'checking'
-                    diagnostics.event('search_end_probe', offset=value.page.offset, total=value.page.total)
-                    self.search_progress.prefetch_pending = True
-                    generation = self.search_progress.query_generation
-                    self.entry_schedule_fetch(generation, value.page.offset)
-                else:
-                    self.search_progress.end_state = 'observed'
-                    self.search_progress.empty_probe = None
-                    diagnostics.event('search_end_observed', offset=value.page.offset, total=value.page.total, cache_count=self.controls.model.rowCount())
-                    if not self.search_progress.memory_full:
-                        self.entry_advance_variant()
-                self.update_load_controls()
-                return True
-            if not value.page.hits and self.search_progress.server_warning:
-                if self.search_progress.last_results is None:
-                    self.search_progress.last_results = value
-                else:
-                    self.search_progress.last_results = replace(self.search_progress.last_results, page=replace(self.search_progress.last_results.page, total=value.page.total))
-                self.search_progress.stalled_offset = value.page.offset
-                self.search_progress.paused = True
-                diagnostics.event('cache_stalled', offset=value.page.offset, total=value.page.total, cache_count=self.controls.model.rowCount(), has_error=value.page.server_has_error, unavailable=value.page.unavailable_count)
-                self.busy(self.tasks.action_id is not None)
-                self.controls.status.setText(SearchPagingTexts.tr("DSM returned an empty results page before the reported end. Loaded results are retained. Choose “Resume loading” to retry at the same position; open the diagnostic log in Settings."))
-                return True
-            self.search_progress.empty_probe = None
-            self.search_progress.end_state = 'not_observed'
-            self.search_progress.step_loaded += len(value.page.hits)
-            prepared=self.related.prepare_page(value)
-            if prepared.message:
-                self.search_progress.stalled_offset=value.page.offset;self.search_progress.paused=True
-                self.controls.status.setText(prepared.message);self.update_load_controls();return True
-            value=prepared.complete
-            self.connection_confirmed.emit();self.search_progress.last_results=value
-            # Refresh the footer after deciding what follows this page. In the
-            # middle of the callback, neither loading nor prefetch is active.
-            self.entry_show_results(prepared.visible, update_controls=False)
-            if self.search_progress.variant_index == 0 and value.page.offset == 0:
-                import time
-                self.search_progress.first_visible_page_at = time.monotonic()
-            diagnostics.event('cache_append', cache_count=self.controls.model.rowCount(), total=value.page.total, offset=value.page.offset)
-            generation = self.search_progress.query_generation
-            limited=self.related.limit_reached(value.page)
-            memory = self.search_progress.memory
-            if memory is not None and memory.reached:
-                # Checked after each page; loading stops, no buttons.
-                self.search_progress.memory_full = True
-                diagnostics.event('result_memory_full', used_bytes=memory.used, limit_bytes=memory.limit_bytes,
-                                  cache_count=self.controls.model.rowCount())
-            elif (value.page.next_offset is None or limited) and (not self.search_progress.server_warning):
-                if self.entry_advance_variant():
-                    return True
-            elif value.page.next_offset is not None and self.related.can_continue(self.load_all()):
-                self.search_progress.prefetch_pending = True
-                self.entry_schedule_fetch(generation, value.page.next_offset)
-                set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
-            elif value.page.next_offset is not None:
-                self.search_progress.step_done = True  # "Loading step complete"
+            self.photos_completed(identifier, value)
+        elif kind in {'related_single', 'dictionary_download'}:
+            self.complete_related(identifier, kind, value)
+        elif kind == 'native_counts':
+            self.counts_completed(identifier, value)
+        elif kind == 'fetch':
+            if identifier == self.search_progress.fetch_id:
+                self.page_completed(value)
+        else:
+            return False
+        return True
 
+    def photos_completed(self, identifier, value):
+        current = self.photos_current(identifier)
+        diagnostics.event('photos_result', count=len(value.rows), complete=bool(value.complete),
+                          errors=len(value.errors), outcome='applied' if current else 'stale')
+        if not current:
+            self.settle_photos_status()
             self.update_load_controls()
-            return True
+            return
+        self.search_progress.photos_id = None
+        self.photos_result_outcome(value)
+        from ...photos.api import PhotosUnavailable
+        query = self.search_progress.query_filters
+        if (not value.rows and value.errors and all(isinstance(error, PhotosUnavailable) for error in value.errors)
+                and query is not None and not query.photos):
+            self.set_photos_outcome('')
+        if value.complete:
+            self.refresh_photo_indexes()
+        if value.rows:
+            self.controls.model.append_rows(value.rows)
+            self.refresh_facets(coalesce=True)
+        self.update_load_controls()
+
+    def counts_completed(self, identifier, counts):
+        # The job stays valid when the spelling searches are canceled, even if the page generation changes.
+        if identifier != self.search_progress.count_id:
+            return
+        self.search_progress.native_counts = counts
+        self.search_progress.count_state = 'confirmed'
+        self.search_progress.count_id = None
+        self.entry_continue_after_count()
+        self.update_load_controls()
+
+    def page_completed(self, value):
+        progress = self.search_progress
+        page = value.page
+        progress.fetch_id = None
+        progress.fetched_variants.add(progress.variant_index)
+        progress.loading = False
+        if progress.variant_index == 0 and page.offset == 0:
+            self.first_page_completed()
+        progress.server_warning |= page.server_has_error or bool(page.unavailable_count)
+        if page.hits:
+            self.show_page(value)
+        elif progress.server_warning:
+            self.stop_at_empty_page(value)
+        else:
+            self.confirm_end(value)
+
+    def first_page_completed(self):
+        """Start what follows the first page: "Use as typed" probes, spellings and the count of the NAS."""
+        first_page_at = perf_counter()
+        self.related.first_page_arrived()
+        self.wait_for_native_counts(first_page_at, self.related.name_spellings_first_page() or ())
+
+    def confirm_end(self, value):
+        """An empty page before the reported total is requested once more before it counts as the end."""
+        progress = self.search_progress
+        page = value.page
+        progress.reported_total = page.total
+        progress.last_results = value
+        probe = (progress.variant_index, page.offset)
+        if page.offset < page.total and progress.empty_probe != probe:
+            progress.empty_probe = probe
+            progress.end_state = 'checking'
+            diagnostics.event('search_end_probe', offset=page.offset, total=page.total)
+            progress.prefetch_pending = True
+            self.entry_schedule_fetch(progress.query_generation, page.offset)
+        else:
+            progress.end_state = 'observed'
+            progress.empty_probe = None
+            diagnostics.event('search_end_observed', offset=page.offset, total=page.total,
+                              cache_count=self.controls.model.rowCount())
+            if not progress.memory_full:
+                self.entry_advance_variant()
+        self.update_load_controls()
+
+    def stop_at_empty_page(self, value):
+        """Empty page together with an error of the NAS: keep the position for "Retry"."""
+        progress = self.search_progress
+        page = value.page
+        if progress.last_results is None:
+            progress.last_results = value
+        else:
+            progress.last_results = replace(progress.last_results, page=replace(progress.last_results.page, total=page.total))
+        progress.stalled_offset = page.offset
+        progress.paused = True
+        diagnostics.event('cache_stalled', offset=page.offset, total=page.total, cache_count=self.controls.model.rowCount(),
+                          has_error=page.server_has_error, unavailable=page.unavailable_count)
+        self.busy(self.tasks.action_id is not None)
+        self.controls.status.setText(SearchPagingTexts.tr("DSM returned an empty results page before the reported end. Loaded results are retained. Choose “Resume loading” to retry at the same position; open the diagnostic log in Settings."))
+
+    def show_page(self, value):
+        progress = self.search_progress
+        progress.empty_probe = None
+        progress.end_state = 'not_observed'
+        progress.step_loaded += len(value.page.hits)
+        prepared = self.related.prepare_page(value)
+        if prepared.message:
+            progress.stalled_offset = value.page.offset
+            progress.paused = True
+            self.controls.status.setText(prepared.message)
+            self.update_load_controls()
+            return
+        value = prepared.complete
+        self.connection_confirmed.emit()
+        progress.last_results = value
+        # Refresh the footer after deciding what follows this page. In the
+        # middle of the callback, neither loading nor prefetch is active.
+        self.entry_show_results(prepared.visible, update_controls=False)
+        if progress.variant_index == 0 and value.page.offset == 0:
+            progress.first_visible_page_at = monotonic()
+        diagnostics.event('cache_append', cache_count=self.controls.model.rowCount(), total=value.page.total, offset=value.page.offset)
+        if not self.continue_after_page(value.page):
+            self.update_load_controls()
+
+    def continue_after_page(self, page):
+        """Next page, next variant or stop; ``True`` if the next variant took over (it refreshes the footer)."""
+        progress = self.search_progress
+        generation = progress.query_generation
+        limited = self.related.limit_reached(page)
+        memory = progress.memory
+        if memory is not None and memory.reached:
+            # Checked after each page; loading stops, no buttons.
+            progress.memory_full = True
+            diagnostics.event('result_memory_full', used_bytes=memory.used, limit_bytes=memory.limit_bytes,
+                              cache_count=self.controls.model.rowCount())
+        elif (page.next_offset is None or limited) and not progress.server_warning:
+            return self.entry_advance_variant()
+        elif page.next_offset is not None and self.related.can_continue(self.load_all()):
+            progress.prefetch_pending = True
+            self.entry_schedule_fetch(generation, page.next_offset)
+            set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
+        elif page.next_offset is not None:
+            progress.step_done = True  # "Loading step complete"
         return False
 
 
