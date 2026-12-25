@@ -693,7 +693,7 @@
   "max": 29
  },
  "document_search/ui/tiles.py:TileController.refresh": {
-  "max": 50
+  "max": 22
  },
  "document_search/ui/tiles.py:TileController.set_mode": {
   "max": 21

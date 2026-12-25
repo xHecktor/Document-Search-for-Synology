@@ -358,6 +358,38 @@ class TileController(QObject):
     def refresh(self):
         if self.stopped or self.window.closing:
             return
+        self.follow_search()
+        if not self.tile_mode.startswith('tiles_') or not self.view.isVisible():
+            return
+        indexes = self.visible_indexes()
+        if not indexes:
+            return
+        self.fit_memory()
+        self.scope=hashlib.sha256((self.window.config.dsm_url+'\0'+self.window.config.username).encode()).hexdigest()
+        self.follow_session()
+        wanted = {self.key(index.data(Qt.ItemDataRole.UserRole)):index for index in indexes}
+        from ..observations import count as observe
+        for key in wanted:
+            if key not in self.seen_visible:observe('tile_first_visible', key.rsplit('/', 1)[-1])
+        self.seen_visible.update(wanted)
+        self.add_local_files_ahead(wanted,indexes)
+        for key,index in wanted.items():
+            path=index.data(PATH_ROLE)
+            signature=(path.path,path.availability) if path else None
+            if key not in self.routes or self.routes[key]!=signature:
+                self.failures.discard(key)
+                self.routes[key]=signature
+        for key,index in wanted.items():
+            candidate_path=index.data(PATH_ROLE)
+            local=bool(candidate_path and candidate_path.is_local and candidate_path.content_available)
+            active=sum(bool(getattr(t,'local_thumbnail',False))==local for t in self.jobs.values())
+            if active >= (8 if local else 4):continue
+            if key in self.jobs or key in self.failures or self.cache.memory_get(key) is not None:
+                continue
+            self.start_thumbnail(key,index,local)
+
+    def follow_search(self):
+        """A new search cancels the images of the old one."""
         generation=self.window.query_generation
         if generation!=self.query_generation:
             for task in self.jobs.values():task.cancelled.set()
@@ -366,13 +398,9 @@ class TileController(QObject):
             self.seen_visible.clear()
             self.routes.clear()
             self.painted.clear()
-        if not self.tile_mode.startswith('tiles_') or not self.view.isVisible():
-            return
-        indexes = self.visible_indexes()
-        if not indexes:
-            return
-        self.fit_memory()
-        self.scope=hashlib.sha256((self.window.config.dsm_url+'\0'+self.window.config.username).encode()).hexdigest()
+
+    def follow_session(self):
+        """After a new sign-in, failed images are tried again."""
         service = self.window.service
         try:
             session = service.vault().session() if hasattr(service,'vault') else None
@@ -381,14 +409,11 @@ class TileController(QObject):
         if session != self.failure_session:
             self.failure_session = session
             self.failures.clear()
-        wanted = {self.key(index.data(Qt.ItemDataRole.UserRole)):index for index in indexes}
-        from ..observations import count as observe
-        for key in wanted:
-            if key not in self.seen_visible:observe('tile_first_visible', key.rsplit('/', 1)[-1])
-        self.seen_visible.update(wanted)
-        # Visible rows first, then at most 200 proven local files. Never extend
-        # network/SMB/placeholder prefetch. A bounded scan avoids walking all
-        # results on every timer tick when local files are sparse.
+
+    def add_local_files_ahead(self,wanted,indexes):
+        """Visible rows first, then at most 200 proven local files. Never extend
+        network/SMB/placeholder prefetch. A bounded scan avoids walking all
+        results on every timer tick when local files are sparse."""
         position=self.view.verticalScrollBar().value()
         backwards=position<self.last_scroll
         self.last_scroll=position
@@ -404,50 +429,39 @@ class TileController(QObject):
             if key not in wanted:
                 wanted[key]=index;local_added+=1
             if local_added>=200:break
-        for key,index in wanted.items():
-            path=index.data(PATH_ROLE)
-            signature=(path.path,path.availability) if path else None
-            if key not in self.routes or self.routes[key]!=signature:
-                self.failures.discard(key)
-                self.routes[key]=signature
-        for key,index in wanted.items():
-            candidate_path=index.data(PATH_ROLE)
-            local=bool(candidate_path and candidate_path.is_local and candidate_path.content_available)
-            active=sum(bool(getattr(t,'local_thumbnail',False))==local for t in self.jobs.values())
-            if active >= (8 if local else 4):continue
-            if key in self.jobs or key in self.failures or self.cache.memory_get(key) is not None:
-                continue
-            hit,path,stage = index.data(Qt.ItemDataRole.UserRole),index.data(PATH_ROLE),self.tile_mode
-            runtime = getattr(self.window, '_runtime', None)
-            owner = runtime.service_for_hit(hit) if runtime is not None else service
-            self.window.request_id += 1
-            self.sequence = self.window.request_id
-            def run(event,key=key,hit=hit,path=path,stage=stage,local=local,service=owner):
-                image = self.cache.get(key)
-                if image is not None:
-                    return image
-                if event.is_set():
-                    raise UserCancelled()
-                from ..observations import count
-                count('local_tile_request' if local else 'tile_request', key.rsplit('/', 1)[-1])
-                image = load_thumbnail(service,hit,path,stage,event)
-                if event.is_set():
-                    raise UserCancelled()
-                if image is not None and not image.isNull():
-                    try:
-                        self.cache.put(key,image)
-                    except OSError:
-                        self.cache.remember(key,image)
-                return self.cache.memory_get(key) if image is not None and not image.isNull() else image
-            task = Task(self.sequence,'tile_thumbnail',run)
-            task.account_id = hit.account_id
-            task.local_thumbnail = local
-            task.route_signature = self.routes.get(key)
-            task.signals.completed.connect(self.completed)
-            task.signals.failed.connect(self.failed)
-            task.signals.finished.connect(self.finished)
-            self.jobs[key] = task
-            (self.local_pool if local else self.pool).start(task)
+
+    def start_thumbnail(self,key,index,local):
+        hit,path,stage = index.data(Qt.ItemDataRole.UserRole),index.data(PATH_ROLE),self.tile_mode
+        runtime = getattr(self.window, '_runtime', None)
+        service = runtime.service_for_hit(hit) if runtime is not None else self.window.service
+        self.window.request_id += 1
+        self.sequence = self.window.request_id
+        def run(event):
+            image = self.cache.get(key)
+            if image is not None:
+                return image
+            if event.is_set():
+                raise UserCancelled()
+            from ..observations import count
+            count('local_tile_request' if local else 'tile_request', key.rsplit('/', 1)[-1])
+            image = load_thumbnail(service,hit,path,stage,event)
+            if event.is_set():
+                raise UserCancelled()
+            if image is not None and not image.isNull():
+                try:
+                    self.cache.put(key,image)
+                except OSError:
+                    self.cache.remember(key,image)
+            return self.cache.memory_get(key) if image is not None and not image.isNull() else image
+        task = Task(self.sequence,'tile_thumbnail',run)
+        task.account_id = hit.account_id
+        task.local_thumbnail = local
+        task.route_signature = self.routes.get(key)
+        task.signals.completed.connect(self.completed)
+        task.signals.failed.connect(self.failed)
+        task.signals.finished.connect(self.finished)
+        self.jobs[key] = task
+        (self.local_pool if local else self.pool).start(task)
 
     @timed_ui
     def completed(self,identifier,kind,image):
