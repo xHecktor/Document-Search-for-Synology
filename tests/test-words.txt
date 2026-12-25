@@ -152,6 +152,7 @@ according
 acd
 acec
 acht
+acquisition
 acquisitions
 acroform
 across
@@ -2882,6 +2883,7 @@ halten
 halter
 handbuch
 handel
+handing
 handling
 handpruefung
 handprüfung
@@ -4839,6 +4841,7 @@ protokollwechsel
 prototype
 provide
 provided
+provisioning
 prozent
 prozess
 prozessbaums
@@ -5157,6 +5160,7 @@ repeated
 reperatur
 repetition
 repetitions
+replaceable
 replaces
 replies
 repos
