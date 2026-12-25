@@ -1289,6 +1289,7 @@ correctly
 costs
 could
 countingsearch
+courier
 covering
 covers
 crash
@@ -5096,6 +5097,7 @@ recommendation
 recompressed
 reconciliation
 reconnects
+recovering
 recreate
 recyclers
 redacted
@@ -5586,6 +5588,7 @@ sindhi
 singhalesisch
 singlepagesheets
 singular
+sinple
 sinthetic
 site
 sites
