@@ -107,12 +107,6 @@
  "document_search/ocr/abbyy.py:AbbyyProvider.capabilities": {
   "max": 30
  },
- "document_search/ocr/character_mapping.py:codes_in": {
-  "max": 26
- },
- "document_search/ocr/character_mapping.py:repair": {
-  "max": 65
- },
  "document_search/ocr/discovery.py:_probe": {
   "max": 31
  },
