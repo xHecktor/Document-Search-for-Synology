@@ -1,5 +1,14 @@
 """Account-aware merging helpers for result rows and Photos references."""
 
+def photo_row(previous, hit):
+    """The row whose photo data is kept."""
+    # When both rows come from Photos, the one with a real place wins; otherwise the
+    # coordinates of the later row were lost and the photo counted as "without place".
+    candidates = [item for item in (previous, hit) if item.from_photos] or [hit]
+    return next((item for item in candidates if item.photo_coordinates and not item.photo_place_inferred),
+                next((item for item in candidates if item.photo_coordinates), candidates[0]))
+
+
 def merge_rows(previous_row, current_row):
     from dataclasses import replace
     previous, old_path = previous_row
@@ -13,11 +22,7 @@ def merge_rows(previous_row, current_row):
     snippets = tuple(dict.fromkeys((*previous.snippets, *hit.snippets)))[:10]
     accounts = tuple(dict.fromkeys((*previous.visible_accounts, *hit.visible_accounts)))
     universal = tuple(dict.fromkeys((*previous.universal_accounts, *hit.universal_accounts)))
-    # When both rows come from Photos, the one with a real place wins; otherwise the
-    # coordinates of the later row were lost and the photo counted as "without place".
-    candidates = [item for item in (previous, hit) if item.from_photos] or [hit]
-    photos = next((item for item in candidates if item.photo_coordinates and not item.photo_place_inferred),
-                  next((item for item in candidates if item.photo_coordinates), candidates[0]))
+    photos = photo_row(previous, hit)
     from ..search.result_filters import PHOTO_FACETS
     metadata = tuple(dict.fromkeys((*preferred.metadata, *photos.metadata))) if photos.from_photos else preferred.metadata
     # When the normal search finds the file too, it belongs to that search.
@@ -43,6 +48,21 @@ def photo_file_key(hit):
     return (hit.account_id, location) if location else None
 
 
+def shown_position(model, hit, merge):
+    """Position of the shown row that ``hit`` belongs to; None when it gets a row of its own."""
+    index = model.row_positions.get(hit.result_key)
+    # A row from the spelling variants search is not shown twice.
+    if index is not None and (merge or model.rows[index][0].spelling):
+        return index
+    photo_key = photo_file_key(hit)
+    if photo_key is None:
+        return None
+    index = model.photo_file_positions.get(photo_key)
+    if index is not None and (hit.from_photos or model.rows[index][0].from_photos):
+        return index
+    return None
+
+
 def append_merged_rows(model, rows, *, merge_variants=False):
     incoming = {}
     cache = getattr(model, 'cache', None)
@@ -52,14 +72,7 @@ def append_merged_rows(model, rows, *, merge_variants=False):
         photo_rows_changed |= hit.from_photos
         key = hit.result_key
         merge = merge_variants or hit.merged_identity
-        index = model.row_positions.get(key)
-        if index is not None and not (merge or model.rows[index][0].spelling):
-            index = None  # a row from the spelling variants search is not shown twice
-        photo_key = photo_file_key(hit)
-        if index is None and photo_key is not None:
-            candidate = model.photo_file_positions.get(photo_key)
-            if candidate is not None and (hit.from_photos or model.rows[candidate][0].from_photos):
-                index = candidate
+        index = shown_position(model, hit, merge)
         if index is not None:
             original = model.rows[index][0]
             updated = merge_rows(model.rows[index], (hit, path))
