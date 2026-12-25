@@ -2,51 +2,6 @@
  "document_search/api/client.py:DsmClient.search": {
   "max": 21
  },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.fetch_pages": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.or_group": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.photo_order": {
-  "max": 38
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.run": {
-  "max": 56
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.side": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:native_pair": {
-  "max": 25
- },
- "document_search/api_diagnostics/filter_validation.py:pair": {
-  "max": 27
- },
- "document_search/api_diagnostics/native.py:import_native": {
-  "max": 42
- },
- "document_search/api_diagnostics/privacy.py:clean": {
-  "max": 28
- },
- "document_search/api_diagnostics/probe_catalog.py:run_catalog": {
-  "max": 30
- },
- "document_search/api_diagnostics/probe_catalog.py:validate_catalog": {
-  "max": 29
- },
- "document_search/api_diagnostics/reference_package.py:ReferencePackage.load": {
-  "max": 33
- },
- "document_search/api_diagnostics/reference_package.py:ReferenceValidator.prepare": {
-  "max": 33
- },
- "document_search/api_diagnostics/session_trial.py:evidence": {
-  "max": 25
- },
- "document_search/api_diagnostics/testpackage.py:build": {
-  "max": 25
- },
  "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
  },
