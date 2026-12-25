@@ -446,9 +446,6 @@
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
  },
- "document_search/ui/preview/toolbar.py:PreviewToolbar._build": {
-  "max": 32
- },
  "document_search/ui/result_cell_formatting.py:ResultCellFormatting.format_cell": {
   "max": 38
  },

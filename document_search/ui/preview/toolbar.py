@@ -41,29 +41,19 @@ class PreviewToolbar(QObject):
     def build_steps(self):
         return self._build_steps
 
-    def _build(self, host,settings,display_key,inspector):
-        self.host=host;self.display_settings=settings;self.display_key=display_key;self.inspector=inspector
-        yield
-        self.compact=display_key.startswith('audit-preview');self.search_popup=None;self.current_match=-1;self.groups={};self.group_actions={};self.available={}
-        yield
-        self.preference_key=display_key.rsplit('/',1)[0]+'/toolbar/'
-        yield
-        from .wrap_toolbar import WrapToolbar
-        self.toolbar=WrapToolbar(host);self.row=QHBoxLayout();self.row.setContentsMargins(0,0,0,0);self.row.setSpacing(6);self.row.addWidget(self.toolbar,1)
-        yield
-        self.finish_button=Button(ToolbarTexts.tr("Done"),primary=True);self.finish_button.hide();self.finish_button.clicked.connect(lambda:self.toolbar.set_customizing(False));self.row.addWidget(self.finish_button)
-        yield
-        def action(widget,title,callback=None):
-            if not widget.toolTip():widget.setToolTip(title)
-            for child in widget.findChildren(QToolButton):
-                if not child.toolTip():child.setToolTip(title)
-            item=self.toolbar.addWidget(widget);item.setText(title)
-            if callback:item.triggered.connect(callback)
-            return item
-        yield
-        def group(name,widgets):
-            self.groups[name]=self.toolbar.group(widgets,connected=name in ('layout','page','search','more') and len(widgets)>1,plain_labels=(2,) if name=='page' else ());widgets=getattr(self.groups[name],'items',widgets);self.group_actions[name]=[item for item in self.toolbar.actions() if self.toolbar.widgetForAction(item) in widgets]
-        yield
+    def _add_action(self,widget,title,callback=None):
+        if not widget.toolTip():widget.setToolTip(title)
+        for child in widget.findChildren(QToolButton):
+            if not child.toolTip():child.setToolTip(title)
+        item=self.toolbar.addWidget(widget);item.setText(title)
+        if callback:item.triggered.connect(callback)
+        return item
+    def _add_group(self,name,widgets):
+        self.groups[name]=self.toolbar.group(widgets,connected=name in ('layout','page','search','more') and len(widgets)>1,plain_labels=(2,) if name=='page' else ());widgets=getattr(self.groups[name],'items',widgets);self.group_actions[name]=[item for item in self.toolbar.actions() if self.toolbar.widgetForAction(item) in widgets]
+    def _build_open_and_view(self):
+        """Open file or folder; image, text or both."""
+        host=self.host
+        settings,display_key=self.display_settings,self.display_key
         self.open_menu=QMenu(host);self.folder_menu=QMenu(host)
         yield
         self.open_button=SplitButton(icon='open-external', text=ToolbarTexts.tr("Open"), menu=self.open_menu)
@@ -78,7 +68,7 @@ class PreviewToolbar(QObject):
         yield
         self.folder_menu.aboutToShow.connect(lambda:self.populate_open_menu(self.folder_menu,True))
         yield
-        action(self.open_button,ToolbarTexts.tr("Open"));action(self.folder_button,ToolbarTexts.tr("Folder"));group('open',[self.open_button,self.folder_button])
+        self._add_action(self.open_button,ToolbarTexts.tr("Open"));self._add_action(self.folder_button,ToolbarTexts.tr("Folder"));self._add_group('open',[self.open_button,self.folder_button])
         yield
         self.pdf_display=PdfDisplay((ToolbarTexts.tr("Image"),ToolbarTexts.tr("Text"),ToolbarTexts.tr("Both")),compact=True);self.pdf_display.setCurrentIndex(settings.value(display_key,2 if self.compact else 0,type=int));self.pdf_display.currentIndexChanged.connect(self.display_requested.emit)
         yield
@@ -87,13 +77,15 @@ class PreviewToolbar(QObject):
         yield
         self.csv_display=SegmentedGroup((ToolbarTexts.tr("Table"),ToolbarTexts.tr("Text")),compact=True);self.csv_display.hide()
         yield
-        self.pdf_display_action=action(self.pdf_display,ToolbarTexts.tr("Image | Text | Both"),lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3));group('view',[self.pdf_display,self.csv_display])
+        self.pdf_display_action=self._add_action(self.pdf_display,ToolbarTexts.tr("Image | Text | Both"),lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3));self._add_group('view',[self.pdf_display,self.csv_display])
         yield
+    def _build_zoom(self):
+        """Zoom steps, percentage and zoom mode."""
         self.zoom_out=IconButton('minus',ToolbarTexts.tr("Zoom out (Ctrl+Minus)"));self.zoom_in=IconButton('plus',ToolbarTexts.tr("Zoom in (Ctrl+Plus)"));self.zoom_percent=NumberField(5,1600,100,suffix=' %');self.zoom_percent.setFixedWidth(56);self.zoom_percent.setAccessibleName(ToolbarTexts.tr("Current PDF zoom level"))
         yield
         self.zoom_out.clicked.connect(lambda:self.zoom_delta.emit(1/1.1));self.zoom_in.clicked.connect(lambda:self.zoom_delta.emit(1.1));self.zoom_percent.valueChanged.connect(lambda value:self.zoom_requested.emit(value/100))
         yield
-        for widget,title,callback in ((self.zoom_out,ToolbarTexts.tr("Zoom out"),self.zoom_out.click),(self.zoom_percent,ToolbarTexts.tr("Enter zoom level …"),self.ask_zoom),(self.zoom_in,ToolbarTexts.tr("Zoom in"),self.zoom_in.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.zoom_out,ToolbarTexts.tr("Zoom out"),self.zoom_out.click),(self.zoom_percent,ToolbarTexts.tr("Enter zoom level …"),self.ask_zoom),(self.zoom_in,ToolbarTexts.tr("Zoom in"),self.zoom_in.click)):self._add_action(widget,title,callback)
         yield
         self.zoom = Choice()
         self.zoom_preferred_width = max(190, self.zoom.fontMetrics().horizontalAdvance(ToolbarTexts.tr("Actual size (100%)")) + 32)
@@ -101,24 +93,26 @@ class PreviewToolbar(QObject):
         yield
         for label,value in ((ToolbarTexts.tr("Whole page"),'page'),(ToolbarTexts.tr("Page width"),'width'),(ToolbarTexts.tr("Actual size (100%)"),'actual'),(ToolbarTexts.tr("Custom"),'custom')):self.zoom.addItem(label,value)
         yield
-        self.zoom.setCurrentIndex(self.zoom.findData('width'));self.zoom.currentIndexChanged.connect(self.zoom_mode_requested);action(self.zoom,ToolbarTexts.tr("Select zoom mode …"),self.ask_zoom_mode)
+        self.zoom.setCurrentIndex(self.zoom.findData('width'));self.zoom.currentIndexChanged.connect(self.zoom_mode_requested);self._add_action(self.zoom,ToolbarTexts.tr("Select zoom mode …"),self.ask_zoom_mode)
         yield
         self.zoom_numeric_group=self.toolbar.group([self.zoom_out,self.zoom_percent,self.zoom_in],connected=True)
         yield
-        group('zoom',[self.zoom_numeric_group,self.zoom])
+        self._add_group('zoom',[self.zoom_numeric_group,self.zoom])
         yield
         self.group_actions['zoom']=[item for item in self.toolbar.actions() if self.toolbar.widgetForAction(item) in (self.zoom_out,self.zoom_percent,self.zoom_in,self.zoom)]
         yield
+    def _build_layout_and_tool(self):
+        """Page layout, rotation and the mouse tool."""
         layout_widgets=[];self.layout_buttons={}
         yield
         for key,icon,label in (('continuous','page-continuous',ToolbarTexts.tr("Continuous")),('double','page-double',ToolbarTexts.tr("Two pages")),('cover','page-cover',ToolbarTexts.tr("Single cover page"))):
             button=IconButton(icon,label,checkable=True);button.setChecked(False);self.layout_buttons[key]=button
             yield
-            button.toggled.connect(lambda checked,key=key:self.layout_requested.emit(key,checked));action(button,label,button.click);layout_widgets.append(button)
+            button.toggled.connect(lambda checked,key=key:self.layout_requested.emit(key,checked));self._add_action(button,label,button.click);layout_widgets.append(button)
         yield
         self.layout_buttons['double'].toggled.connect(self.layout_buttons['cover'].setEnabled);self.layout_buttons['cover'].setEnabled(False)
         yield
-        self.rotate=IconButton('rotate',ToolbarTexts.tr("Rotate PDF pages"));self.rotate.clicked.connect(self.rotation_requested.emit);action(self.rotate,ToolbarTexts.tr("Rotate PDF pages"),self.rotate.click);layout_widgets.append(self.rotate);group('layout',layout_widgets)
+        self.rotate=IconButton('rotate',ToolbarTexts.tr("Rotate PDF pages"));self.rotate.clicked.connect(self.rotation_requested.emit);self._add_action(self.rotate,ToolbarTexts.tr("Rotate PDF pages"),self.rotate.click);layout_widgets.append(self.rotate);self._add_group('layout',layout_widgets)
         yield
         tools = (('', 'hand'), ('', 'text'))
         self.tool_group=SegmentedGroup(tools,icons={'hand':('hand',ToolbarTexts.tr("Hand tool: drag the document")),'text':('text-cursor',ToolbarTexts.tr("Text selection: select and copy"))},compact=True);self.hand_button,self.text_button=self.tool_group.buttons
@@ -132,15 +126,17 @@ class PreviewToolbar(QObject):
         yield
         self.tool_group.currentIndexChanged.connect(lambda index:(self.hand_action.setChecked(index==0),self.text_action.setChecked(index==1),self.tool_requested.emit('hand' if index==0 else 'text')));self.hand_action.setChecked(True)
         yield
-        action(self.tool_group,ToolbarTexts.tr("Hand | Text selection"));group('tool',[self.tool_group])
+        self._add_action(self.tool_group,ToolbarTexts.tr("Hand | Text selection"));self._add_group('tool',[self.tool_group])
         yield
+    def _build_pages_and_search(self):
+        """Page number and search in the document."""
         self.previous=IconButton('chevron-left',ToolbarTexts.tr("Previous PDF page"));self.next=IconButton('chevron-right',ToolbarTexts.tr("Next PDF page"));self.page_input=NumberField(1,1,1);self.page_input.setFixedWidth(54);self.page_input.setAccessibleName(ToolbarTexts.tr("Current PDF page"));self.page_indicator=QLabel(ToolbarTexts.tr("of 0"));self.page_indicator.setFixedHeight(28)
         yield
         self.previous.clicked.connect(lambda:self.page_delta.emit(-1));self.next.clicked.connect(lambda:self.page_delta.emit(1));self.page_input.valueChanged.connect(lambda value:self.page_requested.emit(value-1))
         yield
-        for widget,title,callback in ((self.previous,ToolbarTexts.tr("Previous PDF page"),self.previous.click),(self.page_input,ToolbarTexts.tr("Choose PDF page …"),self.ask_page),(self.page_indicator,ToolbarTexts.tr("PDF page count"),None),(self.next,ToolbarTexts.tr("Next PDF page"),self.next.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.previous,ToolbarTexts.tr("Previous PDF page"),self.previous.click),(self.page_input,ToolbarTexts.tr("Choose PDF page …"),self.ask_page),(self.page_indicator,ToolbarTexts.tr("PDF page count"),None),(self.next,ToolbarTexts.tr("Next PDF page"),self.next.click)):self._add_action(widget,title,callback)
         yield
-        group('page',[self.previous,self.page_input,self.page_indicator,self.next]);self.page_indicator=self.groups['page'].items[2]
+        self._add_group('page',[self.previous,self.page_input,self.page_indicator,self.next]);self.page_indicator=self.groups['page'].items[2]
         yield
         from ..kit import tokens
         self.page_indicator.setContentsMargins(tokens.SPACE_S,0,tokens.SPACE_S,0)
@@ -151,19 +147,25 @@ class PreviewToolbar(QObject):
         yield
         self.match_previous.clicked.connect(lambda:self.match_requested.emit(-1));self.match_next.clicked.connect(lambda:self.match_requested.emit(1))
         yield
-        for widget,title,callback in ((self.local_search,ToolbarTexts.tr("Find in document …"),self.focus_document_search),(self.match_previous,ToolbarTexts.tr("Previous match"),self.match_previous.click),(self.match_counter,ToolbarTexts.tr("Match count"),None),(self.match_next,ToolbarTexts.tr("Next match"),self.match_next.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.local_search,ToolbarTexts.tr("Find in document …"),self.focus_document_search),(self.match_previous,ToolbarTexts.tr("Previous match"),self.match_previous.click),(self.match_counter,ToolbarTexts.tr("Match count"),None),(self.match_next,ToolbarTexts.tr("Next match"),self.match_next.click)):self._add_action(widget,title,callback)
         yield
-        group('search',[self.local_search,self.match_previous,self.match_counter,self.match_next]);self.find_action=QAction(ToolbarTexts.tr("Find in document …"),self);self.find_action.triggered.connect(self.focus_document_search)
+        self._add_group('search',[self.local_search,self.match_previous,self.match_counter,self.match_next]);self.find_action=QAction(ToolbarTexts.tr("Find in document …"),self);self.find_action.triggered.connect(self.focus_document_search)
         yield
+    def _build_image_and_text(self):
+        """Controls that only images or texts show."""
+        host=self.host
         self.image_controls=[];self.text_controls=[]
         yield
         for label,name,operation in ((ToolbarTexts.tr("Fit"),'fit-page','fit'),(ToolbarTexts.tr("100%"),'fit-width','actual'),(ToolbarTexts.tr("Rotate"),'rotate','rotate')):
-            button=IconButton(name,label);button.clicked.connect(lambda checked=False,operation=operation:self.image_requested.emit(operation));self.image_controls.append(action(button,label,button.click))
+            button=IconButton(name,label);button.clicked.connect(lambda checked=False,operation=operation:self.image_requested.emit(operation));self.image_controls.append(self._add_action(button,label,button.click))
         yield
-        self.text_wrap=CheckBox(ToolbarTexts.tr("Word wrap"));self.text_wrap.setChecked(True);self.text_wrap.toggled.connect(self.wrap_requested.emit);self.text_controls.append(action(self.text_wrap,ToolbarTexts.tr("Word wrap"),self.text_wrap.toggle))
+        self.text_wrap=CheckBox(ToolbarTexts.tr("Word wrap"));self.text_wrap.setChecked(True);self.text_wrap.toggled.connect(self.wrap_requested.emit);self.text_controls.append(self._add_action(self.text_wrap,ToolbarTexts.tr("Word wrap"),self.text_wrap.toggle))
         yield
-        self.font_size=NumberField(8,32,max(8,host.font().pointSize()));self.font_size.setFixedWidth(50);self.font_size.valueChanged.connect(self.font_requested.emit);self.text_controls.append(action(self.font_size,ToolbarTexts.tr("Font size …"),self.ask_font_size))
+        self.font_size=NumberField(8,32,max(8,host.font().pointSize()));self.font_size.setFixedWidth(50);self.font_size.valueChanged.connect(self.font_requested.emit);self.text_controls.append(self._add_action(self.font_size,ToolbarTexts.tr("Font size …"),self.ask_font_size))
         yield
+    def _build_more_menu(self):
+        """File information, separate window and the entries of hidden groups."""
+        host=self.host
         self.details_button=IconButton('info',ToolbarTexts.tr("Show file information"),checkable=True);self.details_button.setChecked(True);self.details_button.hide()
         yield
         self.detach_action=QAction(ToolbarTexts.tr("Preview in a separate window"),self);self.detach_action.triggered.connect(self.detach_requested.emit)
@@ -206,6 +208,10 @@ class PreviewToolbar(QObject):
             yield
             self.fallback_actions[name]=sub.menuAction()
         yield
+    def _build_groups_menu(self):
+        """Choice, order and customizing of the groups."""
+        host=self.host
+        settings=self.display_settings
         self.groups_menu = QMenu(ToolbarTexts.tr("Toolbar"), host)
         self.groups_menu.setObjectName("previewToolbarMenu")
         self.visibility_actions = {}
@@ -235,11 +241,30 @@ class PreviewToolbar(QObject):
         self.customize_action.toggled.connect(self.toolbar.set_customizing)
         self.toolbar.customizing_changed.connect(self.sync_customizing)
         self.groups_menu.addAction(ToolbarTexts.tr("Restore defaults"), self.reset_groups)
-        menu.addMenu(self.groups_menu)
+        self.tool_menu_button.menu().addMenu(self.groups_menu)
         yield
+    def _build(self, host,settings,display_key,inspector):
+        self.host=host;self.display_settings=settings;self.display_key=display_key;self.inspector=inspector
+        yield
+        self.compact=display_key.startswith('audit-preview');self.search_popup=None;self.current_match=-1;self.groups={};self.group_actions={};self.available={}
+        yield
+        self.preference_key=display_key.rsplit('/',1)[0]+'/toolbar/'
+        yield
+        from .wrap_toolbar import WrapToolbar
+        self.toolbar=WrapToolbar(host);self.row=QHBoxLayout();self.row.setContentsMargins(0,0,0,0);self.row.setSpacing(6);self.row.addWidget(self.toolbar,1)
+        yield
+        self.finish_button=Button(ToolbarTexts.tr("Done"),primary=True);self.finish_button.hide();self.finish_button.clicked.connect(lambda:self.toolbar.set_customizing(False));self.row.addWidget(self.finish_button)
+        yield
+        yield from self._build_open_and_view()
+        yield from self._build_zoom()
+        yield from self._build_layout_and_tool()
+        yield from self._build_pages_and_search()
+        yield from self._build_image_and_text()
+        yield from self._build_more_menu()
+        yield from self._build_groups_menu()
         self.toolbar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.toolbar.customContextMenuRequested.connect(lambda point:self.groups_menu.exec(self.toolbar.mapToGlobal(point)))
         yield
-        action(self.tool_menu_button,ToolbarTexts.tr("More preview actions"));group('more',[self.tool_menu_button]);self.populate_tools=lambda:None
+        self._add_action(self.tool_menu_button,ToolbarTexts.tr("More preview actions"));self._add_group('more',[self.tool_menu_button]);self.populate_tools=lambda:None
         yield
         for name,widget in list(self.groups.items()):
             self.groups[name]=DragFrame(widget,self.toolbar)
