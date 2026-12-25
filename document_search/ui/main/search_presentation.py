@@ -18,7 +18,7 @@ class SearchPresentationTexts(QObject):
     pass
 
 
-def set_text(label, text):
+def update_label(label, text):
     """Only on a change; every ``setText`` repaints the label."""
     if label.text() != text:
         label.setText(text)
@@ -373,11 +373,11 @@ class SearchPresentation:
         self.store_finished_counts(presentation)
         self.present_filter_scope(presentation)
         self.present_scope_notice(presentation)
-        set_text(self.controls.total, presentation.heading() + ' · ' + state)
+        update_label(self.controls.total, presentation.heading() + ' · ' + state)
         self.entry_update_results_heading()
         reason, text = self.empty_state(presentation)
         self.controls.empty_notice.setProperty("emptyReason", reason)
-        set_text(self.controls.empty_notice, text)
+        update_label(self.controls.empty_notice, text)
         original_files = sum(not hit.is_dir and hit.variant_index == 0 and hit.source == 'universal'
                              for hit, _ in self.controls.model.rows)
         self.present_progress(presentation, original_files)
@@ -442,7 +442,7 @@ class SearchPresentation:
             from ..exceptions import report
             report(error)
             sentence = ''
-        set_text(self.controls.filters.scope, sentence)
+        update_label(self.controls.filters.scope, sentence)
         self.controls.filters.set_photos_present(presentation.photos_status or presentation.loaded,
                                                  presentation.photos_matches)
 
