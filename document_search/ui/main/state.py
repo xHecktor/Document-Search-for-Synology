@@ -133,6 +133,20 @@ class SearchProgress:
     variant_count: int = 0
     variant_index: int = 0
 
+    def forget_results(self):
+        """Counts and position of the previous search; its result list is cleared separately."""
+        self.stalled_offset = None
+        self.server_warning = False
+        self.native_counts = None
+        self.count_id = None
+        self.count_state = 'not_requested'
+        self.count_error = ''
+        self.count_canceled = False
+        self.count_resume = None
+        self.end_state = 'not_observed'
+        self.empty_probe = None
+        self.last_results = None
+
 
 @dataclass
 class ResultState:

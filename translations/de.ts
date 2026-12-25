@@ -13259,14 +13259,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
 <context>
     <name>SearchActionsTexts</name>
     <message>
-        <source>Current API session confirmed.</source>
-        <translation>Aktuelle API-Sitzung bestätigt.</translation>
-    </message>
-    <message>
-        <source>DSM version retrieved for automatic session monitoring.</source>
-        <translation>DSM-Version für die automatische Sitzungsbeobachtung gelesen.</translation>
-    </message>
-    <message>
         <source>Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed.</source>
         <translation>Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.</translation>
     </message>

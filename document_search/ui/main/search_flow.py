@@ -380,18 +380,8 @@ class SearchFlow(QObject):
         self.show_query_summary(query)
         self.stop_loading()
         self.related.prepare(query)
-        self.search_progress.stalled_offset = None
-        self.search_progress.server_warning = False
         self.search_progress.reported_total = None
-        self.search_progress.native_counts = None
-        self.search_progress.count_id = None
-        self.search_progress.count_state = 'not_requested'
-        self.search_progress.count_error = ''
-        self.search_progress.count_canceled = False
-        self.search_progress.count_resume = None
-        self.search_progress.end_state = 'not_observed'
-        self.search_progress.empty_probe = None
-        self.search_progress.last_results = None
+        self.search_progress.forget_results()
         self.search_progress.first_visible_page_at = None
         self.controls.start_panel.hide()
         self.restore_results_workspace()
