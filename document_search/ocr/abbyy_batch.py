@@ -152,7 +152,9 @@ class Batch:
                                         record('abbyy_value_evidence',outcome='not_saved')
                                 item.done=True
                             except UserCancelled:errors[item.name]=UserCancelled();item.done=True
-                            except Exception:
+                            except Exception as error:
+                                from ..diagnostics import failure
+                                failure('abbyy_output', error)
                                 errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The ABBYY output is not completely readable, has a different page count or no text layer."));item.done=True
                     if item.incoming.exists() and signature(item.incoming.stat())!=item.signature:
                         errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The file handed over to ABBYY was changed. Not taken over."));item.done=True
