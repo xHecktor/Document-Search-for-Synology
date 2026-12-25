@@ -1,1 +1,0 @@
-- The test run is now in English: options (`--test-run`, `--report`; the old ones keep working), plans, report (`report.json`), modules and documentation. Old plans are converted with `scripts/convert_test_plan.py`; account colors in existing settings are taken over (task 49).

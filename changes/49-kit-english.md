@@ -1,1 +1,0 @@
-- The documentation and the comments of the UI kit are in English. The application is unchanged.

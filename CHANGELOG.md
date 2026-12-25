@@ -3,6 +3,24 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
+## 0.48.0
+
+- Closing a window right after opening it no longer logs an error of the dividers.
+- Comments, documentation, developer messages and names in the code are now in English; the behavior and both languages of the app are unchanged (task 49).
+- The documentation and the comments of the UI kit are in English. The application is unchanged.
+- The test run is now in English: options (`--test-run`, `--report`; the old ones keep working), plans, report (`report.json`), modules and documentation. Old plans are converted with `scripts/convert_test_plan.py`; account colors in existing settings are taken over (task 49).
+- Forms and button rows ask each control only once for its width; opening the settings does less layout work.
+- Fix a rare crash while drawing: painters now end before the paint event returns, also when the watchdog for stalls looks at the same moment.
+- The "PDF check" window is prepared without noticeable pauses: open jobs, folder names and modules are read in the background, and the sections are laid out in small steps. On Windows the installed fonts are read bit by bit; right after a start of the computer this stopped the interface for several seconds (task 50).
+- A settings page that is opened for the first time shows its frame at once; the contents follow in small steps. Large dictionaries no longer slow down the interface while their languages are read (task 50).
+- The main window appears faster. The hidden sections of the result filters are built after the first picture (task 50).
+- Sorted result lists take further pages much faster (task 50).
+- The log names what the interface was doing when Qt itself paused it: event type, kind of control and running timers, without texts or paths (task 50).
+- The window for a storage location keeps its height while its contents load (task 50).
+- With many dictionaries installed, the search first gets the word indexes for the languages of your documents; the others follow (task 50).
+- The map view gets more time for its first start on slow drives before the app reports that it could not be loaded (task 50).
+- Fixed a rare crash when a window with a table is closed.
+
 ## 0.47.0
 
 - The interface is available in English and German. Settings → General → Language is visible; "Automatic" follows the Windows display language, any language other than German gets English (task 43).
