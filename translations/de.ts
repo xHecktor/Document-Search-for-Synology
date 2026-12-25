@@ -2497,13 +2497,6 @@
         <source>The folder has no mapped drive, so it was opened in File Station.</source>
         <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
     </message>
-    <message numerus="yes">
-        <source>%Ln file(s) saved</source>
-        <translation>
-            <numerusform>%Ln Datei gespeichert</numerusform>
-            <numerusform>%Ln Dateien gespeichert</numerusform>
-        </translation>
-    </message>
     <message>
         <source>%1 of %2 processed · %3 failed. Processing the next file …</source>
         <translation>%1 von %2 bearbeitet · %3 fehlgeschlagen. Nächste Datei wird bearbeitet …</translation>
