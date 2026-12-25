@@ -15,10 +15,6 @@ class ResultsStatusTexts(QObject):
     pass
 
 
-class CountHeading(ElidedLabel):
-    """Compact heading can shrink without forcing the window beyond its screen."""
-    def minimumSizeHint(self):
-        return QSize(0, self.fontMetrics().lineSpacing())
 
 
 class FooterSlot(QWidget):

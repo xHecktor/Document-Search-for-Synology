@@ -30,9 +30,6 @@ class WorkspaceActions:
         self.controls = controls
         self.preview_state = preview_state
 
-    def focus_filters(self):
-        self.controls.filter_button.setChecked(True)
-        self.controls.filters.text.setFocus()
 
     def cycle_focus(self):
         current = QApplication.focusWidget()

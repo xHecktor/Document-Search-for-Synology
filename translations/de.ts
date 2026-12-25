@@ -1066,14 +1066,6 @@
         <translation>Dieses NAS-Konto ist bereits eingerichtet.</translation>
     </message>
     <message>
-        <source>Assign default profile</source>
-        <translation>Standardprofil zuordnen</translation>
-    </message>
-    <message>
-        <source>Assign the default profile to this account? Then sign in to DSM again in the browser.</source>
-        <translation>Standardprofil diesem Konto zuordnen? Danach im Browser erneut bei DSM anmelden.</translation>
-    </message>
-    <message>
         <source>The last NAS account cannot be removed.</source>
         <translation>Das letzte NAS-Konto kann nicht entfernt werden.</translation>
     </message>
@@ -16407,10 +16399,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Reset column widths</source>
         <translation>Spaltenbreiten zurücksetzen</translation>
-    </message>
-    <message>
-        <source>Step %1</source>
-        <translation>Schritt %1</translation>
     </message>
     <message>
         <source>Check not possible</source>

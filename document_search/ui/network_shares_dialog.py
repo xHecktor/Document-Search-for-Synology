@@ -7,7 +7,7 @@ from .kit import Heading,Hint,Section,Form,Choice,CheckBox,Button,ButtonRow,Bann
 from .nas_folder_tree import NasFolderTree
 from .message_dialog import MessageDialog,StandardButton
 from .window_state import track_window
-from ..drive.windows_shares import WindowsShares,nas_server,server_of,share_root,known_servers,private_candidate,matching_connection,occupied_text,text_of
+from ..drive.windows_shares import WindowsShares,nas_server,server_of,share_root,known_servers,private_candidate,occupied_text,text_of
 from ..drive import share_autoconnect as autoconnect
 from ..errors import SearchError,UserCancelled,ConfigurationError
 
@@ -387,12 +387,6 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
             except SearchError:continue
             if target:candidates.append((len(prefix),i,target))
         return max(candidates,key=lambda row:row[0])[1:] if candidates else None
-    def display_route(self,path):
-        if server_of(path) in self.allowed:
-            nas='/'+'/'.join(path.strip('\\').split('\\')[1:])
-            row,target=matching_connection(nas,self.rows)
-            if row:return target
-        return path
 
     def update_address_note(self):
         value=self.address_value()

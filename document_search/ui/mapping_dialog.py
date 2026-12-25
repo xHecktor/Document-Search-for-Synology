@@ -399,8 +399,6 @@ class MappingDialog(DeferredContents,QDialog):
     def update_apply(self, *args):
         set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Apply), self.checked or self.manual.isChecked(), MappingDialogTexts.tr("Check the mapping first or confirm it explicitly by hand."))
 
-    def browse_nas(self):
-        self.tree.setFocus()
 
     def browse_windows(self):
         if self.kind.currentData()=='SMB':

@@ -66,7 +66,6 @@ class SearchPagingActions:
     complete_related: Callable[..., object]
     connection_confirmed: SignalInstance
     refresh_facets: Callable[..., object]
-    universal_count: Callable[..., object]
     update_load_controls: Callable[..., object]
     load_all: Callable[[], bool]
 
@@ -92,7 +91,6 @@ class SearchPaging:
         self.search_progress = context.search_progress
         self.services = context.services
         self.tasks = context.tasks
-        self.universal_count = actions.universal_count
         self.update_load_controls = actions.update_load_controls
         self.photos_generations = {}
         self._count_wait = None

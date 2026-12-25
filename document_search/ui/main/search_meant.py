@@ -118,11 +118,6 @@ class MeantWords:
         except Exception:
             return False
 
-    def reverted_words(self):
-        """Replaced in this search and restored again (Backspace, Ctrl+Z)."""
-        state = self.meant_state()
-        present = {typed.casefold() for typed in self.replaced_map().values()}
-        return state['reverted'] | {key for key in state['replaced'] if key not in present}
 
     def protected(self, word):
         """Never replaced automatically: own words, the related-terms store, remembered "as typed" earlier,
@@ -614,18 +609,6 @@ class MeantWords:
         offers = self.typed_offers() if hasattr(self, 'typed_offers') else []
         return ('typed', offers[:1]) if offers else ('', [])
 
-    def choose_from_notice(self, word, value):
-        """Click in "Did you mean" of the empty area: chooses like the word menu and searches again."""
-        from .search_words import TOKEN
-
-        text = self.controls.search_input.text().strip()
-        for match in TOKEN.finditer(text):
-            if match[0] == word:
-                context = self.meant_context(text, match)
-                if self.choose_meant(context, value):
-                    self.spelling_search_requested.emit()
-                return True
-        return False
 
     def choose_all_from_notice(self, words):
         changed = False

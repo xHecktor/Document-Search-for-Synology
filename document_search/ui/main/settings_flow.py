@@ -118,11 +118,6 @@ class SettingsFlow:
         elif self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
 
-    def settings_login(self):
-        if self.services.storage.matches_dialog():
-            self.controls.login()
-        elif self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
 
     def edit_storage_settings(self, account_id=None):
         # The page opens with the account of the result or of the call.

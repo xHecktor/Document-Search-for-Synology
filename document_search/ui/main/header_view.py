@@ -17,7 +17,6 @@ class HeaderViewTexts(QObject):
 class HeaderActions:
     edit_settings: Callable
     login: Callable
-    open_nas_check: Callable
     open_pdf_audit: Callable
     open_update_dialog: Callable
     refresh_connection_information: Callable

@@ -165,8 +165,6 @@ class PreviewContent(QObject):
         elif preview.kind=='message':self.set_state('notice')
 
 
-    def has_local_text(self):
-        return self.stack.currentWidget() is self.text or self.stack.currentWidget() is self.pdf and self.search_model.has_text is True
 
 
     def pdf_display_changed(self,index):

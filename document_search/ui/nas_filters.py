@@ -126,6 +126,3 @@ class NasFilterState(QObject):
         self.base = replace(self.base, photos=True, **filters)
         self.changed.emit()
 
-    def set_exact_terms(self, terms):
-        self.base = replace(self.base, exact_terms=tuple(terms))
-        self.changed.emit()

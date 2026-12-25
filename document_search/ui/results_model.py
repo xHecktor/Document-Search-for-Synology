@@ -564,7 +564,6 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     COLUMNS = BASE_COLUMNS + EXTRA_FIELDS + ("variant", "account")
     VARIANT_COLUMN = COLUMNS.index("variant")
     ACCOUNT_COLUMN = COLUMNS.index("account")
-    related_enabled = False
     variant_names = {}
     NUMERIC = {"Year", "Duration (seconds)", "ISO", "Aperture", "Exposure time",
                    "Width", "Height", "Audio sample rate",

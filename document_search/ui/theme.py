@@ -11,9 +11,7 @@ from .kit import tokens, Hint
 SPACE = tokens.SPACE_M
 MARGIN = tokens.SPACE_L
 GROUP_SPACE = tokens.SPACE_L
-INPUT_HEIGHT = tokens.HEIGHT_ROW
 SEARCH_HEIGHT = tokens.HEIGHT_PANE_HEADER
-ROW_HEIGHT = tokens.HEIGHT_ROW
 LABEL_FALLBACK_COLOR=tokens.LIGHT.label_fallback
 
 STATE_ROLE = int(Qt.ItemDataRole.UserRole)+181
@@ -339,16 +337,6 @@ def apply_application_style(app):
         app.setStyle("Fusion")
 
 
-def compact_number_input(spin, longest_text):
-    """Spin box without arrow buttons, wide enough for its longest value.
-
-    Used where adjacent buttons already step the value (PDF zoom and page).
-    """
-    from PySide6.QtWidgets import QAbstractSpinBox
-
-    spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-    spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    spin.setFixedWidth(spin.fontMetrics().horizontalAdvance(longest_text) + 24)
 
 
 def apply_theme(window,*,colors_only=False):
@@ -386,7 +374,6 @@ def apply_theme(window,*,colors_only=False):
     """
         )
     if colors_only:return
-    from PySide6.QtWidgets import QLabel
     for label in window.findChildren(QLabel):
         text=label.text()
         if '<a ' in text and label.property('kit')!='link':
@@ -399,7 +386,7 @@ def apply_theme(window,*,colors_only=False):
 
 # Layout vocabulary. These classes own spacing, geometry and state styling.
 from PySide6.QtCore import QObject,QEvent,QTimer,QSettings
-from PySide6.QtWidgets import (QWidget,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QSizePolicy)
+from PySide6.QtWidgets import (QWidget,QLabel,QPushButton,QSizePolicy)
 
 
 def set_property(widget,name,value):
@@ -452,21 +439,6 @@ class StatusDot(KitStatusLine):
     def setTextFormat(self,value):self.word.setTextFormat(value);self.detail.setTextFormat(value)
 
 
-class StepCardHeader(QWidget):
-    """Number, title and explanation shared by both external OCR routes."""
-    def __init__(self,number,title,subtitle,parent=None):
-        super().__init__(parent)
-        row=QHBoxLayout(self);set_margins(row,'flat')
-        class Number(QWidget):
-            def paintEvent(badge,event):
-                from PySide6.QtGui import QPainter
-                with QPainter(badge) as painter:
-                    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-                    painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(color(badge,'selection_line'));painter.drawEllipse(badge.rect())
-                    painter.setPen(QColor('white'));painter.drawText(badge.rect(),Qt.AlignmentFlag.AlignCenter,str(number))
-        badge=Number(self);badge.setFixedSize(24,24);badge.setAccessibleName(ThemeTexts.tr('Step %1').replace('%1',str(number)));row.addWidget(badge,0,Qt.AlignmentFlag.AlignTop)
-        labels=QVBoxLayout();labels.setSpacing(2);self.title=QLabel(title);relative_font(self.title,bold=True);labels.addWidget(self.title)
-        self.subtitle=Hint(subtitle);labels.addWidget(self.subtitle);row.addLayout(labels,1)
 
 
 

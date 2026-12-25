@@ -87,7 +87,6 @@ class SearchPresentationControls:
 @dataclass(frozen=True)
 class SearchPresentationActions:
     entry_update_results_heading: Callable[..., object]
-    entry_universal_count: Callable[..., object]
     entry_filter_scope_sentence: Callable[..., object]
     entry_count_presentation: Callable[..., object]
     maybe_probe_related: Callable[..., object]
@@ -101,7 +100,6 @@ class SearchPresentation:
     def __init__(self, controls, context: SearchContext, actions: SearchPresentationActions, related):
         self.entry_count_presentation = actions.entry_count_presentation
         self.entry_filter_scope_sentence = actions.entry_filter_scope_sentence
-        self.entry_universal_count = actions.entry_universal_count
         self.entry_update_results_heading = actions.entry_update_results_heading
         self.controls = controls
         self.maybe_probe_related = actions.maybe_probe_related

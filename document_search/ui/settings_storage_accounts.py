@@ -217,10 +217,6 @@ class StorageAccounts:
         address = account.dsm_url if account else self.config.dsm_url
         self.smb_owners[address] = dict(owners)
 
-    def owner_of(self, address, server):
-        """Account of the sign-in through ``server``, or ``None`` (unknown)."""
-        owner = self.smb_owners.get(address, {}).get(server.casefold())
-        return next((item for item in self.config.accounts if item.id == owner), None) if owner else None
 
     def set_windows_bindings(self, bindings):
         account = next((item for item in self.config.accounts if item.id == self.identifier), None)

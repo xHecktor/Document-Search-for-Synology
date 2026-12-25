@@ -84,7 +84,6 @@ class DiagnosticJobs(QObject):
         self._worker = None
         self._epoch = 0
         self._finishing = False
-        self._delivery_error = False
 
     @property
     def job(self):
@@ -141,10 +140,6 @@ class DiagnosticJobs(QObject):
         self._epoch += 1
         self.cancel()
 
-    def reject_result(self):
-        """The owning UI can reject a semantically incomplete result."""
-        if self._finishing:
-            self._delivery_error = True
 
     @Slot()
     def _finished(self):
@@ -152,7 +147,6 @@ class DiagnosticJobs(QObject):
         if worker is not self._worker:
             return
         self._finishing = True
-        self._delivery_error = False
         current = worker.epoch == self._epoch
         cancelled = worker.cancelled.is_set()
         error, result = worker.error, worker.result
@@ -164,7 +158,7 @@ class DiagnosticJobs(QObject):
                 else:
                     self.completed.emit(result)
         finally:
-            self._state(JobState.CANCELLED if cancelled or not current else JobState.FAILED if error or self._delivery_error else JobState.COMPLETED)
+            self._state(JobState.CANCELLED if cancelled or not current else JobState.FAILED if error else JobState.COMPLETED)
             worker.deleteLater()
             self._finishing = False
             self.busy_changed.emit(False)

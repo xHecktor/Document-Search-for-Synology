@@ -227,9 +227,6 @@ class SpellingFlow:
             return
         self.spelling_pending = None
         generation = self.search_progress.query_generation
-        if getattr(self, 'spelling_ignored_generation', None) != generation:
-            self.spelling_ignored_generation = generation
-            self.spelling_ignored = set()
         if check:
             self.check_words(query.text, [word for _, _, word in self.text_words(query.text)], trigger='search_start')
         self.spelling_task = self.word_checks()
@@ -249,9 +246,6 @@ class SpellingFlow:
         started = perf_counter()
         active = self.controls.search_state.active
         if active is not None and active.query.text == query.text:
-            if getattr(self, 'spelling_dismissed_generation', None) == generation:
-                return
-            result = tuple(item for item in result if item[0] not in self.spelling_ignored)
             self.spelling_result = (query.text, result) if result else None
             self.show_spelling()
             if result and self.controls.search_bar.expand_check.isChecked():
@@ -275,20 +269,4 @@ class SpellingFlow:
             return
         self.start_spelling(pending)
 
-    def ignore_spelling(self, start, *, word=None):
-        if self.spelling_result is None:
-            return
-        if word is not None:
-            self.runtime.related.add_word(word)
-        query, corrections = self.spelling_result
-        ignored = {left for left, right, _ in corrections
-                   if left == start or (word is not None and query[left:right].casefold() == word.casefold())}
-        self.spelling_ignored.update(ignored)
-        remaining = tuple(correction for correction in corrections if correction[0] not in ignored)
-        self.spelling_result = (query, remaining) if remaining else None
-        self.show_spelling()
 
-    def dismiss_spelling(self):
-        self.spelling_dismissed_generation = self.search_progress.query_generation
-        self.spelling_result = None
-        self.show_spelling()

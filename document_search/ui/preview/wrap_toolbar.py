@@ -76,7 +76,7 @@ class WrapToolbar(QWidget):
   if not hasattr(self,'customizing'):
    from PySide6.QtGui import QShortcut
    from ..shortcut_catalog import key
-   self.customizing=False;self.drag_name=None;self.drag_target=None;self.press_point=None
+   self.customizing=False;self.drag_name=None;self.press_point=None
    self.drag_image=QLabel(self,Qt.WindowType.ToolTip);self.drag_image.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents);self.drag_image.hide();self.animations=[];self.drag_original=None
    self.finish_shortcut=QShortcut(key('escape'),self);self.finish_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut);self.finish_shortcut.activated.connect(lambda:self.set_customizing(False));self.finish_shortcut.setEnabled(False)
   for group in groups.values():

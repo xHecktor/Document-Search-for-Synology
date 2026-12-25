@@ -33,7 +33,7 @@ class AuditPreview(QWidget):
     def _build(self, dialog):
         self.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);self.dialog=dialog;self.path='';self.result=None
         yield
-        self.tasks={};self.sequence=0;self.rendered=set();self.loading_pages=False
+        self.tasks={};self.sequence=0;self.rendered=set()
         yield
         self.setMinimumHeight(0)
         yield

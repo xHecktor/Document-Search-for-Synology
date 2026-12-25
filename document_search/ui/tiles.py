@@ -440,7 +440,6 @@ class TileController(QObject):
                         self.cache.remember(key,image)
                 return self.cache.memory_get(key) if image is not None and not image.isNull() else image
             task = Task(self.sequence,'tile_thumbnail',run)
-            task.thumbnail_key = key
             task.account_id = hit.account_id
             task.local_thumbnail = local
             task.route_signature = self.routes.get(key)

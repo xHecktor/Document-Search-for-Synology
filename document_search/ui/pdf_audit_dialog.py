@@ -406,10 +406,6 @@ class PdfAuditDialog(WorkspaceDialog):
             parent.edit_settings('processing')
             self.refresh_option_summary()
 
-    def filter_results(self,status=None):
-        if isinstance(status,str):self.proxy.choose(status)
-        if hasattr(self,'filters'):self.filters.rebuild()
-        self.refresh_result_count()
 
     def refresh_result_count(self):
         self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 checked / saved")

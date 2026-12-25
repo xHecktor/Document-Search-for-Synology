@@ -164,7 +164,6 @@ class MainWindow(QMainWindow):
         header=header_widgets(self,self._runtime,self.preview_position,preview_visible,self.compact_controls,demo,HeaderActions(
             edit_settings=self.edit_settings,
             login=self.login,
-            open_nas_check=self.open_nas_check,
             manage_related_terms=self.manage_related_terms,
             open_pdf_audit=self.open_pdf_audit,
             open_update_dialog=self.open_update_dialog,
@@ -195,9 +194,7 @@ class MainWindow(QMainWindow):
             fill_saved_menu=self.fill_saved_menu,
             focus_storage=self.focus_storage,
             group_chips=self.group_chips,
-            manage_saved_searches=self.manage_saved_searches,
             remove_chip=self.remove_chip,
-            save_current_search=self.save_current_search,
             search_help=self.search_help,
             prepare_query=self.prepare_query,
             update_saved_search=self.update_saved_search,

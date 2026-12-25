@@ -64,7 +64,6 @@ class QueryState:
     _history_pending_identity: str | None | Unset = UNSET
     active_saved_name: str | None | Unset = UNSET
     active_saved_snapshot: tuple[NasQuery, ResultFilters] | None | Unset = UNSET
-    corrections: list[str] | Unset = UNSET
     history_drive_shared: bool | None = None
     history_filters_pending: bool | Unset = UNSET
 
@@ -84,7 +83,6 @@ class SearchProgress:
     last_successful_at: float | None = None
     saved_count_recorded: bool = False
     excluded_variants: set[int] = field(default_factory=set)
-    confirm_id: int | None | Unset = UNSET
     count_error: str = ''
     count_canceled: bool = False
     count_id: int | None = None
@@ -122,7 +120,6 @@ class SearchProgress:
     memory: Any = None
     memory_full: bool = False
     nas_end: int | None = None
-    search_mode: str | Unset = UNSET
     fetched_variants: set[int] = field(default_factory=set)
     search_variants: tuple[SearchVariant, ...] = ()
     seen_batches: set[tuple[int, frozenset[tuple[str, str, str]]]] = field(default_factory=set)

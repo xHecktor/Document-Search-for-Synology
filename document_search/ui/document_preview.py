@@ -411,7 +411,6 @@ class DocumentPreview(QWidget):
     def manual_zoom(self,value):
         if self.stack.currentWidget() is self.image_view:self.image_view.set_zoom(value)
         else:self.pdf.setZoomFactor(value)
-    def manual_zoom_percent(self,value):self.manual_zoom(value/100)
     def change_zoom(self,factor):
         if self.stack.currentWidget() is self.image_view:self.image_view.set_zoom(self.image_view.factor*factor)
         else:self.pdf.setZoomFactor(self.pdf.zoomFactor()*factor)
@@ -536,7 +535,6 @@ class DocumentPreview(QWidget):
     content_ready=forward("content","content_ready")
     show_message=forward("content","show_message")
     show_preview=forward("content","show_preview")
-    has_local_text=forward("content","has_local_text")
     pdf_display_changed=forward("content","pdf_display_changed")
     refresh_pdf_text=forward("content","refresh_pdf_text")
     text_layer_changed=forward("content","text_layer_changed")
@@ -559,7 +557,6 @@ class DocumentPreview(QWidget):
     show_fragment=forward("info","show_fragment")
     move_snippet=forward("info","move_snippet")
     disable_exact_highlights=forward("info","disable_exact_highlights")
-    resize_image=forward("image_part","resize")
     terms=property(lambda self:getattr(self.content,"terms",None),lambda self,value:setattr(self.content,"terms",value))
     preview_state=property(lambda self:getattr(self.content,"preview_state",None),lambda self,value:setattr(self.content,"preview_state",value))
     _pdf_active=property(lambda self:getattr(self.content,"_pdf_active",None),lambda self,value:setattr(self.content,"_pdf_active",value))

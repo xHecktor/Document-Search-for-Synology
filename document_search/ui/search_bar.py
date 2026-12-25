@@ -468,9 +468,6 @@ class SearchBar(SubmittedMarks, QWidget):
             hint, anchor = operator_hint_at(self.field_expression().tokens, self.field_cursor())
         field.set_hint(hint, anchor)
 
-    def operator_hint_text(self):
-        """Shown hint as plain text (empty when the box does not show it)."""
-        return self.search_input.popup_state()['notice']
 
     def clear_function_names(self, text):
         """Text changed without typing (``setText``, history): no list. Typing emits ``textEdited``
@@ -531,10 +528,6 @@ class SearchBar(SubmittedMarks, QWidget):
         field.set_highlights('function', [(token.span.start, token.span.end) for token in expression.tokens
                                           if token.kind == 'CALL'])
 
-    @property
-    def syntax_marks(self):
-        text, ranges = self._syntax_marks
-        return ranges if text == self.search_input.text() else ()
 
     def set_syntax_errors(self, errors):
         blocked = bool(errors)

@@ -5,7 +5,7 @@ from .kit import Button, TextField
 from datetime import datetime,timedelta
 from PySide6.QtCore import QObject,Qt,Signal,QItemSelectionModel
 from PySide6.QtGui import QPen
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTableWidgetItem, QAbstractItemView, QHeaderView
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTableWidgetItem, QAbstractItemView
 from document_search.ui.message_dialog import MessageBox
 from ..config.legacy_names import HISTORY_GROUPS
 from .theme import color
@@ -66,10 +66,6 @@ def compact_chip(text):
   path=text[len(prefix):len(text)-len(suffix)];parts=re.split(r'[/\\]',path.strip().rstrip('/\\'));text=location_chip('…/'+'/'.join(parts[-2:]) if len([part for part in parts if part])>2 else path.strip())
  return text
 
-class SearchHeader(QHeaderView):
- def paintSection(self,painter,rect,logical):
-  super().paintSection(painter,rect,logical)
-  if logical==0:paint_star(painter,rect,self,False)
 
 from .kit.table import KitDelegate
 

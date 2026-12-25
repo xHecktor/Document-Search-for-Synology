@@ -150,8 +150,6 @@ class PdfViewer(QAbstractScrollArea):
             self.viewport().update()
 
     def position_finished(self,identifier):self.position_jobs.pop(identifier,None)
-    def set_text_layer_visible(self,visible):
-        self._show_text_layer=bool(visible);self.viewport().update()
 
     def setDocument(self, document):
         self.document = document

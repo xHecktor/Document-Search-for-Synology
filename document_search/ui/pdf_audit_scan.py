@@ -43,17 +43,14 @@ class AuditScanControls:
     dialog_parent: Any
     exchange: Any
     filters: Any
-    fit_steps: Any
     model: Any
     ocr_button: Any
     ocr_controls: Any
     ocr_destination: Any
     ocr_language: Any
     ocr_probe: Any
-    ocr_route: Any
     open_section: Any
     tool_updates: Any
-    placement: Any
     present_results: Any
     progress: Any
     proxy: Any

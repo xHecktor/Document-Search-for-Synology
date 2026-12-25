@@ -119,7 +119,6 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         self.spelling_result = None
         self.spelling_task = None
         self.spelling_pending = None
-        self.spelling_ignored = set()
         bar = controls.search_bar
         if hasattr(bar, 'word_line'):
             controls.search_input.textChanged.connect(self.clear_spelling)
@@ -615,7 +614,6 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         if not checked:self.controls.panel.present_disabled()
         self.controls.proxy.inner.excluded_variants=self.search_progress.excluded_variants if checked else set(range(1,len(self.search_progress.search_variants)))
         self.controls.proxy.inner.invalidateFilter();self.controls.proxy.rebuild()
-        self.controls.model.related_enabled=checked
         self.controls.proxy.presentationChanged.emit()
         if checked:
             self.preview_words=None;self.preview_related()

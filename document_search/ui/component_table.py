@@ -249,8 +249,6 @@ class ComponentTable(QWidget):
         if self.action_reason is not None:details_layout.addWidget(self.action_reason)
         details_layout.addWidget(self.action_area)
         yield
-        self.detail_scroll=self.details
-        yield
         self.splitter.addWidget(self.detail_pane)
         yield
         self.splitter.setStretchFactor(0,0);self.splitter.setStretchFactor(1,1)

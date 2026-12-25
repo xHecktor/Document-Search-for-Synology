@@ -143,7 +143,6 @@ class PdfView(QObject):
         self.zoom.blockSignals(False)
 
 
-    def manual_zoom_percent(self,value):self.pdf.setZoomFactor(value/100)
 
     def set_layout(self,key,checked):
         self.pdf.set_layout(**{key:checked})
