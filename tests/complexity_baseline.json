@@ -551,9 +551,6 @@
  "document_search/ui/main/search_paging.py:SearchPaging.completed": {
   "max": 44
  },
- "document_search/ui/main/search_presentation.py:SearchPresentation.update_load_controls": {
-  "max": 96
- },
  "document_search/ui/main/settings_flow.py:SettingsFlow.finish_settings": {
   "max": 59
  },
