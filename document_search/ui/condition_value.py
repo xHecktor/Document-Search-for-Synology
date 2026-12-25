@@ -104,6 +104,11 @@ class BoundButton(Button):
             painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
 
 
+NUMBER_KINDS = {"number", "size", "duration"}
+# These kinds can stay empty as one limit of a range.
+LIMIT_KINDS = {"date", "datetime"} | NUMBER_KINDS
+
+
 class ConditionValue(QWidget):
     edited = Signal()
 
@@ -130,6 +135,58 @@ class ConditionValue(QWidget):
         self.present = CheckBox()
         self.present.setAccessibleName(ConditionValueTexts.tr("Use limit"))
         self.present.setChecked(bool(value))
+        self.create_editor(kind, value, choices)
+        self.presence = None
+        if kind in LIMIT_KINDS:
+            self.presence = Choice()
+            self.presence.addItems([empty_label, ConditionValueTexts.tr("Use value")])
+            self.presence.setCurrentIndex(int(bool(value)))
+            #: %1 is the label for an empty limit, such as "No limit".
+            self.presence.setAccessibleName(ConditionValueTexts.tr("%1 or use value").replace("%1", empty_label))
+            self.presence.currentIndexChanged.connect(
+                lambda index: self.present.setChecked(bool(index))
+            )
+            self.present.toggled.connect(
+                lambda checked: self.presence.setCurrentIndex(int(checked))
+            )
+            layout.addWidget(self.presence)
+            self.present.hide()
+        layout.addWidget(self.editor)
+        self.unit = None
+        if kind == "size":
+            self.create_unit(value, int(initial_unit))
+            layout.addWidget(self.unit)
+        if kind == "duration":
+            #: Unit after a duration in minutes, with its leading space.
+            self.editor.setSuffix(ConditionValueTexts.tr(" min"))
+        self.value_stack = None
+        if kind in LIMIT_KINDS:
+            self.present.toggled.connect(self.editor.setEnabled)
+            set_enabled(
+                self.editor,
+                self.present.isChecked(),
+                ConditionValueTexts.tr('First turn the value on with the check box.'),
+            )
+            self.create_value_stack(layout, empty_label)
+        self.set_optional(optional)
+        self.was_edited = False
+        self.empty_label = empty_label
+        for name in (
+            "dateTimeChanged",
+            "dateChanged",
+            "valueChanged",
+            "textChanged",
+            "currentIndexChanged",
+        ):
+            signal = getattr(self.editor, name, None)
+            if signal is not None:
+                signal.connect(self.mark_edited)
+                break
+        self.present.toggled.connect(self.mark_edited)
+        if self.unit:
+            self.unit.currentIndexChanged.connect(self.mark_edited)
+
+    def create_editor(self, kind, value, choices):
         if kind == "datetime":
             self.editor = DateTimeField()
             moment = QDateTime.fromString(value, Qt.DateFormat.ISODateWithMs)
@@ -150,7 +207,7 @@ class ConditionValue(QWidget):
             self.editor = DateField()
             day = QDate.fromString(value, "yyyy-MM-dd")
             self.editor.setDate(day if day.isValid() else QDate.currentDate())
-        elif kind in {"number", "size", "duration"}:
+        elif kind in NUMBER_KINDS:
             self.editor = CompactNumber()
             self.editor.setRange(0, 1e18)
             self.editor.setDecimals(
@@ -161,71 +218,9 @@ class ConditionValue(QWidget):
             )
             self.initial_numeric = self.editor.value()
         elif kind == "extensions":
-            from ..search.facets import CATEGORIES
-
-            self.editor = TextField(value)
-            self.editor.setPlaceholderText(ConditionValueTexts.tr("pdf, docx, …"))
-            #: Opens the menu of known file extensions.
-            button = Button(ConditionValueTexts.tr("Select"))
-            self.selection_menu = QMenu(button)
-            supported = sorted(
-                set().union(*(extensions for label, extensions in CATEGORIES.values()))
-                | {v.strip().lstrip(".") for v in value.split(",") if v.strip()}
-            )
-            for extension in supported:
-                action = self.selection_menu.addAction(extension)
-                action.setCheckable(True)
-                action.setChecked(
-                    extension in {v.strip().lstrip(".") for v in value.split(",")}
-                )
-
-                def update_selection(checked):
-                    known = {a.text() for a in self.selection_menu.actions()}
-                    extra = [
-                        v.strip().lstrip(".")
-                        for v in self.editor.text().split(",")
-                        if v.strip() and v.strip().lstrip(".") not in known
-                    ]
-                    self.editor.setText(
-                        ", ".join(
-                            [
-                                a.text()
-                                for a in self.selection_menu.actions()
-                                if a.isChecked()
-                            ]
-                            + extra
-                        )
-                    )
-
-                action.toggled.connect(update_selection)
-
-            def sync(text):
-                selected = {v.strip().lstrip(".") for v in text.split(",")}
-                for action in self.selection_menu.actions():
-                    action.blockSignals(True)
-                    action.setChecked(action.text() in selected)
-                    action.blockSignals(False)
-
-            self.editor.textChanged.connect(sync)
-            button.setMenu(self.selection_menu)
-            layout.addWidget(button)
+            self.create_extensions_editor(value)
         elif kind == "category":
-            # Synology's own categories, as in its search UI.
-            from ..search.condition_text import SYNOLOGY_NAMES, category_name, category_text, category_tooltip
-
-            self.editor = Choice()
-            for key in SYNOLOGY_NAMES:
-                self.editor.addItem(category_name(key), key)
-                self.editor.setItemData(
-                    self.editor.count() - 1, category_tooltip(key), Qt.ItemDataRole.ToolTipRole
-                )
-            index = self.editor.findData(value)
-            if value and index < 0:
-                #: A stored category that is no longer offered; %1 describes it.
-                self.editor.addItem(ConditionValueTexts.tr("Stored: %1").replace("%1", category_text(value)), value)
-                index = self.editor.count() - 1
-            self.editor.setCurrentIndex(max(0, index))
-            self.editor.setAccessibleName(ConditionValueTexts.tr("Synology category"))
+            self.create_category_editor(value)
         elif kind == "identity":
             # Names arrive from the NAS on demand; until then a uid/gid can be
             # typed.
@@ -234,101 +229,113 @@ class ConditionValue(QWidget):
             self.editor.setInsertPolicy(Choice.InsertPolicy.NoInsert)
             self.editor.setAccessibleName(ConditionValueTexts.tr("Name or ID"))
             self.set_choices(choices, value)
+        elif choices:
+            self.editor = Choice()
+            self.editor.setEditable(True)
+            self.editor.addItems(list(choices))
+            self.editor.setCurrentText(value)
         else:
-            self.editor = Choice() if choices else TextField()
-            if choices:
-                self.editor.setEditable(True)
-                self.editor.addItems(list(choices))
-                self.editor.setCurrentText(value)
-            else:
-                self.editor.setText(value)
-        self.presence = None
-        if kind in {"date", "datetime", "number", "size", "duration"}:
-            self.presence = Choice()
-            self.presence.addItems([empty_label, ConditionValueTexts.tr("Use value")])
-            self.presence.setCurrentIndex(int(bool(value)))
-            #: %1 is the label for an empty limit, such as "No limit".
-            self.presence.setAccessibleName(ConditionValueTexts.tr("%1 or use value").replace("%1", empty_label))
-            self.presence.currentIndexChanged.connect(
-                lambda index: self.present.setChecked(bool(index))
+            self.editor = TextField()
+            self.editor.setText(value)
+
+    def create_extensions_editor(self, value):
+        """A text field with a menu of the known extensions; both show the same selection."""
+        from ..search.facets import CATEGORIES
+
+        def extensions(text):
+            return [v.strip().lstrip(".") for v in text.split(",") if v.strip()]
+
+        self.editor = TextField(value)
+        self.editor.setPlaceholderText(ConditionValueTexts.tr("pdf, docx, …"))
+        #: Opens the menu of known file extensions.
+        button = Button(ConditionValueTexts.tr("Select"))
+        self.selection_menu = QMenu(button)
+        selected = extensions(value)
+
+        def update_selection(checked):
+            actions = self.selection_menu.actions()
+            known = {action.text() for action in actions}
+            extra = [extension for extension in extensions(self.editor.text()) if extension not in known]
+            self.editor.setText(", ".join([action.text() for action in actions if action.isChecked()] + extra))
+
+        def sync(text):
+            selected = extensions(text)
+            for action in self.selection_menu.actions():
+                action.blockSignals(True)
+                action.setChecked(action.text() in selected)
+                action.blockSignals(False)
+
+        for extension in sorted(set(selected).union(*(known for label, known in CATEGORIES.values()))):
+            action = self.selection_menu.addAction(extension)
+            action.setCheckable(True)
+            action.setChecked(extension in selected)
+            action.toggled.connect(update_selection)
+        self.editor.textChanged.connect(sync)
+        button.setMenu(self.selection_menu)
+        self.layout().addWidget(button)
+
+    def create_category_editor(self, value):
+        """Synology's own categories, as in its search UI."""
+        from ..search.condition_text import SYNOLOGY_NAMES, category_name, category_text, category_tooltip
+
+        self.editor = Choice()
+        for key in SYNOLOGY_NAMES:
+            self.editor.addItem(category_name(key), key)
+            self.editor.setItemData(
+                self.editor.count() - 1, category_tooltip(key), Qt.ItemDataRole.ToolTipRole
             )
-            self.present.toggled.connect(
-                lambda checked: self.presence.setCurrentIndex(int(checked))
-            )
-            layout.addWidget(self.presence)
-            self.present.hide()
-        layout.addWidget(self.editor)
-        self.unit = None
-        if kind == "size":
-            self.unit = Choice()
-            for name, power in (
-                (ConditionValueTexts.tr("Bytes"), 1),
-                ("KiB", 1024),
-                ("MiB", 1024**2),
-                ("GiB", 1024**3),
-            ):
-                self.unit.addItem(name, power)
-            self._unit_power = int(initial_unit)
-            self.unit.setCurrentIndex(max(0, self.unit.findData(self._unit_power)))
-            self.editor.setValue(float(Decimal(value or "0") / self._unit_power))
-            self.initial_numeric = self.editor.value()
-            self._display_native = value if value else None
-            self._display_numeric = self.editor.value()
-            self.unit.currentIndexChanged.connect(self.change_unit)
-            layout.addWidget(self.unit)
-        if kind == "duration":
-            #: Unit after a duration in minutes, with its leading space.
-            self.editor.setSuffix(ConditionValueTexts.tr(" min"))
-        if kind in {"date", "datetime", "number", "size", "duration"}:
-            self.present.toggled.connect(self.editor.setEnabled)
-            set_enabled(
-                self.editor,
-                self.present.isChecked(),
-                ConditionValueTexts.tr('First turn the value on with the check box.'),
-            )
-        self.value_stack = None
-        if kind in {"date", "datetime", "number", "size", "duration"}:
-            self.presence.hide()
-            layout.removeWidget(self.presence)
-            layout.removeWidget(self.editor)
-            if self.unit:
-                layout.removeWidget(self.unit)
-            self.value_stack = QStackedWidget()
-            self.empty_button = BoundButton(empty_label)
-            self.empty_button.clicked.connect(
-                lambda: (self.present.setChecked(True), self.editor.setFocus())
-            )
-            self.value_stack.addWidget(self.empty_button)
-            active = QWidget()
-            row = QHBoxLayout(active)
-            set_margins(row, 'flat')
-            set_spacing(row, compact=False)
-            row.addWidget(self.editor, 1)
-            if self.unit:
-                row.addWidget(self.unit)
-            self.clear_button = IconButton('close',empty_label)
-            self.clear_button.clicked.connect(lambda: self.present.setChecked(False))
-            row.addWidget(self.clear_button)
-            self.value_stack.addWidget(active)
-            layout.addWidget(self.value_stack)
-            self.present.toggled.connect(self.sync_presence)
-        self.set_optional(optional)
-        self.was_edited = False
-        self.empty_label = empty_label
-        for name in (
-            "dateTimeChanged",
-            "dateChanged",
-            "valueChanged",
-            "textChanged",
-            "currentIndexChanged",
+        index = self.editor.findData(value)
+        if value and index < 0:
+            #: A stored category that is no longer offered; %1 describes it.
+            self.editor.addItem(ConditionValueTexts.tr("Stored: %1").replace("%1", category_text(value)), value)
+            index = self.editor.count() - 1
+        self.editor.setCurrentIndex(max(0, index))
+        self.editor.setAccessibleName(ConditionValueTexts.tr("Synology category"))
+
+    def create_unit(self, value, power):
+        """The size is kept in bytes; the field shows it in the chosen unit."""
+        self.unit = Choice()
+        for name, factor in (
+            (ConditionValueTexts.tr("Bytes"), 1),
+            ("KiB", 1024),
+            ("MiB", 1024**2),
+            ("GiB", 1024**3),
         ):
-            signal = getattr(self.editor, name, None)
-            if signal is not None:
-                signal.connect(self.mark_edited)
-                break
-        self.present.toggled.connect(self.mark_edited)
+            self.unit.addItem(name, factor)
+        self._unit_power = power
+        self.unit.setCurrentIndex(max(0, self.unit.findData(power)))
+        self.editor.setValue(float(Decimal(value or "0") / power))
+        self.initial_numeric = self.editor.value()
+        self._display_native = value if value else None
+        self._display_numeric = self.editor.value()
+        self.unit.currentIndexChanged.connect(self.change_unit)
+
+    def create_value_stack(self, layout, empty_label):
+        """Without a value only a button is shown; with a value the field and a button that removes it."""
+        self.presence.hide()
+        layout.removeWidget(self.presence)
+        layout.removeWidget(self.editor)
         if self.unit:
-            self.unit.currentIndexChanged.connect(self.mark_edited)
+            layout.removeWidget(self.unit)
+        self.value_stack = QStackedWidget()
+        self.empty_button = BoundButton(empty_label)
+        self.empty_button.clicked.connect(
+            lambda: (self.present.setChecked(True), self.editor.setFocus())
+        )
+        self.value_stack.addWidget(self.empty_button)
+        active = QWidget()
+        row = QHBoxLayout(active)
+        set_margins(row, 'flat')
+        set_spacing(row, compact=False)
+        row.addWidget(self.editor, 1)
+        if self.unit:
+            row.addWidget(self.unit)
+        self.clear_button = IconButton('close',empty_label)
+        self.clear_button.clicked.connect(lambda: self.present.setChecked(False))
+        row.addWidget(self.clear_button)
+        self.value_stack.addWidget(active)
+        layout.addWidget(self.value_stack)
+        self.present.toggled.connect(self.sync_presence)
 
     def set_choices(self, choices, value=None):
         """Identity names; the current value and typed input survive."""
@@ -390,29 +397,22 @@ class ConditionValue(QWidget):
     def sizeHint(self):
         size = super().sizeHint()
         em = self.fontMetrics().horizontalAdvance("M")
-        size.setWidth(min(size.width(), (17 if self.kind == "date" else 20 if self.kind == "datetime" else 17 if self.kind in {"number", "size", "duration"} else 24) * em))
+        size.setWidth(min(size.width(), (17 if self.kind == "date" else 20 if self.kind == "datetime" else 17 if self.kind in NUMBER_KINDS else 24) * em))
         return size
 
     def text(self):
-        if (
-            self.kind in {"date", "datetime", "number", "size", "duration"}
-            and not self.present.isChecked()
-        ):
+        """The value as stored; one that was not edited comes back exactly as it was given."""
+        if self.kind in LIMIT_KINDS and not self.present.isChecked():
             return ""
         if self.kind == "datetime":
+            epoch = self.editor.dateTime().toMSecsSinceEpoch()
             if (
                 self.initial_value
                 and parse_datetime(self.initial_value).utcoffset() is not None
-                and self.editor.dateTime().toMSecsSinceEpoch() == self.initial_epoch
+                and epoch == self.initial_epoch
             ):
                 return self.initial_value
-            return (
-                datetime.fromtimestamp(
-                    self.editor.dateTime().toMSecsSinceEpoch() / 1000
-                )
-                .astimezone()
-                .isoformat()
-            )
+            return datetime.fromtimestamp(epoch / 1000).astimezone().isoformat()
         if self.kind == "date":
             return self.editor.date().toString("yyyy-MM-dd")
         if self.kind == "identity":
@@ -423,27 +423,19 @@ class ConditionValue(QWidget):
             return typed if not getattr(self, "require_selection", False) and typed.isascii() and typed.isdigit() else ""
         if self.kind == "category":
             return self.editor.currentData()
-        if self.kind in {"number", "size", "duration"}:
-            if (
-                self.unit
-                and self._display_native is not None
-                and self.editor.value() == self._display_numeric
-            ):
-                return self._display_native
-            if (
-                self.initial_value
-                and self.editor.value() == self.initial_numeric
-                and (not self.unit or self.unit.currentData() == 1)
-            ):
-                return self.initial_value
-            number = Decimal(str(self.editor.value())) * (
-                self.unit.currentData()
-                if self.unit
-                else 60 if self.kind == "duration" else 1
-            )
-            return format(number, "f")
+        if self.kind in NUMBER_KINDS:
+            return self.number_text()
         return (
             self.editor.currentText()
             if isinstance(self.editor, Choice)
             else self.editor.text()
         )
+
+    def number_text(self):
+        shown = self.editor.value()
+        if self.unit and self._display_native is not None and shown == self._display_numeric:
+            return self._display_native
+        factor = self.unit.currentData() if self.unit else 60 if self.kind == "duration" else 1
+        if self.initial_value and shown == self.initial_numeric and (not self.unit or factor == 1):
+            return self.initial_value
+        return format(Decimal(str(shown)) * factor, "f")
