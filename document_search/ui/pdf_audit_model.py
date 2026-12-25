@@ -99,14 +99,22 @@ class AuditModel(AuditMarks,QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             if index.column() == NOTE_COLUMN:
                 return '\n'.join(hint_labels(result, full=True))
-            parts=[result.path]
-            if result.reason:parts.append(reason_text(result.reason))
-            if result.no_text:parts.append(AuditModelTexts.tr("%Ln page(s) without text", "", len(result.no_text)))
-            if result.sparse:parts.append(AuditModelTexts.tr("%Ln page(s) with little text", "", len(result.sparse)))
-            if result.unreadable:parts.append(AuditModelTexts.tr("Text not readable (%Ln page(s))", "", len(result.unreadable)))
-            return '\n'.join(parts)
+            return self.path_tooltip(result)
         if role != Qt.ItemDataRole.DisplayRole:
             return None
+        return self.display_values(result)[index.column()]
+
+    @staticmethod
+    def path_tooltip(result):
+        parts=[result.path]
+        if result.reason:parts.append(reason_text(result.reason))
+        if result.no_text:parts.append(AuditModelTexts.tr("%Ln page(s) without text", "", len(result.no_text)))
+        if result.sparse:parts.append(AuditModelTexts.tr("%Ln page(s) with little text", "", len(result.sparse)))
+        if result.unreadable:parts.append(AuditModelTexts.tr("Text not readable (%Ln page(s))", "", len(result.unreadable)))
+        return '\n'.join(parts)
+
+    def display_values(self, result):
+        """Shown value of every column."""
         output=self.ocr_results.get(result.path)
         label=status_text(result)
         from .pdf_audit_run_results import result_label
@@ -121,7 +129,7 @@ class AuditModel(AuditMarks,QAbstractTableModel):
                            else AuditModelTexts.tr("Cache") if result.cached else AuditModelTexts.tr("Checked")),
             NOTE_COLUMN:'',OCR_RESULT_COLUMN:result_label(output) if output else '',
             OCR_OUTPUT_COLUMN:output.output if output else '',
-        }[index.column()]
+        }
 
     def flags(self,index):
         flags=super().flags(index)&~Qt.ItemFlag.ItemIsEditable
@@ -179,15 +187,19 @@ class AuditProxy(QSortFilterProxyModel):
         if self.protection!='all' and protected!=(self.protection=='protected'):return False
         if self.hints != 'all' and bool(hint_labels(result)) != (self.hints == 'with'):
             return False
-        return (
-            self.status == "all"
-            or self.status=="needs_text" and (result.status in {"none","partial","unreadable","mismatch"}
-                                             or bool(result.sparse or result.scant_scan or result.form_pages))
-            or self.status == "attention"
-            and (result.status != "text" or bool(result.sparse or result.scant_scan or result.form_pages))
-            or self.status=="error" and getattr(self.sourceModel().ocr_results.get(result.path),"status","")=="error"
-            or result.status == self.status
-        )
+        return self.accepts_status(result)
+
+    def accepts_status(self, result):
+        if self.status == "all" or result.status == self.status:
+            return True
+        pages_to_check = bool(result.sparse or result.scant_scan or result.form_pages)
+        if self.status == "needs_text":
+            return result.status in {"none", "partial", "unreadable", "mismatch"} or pages_to_check
+        if self.status == "attention":
+            return result.status != "text" or pages_to_check
+        if self.status == "error":
+            return getattr(self.sourceModel().ocr_results.get(result.path), "status", "") == "error"
+        return False
 
     def choose(self, value):
         self.beginFilterChange()
