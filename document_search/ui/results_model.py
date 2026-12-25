@@ -730,7 +730,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
             spec = self._file_specs[row] = result_icon_spec(*self.rows[row])
         return spec
 
-    def file_icon(self, row, *, merged=False):
+    def file_icon(self, row):
         widget = self.parent()
         if widget is None:
             return None

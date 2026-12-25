@@ -56,11 +56,11 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         self.load_account()
         self.setWindowTitle(NetworkSharesTexts.tr("Network shares"));self.resize(1100,680);track_window(self)
         QVBoxLayout(self)
-        self.start_contents(self._build_contents(settings,prefix=prefix,backend=backend,return_to_mapping=return_to_mapping))
+        self.start_contents(self._build_contents(settings,prefix))
 
     _content_fields=frozenset(['_private_address', 'account_choice', 'autostart', 'autostart_box', 'autostart_note', 'assign_link', 'address', 'address_note', 'app_row', 'app_state', 'change_button', 'connect_button', 'disconnect_button', 'folder_title', 'letter', 'membership', 'nas_state', 'notice', 'private_action', 'probe_timer', 'retry', 'route', 'split', 'status', 'tree', 'use_app', 'windows_loading', 'windows_progress'])
 
-    def _build_contents(self,settings,*,prefix="",backend=None,return_to_mapping=False):
+    def _build_contents(self,settings,prefix):
         outer = self.layout()
         outer.setContentsMargins(16, 16, 16, 16)
         outer.setSpacing(12)

@@ -437,9 +437,6 @@ class RelatedFlow(QObject, RelatedChoices, LoadStepFlow, SearchWords, MeantWords
         self.search_progress.expansion_limited |= limited
         return limited
 
-    def update_notices(self,active,loaded):
-        self.refresh_related_panel()
-
     def failed(self,kind,text):
         if kind in self.KINDS:
             if kind=='dictionary_download':
@@ -658,7 +655,7 @@ class RelatedFlow(QObject, RelatedChoices, LoadStepFlow, SearchWords, MeantWords
                 offset+=len(hits)
         return generation,tuple(variants),results
 
-    def maybe_probe_related(self, *, vocabulary_prepared=False):
+    def maybe_probe_related(self):
         """No probe search; with few results only the notice "Only <n> results ·" with the
         link "Enable related terms"."""
         active=self.controls.search_state.active

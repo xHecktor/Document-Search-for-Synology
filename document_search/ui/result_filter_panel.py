@@ -313,7 +313,7 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         for widget in (self.kind, self.availability):
             widget.currentIndexChanged.connect(self.notify)
         for widget in (self.min_bytes, self.max_bytes):
-            widget.changed.connect(lambda widget=widget: self.size_changed(widget))
+            widget.changed.connect(self.notify)
         for widget in (
             self.dates_enabled,
             self.created_enabled,
@@ -321,10 +321,6 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
             self.include_recycle,
         ):
             widget.toggled.connect(self.notify)
-
-    def size_changed(self,widget):
-        if self.restoring:return
-        self.notify()
 
     def choose_locations(self):
         if self.restoring:return

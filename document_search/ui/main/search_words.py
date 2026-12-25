@@ -142,7 +142,7 @@ class SearchWords:
         return result
 
     # Line --------------------------------------------------------------------
-    def word_state(self, text, match, corrections, terms, info, auto):
+    def word_state(self, match, corrections, terms, info, auto):
         """Presentation of a word: ``(shown, kind, extra, checked, suggestions, typed, open)``.
 
         The field shows what is meant (replaced words are dotted); only an unclear word for which nothing
@@ -202,7 +202,7 @@ class SearchWords:
             return dict(text=match[0], key=date[0], kind='plain', tooltip=SearchWordsTexts.tr("%1 → date filter: %2").replace("%2", str(date[1])).replace("%1", str(match[0])))
         if not eligible(match[0]):
             return dict(text=match[0], key=key, kind='plain', tooltip=match[0])
-        shown, kind, extra, checked, _, typed, _ = self.word_state(text, match, corrections, terms, info, auto)
+        shown, kind, extra, checked, _, typed, _ = self.word_state(match, corrections, terms, info, auto)
         tooltip = SearchWordsTexts.tr(" or ").join(checked)
         offer = self.typed_offer(typed) if kind == 'choice' and hasattr(self, 'typed_offer') else None
         if offer is not None:
@@ -348,11 +348,11 @@ class SearchWords:
         corrections, auto = self.word_corrections(text), self.auto_terms(text)
         marks = []
         for match in self.word_matches(text).values():
-            if eligible(match[0]) and self.word_state(text, match, corrections, terms, info, auto)[1] == 'typo':
+            if eligible(match[0]) and self.word_state(match, corrections, terms, info, auto)[1] == 'typo':
                 marks.append((match.start() + lead, match.end() + lead))
         field.set_marks(marks)
 
-    def add_word_term(self, text, start, end, word, base):
+    def add_word_term(self, text, word, base):
         from ..field_dialog import FieldDialog
         from ..kit import TextField
         from PySide6.QtWidgets import QDialog

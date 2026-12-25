@@ -379,7 +379,7 @@ class SearchPresentation:
         self.present_end(presentation)
         self.controls.result_status.extra += self.related.status_details(presentation.universal_applicable)
         self.present_empty_area(presentation, reason)
-        self.related.update_notices(presentation.loading, presentation.loaded)
+        self.related.refresh_related_panel()
         self.controls.filters.present_empty(presentation.loaded, searched=self.controls.search_state.active is not None
                                             or progress.last_results is not None)
         if not presentation.loading and progress.end_state == 'observed':

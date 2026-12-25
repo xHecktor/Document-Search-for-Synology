@@ -173,7 +173,7 @@ class MarkInput(QObject):
 
 class AuditColumns(QObject):
     """Compatibility handle; the kit is the sole column-sizing authority."""
-    def __init__(self,dialog,*,saved=False):
+    def __init__(self,dialog):
         super().__init__(dialog);self.table=dialog.table
         from .kit.table import ColumnLayout
         old=self.table._kit_columns;self.table.removeEventFilter(old);self.table.viewport().removeEventFilter(old);old.deleteLater()

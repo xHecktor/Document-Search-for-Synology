@@ -438,7 +438,7 @@ def build_columns(self):
         self.table.setColumnHidden(NOTE_COLUMN, False)
     yield
     from .pdf_audit_marks import AuditColumns
-    self.audit_columns=AuditColumns(self,saved=bool(columns))
+    self.audit_columns=AuditColumns(self)
     self.table.setMinimumWidth(self.audit_columns.readable_width())
     self.page_preview.discard_narrow_result_sizes(self.table.minimumWidth())
     yield
@@ -448,7 +448,7 @@ def build_columns(self):
     yield
 
 
-def build(self,cache_path,settings,parent,config):
+def build(self,settings):
     # AuditState already exists when the shell is returned. Keep the same
     # object if a caller assigns an operation before requesting a control.
     self.setWindowTitle(AuditBuildTexts.tr("PDF check and OCR"))

@@ -308,7 +308,7 @@ class ToolUpdates(QObject):
 
     def user_agrees(self,key,title,text):
         yes,no=MessageBox.StandardButton.Yes,MessageBox.StandardButton.No
-        return MessageBox.question(self.action_parent(key),title,text,yes|no,no)==yes
+        return MessageBox.question(self.action_parent(),title,text,yes|no,no)==yes
 
     def program_checked(self,key,operation,binding,value,task):
         """Result of a check, a function check, an installation or a removal."""
@@ -555,7 +555,7 @@ class ToolUpdates(QObject):
                 if context[0]==dialog.key and identifier in self.jobs:measurement.track(self.jobs[identifier])
         dialog.setModal(False);dialog.show();dialog.raise_();dialog.activateWindow()
 
-    def action_parent(self,key):
+    def action_parent(self):
         from shiboken6 import isValid
         for dialog in (getattr(self,'models_dialog',None),getattr(self.window,'settings_dialog',None)):
             if dialog is not None and isValid(dialog) and dialog.isVisible():return dialog
@@ -648,7 +648,7 @@ class ToolUpdates(QObject):
         provider=self.catalog.provider('paddleocr')
         baseline=self.states['paddleocr']
         def ready(plan):
-            if MessageBox.question(self.action_parent('paddleocr'),ToolUpdateTexts.tr("Install model families"),message_text(plan.explanation),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+            if MessageBox.question(self.action_parent(),ToolUpdateTexts.tr("Install model families"),message_text(plan.explanation),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
             self.submit('paddleocr','model_install',lambda event,progress:provider.execute(plan,event,progress))
         if provider.active_root() is None:
             self.request('paddleocr',preserve_languages=True,families=keys);return
@@ -676,7 +676,7 @@ class ToolUpdates(QObject):
     def select_install_languages(self,key):
         from PySide6.QtWidgets import QDialog,QVBoxLayout,QLabel,QDialogButtonBox
         from .ocr_languages import OcrLanguages
-        dialog=QDialog(self.action_parent(key));dialog.setWindowTitle(ToolUpdateTexts.tr("OCR languages before the first installation"))
+        dialog=QDialog(self.action_parent());dialog.setWindowTitle(ToolUpdateTexts.tr("OCR languages before the first installation"))
         layout=QVBoxLayout(dialog)
         text=QLabel(ToolUpdateTexts.tr("German and English are preselected. Tesseract languages need their own language files; PaddleOCR uses the released shared model package. OCRmyPDF needs the chosen languages in Tesseract. Deselect unsupported languages before the installation."))
         text.setWordWrap(True);layout.addWidget(text)
@@ -693,7 +693,7 @@ class ToolUpdates(QObject):
         config=replace(self.window.config,abbyy_task_name=name)
         try:self.window.settings_store.save(config)
         except OSError:
-            MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("ABBYY task"),ToolUpdateTexts.tr("The task name could not be saved."));return
+            MessageBox.information(self.action_parent(),ToolUpdateTexts.tr("ABBYY task"),ToolUpdateTexts.tr("The task name could not be saved."));return
         self.window.config=config;self.window.service.config=config
         from shiboken6 import isValid
         dialog=getattr(self.window,'settings_dialog',None)
@@ -715,7 +715,7 @@ class ToolUpdates(QObject):
         from ..ocr.abbyy import AbbyyProvider
         caps=AbbyyProvider(self.window.config).capabilities(threading.Event())
         if not caps.hot_folder:
-            MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("No Hot Folder program file detected. Choose the path under document processing."));return
+            MessageBox.information(self.action_parent(),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("No Hot Folder program file detected. Choose the path under document processing."));return
         from .. import external
         try:external.open_program(caps.hot_folder)
-        except OSError:MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("Hot Folder could not be opened."))
+        except OSError:MessageBox.information(self.action_parent(),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("Hot Folder could not be opened."))

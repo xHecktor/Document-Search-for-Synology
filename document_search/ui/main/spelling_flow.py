@@ -217,7 +217,7 @@ class SpellingFlow:
 
         if not text or self.controls.search_input.text().strip() != text:
             return
-        self.present_spelling(NasQuery(text=text), self.corrections_for(text), self.search_progress.query_generation)
+        self.present_spelling(NasQuery(text=text), self.corrections_for(text))
 
     def start_spelling(self, query, *, check=True):
         """Search start (or preview): words already checked come from the cache; only words not yet checked
@@ -226,17 +226,16 @@ class SpellingFlow:
         if sum(char.isalpha() for char in query.text) < 4 or not self.spelling_ready(query.text):
             return
         self.spelling_pending = None
-        generation = self.search_progress.query_generation
         if check:
             self.check_words(query.text, [word for _, _, word in self.text_words(query.text)], trigger='search_start')
         self.spelling_task = self.word_checks()
-        self.present_spelling(query, self.corrections_for(query.text), generation)
+        self.present_spelling(query, self.corrections_for(query.text))
 
     def spelling_results(self):
         """Cache of the checks (per word)."""
         return self.word_results()
 
-    def present_spelling(self, query, result, generation):
+    def present_spelling(self, query, result):
         """Result into the "Searching for:" line (current search with this text) or into the suggestion list."""
         from time import perf_counter
         from ... import diagnostics

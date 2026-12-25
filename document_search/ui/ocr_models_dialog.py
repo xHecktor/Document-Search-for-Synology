@@ -46,11 +46,11 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.key=key
         dialog_layout(self)
         self.finished.connect(self.restore_focus)
-        self.start_contents(self._build_contents(window,key,parent))
+        self.start_contents(self._build_contents(window,key))
 
     _content_fields=frozenset(['action_delegate', 'close_button', 'empty', 'filter', 'foundations', 'install', 'loading', 'model', 'package_details', 'package_languages', 'plain_delegate', 'proxy', 'search', 'selection_details', 'status', 'status_banner', 'table', 'tabs'])
 
-    def _build_contents(self,window,key,parent=None):
+    def _build_contents(self,window,key):
         fm=self.fontMetrics()
         layout = self.layout()
         hint = Hint(OcrModelsTexts.tr("Install, check and remove models here. Choose default languages under Settings › Document processing, and per job in the PDF check."))

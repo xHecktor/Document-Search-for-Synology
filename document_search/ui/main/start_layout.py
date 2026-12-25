@@ -9,11 +9,10 @@ class StartLayout:
     """Part of ``MainWindow``."""
 
     def _restore_layout(self, config, settings_store, layout_settings, initial_screen_area):
-        """Size, stored layout and preview position; returns (wide screen, preview visible,
-        window geometry restored)."""
+        """Size, stored layout and preview position; returns (preview visible, window
+        geometry restored)."""
         screen = QApplication.primaryScreen()
         available = initial_screen_area if initial_screen_area is not None else (screen.availableGeometry() if screen else None)
-        wide_screen = bool(available and available.width() >= 1500)
         self.resize(
             min(1440, int(available.width() * 0.9)) if available else 1440,
             min(900, int(available.height() * 0.9)) if available else 900,
@@ -43,7 +42,7 @@ class StartLayout:
         self._initial_preview_position = self.preview_position
         self._initial_preview_visible = preview_visible
         self.compact_controls = self.width() < 1100
-        return wide_screen, preview_visible, bool(geometry)
+        return preview_visible, bool(geometry)
 
     def finish_initial_preview_layout(self):
         screen=QApplication.primaryScreen();available=screen.availableGeometry() if screen else None

@@ -396,7 +396,7 @@ class MeantWords:
                 menu.addSection(SearchMeantTexts.tr("Related terms")).setData("word_related")
                 menu.add_caption(SearchMeantTexts.tr("First select the intended meaning above.")).setData("choose_meaning")
             else:
-                self.fill_related_part(menu, context, base, checked)
+                self.fill_related_part(menu, base, checked)
         menu.addSeparator()
         own = {value.casefold() for value in (self.runtime.related.own_words if self.runtime.related is not None else ())}
         if context['candidates'] and not replaced or typed.casefold() in own:
@@ -427,7 +427,7 @@ class MeantWords:
             len(terms) for _, terms, kind in shown if kind != "own")
         return shown, hidden
 
-    def fill_related_part(self, menu, context, base, checked):
+    def fill_related_part(self, menu, base, checked):
         spelled = self.planned_spelling(base)
         menu.addSection(SearchMeantTexts.tr("Related terms for “%1”").replace("%1", spelled)).setData(("word_related", spelled))
         planned = self.first_meaning(base)
@@ -465,7 +465,7 @@ class MeantWords:
         context = menu._meant
         match = self.context_match(context)
         if match is not None:
-            self.add_word_term(context['text'], match.start(), match.end(), match[0], base)
+            self.add_word_term(context['text'], match[0], base)
 
     def context_match(self, context):
         text = self.controls.search_input.text().strip()
@@ -574,7 +574,7 @@ class MeantWords:
         result = []
         for match in TOKEN.finditer(text):
             if eligible(match[0]):
-                state = self.word_state(text, match, corrections, terms, info, auto)
+                state = self.word_state(match, corrections, terms, info, auto)
                 # A word with a "Use as typed" offer is not unclear; otherwise "Did you mean" would offer
                 # the correction that finds nothing.
                 if state[1] == 'typo' and not (hasattr(self, 'typed_offer') and self.typed_offer(state[5])):

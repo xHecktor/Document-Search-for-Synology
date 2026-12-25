@@ -365,7 +365,7 @@ class RelatedTermsPanel(QWidget):
             if line.isHidden():
                 line.show()
 
-    def present_remembered(self,entries,variants=()):
+    def present_remembered(self,entries):
         shown=set();self.remembered_rows=[]
         for word,entry in entries:
             for term in entry.get('excluded',()):

@@ -362,8 +362,7 @@ class PreviewToolbar(QObject):
         current = pane.stack.currentWidget()
         mode = ('table' if pane.content._table_active else 'image' if current is pane.image_view
                 else 'text' if current is pane.text else 'pdf')
-        self.configure(mode, pdf=pane.content._pdf_active, title=pane.title.text(),
-                       image_factor=pane.image_view.factor)
+        self.configure(mode, pdf=pane.content._pdf_active, image_factor=pane.image_view.factor)
 
     def set_group_visible(self,name,checked):
         self.display_settings.setValue(self.preference_key+name,checked);self.apply_groups()
@@ -542,7 +541,7 @@ class PreviewToolbar(QObject):
         self.zoom_percent.blockSignals(True);self.zoom_percent.setValue(round(value*100));self.zoom_percent.blockSignals(False)
 
 
-    def configure(self,kind,*,pdf=False,title='',image_factor=1):
+    def configure(self,kind,*,pdf=False,image_factor=1):
         image=kind=='image';text=kind=='text';csv=kind=='table';supported=pdf or image or text or csv
         self.pdf_display.setVisible(pdf);self.csv_display.setVisible(csv)
         self.zoom_percent.blockSignals(True);self.zoom_percent.setRange(1,1600) if image else self.zoom_percent.setRange(1,500);self.zoom_percent.blockSignals(False)

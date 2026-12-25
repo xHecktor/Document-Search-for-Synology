@@ -66,7 +66,6 @@ class CriteriaDialog(QDialog):
         *,
         directory=None,
         known=None,
-        fields=None,
         single=False,
         anchor=None,
         settings=None,
@@ -74,7 +73,6 @@ class CriteriaDialog(QDialog):
     ):
         super().__init__(parent)
         self.directory, self.known = dict(directory or {}), known or {}
-        self.fields = set(FIELDS)  # The UI always exposes the complete shared catalog.
         self.single = single
         self.settings = settings
         self.technical = technical

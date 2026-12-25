@@ -99,7 +99,7 @@ class ComponentTable(QWidget):
         super().__init__(parent)
         # Narrow pages (settings) show the disabled reason on its own line above the buttons.
         self._reason_line=reason_line
-        self._build_steps=self._build(window,parent,application,identifiers,action_handler,management)
+        self._build_steps=self._build(window,application,identifiers,action_handler,management)
         if not deferred:
             for _ in self.build_steps():pass
 
@@ -190,7 +190,7 @@ class ComponentTable(QWidget):
         if self.action_reason is not None:details_layout.addWidget(self.action_reason)
         details_layout.addWidget(self.action_area)
 
-    def _build(self, window, parent, application, identifiers, action_handler, management):
+    def _build(self, window, application, identifiers, action_handler, management):
         self.window=window;self.action_handler=action_handler
         self.file_sizes = {}
         yield

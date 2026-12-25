@@ -80,12 +80,12 @@ class MainWindow(StartLayout, QMainWindow):
             ((MainWindowTexts.tr("Document Search for Synology %1 · Demo")
              if demo else MainWindowTexts.tr("Document Search for Synology %1")).replace("%1", __version__))
         )
-        wide_screen, preview_visible, restored = self._restore_layout(config, settings_store, layout_settings, initial_screen_area)
+        preview_visible, restored = self._restore_layout(config, settings_store, layout_settings, initial_screen_area)
         self._build_header(preview_visible)
         self._build_search_area(config)
         self._create_result_list(config)
         self._create_suggestions(config, settings_store)
-        self._build_workspace(config, wide_screen)
+        self._build_workspace(config)
         self._connect_widgets(config)
         self._create_parts()
         self._connect_parts()
@@ -124,7 +124,7 @@ class MainWindow(StartLayout, QMainWindow):
         set_spacing(layout, compact=False)
         set_margins(layout, 'row')
         from .main.header_view import header_widgets,HeaderActions,HeaderWidgets
-        header=header_widgets(self,self._runtime,self.preview_position,preview_visible,self.compact_controls,demo,HeaderActions(
+        header=header_widgets(self,self._runtime,self.preview_position,preview_visible,demo,HeaderActions(
             edit_settings=self.edit_settings,
             login=self.login,
             manage_related_terms=self.manage_related_terms,
@@ -207,14 +207,14 @@ class MainWindow(StartLayout, QMainWindow):
         self.search_input.textEdited.connect(self.close_suggestions_on_typing)
         self.saved_store = SavedSearches(account_data / "saved-searches.json")
 
-    def _build_workspace(self, config, wide_screen):
+    def _build_workspace(self, config):
         """Filters, results and preview, with the footer below."""
         layout = self.centralWidget().layout()
         from .scrolling import install_wheel_routing
 
         install_wheel_routing()
         from .main.workspace_view import workspace_widgets,WorkspaceWidgets
-        workspace_view=workspace_widgets(self,config,wide_screen,
+        workspace_view=workspace_widgets(self,config,
             detach_preview=self.detach_preview,
             fill_example=self.fill_example,
             layout_settings=self.layout_settings,
@@ -454,7 +454,7 @@ class MainWindow(StartLayout, QMainWindow):
         from .selection_keeper import SelectionKeeper
         self.selection_keeper = SelectionKeeper(self)
         from .tiles import TileController
-        self.tiles = TileController(self,self.results_layout)
+        self.tiles = TileController(self)
         self.tiles.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
         from .tooltip_policy import ResultTooltipPolicy
         self.result_tooltips=ResultTooltipPolicy(self)

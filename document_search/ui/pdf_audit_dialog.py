@@ -76,7 +76,7 @@ class PdfAuditDialog(WorkspaceDialog):
         self.setWindowTitle(AuditDialogTexts.tr("PDF check and OCR"));self.resize(1100,780)
         from .kit import Hint
         self._loading=Hint(AuditDialogTexts.tr("Checking …"));self._loading.setParent(self);self._loading.move(16,16);self._loading.adjustSize()
-        self._build_steps=self._build(cache_path,settings,parent,config)
+        self._build_steps=self._build(settings)
         if not defer_build:self.finish_build()
 
     _BUILD_ATTRIBUTES=frozenset(['_direct_files', '_height_drag', '_results_presented', '_steps_initialized', '_syncing_placement', 'add', 'auditOcr', 'auditResults', 'auditScan', 'audit_columns', 'audit_state', 'cancel', 'clear', 'closing', 'config', 'csv', 'current_config', 'exchange', 'filters', 'ghostscript_link', 'height_scroll_timer', 'internal_ocr', 'last_check_at', 'mark_all', 'mark_input', 'mark_row', 'mark_selected', 'model', 'ocr_button', 'ocr_controls', 'ocr_deskew', 'ocr_destination', 'ocr_engine', 'ocr_language', 'ocr_mode', 'ocr_mode_explanation', 'ocr_options', 'ocr_output', 'ocr_pdfa', 'ocr_probe', 'ocr_rotate', 'ocr_route', 'ocr_setup', 'ocr_stack', 'open_file', 'open_folder', 'page_preview', 'pdfa_reason', 'placement', 'preview_menu_bar', 'progress', 'proxy', 'recycle_original', 'recycle_reason', 'remove', 'result_count', 'result_height_handle', 'result_height_splitter', 'result_splitter', 'roots', 'sections', 'setup_ocr_requested', 'smb', 'source_skipped', 'source_smb', 'start', 'status', 'table', 'tool_updates', 'unmark', 'whole_file_hint', 'worker', 'workspace', 'workspace_scroll'])
@@ -210,9 +210,9 @@ class PdfAuditDialog(WorkspaceDialog):
             else:
                 self.ocr_recovery.refresh()
 
-    def _build(self,cache_path,settings,parent,config):
+    def _build(self,settings):
         from .pdf_audit_build import build
-        yield from build(self,cache_path,settings,parent,config)
+        yield from build(self,settings)
 
     def sync_placement(self,source,target):
         if self._syncing_placement:return

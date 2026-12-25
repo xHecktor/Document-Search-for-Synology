@@ -146,7 +146,7 @@ class TileDelegate(QStyledItemDelegate):
 
 
 class TileController(QObject):
-    def __init__(self,window,layout):
+    def __init__(self,window):
         super().__init__(window)
         self.window = window
         self.mode = 'compact'

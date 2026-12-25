@@ -38,7 +38,7 @@ class HeaderWidgets:
     update_notice: Any = None
 
 
-def header_widgets(parent,runtime,preview_position,preview_visible,compact_controls,demo,actions):
+def header_widgets(parent,runtime,preview_position,preview_visible,demo,actions):
     view=HeaderWidgets()
     view.settings_button = Button(HeaderViewTexts.tr("Settings"))
     view.login_button = Button(HeaderViewTexts.tr("Sign in"))

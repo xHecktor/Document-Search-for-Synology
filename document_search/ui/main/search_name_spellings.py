@@ -67,7 +67,7 @@ def hint_sentence(word, count, *, name=True, content=False):
     return start + SearchNameSpellingsTexts.tr("%Ln file(s) with a different spelling in the filename.", "", count)
 
 
-def run_one(service, word, variants, query, cancelled, gate):
+def run_one(service, variants, query, cancelled, gate):
     """Variant search for one word: the first page per account, only results whose filename contains one of
     the spellings. Returns ``dict(rows, query_id, duration_ms, delivered, full)``."""
     import secrets
@@ -136,7 +136,7 @@ def run_spellings(service, plans, cancelled):
     gate = threading.BoundedSemaphore(SPELLING_REQUESTS)
     results = {}
     with ThreadPoolExecutor(max_workers=SPELLING_REQUESTS) as pool:
-        futures = {plan['word']: pool.submit(copy_context().run, run_one, service, plan['word'], plan['variants'],
+        futures = {plan['word']: pool.submit(copy_context().run, run_one, service, plan['variants'],
                                              plan['query'], cancelled, gate) for plan in plans}
         for word, future in futures.items():
             try:
@@ -288,7 +288,7 @@ class NameSpellings:
         diagnostics.event('name_spellings', state='start', count=len(plans))
 
         def publish(results, entry=entry, plans=plans):
-            self.name_spellings_done(entry, plans, results)
+            self.name_spellings_done(entry, results)
 
         def failed(text, entry=entry):
             entry['errors'].append(text[:200])
@@ -329,7 +329,7 @@ class NameSpellings:
                 self.show_name_spellings(refresh_results=True)
 
     # Result -----------------------------------------------------------------------------
-    def name_spellings_done(self, entry, plans, results):
+    def name_spellings_done(self, entry, results):
         """In the GUI thread (``submit``): take over results that the normal search does not have yet."""
         from ... import diagnostics
 
