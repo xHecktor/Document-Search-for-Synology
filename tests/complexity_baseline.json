@@ -476,12 +476,6 @@
  "document_search/ui/latency.py:StallWatchdog.watch": {
   "max": 27
  },
- "document_search/ui/mapping_dialog.py:MappingDialog.completed": {
-  "max": 24
- },
- "document_search/ui/mapping_dialog.py:MappingDialog.prefill": {
-  "max": 38
- },
  "document_search/ui/nas_folder_dialog.py:NasFolderDialog.completed": {
   "max": 32
  },
