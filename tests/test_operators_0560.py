@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from document_search.test_run_report import without_plan_words
 from document_search.test_run import load_plan
 from tests import test_kit_test_run as setup
 
@@ -56,7 +57,7 @@ class OperatorPlanTests(unittest.TestCase):
             self.assertEqual(measured['dotted'], [['Rechnung', 'rechung']])
             self.assertEqual(measured['wavy'], [])
         for step, row in zip(steps[8:], report['steps'][8:], strict=True):
-            self.assertEqual(row['values']['words'], step['words'])
+            self.assertEqual(row['values']['words'], without_plan_words(step['words']))
         self.assertEqual(len(self.backend.calls), before)
 
     def test_operator_words_and_symbols_share_the_spelling_exclusion(self):
