@@ -644,9 +644,6 @@
  "document_search/ui/settings_session.py:reload_values": {
   "max": 27
  },
- "document_search/ui/setup_assistant.py:SetupAssistant.refresh": {
-  "max": 41
- },
  "document_search/ui/share_autostart.py:connected": {
   "max": 22
  },
