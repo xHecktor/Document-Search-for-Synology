@@ -623,9 +623,6 @@
  "document_search/ui/storage_mappings.py:StorageMappings._apply_inventory": {
   "max": 23
  },
- "document_search/ui/storage_refresh.py:StorageRefresh.refresh": {
-  "max": 44
- },
  "document_search/ui/suggestion_popup.py:SuggestionCompleter.eventFilter": {
   "max": 22
  },
