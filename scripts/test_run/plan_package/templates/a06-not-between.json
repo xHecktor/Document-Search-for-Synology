@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_GENERAL}}"
+    },
+    {
+      "action": "add_filter",
+      "field": "SYNOMDContentModificationDate",
+      "operator": "not_between",
+      "value": "2024-01-01",
+      "until": "2024-12-31"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "incomplete",
+      "reason_contains": "Änderungsdatum",
+      "timeout_s": 90
+    },
+    {
+      "action": "columns"
+    }
+  ]
+}

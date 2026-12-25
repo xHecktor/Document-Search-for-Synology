@@ -632,9 +632,9 @@ class SmallPointsTests(StallTests):
 
     def test_check_waits_for_the_first_word_indexes(self):
         import inspect
-        from document_search import testlauf_nachtrag_p
-        self.assertEqual(testlauf_nachtrag_p.DICTIONARIES_READY_S, 120)
-        self.assertIn('DICTIONARIES_READY_S)', inspect.getsource(testlauf_nachtrag_p))
+        from document_search import test_run_addendum_p
+        self.assertEqual(test_run_addendum_p.DICTIONARIES_READY_S, 120)
+        self.assertIn('DICTIONARIES_READY_S)', inspect.getsource(test_run_addendum_p))
 
     def dictionary(self, chosen):
         """Installed are three languages; indexes are only named, not built."""

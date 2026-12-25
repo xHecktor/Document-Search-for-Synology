@@ -2,6 +2,7 @@
  "document_search/config/legacy_names.py": [
   " · Datenstand ",
   "([0-9.]+) MB von ([0-9.]+) MB",
+  "--bericht",
   "--ohne-startbild",
   "--startbild",
   "Abgebrochen",
@@ -273,10 +274,6 @@
  "document_search/self_test.py": [
   "Informationen"
  ],
- "document_search/ui/add_account.py": [
-  "fertig",
-  "warnung"
- ],
  "document_search/ui/component_table.py": [
   "GitHub · MIT"
  ],
@@ -291,22 +288,6 @@
   "ö",
   "ü"
  ],
- "document_search/ui/kit/views.py": [
-  "fertig",
-  "offen",
-  "warnung"
- ],
- "document_search/ui/kit/widgets.py": [
-  "angezeigt",
-  "gekuerzt",
-  "gewaehlt",
-  "hinweis",
-  "hoehe",
-  "lage",
-  "liste",
-  "rechts_im_feld",
-  "sichtbar"
- ],
  "document_search/ui/main/search_flow.py": [
   "netzwerkfehler",
   "nicht erreichbar",
@@ -314,17 +295,5 @@
  ],
  "document_search/ui/pdf_audit_exchange.py": [
   "SDS-Externe-OCR"
- ],
- "document_search/ui/search_bar.py": [
-  "hinweis"
- ],
- "document_search/ui/setup_assistant.py": [
-  "fertig",
-  "offen",
-  "warnung"
- ],
- "document_search/ui/setup_overview.py": [
-  "fertig",
-  "offen"
  ]
 }

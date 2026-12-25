@@ -97,7 +97,7 @@ class ExpectedResultsTests(unittest.TestCase):
 
 
 class RealWayTests(unittest.TestCase):
-    """Test plan 0470 locally: ``rechtschreibung_faelle`` through the search field with the test data."""
+    """Test plan 0470 locally: ``spellcheck_cases`` through the search field with the test data."""
 
     @classmethod
     def setUpClass(cls):
@@ -109,7 +109,7 @@ class RealWayTests(unittest.TestCase):
     def test_cases_step_over_the_search_field(self):
         from dataclasses import replace
 
-        from document_search import testlauf_rechtschreibung as steps
+        from document_search import test_run_spellcheck as steps
         from tests.test_user_way_steps import window_runner
 
         runner = window_runner(self)
@@ -121,17 +121,17 @@ class RealWayTests(unittest.TestCase):
         dictionary.sources_ready = True
         runtime.dictionary = dictionary
         runtime.config = replace(runtime.config, spelling_enabled=True)
-        values = steps.cases_step(runner, dict(satz='fest', mindestens=32, falsch_ersetzt=0, hauptsprache='de'))
-        self.assertGreaterEqual(values['unter_ersten_drei'], 32)
-        right = steps.cases_step(runner, dict(satz='richtig', markiert_hoechstens=0, hauptsprache='de'))
-        self.assertEqual(right['markiert'], [])
-        english = steps.cases_step(runner, dict(satz='fest', hauptsprache='en', falsch_ersetzt_hoechstens=1))
-        self.assertLessEqual(len(english['falsch_ersetzt']), 1)
-        documents = steps.cases_step(runner, dict(satz='dokumentwoerter', mindestens=19, falsch_ersetzt=0))
-        print(f"\nreal way: fixed {values['unter_ersten_drei']}/{values['faelle']} "
-              f"(median {values['zeit_median_ms']} ms, maximum {values['zeit_max_ms']} ms), "
-              f"document words {documents['unter_ersten_drei']}/{documents['faelle']}, "
-              f"correct words marked {len(right['markiert'])}, English replaced wrongly {len(english['falsch_ersetzt'])}")
+        values = steps.cases_step(runner, dict(sentence='fixed', min=32, wrongly_replaced=0, main_language='de'))
+        self.assertGreaterEqual(values['under_first_three'], 32)
+        right = steps.cases_step(runner, dict(sentence='correct', marked_max=0, main_language='de'))
+        self.assertEqual(right['marked'], [])
+        english = steps.cases_step(runner, dict(sentence='fixed', main_language='en', wrongly_replaced_max=1))
+        self.assertLessEqual(len(english['wrongly_replaced']), 1)
+        documents = steps.cases_step(runner, dict(sentence='document_words', min=19, wrongly_replaced=0))
+        print(f"\nreal way: fixed {values['under_first_three']}/{values['cases']} "
+              f"(median {values['time_median_ms']} ms, maximum {values['time_max_ms']} ms), "
+              f"document words {documents['under_first_three']}/{documents['cases']}, "
+              f"correct words marked {len(right['marked'])}, English replaced wrongly {len(english['wrongly_replaced'])}")
 
 
 if __name__ == '__main__':

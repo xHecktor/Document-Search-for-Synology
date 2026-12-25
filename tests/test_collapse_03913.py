@@ -12,10 +12,10 @@ from document_search import diagnostics
 from document_search.errors import ConfigurationError
 from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters
-from document_search.testlauf import validate_plan
-from document_search.testlauf_steps import ExtendedSteps
+from document_search.test_run import validate_plan
+from document_search.test_run_steps import ExtendedSteps
 from document_search.ui.results_model import SECTION_ROLE
-from tests import test_testlauf as fixture
+from tests import test_test_run as fixture
 
 
 class SectionAndMenuTests(unittest.TestCase):
@@ -73,13 +73,13 @@ class SectionAndMenuTests(unittest.TestCase):
 
     def test_plan_actions_measure_headers_and_record_automatic_reopening(self):
         self.seed();w=self.window
-        code,report=self.run_steps([dict(aktion='abschnitt',quelle='universal',zustand='aus'),dict(aktion='abschnitt',quelle='universal',zustand='ein'),dict(aktion='abschnitt',quelle='universal',zustand='aus'),dict(aktion='markiere_treffer',name='Synthetic A.txt'),dict(aktion='protokoll_pruefen',ereignisse=['ui_exception'],hoechstens=0)])
+        code,report=self.run_steps([dict(action='section',source='universal',state='off'),dict(action='section',source='universal',state='on'),dict(action='section',source='universal',state='off'),dict(action='mark_results',name='Synthetic A.txt'),dict(action='check_log',events=['ui_exception'],max=0)])
         self.assertEqual(code,0,report)
-        closed,opened=report['schritte'][0]['messwerte'],report['schritte'][1]['messwerte']
-        self.assertEqual(closed['sichtbare_seite'],'liste');self.assertEqual(closed['trefferfilter_kopf'],'1 of 1')
-        self.assertTrue(closed['kopfzeilen'][0]['eingeklappt']);self.assertFalse(opened['kopfzeilen'][0]['eingeklappt'])
-        self.assertEqual(report['schritte'][3]['messwerte']['automatisch_aufgeklappte_abschnitte'],['universal'])
-        self.assertEqual(report['schritte'][4]['messwerte']['ereignis_anzahl'],0)
+        closed,opened=report['steps'][0]['values'],report['steps'][1]['values']
+        self.assertEqual(closed['visible_page'],'list');self.assertEqual(closed['result_filters_header'],'1 of 1')
+        self.assertTrue(closed['header_lines'][0]['collapsed']);self.assertFalse(opened['header_lines'][0]['collapsed'])
+        self.assertEqual(report['steps'][3]['values']['automatically_expanded_sections'],['universal'])
+        self.assertEqual(report['steps'][4]['values']['event_count'],0)
 
     def test_menu_clear_after_splitter_and_selection_preserves_owned_commands(self):
         self.seed();w=self.window;batch=w.batch;records=[]
@@ -109,11 +109,11 @@ class ProtocolTests(unittest.TestCase):
         controller=SimpleNamespace(report=SimpleNamespace(lock=threading.RLock()),diagnostic_counts=Counter(),diagnostic_events=[],extra={})
         for _ in range(2050):ExtendedSteps.record_diagnostic(controller,dict(event='synthetic_event'))
         self.assertEqual(len(controller.diagnostic_events),2000)
-        with self.assertRaises(AssertionError):ExtendedSteps.protocol_step(controller,dict(ereignisse=['synthetic_event'],hoechstens=2049))
-        self.assertEqual(controller.extra['ereignis_anzahl'],2050)
-        ExtendedSteps.protocol_step(controller,dict(ereignisse=['synthetic_event'],hoechstens=2050))
+        with self.assertRaises(AssertionError):ExtendedSteps.protocol_step(controller,dict(events=['synthetic_event'],max=2049))
+        self.assertEqual(controller.extra['event_count'],2050)
+        ExtendedSteps.protocol_step(controller,dict(events=['synthetic_event'],max=2050))
 
     def test_validation_rejects_bad_states_and_event_limits(self):
-        bad=[dict(aktion='abschnitt',quelle='other',zustand='aus'),dict(aktion='abschnitt',quelle='drive',zustand='toggle'),dict(aktion='protokoll_pruefen',ereignisse=[],hoechstens=0),dict(aktion='protokoll_pruefen',ereignisse=['ui_exception'],hoechstens=True),dict(aktion='protokoll_pruefen',ereignisse=['ui_exception','ui_exception'],hoechstens=0)]
+        bad=[dict(action='section',source='other',state='off'),dict(action='section',source='drive',state='toggle'),dict(action='check_log',events=[],max=0),dict(action='check_log',events=['ui_exception'],max=True),dict(action='check_log',events=['ui_exception','ui_exception'],max=0)]
         for step in bad:
             with self.subTest(step=step),self.assertRaises(ConfigurationError):validate_plan([step])

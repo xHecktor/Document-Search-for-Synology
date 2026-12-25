@@ -108,4 +108,4 @@ License: [MIT](LICENSE). Synology, DSM and Universal Search are trademarks of Sy
 This project is independent and not affiliated with Synology.
 
 <sub>All images show invented sample data. Regenerate them with
-`python scripts/github_bilder.py docs/images`.</sub>
+`python scripts/github_images.py docs/images`.</sub>

@@ -16,8 +16,8 @@ from document_search.search.name_spellings import spelling_words
 from document_search.search.nas_query import NasQuery
 from document_search.search.native_time import native_request, native_rewrite
 from document_search.search.query import compile_query, positive_terms
-from document_search.testlauf_44_o1 import LIVE, SYNTHETIC, action
-from document_search.testlauf_validation import validate_extended
+from document_search.test_run_44_o1 import LIVE, SYNTHETIC, action
+from document_search.test_run_validation import validate_extended
 from document_search.errors import ConfigurationError
 
 
@@ -49,9 +49,9 @@ class OperatorTests(unittest.TestCase):
         runner = SimpleNamespace(extra={})
         for text, query, words in EXAMPLES:
             with self.subTest(text=text):
-                step = dict(aktion=SYNTHETIC, suchtext=text, anfrage=query, woerter=words)
+                step = dict(action=SYNTHETIC, search_text=text, request=query, words=words)
                 if text == 'ODER(Rechnung; Angebot':
-                    step['hinweis'] = 'Klammer ergänzt'
+                    step['notice'] = 'Klammer ergänzt'
                 validate_extended(step)
                 action(runner, step)
         for text, span, message in (
@@ -59,10 +59,10 @@ class OperatorTests(unittest.TestCase):
             ('ODER(Rechnung, Angebot)', [13, 14], 'Argumente mit ; trennen'),
         ):
             with self.subTest(text=text):
-                step = dict(aktion=SYNTHETIC, suchtext=text, fehler=message, woerter=[])
+                step = dict(action=SYNTHETIC, search_text=text, error=message, words=[])
                 validate_extended(step)
                 action(runner, step)
-                self.assertEqual(runner.extra['meldungsbereiche'], [span])
+                self.assertEqual(runner.extra['message_areas'], [span])
                 with self.assertRaises(ConfigurationError):
                     NasQuery().keyword(text)
 
@@ -95,10 +95,10 @@ class OperatorTests(unittest.TestCase):
             with self.subTest(text=text):
                 message = f'Für die Funktion die Klammer direkt nach {name} schreiben: {example}'
                 position = text.rindex(';')
-                step = dict(aktion=SYNTHETIC, suchtext=text, fehler=message, woerter=[])
+                step = dict(action=SYNTHETIC, search_text=text, error=message, words=[])
                 validate_extended(step)
                 action(runner, step)
-                self.assertEqual(runner.extra['meldungsbereiche'], [[position, position + 1]])
+                self.assertEqual(runner.extra['message_areas'], [[position, position + 1]])
                 with self.assertRaises(ExpressionError) as error:
                     native_request(text, NasQuery().keyword)
                 self.assertEqual(error.exception.diagnostic.span, Span(position, position + 1))
@@ -187,8 +187,8 @@ class OperatorTests(unittest.TestCase):
         service = runner.window._runtime.service
         service.indicate.side_effect = [SimpleNamespace(file=42), SimpleNamespace(file=42)]
         current, previous = 'ODER(Rechnung; Angebot)', 'Rechnung OR Angebot'
-        step = dict(aktion=LIVE, suchtext=current, alte_form=previous)
+        step = dict(action=LIVE, search_text=current, old_form=previous)
         validate_extended(step)
         action(runner, step)
-        self.assertEqual(runner.extra, {'treffer_funktionsform': 42, 'treffer_alte_form': 42})
+        self.assertEqual(runner.extra, {'results_function_form': 42, 'results_old_form': 42})
         self.assertEqual([call.args[0].text for call in service.indicate.call_args_list], [current, previous])

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Classify stalls (Q-a). Steps except real_* send no request to the NAS and leave no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "stall_kind",
+      "case": "gil",
+      "duration_ms": 300,
+      "kind": "gil",
+      "holder_in_report": "stall_kind_gil_holder"
+    },
+    {
+      "action": "stall_kind",
+      "case": "qt",
+      "duration_ms": 300,
+      "kind": "qt",
+      "qt_event": true
+    },
+    {
+      "action": "stall_kind",
+      "case": "python",
+      "duration_ms": 300,
+      "kind": "python",
+      "frames_contains": "stall_kind_python"
+    },
+    {
+      "action": "real_stall",
+      "type": "rechnung",
+      "all_pages": true,
+      "sort": [
+        "date",
+        "relevance"
+      ],
+      "report_stalls_by_kind": true
+    }
+  ]
+}

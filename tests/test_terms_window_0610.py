@@ -18,7 +18,7 @@ from document_search.search.related_terms import TermsStore
 from document_search.search.term_groups import flat_order, moved, positions, source_summary, term_groups
 
 
-from document_search.testlauf_44_b import SyntheticDictionary as _Dictionary
+from document_search.test_run_44_b import SyntheticDictionary as _Dictionary
 from tests.waiting import wait_for
 
 
@@ -248,7 +248,7 @@ class FindingsTests(unittest.TestCase):
         """Window in background mode as in the app, with the generated LibreOffice and Hunspell data."""
         import threading
 
-        from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
+        from document_search.test_run_vocabulary import MEANT_WORDS, fixture
         from document_search.ui.terms_dialog import TermsDialog
 
         dictionary = fixture(Path(folder), extra=MEANT_WORDS)
@@ -272,7 +272,7 @@ class FindingsTests(unittest.TestCase):
         wait_for(predicate, state=lambda: message)
 
     def test_window_and_planner_share_the_order_right_after_moving(self):
-        from document_search.testlauf_44_b import _planner_follows, _shown
+        from document_search.test_run_44_b import _planner_follows, _shown
 
         with self.vocabulary_folder() as folder:
             store, dialog = self.real_dialog(folder)
@@ -295,8 +295,8 @@ class FindingsTests(unittest.TestCase):
             self.assertEqual([terms[:2] for _, terms in _shown(dialog)[1:]], [['Quittung', 'Beleg'], ['Kalkulation', 'Berechnung']])
 
     def test_layout_without_word_and_with_word(self):
-        from document_search.testlauf_44_b import _layout
-        from document_search.testlauf_geometry import geometry_data
+        from document_search.test_run_44_b import _layout
+        from document_search.test_run_geometry import geometry_data
 
         with self.vocabulary_folder() as folder:
             store, dialog = self.real_dialog(folder)
@@ -314,7 +314,7 @@ class FindingsTests(unittest.TestCase):
             self.wait(lambda: dialog.groups, 'Rechnung fehlt')
             self.assertFalse(dialog.no_word.isVisibleTo(dialog))
             self.assertTrue(dialog.table.isVisibleTo(dialog))
-            from document_search.testlauf_44_b import _without_word
+            from document_search.test_run_44_b import _without_word
             _without_word(dialog, problems)
             self.assertEqual(problems, [])
             dialog.show_word('Rechnung')
@@ -328,10 +328,10 @@ class FindingsTests(unittest.TestCase):
             self.assertLessEqual(dialog.minimumSizeHint().width(), dialog.minimumWidth())
             for width, height in ((1100, 720), (1000, 640)):
                 dialog.resize(width, height)
-                from document_search.testlauf_wait import wait_ms
+                from document_search.test_run_wait import wait_ms
                 wait_ms(60)
                 data = geometry_data(dialog)
-                self.assertEqual((data['abgeschnitten'], data['text_gekuerzt']), ([], []), (width, height))
+                self.assertEqual((data['clipped'], data['text_shortened']), ([], []), (width, height))
 
     def test_tabs_show_counts_before_the_list_is_loaded(self):
         from document_search.ui.terms_dialog import TermsDialog
@@ -456,23 +456,23 @@ class UnverifiedTranslationTests(unittest.TestCase):
                              ['dishwasher'])
 
 
-class TestlaufStepTests(unittest.TestCase):
-    """Test plan 0610: ``b_begriffe_gruppen`` in the real window with the generated dictionary."""
+class TestRunStepTests(unittest.TestCase):
+    """Test plan 0610: ``b_terms_groups`` in the real window with the generated dictionary."""
 
     def test_groups_step(self):
         from types import SimpleNamespace
 
-        from document_search.testlauf_44_b import run_step
-        from document_search.testlauf_validation import EXTRA_KEYS
+        from document_search.test_run_44_b import run_step
+        from document_search.test_run_validation import EXTRA_KEYS
         from tests.test_photos_search_owners import window_runner
 
-        self.assertEqual(EXTRA_KEYS['b_begriffe_echt'], {'wort', 'haenger_hoechstens_ms'})
+        self.assertEqual(EXTRA_KEYS['b_terms_real'], {'word', 'stall_max_ms'})
         with tempfile.TemporaryDirectory() as folder:
             runner = SimpleNamespace(window=window_runner(self).window, directory=Path(folder))
-            values = run_step(runner, 'b_begriffe_gruppen')['begriffe_gruppen']
-            self.assertEqual(values['nach_verschieben'], ['Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine'])
-            self.assertEqual(values['sprachen'], {'de': 2, 'en': 2})
-            self.assertTrue((Path(folder) / '00-begriffe-gruppen-b.png').exists())
+            values = run_step(runner, 'b_terms_groups')['terms_groups']
+            self.assertEqual(values['after_move'], ['Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine'])
+            self.assertEqual(values['languages'], {'de': 2, 'en': 2})
+            self.assertTrue((Path(folder) / '00-terms-groups-b.png').exists())
 
 
 if __name__ == '__main__':

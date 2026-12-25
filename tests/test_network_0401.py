@@ -49,7 +49,7 @@ class Network0401(unittest.TestCase):
         dialog.present([Connection(r'\\nas.invalid\home','Z:')]);dialog.confirm=lambda *a:(True,False)
         dialog.replace_address('192.0.2.9')
         self.assertEqual(settings.mapping_root(0),r'\\192.0.2.9\home\Drive')
-    def test_address_question_is_marked_for_the_testlauf_dialog_guard(self):
+    def test_address_question_is_marked_for_the_test_run_dialog_guard(self):
         # The test run recognises the question by a property, not by its German title.
         settings,backend,dialog=self.make();seen=[]
         with patch('document_search.ui.network_shares_dialog.MessageDialog.exec',lambda question:seen.append(question.property('question')) or 0):

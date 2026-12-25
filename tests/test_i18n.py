@@ -19,7 +19,7 @@ from document_search import i18n
 from document_search.config.settings import Config, SettingsStore
 from document_search.ui.message_dialog import StandardButton
 from document_search.ui.navigation import about_dialog
-from document_search.ui.testlauf_consent import consent_dialog
+from document_search.ui.test_run_consent import consent_dialog
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,20 +155,20 @@ class TranslationTests(unittest.TestCase):
         self.assertEqual(QCoreApplication.translate("ProbeTexts", "%n file(s) in %1", "", 1), "1 Datei in %1")
 
     def test_acceptance_actions_match_german_and_find_no_pseudo_layout_defects(self):
-        from document_search.testlauf_44_43_a import WINDOWS, window_step
+        from document_search.test_run_44_43_a import WINDOWS, window_step
 
         for name in WINDOWS:
-            for action in ("sprachpruefung", "textvergleich"):
+            for action in ("language_check", "text_comparison"):
                 with self.subTest(window=name, action=action):
                     runner = SimpleNamespace(extra={}, window=None, surface_dialogs=set())
-                    window_step(runner, {"aktion": action, "fenster": name})
-                    self.assertEqual(runner.extra["fenster"], name)
+                    window_step(runner, {"action": action, "window": name})
+                    self.assertEqual(runner.extra["window"], name)
 
     def test_probe_actions_and_language_override_can_be_used_in_a_plan(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        steps = [{"aktion": "sprachpruefung", "fenster": "ueber"}, {"aktion": "sprachneustart", "sprache": "en"}]
-        self.assertEqual(validate_plan({"sprache": "pseudo", "schritte": steps})["sprache"], "pseudo")
+        steps = [{"action": "language_check", "window": "about"}, {"action": "language_restart", "language": "en"}]
+        self.assertEqual(validate_plan({"language": "pseudo", "steps": steps})["language"], "pseudo")
         with self.assertRaises(ConfigurationError):
-            validate_plan([{"aktion": "textvergleich", "fenster": "unknown"}])
+            validate_plan([{"action": "text_comparison", "window": "unknown"}])

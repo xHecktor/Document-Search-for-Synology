@@ -219,7 +219,7 @@ class WindowsCredentialsTests(unittest.TestCase):
     def test_three_ways(self):
         from document_search.drive import share_autoconnect
         from document_search.drive.windows_shares import Connection
-        from document_search.testlauf_runde_0460g import _fake_shares
+        from document_search.test_run_round_0460g import _fake_shares
 
         rows = (Connection(r'\\nas.invalid\home', 'Z:', remembered=True, connected=False),)
         share_autoconnect.reset()
@@ -274,16 +274,16 @@ class OwnDialogTests(unittest.TestCase):
         return runner, unexpected, values
 
     def test_storage_logins_step_owns_and_closes_the_settings(self):
-        from document_search.testlauf_runde_0460g import storage_logins_step
+        from document_search.test_run_round_0460g import storage_logins_step
 
         runner, unexpected, values = self.run_with_watch(storage_logins_step)
         self.assertEqual(unexpected, [])
         self.assertEqual(runner.surface_dialogs, set())
         self.assertIsNone(QApplication.activeModalWidget())
-        self.assertIsInstance(values['geschlossen'], int)
+        self.assertIsInstance(values['closed'], int)
 
     def test_network_restart_step_owns_and_closes_its_window(self):
-        from document_search.testlauf_runde_0460g import network_restart_step
+        from document_search.test_run_round_0460g import network_restart_step
 
         runner, unexpected, values = self.run_with_watch(network_restart_step)
         self.assertEqual(unexpected, [])

@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Match in the preview (Z2). Steps except real_* with generated PDF files and a staged service (snippets of the NAS are invented). No request to the NAS and no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Prüfen wir nun, wie ein neuer Zwirbelquast die Kosten-Nutzen-Rech-",
+        "nung eines Beispielhaushalts verändert."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rech-nung",
+      "kind": "hyphenation",
+      "nas_snippets": 1,
+      "preview_search_text": "Rech-nung",
+      "counter": "1 / 1",
+      "counter_equal": true,
+      "jump_to_place": true,
+      "source_before": "nas",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "area_visible_throughout": true,
+      "found_as_text": "Gefunden als „Rech-nung“",
+      "rows_max": 4,
+      "area_place": "right_column",
+      "above_file_information": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Die Rech­nung liegt bei."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rechnung",
+      "kind": "soft_hyphen",
+      "counter": "1 / 1",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Die Rech nung liegt bei."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rech nung",
+      "kind": "space",
+      "counter": "1 / 1",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Das Proﬁl ist neu."
+      ],
+      "search_word": "profil",
+      "found_as": "Profil",
+      "kind": "ligature",
+      "counter": "1 / 1",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Die Gebühr ist fällig."
+      ],
+      "search_word": "gebühr",
+      "found_as": "Gebühr",
+      "kind": "umlaut_decomposed",
+      "counter": "1 / 1",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "only_nas",
+      "pdf_text": [
+        "Kosten des Beispielkurses zu addieren."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rech-nung",
+      "kind": "hyphenation",
+      "nas_snippets": 1,
+      "counter": "0 / 0",
+      "source_after": "nas",
+      "switch_nas_document": 0,
+      "notice": "Stelle nur im NAS-Index gefunden",
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "paging",
+      "pdf_text": [
+        "Erste Rechnung.",
+        "Zweite Rechnung.",
+        "Dritte Rechnung."
+      ],
+      "search_word": "rechnung",
+      "counter": "1 / 3",
+      "clicks": [
+        [
+          "area_next",
+          "2 / 3"
+        ],
+        [
+          "preview_next",
+          "3 / 3"
+        ],
+        [
+          "area_previous",
+          "2 / 3"
+        ],
+        [
+          "preview_previous",
+          "1 / 3"
+        ]
+      ],
+      "counter_equal": true,
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "paging",
+      "pdf_text": [
+        "Zeile 1 ohne Treffer.",
+        "Zeile 2 ohne Treffer.",
+        "Erste Rechnung.",
+        "Zeile 4 ohne Treffer.",
+        "Zeile 5 ohne Treffer.",
+        "Zeile 6 ohne Treffer.",
+        "Zeile 7 ohne Treffer.",
+        "Zeile 8 ohne Treffer.",
+        "Zeile 9 ohne Treffer.",
+        "Zeile 10 ohne Treffer.",
+        "Zeile 11 ohne Treffer.",
+        "Zeile 12 ohne Treffer.",
+        "Zeile 13 ohne Treffer.",
+        "Zeile 14 ohne Treffer.",
+        "Zeile 15 ohne Treffer.",
+        "Zeile 16 ohne Treffer.",
+        "Zeile 17 ohne Treffer.",
+        "Zeile 18 ohne Treffer.",
+        "Zeile 19 ohne Treffer.",
+        "Zweite Rechnung.",
+        "Zeile 21 ohne Treffer.",
+        "Zeile 22 ohne Treffer.",
+        "Zeile 23 ohne Treffer.",
+        "Zeile 24 ohne Treffer.",
+        "Zeile 25 ohne Treffer.",
+        "Zeile 26 ohne Treffer.",
+        "Zeile 27 ohne Treffer.",
+        "Zeile 28 ohne Treffer.",
+        "Zeile 29 ohne Treffer.",
+        "Zeile 30 ohne Treffer.",
+        "Zeile 31 ohne Treffer.",
+        "Zeile 32 ohne Treffer.",
+        "Zeile 33 ohne Treffer.",
+        "Zeile 34 ohne Treffer.",
+        "Zeile 35 ohne Treffer.",
+        "Zeile 36 ohne Treffer.",
+        "Dritte Rechnung.",
+        "Zeile 38 ohne Treffer.",
+        "Zeile 39 ohne Treffer.",
+        "Zeile 40 ohne Treffer."
+      ],
+      "search_word": "rechnung",
+      "counter": "1 / 3",
+      "clicks": [
+        [
+          "area_next",
+          "2 / 3"
+        ],
+        [
+          "preview_next",
+          "3 / 3"
+        ],
+        [
+          "area_previous",
+          "2 / 3"
+        ]
+      ],
+      "counter_equal": true,
+      "place_in_snippet_visible": true,
+      "place_centered_deviation_rows_max": 1,
+      "current_place_highlighted": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "nas_paging_while_loading",
+      "nas_snippets": 3,
+      "loading_delayed_ms": 3000,
+      "search_word": "rechnung",
+      "clicks_while_loading": [
+        [
+          "area_next",
+          "2 / 3"
+        ]
+      ],
+      "source_before": "nas",
+      "source_after": "document",
+      "switch_nas_document": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "own_term",
+      "pdf_text": [
+        "Kosten des Beispielkurses.",
+        "Die Rech-",
+        "nung der Kosten.",
+        "Weitere Kosten."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rech-nung",
+      "kind": "hyphenation",
+      "own_term": "Kosten",
+      "counter": "1 / 3",
+      "header_text": "Suche: Kosten",
+      "found_as_text": "Gefunden als „Rech-nung“",
+      "counter_equal": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "collapse",
+      "search_word": "rechnung",
+      "collapse": true,
+      "results_switch": 2,
+      "collapsed_after_switch": true,
+      "counter_in_header": true,
+      "collapsed_after_restart": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "pdf_switch",
+      "files": 4,
+      "switch": 8,
+      "nas_snippets": 1,
+      "area_visible_throughout": true,
+      "visibility_changes_max": 0,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "only_name",
+      "pdf_text": [
+        "Ein Text ohne das Wort."
+      ],
+      "file": "Rechnung Muster 2024-03.pdf",
+      "search_word": "rechnung",
+      "nas_snippets": 0,
+      "area_visible": false,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "long",
+      "nas_snippets": 1,
+      "nas_snippet_chars": 2000,
+      "search_word": "rechnung",
+      "rows_max": 4,
+      "scroll_bar": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "real_match",
+      "search_word": "zwirbelquast",
+      "folder_like_plan": "0520",
+      "file": "se0520 trennung.txt",
+      "counter_min": 1,
+      "source_after": "document",
+      "switch_nas_document_max": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "match",
+      "case": "hyphenation",
+      "pdf_text": [
+        "Die Rech-",
+        "nung liegt bei."
+      ],
+      "search_word": "rechnung",
+      "found_as": "Rech-nung",
+      "kind": "hyphenation",
+      "counter": "1 / 1",
+      "file_information_off": true,
+      "area_visible": false,
+      "no_stall_over_ms": 100
+    }
+  ]
+}

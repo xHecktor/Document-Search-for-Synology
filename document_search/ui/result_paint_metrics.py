@@ -55,7 +55,7 @@ def measured_view(cls, *, loading=False):
     """Drawing time of the result list through the view's ``paintEvent`` (earlier the ``notify`` wrapper).
 
     Only with measuring switched on (test run) is a subclass created; otherwise ``cls`` stays unchanged.
-    Time is measured as long as ``TestlaufEventMetrics`` observes this view (``watch_window``)."""
+    Time is measured as long as ``TestRunEventMetrics`` observes this view (``watch_window``)."""
     if not (_enabled or loading):
         return cls
 

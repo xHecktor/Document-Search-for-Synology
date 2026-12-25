@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Plan 0600 with the English interface. The search texts stay as in 0600 (both forms always work); messages, formula line, hint, name list and inserted text show OR, AND, NOT. Steps 51 to 54 ask the NAS; the result counts must equal those of 0600. Steps 67 to 69: the same request in the English form.",
+  "steps": [
+    {
+      "action": "operators_function",
+      "search_text": "ODER(Rechnung; Abrechnung)",
+      "request": "(Rechnung || Abrechnung)",
+      "words": [
+        "Rechnung",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Strom ODER(Rechnung; Abrechnung)",
+      "request": "(Strom && (Rechnung || Abrechnung))",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER(Rechnung Strom; Abrechnung)",
+      "request": "((Rechnung && Strom) || Abrechnung)",
+      "words": [
+        "Rechnung",
+        "Strom",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER(„Vertrag Miete“; Kündigung)",
+      "request": "(\"Vertrag Miete\" || Kündigung)",
+      "words": [
+        "Vertrag Miete",
+        "Kündigung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "NICHT(Entwurf)",
+      "request": "!Entwurf",
+      "words": []
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Urlaub UND(Beispielland; NICHT(Camping))",
+      "request": "(Urlaub && (Beispielland && !Camping))",
+      "words": [
+        "Urlaub",
+        "Beispielland"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "UND(Strom; ODER(Rechnung; Abrechnung); NICHT(Entwurf))",
+      "request": "(Strom && (Rechnung || Abrechnung) && !Entwurf)",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER(Rechnung; 2024)",
+      "request": "(Rechnung || 2024)",
+      "words": [
+        "Rechnung",
+        "2024"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Rechnung OR Angebot",
+      "request": "(Rechnung || Angebot)",
+      "words": [
+        "Rechnung",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Rechnung ODER Angebot",
+      "request": "(Rechnung || Angebot)",
+      "words": [
+        "Rechnung",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Rechnung oder Angebot",
+      "request": "(Rechnung && oder && Angebot)",
+      "words": [
+        "Rechnung",
+        "oder",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "A ODER (B C)",
+      "request": "(A || (B && C))",
+      "words": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Rechnung;2024",
+      "request": "Rechnung;",
+      "words": [
+        "Rechnung;"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER(Rechnung; Angebot",
+      "request": "(Rechnung || Angebot)",
+      "notice": "Closing parenthesis added",
+      "words": [
+        "Rechnung",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "NICHT(Entwurf; Kopie)",
+      "error": "NICHT expects one argument. For “neither nor”: NOT(OR(…; …))",
+      "words": []
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER(Rechnung, Angebot)",
+      "error": "Separate arguments with ;",
+      "words": []
+    },
+    {
+      "action": "operators_function",
+      "search_text": "ODER()",
+      "error": "ODER expects a search term as an argument",
+      "words": []
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Strom ODER (Rechnung; Abrechnung)",
+      "error": "Put the opening parenthesis immediately after ODER to call the function: OR(…; …)",
+      "words": []
+    },
+    {
+      "action": "operators_function",
+      "search_text": "NICHT (Entwurf ; Kopie)",
+      "error": "Put the opening parenthesis immediately after NICHT to call the function: NOT(…)",
+      "words": []
+    },
+    {
+      "action": "operators_help",
+      "pattern": [
+        "ODER(Rechnung; Quittung)",
+        "NICHT(Entwurf)",
+        "UND(Strom; Gas)"
+      ]
+    },
+    {
+      "action": "operators_argument",
+      "search_text": "ODER(Rechnung; ",
+      "cursor": 15,
+      "function": "ODER",
+      "bold": "[Word2]"
+    },
+    {
+      "action": "operators_argument",
+      "search_text": "ODER(Rechnung; NICHT(",
+      "cursor": 21,
+      "function": "NICHT",
+      "bold": "Word1"
+    },
+    {
+      "action": "operators_argument",
+      "search_text": "ODER(Rechnung; NICHT(Entwurf))",
+      "cursor": 29,
+      "function": "ODER",
+      "bold": "[Word2]"
+    },
+    {
+      "action": "operators_argument",
+      "search_text": "UND(a; b; c)",
+      "cursor": 10,
+      "function": "UND",
+      "bold": "…"
+    },
+    {
+      "action": "operators_argument",
+      "search_text": "A ODER (B C)",
+      "cursor": 8,
+      "function": "",
+      "bold": ""
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "Strom (Rechnung OR Angebot) -Entwurf 2024",
+      "formula": "Strom · OR(Rechnung; Angebot) · NOT(Entwurf) · 2024",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Angebot",
+        "Entwurf",
+        "2024"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "Rechnung ODER Angebot",
+      "formula": "OR(Rechnung; Angebot)",
+      "words": [
+        "Rechnung",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "Rechnung && Angebot",
+      "formula": "Rechnung · Angebot",
+      "words": [
+        "Rechnung",
+        "Angebot"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "ODER(Rechnung Strom; NICHT(Entwurf))",
+      "formula": "OR(AND(Rechnung; Strom); NOT(Entwurf))",
+      "words": [
+        "Rechnung",
+        "Strom",
+        "Entwurf"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "UND(Strom; ODER(Rechnung; Abrechnung); NICHT(Entwurf))",
+      "formula": "AND(Strom; OR(Rechnung; Abrechnung); NOT(Entwurf))",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Abrechnung",
+        "Entwurf"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "ODER(„Vertrag Miete“; Kündigung)",
+      "formula": "OR(„Vertrag Miete“; Kündigung)",
+      "words": [
+        "„Vertrag Miete“",
+        "Kündigung"
+      ]
+    },
+    {
+      "action": "operators_wrap",
+      "search_text": "ODER(Rechnung0; Angebot0) ODER(Rechnung1; Angebot1) ODER(Rechnung2; Angebot2) ODER(Rechnung3; Angebot3) ODER(Rechnung4; Angebot4) ODER(Rechnung5; Angebot5) ODER(Rechnung6; Angebot6) ODER(Rechnung7; Angebot7) ODER(Rechnung8; Angebot8) ODER(Rechnung9; Angebot9) ODER(Rechnung10; Angebot10) ODER(Rechnung11; Angebot11) ODER(Rechnung12; Angebot12) ODER(Rechnung13; Angebot13)",
+      "shortened": true
+    },
+    {
+      "action": "operators_wrap",
+      "search_text": "Strom ODER(Rechnung; Abrechnung) NICHT(Entwurf)",
+      "shortened": false
+    },
+    {
+      "action": "operators_error",
+      "search_text": "NICHT(Entwurf; Kopie)",
+      "message": "NICHT expects one argument",
+      "area": [
+        13,
+        14
+      ]
+    },
+    {
+      "action": "operators_error",
+      "search_text": "ODER(Rechnung, Angebot)",
+      "message": "Separate arguments with ;",
+      "area": [
+        13,
+        14
+      ]
+    },
+    {
+      "action": "operators_error",
+      "search_text": "Strom ODER (Rechnung; Angebot)",
+      "message": "parenthesis immediately after ODER",
+      "area": [
+        20,
+        21
+      ]
+    },
+    {
+      "action": "operators_pair",
+      "search_text": "ODER(a; \"b c\") OR d",
+      "cursor": 5,
+      "pair": [
+        [
+          4,
+          5
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "old_operators": [
+        [
+          15,
+          17
+        ]
+      ]
+    },
+    {
+      "action": "operators_pair",
+      "search_text": "ODER(a; \"b c\")",
+      "cursor": 9,
+      "pair": [
+        [
+          8,
+          9
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "old_operators": []
+    },
+    {
+      "action": "operators_pair",
+      "search_text": "ODER(a; NICHT(b))",
+      "cursor": 16,
+      "pair": [
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ]
+      ]
+    },
+    {
+      "action": "operators_pair",
+      "search_text": "ODER(a; b",
+      "cursor": 5,
+      "pair": []
+    },
+    {
+      "action": "operators_pair",
+      "search_text": "Rechnung && Angebot || -Entwurf",
+      "cursor": 0,
+      "pair": [],
+      "old_operators": [
+        [
+          9,
+          11
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          23,
+          24
+        ]
+      ]
+    },
+    {
+      "action": "operators_wildcard",
+      "search_text": "ODER(Rechnung; [Wort2]; …) Wort1",
+      "wildcard": [
+        [
+          15,
+          22
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          27,
+          32
+        ]
+      ],
+      "formula": "OR(Rechnung)",
+      "words": [
+        "Rechnung"
+      ]
+    },
+    {
+      "action": "operators_wildcard",
+      "search_text": "ODER(Wort1; [Wort2])",
+      "wildcard": [
+        [
+          5,
+          10
+        ],
+        [
+          12,
+          19
+        ]
+      ],
+      "formula": ""
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "ODER(Vertrag; Angebot) NICHT(Entwurf)",
+      "terms": {
+        "Vertrag": [
+          "Kontrakt"
+        ],
+        "Angebot": [
+          "Offerte"
+        ],
+        "Entwurf": [
+          "Skizze"
+        ]
+      },
+      "expected": {
+        "Vertrag": [
+          "Kontrakt"
+        ],
+        "Angebot": [
+          "Offerte"
+        ],
+        "Entwurf": []
+      }
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "UND(Strom; ODER(Vertrag; Abrechnung); NICHT(Entwurf))",
+      "terms": {
+        "Strom": [
+          "Energie"
+        ],
+        "Vertrag": [
+          "Kontrakt",
+          "Abmachung"
+        ],
+        "Entwurf": [
+          "Skizze"
+        ]
+      },
+      "expected": {
+        "Strom": [
+          "Energie"
+        ],
+        "Vertrag": [
+          "Kontrakt",
+          "Abmachung"
+        ],
+        "Abrechnung": [],
+        "Entwurf": []
+      }
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "Vertrag OR Angebot -Entwurf",
+      "terms": {
+        "Vertrag": [
+          "Kontrakt"
+        ],
+        "Angebot": [
+          "Offerte"
+        ],
+        "Entwurf": [
+          "Skizze"
+        ]
+      },
+      "expected": {
+        "Vertrag": [
+          "Kontrakt"
+        ],
+        "Angebot": [
+          "Offerte"
+        ],
+        "Entwurf": []
+      }
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "ODER(„Vertrag Miete“; Kündig*; Angebot)",
+      "terms": {
+        "Vertrag Miete": [
+          "Mietvertrag"
+        ],
+        "Angebot": [
+          "Offerte"
+        ]
+      },
+      "expected": {
+        "Vertrag Miete": [],
+        "Angebot": [
+          "Offerte"
+        ]
+      }
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "Vertrag Wort000x Wort001x Wort002x Wort003x Wort004x Wort005x Wort006x Wort007x Wort008x Wort009x Wort010x Wort011x Wort012x Wort013x Wort014x Wort015x Wort016x Wort017x Wort018x Wort019x Wort020x Wort021x Wort022x Wort023x Wort024x Wort025x Wort026x Wort027x Wort028x Wort029x Wort030x Wort031x Wort032x Wort033x Wort034x Wort035x Wort036x Wort037x Wort038x Wort039x Wort040x Wort041x Wort042x Wort043x Wort044x Wort045x Wort046x Wort047x Wort048x Wort049x Wort050x Wort051x Wort052x Wort053x Wort054x Wort055x Wort056x Wort057x Wort058x Wort059x Wort060x Wort061x Wort062x Wort063x Wort064x Wort065x Wort066x Wort067x Wort068x Wort069x Wort070x Wort071x Wort072x Wort073x Wort074x Wort075x Wort076x Wort077x Wort078x Wort079x Wort080x Wort081x Wort082x Wort083x Wort084x Wort085x Wort086x Wort087x Wort088x Wort089x Wort090x Wort091x Wort092x Wort093x Wort094x Wort095x Wort096x Wort097x Wort098x Wort099x Wort100x Wort101x Wort102x Wort103x Wort104x Wort105x Wort106x Wort107x Wort108x Wort109x",
+      "terms": {
+        "Vertrag": [
+          "Kontrakt",
+          "Vertragsangelegenheitenverwaltungsunterlagenzusammenstellung"
+        ]
+      },
+      "expected": {
+        "Vertrag": [
+          "Kontrakt"
+        ]
+      },
+      "left_out": 1
+    },
+    {
+      "action": "operators_terms",
+      "search_text": "NICHT(Entwurf; Kopie)",
+      "terms": {
+        "Entwurf": [
+          "Skizze"
+        ]
+      },
+      "expected": {
+        "Entwurf": []
+      }
+    },
+    {
+      "action": "operators_terms_menu",
+      "search_text": "ODER(Rechnung; Angebot)",
+      "word": "Rechnung",
+      "terms_min": 1
+    },
+    {
+      "action": "real_operators_function",
+      "search_text": "ODER(Rechnung; Angebot)",
+      "old_form": "Rechnung OR Angebot"
+    },
+    {
+      "action": "real_operators_function",
+      "search_text": "UND(Rechnung; NICHT(Entwurf))",
+      "old_form": "Rechnung NOT Entwurf"
+    },
+    {
+      "action": "real_operators_function",
+      "search_text": "ODER(„Vertrag Miete“; Kündigung)",
+      "old_form": "\"Vertrag Miete\" OR Kündigung"
+    },
+    {
+      "action": "real_operators_terms",
+      "search_text": "ODER(Rechnung; Angebot)"
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "Strom N",
+      "list": [
+        "NOT"
+      ],
+      "choose": "enter",
+      "afterwards": "Strom NOT("
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "ODER(Rechnung; A",
+      "list": [
+        "AND"
+      ],
+      "choose": "tab",
+      "afterwards": "ODER(Rechnung; AND("
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "Strom n",
+      "list": []
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "\"O",
+      "list": []
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "Strom PDF",
+      "list": []
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "Strom O",
+      "list": [
+        "OR"
+      ]
+    },
+    {
+      "action": "operators_name_list",
+      "search_text": "Strom AND",
+      "list": []
+    },
+    {
+      "action": "operators_error",
+      "search_text": "ODER(Rechnung; Angebot",
+      "notice": "Closing parenthesis added"
+    },
+    {
+      "action": "operators_context_menu",
+      "search_text": "Strom Rechnung",
+      "cursor": 8,
+      "entry": "alternative",
+      "text": "Strom OR(Rechnung; term)",
+      "wildcard": [
+        [
+          19,
+          23
+        ]
+      ],
+      "searched": "Strom OR(Rechnung)"
+    },
+    {
+      "action": "operators_context_menu",
+      "search_text": "Strom Entwurf",
+      "cursor": 8,
+      "entry": "exclude",
+      "text": "Strom NOT(Entwurf)"
+    },
+    {
+      "action": "operators_scope",
+      "search_text": "Strom Rechnung",
+      "visible": false,
+      "tooltip": "in name or content"
+    },
+    {
+      "action": "operators_scope",
+      "search_text": "Strom Rechnung",
+      "mode": "name",
+      "visible": true,
+      "shown": "in the filename"
+    },
+    {
+      "action": "operators_function",
+      "search_text": "Strom OR(Rechnung; Abrechnung)",
+      "request": "(Strom && (Rechnung || Abrechnung))",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_function",
+      "search_text": "AND(Strom; ODER(Rechnung; Abrechnung); NOT(Entwurf))",
+      "request": "(Strom && (Rechnung || Abrechnung) && !Entwurf)",
+      "words": [
+        "Strom",
+        "Rechnung",
+        "Abrechnung"
+      ]
+    },
+    {
+      "action": "operators_formula",
+      "search_text": "OR(Rechnung; Angebot) NOT(Entwurf)",
+      "formula": "OR(Rechnung; Angebot) · NOT(Entwurf)",
+      "words": [
+        "Rechnung",
+        "Angebot",
+        "Entwurf"
+      ]
+    }
+  ],
+  "language": "en"
+}

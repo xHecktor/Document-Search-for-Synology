@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "search_word",
+      "value": "Synthetisch"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 20,
+      "wait_ms": 400
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

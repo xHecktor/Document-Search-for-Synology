@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "action",
+      "name": "in_drive"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 180
+    },
+    {
+      "action": "pdf_search",
+      "word": "{{PDF_SEARCH_WORD}}",
+      "forward": 3,
+      "back": 1,
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "show_in_browser",
+      "timeout_s": 180
+    },
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

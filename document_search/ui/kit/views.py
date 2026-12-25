@@ -352,7 +352,7 @@ class ListWidget(_ListMixin, QListWidget):
 
 STEP_STATE_ROLE = Qt.ItemDataRole.UserRole + 40
 STEP_OPTIONAL_ROLE = Qt.ItemDataRole.UserRole + 41
-STEP_TONES = {'fertig': 'ready', 'warnung': 'warning'}
+STEP_TONES = {'done': 'ready', 'warning': 'warning'}
 
 
 class _StepListDelegate(QStyledItemDelegate):
@@ -369,7 +369,7 @@ class _StepListDelegate(QStyledItemDelegate):
         p = tokens.palette(widget)
         selected = bool(opt.state & QStyle.StateFlag.State_Selected)
         enabled = bool(index.flags() & Qt.ItemFlag.ItemIsEnabled)
-        state = index.data(STEP_STATE_ROLE) or 'offen'
+        state = index.data(STEP_STATE_ROLE) or 'open'
         tone = STEP_TONES.get(state)
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -378,7 +378,7 @@ class _StepListDelegate(QStyledItemDelegate):
         painter.setBrush(p.color(tone or 'card'))
         painter.drawEllipse(circle)
         if tone:
-            glyph = 'check' if state == 'fertig' else 'warning'
+            glyph = 'check' if state == 'done' else 'warning'
             painter.drawPixmap(int(circle.x() + 4), int(circle.y() + 4), icons.pixmap(glyph, p.on_accent, size=12))
         else:
             painter.setPen(p.color('accent' if selected else 'muted'))
@@ -406,10 +406,10 @@ class _StepListDelegate(QStyledItemDelegate):
 
 class StepList(ListWidget):
     """List of steps on the left of assistants (setup, "Add account"): a circle
-    with a number, a green tick for ``fertig`` (done), a yellow warning sign for
-    ``warnung`` (warning); "optional" on the right; locked steps muted.
+    with a number, a green tick for ``done``, a yellow warning sign for
+    ``warning``; "optional" on the right; locked steps muted.
     ``StepList(('Account', 'Sign-in', 'Storage locations'))``,
-    ``set_state(i, 'offen'|'fertig'|'warnung')`` (open, done, warning),
+    ``set_state(i, 'open'|'done'|'warning')``,
     ``set_optional(i, bool)``, ``set_step_enabled(i, bool)``, ``select(i)``;
     signal ``step_chosen(int)`` on a click on an unlocked step."""
 
@@ -422,13 +422,13 @@ class StepList(ListWidget):
         self.setItemDelegate(_StepListDelegate(self))
         for name in steps:
             item = QListWidgetItem(name)
-            item.setData(STEP_STATE_ROLE, 'offen')
+            item.setData(STEP_STATE_ROLE, 'open')
             self.addItem(item)
         self.itemClicked.connect(lambda item: self.step_chosen.emit(self.row(item))
                                  if item.flags() & Qt.ItemFlag.ItemIsEnabled else None)
 
     def set_state(self, index, state):
-        if state not in ('offen', 'fertig', 'warnung'):
+        if state not in ('open', 'done', 'warning'):
             raise ValueError(f'Unknown step state: {state}')
         self.item(index).setData(STEP_STATE_ROLE, state)
 

@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "search_word",
+      "value": "{{PHOTO_STEM}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{PHOTO_NAME}}",
+      "source": "universal",
+      "folder_contains": "{{PHOTO_FOLDER_HINT}}"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "timeout_s": 180
+    },
+    {
+      "action": "check",
+      "nas_call_count": {
+        "api": "SYNO.FileStation.Download",
+        "method": "download",
+        "comparison": "equal",
+        "value": 0
+      }
+    },
+    {
+      "action": "search_word",
+      "value": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "source": "drive"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "timeout_s": 180
+    },
+    {
+      "action": "check",
+      "nas_call_count": {
+        "api": "SYNO.SynologyDrive.Files",
+        "method": "download",
+        "comparison": "equal",
+        "value": 0
+      }
+    },
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 from time import monotonic
 
-from document_search.testlauf_wait import wait_ms
+from document_search.test_run_wait import wait_ms
 
 
 COMPLETION_TIMEOUT = 30

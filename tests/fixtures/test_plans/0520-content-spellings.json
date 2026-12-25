@@ -1,0 +1,621 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Spellings in the content (S-e). Steps except real_* with a generated dictionary and a staged service. No request to the NAS and no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "zwirbelquast",
+      "contains": [
+        "\"zwirbel quast\"",
+        "\"z wirbelquast\"",
+        "zwlrbelquast",
+        "zwirbeiquast"
+      ],
+      "does_not_contain": [
+        "zwirbelquast"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "grünzwirbel",
+      "contains": [
+        "\"gru nzwirbel\"",
+        "gruenzwirbel",
+        "grunzwirbel"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "ueberweisung",
+      "base_forms": [
+        "ueberweisung",
+        "überweisung"
+      ],
+      "contains": [
+        "uberweisung",
+        "\"u berweisung\""
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "steuer",
+      "base_forms": [
+        "steuer"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "ueberweisung",
+      "without_dictionary": true,
+      "base_forms": [
+        "ueberweisung"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "anleitung",
+      "does_not_contain": [
+        "\"an leitung\""
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "einladung",
+      "contains": [
+        "\"einla dung\""
+      ],
+      "does_not_contain": [
+        "\"ein ladung\""
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "begriffe",
+      "contains": [
+        "begriﬀe"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "word": "zwirbelquast",
+      "without_dictionary": true,
+      "contains": [
+        "\"zwirbel quast\""
+      ],
+      "does_not_contain": [
+        "zwlrbelquast"
+      ]
+    },
+    {
+      "action": "spellings_content_variants",
+      "search": "zwirbelquast NOT grünzwirbel",
+      "words": []
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "der neue «Zwirbel»-\n«quast» für",
+      "accepted": true,
+      "kind": "split"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "ein «Zwirbel» «quast» in",
+      "accepted": true,
+      "kind": "split"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "ein «Zwirbel»­\n«quasts» in",
+      "accepted": true,
+      "kind": "split"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "grünzwirbel",
+      "match": "Das «Gru»̈«nzwirbel»-Muster",
+      "accepted": true,
+      "kind": "umlaut stored differently"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "grünzwirbel",
+      "match": "Die «Gruenzwirbel»-Lieferung",
+      "accepted": true,
+      "kind": "ue instead of ü"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "ein «Zwlrbelquast» in",
+      "accepted": true,
+      "kind": "l instead of i"
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "einladung",
+      "match": "für «eine» «Ladung» Brennholz",
+      "accepted": false
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "angebot",
+      "match": "des ersten «Gebots» bleibt",
+      "accepted": false
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "ohne Marken",
+      "accepted": false
+    },
+    {
+      "action": "spellings_content_acceptance",
+      "word": "zwirbelquast",
+      "match": "Ober«zwirbel» «quast» am",
+      "accepted": false
+    },
+    {
+      "action": "spellings_content",
+      "case": "section",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 2,
+        "l instead of i": 1
+      },
+      "sorting": "relevance",
+      "section_title": "Schreibweisen im Inhalt",
+      "section_number": 3,
+      "line": "Schreibweisen im Dateinamen und im Inhalt",
+      "section_title_result_filters": "Spelling",
+      "result_filters": {
+        "as searched": 3,
+        "split": 2,
+        "l instead of i": 1
+      },
+      "counting": 6,
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "requests",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 1
+      },
+      "requests_size": 100,
+      "mode": "content",
+      "own_query_id": true,
+      "start_after_first_page": true,
+      "after_spellings_filename": true,
+      "per_account": true,
+      "requests_per_word": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "two_words",
+      "type": "angebot zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "in_second_request": 1,
+      "requests_per_word": 2,
+      "second_request_contains": "angebot",
+      "section_number": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "two_words_without_fund",
+      "type": "angebot zwirbelquast",
+      "normal": 3,
+      "content": {},
+      "requests_per_word": 1,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "two_words_b_full",
+      "type": "angebot zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "b_results": 100,
+      "in_second_request": 1,
+      "section_number_text": "mindestens 1",
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "long",
+      "type": "kraftfahrzeughaftpflichtversicherung",
+      "normal": 3,
+      "content": {
+        "split": 1
+      },
+      "requests_a_min": 2,
+      "chars_per_request_max": 1000,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "double",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "filename": {
+        "zwirbelqusat": 1
+      },
+      "content": {
+        "split": 2
+      },
+      "already_normal": 1,
+      "already_by_name": 1,
+      "section_number": 0,
+      "counting": 4,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "page_full",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content_results": 100,
+      "content_accepted": 97,
+      "section_number_text": "mindestens 97",
+      "footer_min": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "is_searched",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 1
+      },
+      "content_duration_ms": 800,
+      "result_filters_meanwhile": "wird gesucht …",
+      "selection_stays": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "only_spelling",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "content": {
+        "split": 1
+      },
+      "notice": "Mit „zwirbelquast“ selbst nichts gefunden. 1 Datei, in der das Wort getrennt oder anders geschrieben steht.",
+      "did_you_mean": false,
+      "empty_state": false,
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "empty_during_search",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "content": {
+        "split": 1
+      },
+      "content_duration_ms": 800,
+      "empty_text_meanwhile": "Schreibweisen im Dateinamen und im Inhalt werden gesucht …",
+      "did_you_mean_meanwhile": false,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "result_filters",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "filename": {
+        "zwirbelqusat": 1
+      },
+      "content": {
+        "split": 2,
+        "l instead of i": 1
+      },
+      "section_title_result_filters": "Spelling",
+      "sublines": [
+        "name",
+        "content"
+      ],
+      "tick": [
+        "split"
+      ],
+      "shown": 2,
+      "tick_afterwards": [
+        "split",
+        "zwirbelqusat"
+      ],
+      "shown_afterwards": 3,
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "preview",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "content": {
+        "split": 1
+      },
+      "choose": 1,
+      "match_marked": true,
+      "sentence": "Gefunden als „Zwirbel-quast“ (getrennt am Zeilenende).",
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "other_sorting",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "sorting": "date",
+      "sections": false,
+      "back_relevance": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "none",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {},
+      "result_filters_section": false,
+      "section": false,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "setting_off",
+      "type": "zwirbelquast",
+      "setting": false,
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "requests_content": 0,
+      "line": "Schreibweisen im Dateinamen",
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "only_name",
+      "type": "zwirbelquast",
+      "search_scope": "name",
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "requests_content": 0,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "only_content",
+      "type": "zwirbelquast",
+      "search_scope": "content",
+      "normal": 3,
+      "content": {
+        "split": 2
+      },
+      "requests_content": 1,
+      "line": "Schreibweisen im Inhalt",
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "text_changed",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content": {
+        "split": 1
+      },
+      "content_duration_ms": 800,
+      "type_meanwhile": " neu",
+      "discarded": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "no_new_search",
+      "type": "zwirbelquast",
+      "normal": 150,
+      "content": {
+        "split": 1
+      },
+      "afterwards": [
+        "paging",
+        "sort",
+        "result_filters"
+      ],
+      "more_requests_content": 0,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "new_search_discards",
+      "type": "angebot zwirbelquast steuererklärung",
+      "normal": 3,
+      "content": {
+        "split": 1
+      },
+      "filename": {
+        "zwirbelqusat": 1
+      },
+      "content_duration_ms": 800,
+      "after_ms": 200,
+      "new_search": "other",
+      "sent_after_new_search": 0,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "counting_without_field",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "filename": {
+        "zwirbelqusat": 1
+      },
+      "content": {
+        "split": 2
+      },
+      "indicate_with_field": 0,
+      "counting": 6,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "search_load_event",
+      "type": "angebot zwirbelquast",
+      "normal": 150,
+      "content": {
+        "split": 1
+      },
+      "filename": {
+        "zwirbelqusat": 1
+      },
+      "event": "search_load",
+      "kinds": [
+        "Page",
+        "Count",
+        "S-d",
+        "S-e A",
+        "S-e B"
+      ],
+      "without_search_words": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "match_doc_id",
+      "doc_id": "123456",
+      "sent_as_number": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "match_catch_up",
+      "type": "zwirbelquast",
+      "normal": 0,
+      "content_without_snippet": 3,
+      "match_delivers": [
+        "der neue «Zwirbel»-\n«quast» für",
+        "ohne Marken",
+        "Fehler 605"
+      ],
+      "accepted": 1,
+      "fetches_max": 10,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "orig_keyword",
+      "type": "angebot zwirbelquast",
+      "normal": 150,
+      "content": {
+        "split": 1
+      },
+      "with_orig_keyword": [
+        "first page"
+      ],
+      "without_orig_keyword": [
+        "further pages",
+        "Probe S-c",
+        "S-e A",
+        "S-e B",
+        "Begriffe"
+      ],
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "error",
+      "type": "zwirbelquast",
+      "normal": 3,
+      "content_search_raises": "Code 1001",
+      "section": false,
+      "message": false,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "spellings_content",
+      "case": "last",
+      "type": "zwirbelquast",
+      "normal": 300,
+      "content": {
+        "split": 100
+      },
+      "no_stall_over_ms": 100,
+      "acceptance_in_worker": true
+    },
+    {
+      "action": "real_spellings_content",
+      "type": "se0520 zwirbelquast",
+      "files": [
+        "se0520 trennung.txt",
+        "se0520 lesefehler.txt",
+        "se0520 leerzeichen.txt"
+      ],
+      "normal": 0,
+      "notice": true,
+      "error_1600": false,
+      "max_ms_after_first_page": 5000,
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "real_spellings_content",
+      "type": "se0520 grünzwirbel",
+      "files": [
+        "se0520 umlaut.txt",
+        "se0520 zerlegt.txt"
+      ],
+      "normal": 0,
+      "notice": true,
+      "error_1600": false,
+      "picture": true,
+      "no_stall_over_ms": 100
+    },
+    {
+      "action": "real_spellings_content",
+      "type": "überweisung",
+      "sorting": "relevance",
+      "main_search_unchanged": true,
+      "room_wait_page_max_ms": 500,
+      "max_ms_after_first_page": 8000,
+      "no_stall_over_ms": 100,
+      "report_duration": true
+    },
+    {
+      "action": "real_spellings_content",
+      "type": "überweisung kontoauszug zahlung",
+      "main_search_unchanged": true,
+      "max_ms_after_first_page": 8000,
+      "no_stall_over_ms": 100,
+      "report_duration": true
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

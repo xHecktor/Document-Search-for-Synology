@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Small items: cancel before the first page without “Keine Treffer” (K1); the third click on a column header sorts by relevance again with a spelling section (K2); the hint without a local mapping names the share instead of Synology Drive (K3); no section without rows in the state “vollständig” (K4). Generated answers. No request to the NAS and no traces in the settings of the user. K5 (results only from Photos) and K6 (offscreen start check) are checked by module tests.",
+  "steps": [
+    {
+      "action": "k_cancellation_empty"
+    },
+    {
+      "action": "k_third_click"
+    },
+    {
+      "action": "k_notice_mapping"
+    },
+    {
+      "action": "k_empty_section"
+    }
+  ]
+}

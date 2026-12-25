@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Fixed stalls (Q-b). Steps except real_* send no request to the NAS and leave no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "results_load_more_3000",
+      "search_bar_measured_again_max": 3,
+      "result_filters_rebuilt_max": 8,
+      "no_python_stall_over_ms": 100,
+      "no_qt_stall_over_ms": 200
+    },
+    {
+      "action": "sort_load",
+      "rows": 3000,
+      "columns": [
+        "date",
+        "name",
+        "size",
+        "relevance"
+      ],
+      "max_ms": 100
+    },
+    {
+      "action": "tls_context",
+      "requests": 20,
+      "contexts_max": 1
+    },
+    {
+      "action": "network_location",
+      "case": "under_load",
+      "measurements_ms": [
+        31,
+        31,
+        6
+      ],
+      "builds_per_measurement": 5,
+      "requests_run": true,
+      "expected": "home_network"
+    },
+    {
+      "action": "network_location",
+      "case": "without_load",
+      "measurements_ms": [
+        31,
+        31
+      ],
+      "builds_per_measurement": 5,
+      "requests_run": false,
+      "expected": "external"
+    },
+    {
+      "action": "network_location",
+      "case": "without_load_confirmation",
+      "measurements_ms": [
+        31,
+        6
+      ],
+      "builds_per_measurement": 5,
+      "requests_run": false,
+      "expected": "home_network"
+    },
+    {
+      "action": "network_location",
+      "case": "interfaces_slow",
+      "interfaces_duration_ms": 1500,
+      "no_stall_over_ms": 100,
+      "change_recognized": true
+    },
+    {
+      "action": "real_stall",
+      "type": "rechnung",
+      "all_pages": true,
+      "sort": [
+        "date",
+        "relevance"
+      ],
+      "no_python_stall_over_ms": 100,
+      "no_import_stall": true,
+      "report_stalls_by_kind": true,
+      "search_bar_measured_again_max": 3,
+      "no_qt_stall_at": {
+        "update_load_controls": 250
+      }
+    },
+    {
+      "action": "close_subprocess",
+      "case": "map_loading",
+      "view": "map",
+      "close_after_map_start_ms": 100,
+      "process_ends_max_ms": 3000,
+      "close_stall_file": false
+    },
+    {
+      "action": "close_subprocess",
+      "case": "main_thread_blocked",
+      "block_s": 60,
+      "process_ends_max_s": 15,
+      "close_stall_file": true,
+      "stack_contains_function": "block"
+    }
+  ]
+}

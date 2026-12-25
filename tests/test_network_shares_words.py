@@ -22,25 +22,25 @@ def window_runner(case):
     while window.jobs and deadline:
         QTest.qWait(20)
         deadline -= 1
-    from document_search.testlauf_nachtrag_p import terms_snapshot
+    from document_search.test_run_addendum_p import terms_snapshot
     return SimpleNamespace(window=window, directory=Path(folder.name), terms_baseline=terms_snapshot(window))
 
 
 class NetworkSharesTests(unittest.TestCase):
     def test_account_switch_changes_tree_access_password_and_address(self):
-        from document_search.testlauf_nachtrag_p import network_shares_accounts_step
+        from document_search.test_run_addendum_p import network_shares_accounts_step
 
         values = network_shares_accounts_step()
-        self.assertEqual(values['baum_konto_a'], ['fotos', 'rechnungen'])
-        self.assertEqual(values['baum_konto_b'], ['projekte'])
-        self.assertEqual(values['adresse_a'], '192.0.2.10')
+        self.assertEqual(values['tree_account_a'], ['fotos', 'rechnungen'])
+        self.assertEqual(values['tree_account_b'], ['projekte'])
+        self.assertEqual(values['address_a'], '192.0.2.10')
 
     def test_connect_without_password_never_prompts(self):
-        from document_search.testlauf_nachtrag_p import connect_without_password_step
+        from document_search.test_run_addendum_p import connect_without_password_step
 
         values = connect_without_password_step()
-        self.assertEqual(values['versuche_ohne_kennwort'], 1)
-        self.assertIn('no saved password', values['ohne_kennwort'])
+        self.assertEqual(values['attempts_without_password'], 1)
+        self.assertIn('no saved password', values['without_password'])
 
     def test_connect_flags(self):
         from document_search.drive.windows_shares import connect_flags
@@ -68,44 +68,44 @@ class DiagnosticsTests(unittest.TestCase):
 
 class SearchWordsTests(unittest.TestCase):
     def test_menu_limits_and_more_entry(self):
-        from document_search.testlauf_nachtrag_p import search_words_limits_step
+        from document_search.test_run_addendum_p import search_words_limits_step
 
         values = search_words_limits_step()
         # First meaning (3 terms) and 2 translations, the rest in the window.
-        self.assertEqual(values['gezeigt'], ['Beleg', 'Quittung', 'Abrechnung', 'invoice', 'bill'])
+        self.assertEqual(values['shown'], ['Beleg', 'Quittung', 'Abrechnung', 'invoice', 'bill'])
 
 
 class MapFilterTests(unittest.TestCase):
     def test_tag_without_location_and_map_group_keep_the_map(self):
-        from document_search.testlauf_nachtrag_p import map_filters_step
+        from document_search.test_run_addendum_p import map_filters_step
 
         values = map_filters_step(window_runner(self))
-        self.assertEqual(values['tag_ohne_ort'], {'points': 0, 'without': 37, 'empty': True})
+        self.assertEqual(values['tag_without_place'], {'points': 0, 'without': 37, 'empty': True})
 
 
 class SearchButtonTests(unittest.TestCase):
     def test_button_fits_every_caption(self):
-        from document_search.testlauf_nachtrag_p import search_button_width_step
+        from document_search.test_run_addendum_p import search_button_width_step
 
-        values = search_button_width_step()['breiten']
+        values = search_button_width_step()['widths']
         self.assertTrue(any('Update search' in key for key in values))
 
 
 class SpellingTests(unittest.TestCase):
     def test_typing_list_correction_keeps_typed_word_and_correction(self):
-        from document_search.testlauf_nachtrag_p import typing_list_correction_step
+        from document_search.test_run_addendum_p import typing_list_correction_step
 
         values = typing_list_correction_step(window_runner(self))
         # On search the correction replaces the word in the field, the typed word is searched as well.
-        self.assertEqual(values['gesucht'], '(Rechnung OR Rechung)')
-        self.assertTrue(values['haken']['meant:Rechnung'] and values['haken']['term:Rechung'])
+        self.assertEqual(values['searched'], '(Rechnung OR Rechung)')
+        self.assertTrue(values['tick']['meant:Rechnung'] and values['tick']['term:Rechung'])
 
     def test_terms_left_by_a_step_are_reported_and_removed(self):
-        from document_search.testlauf_nachtrag_p import terms_unchanged_step
+        from document_search.test_run_addendum_p import terms_unchanged_step
 
         runner = window_runner(self)
         store = runner.window._runtime.related
-        self.assertTrue(terms_unchanged_step(runner)['begriffsspeicher'])
+        self.assertTrue(terms_unchanged_step(runner)['term_store'])
         store.add_word('Synthetischwort')
         with self.assertRaises(AssertionError):
             terms_unchanged_step(runner)

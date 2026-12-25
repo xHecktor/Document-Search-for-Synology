@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Splash screen and start measurement (Q-c). Steps except real_* send no request to the NAS and leave no traces in the settings of the user.",
+  "steps": [
+    {
+      "action": "splash",
+      "case": "sequence",
+      "steps": [
+        "Programmteile laden …",
+        "Einstellungen lesen …",
+        "Fenster aufbauen …"
+      ],
+      "closes_when_done_ms": 500,
+      "picture": true
+    },
+    {
+      "action": "splash",
+      "case": "main_process_ends",
+      "closes_after_ms": 2000
+    },
+    {
+      "action": "splash",
+      "case": "stall",
+      "standstill_s": 16,
+      "state": "no_response",
+      "picture": true
+    },
+    {
+      "action": "splash",
+      "case": "dialog_before",
+      "closed_before_dialog": true
+    },
+    {
+      "action": "splash",
+      "case": "update_lang",
+      "update_duration_s": 20,
+      "no_response": false,
+      "steps_begin_with": [
+        "Update laden …",
+        "Programmteile laden …"
+      ]
+    },
+    {
+      "action": "real_start",
+      "repetitions": 3,
+      "extra_cost_splash_max_ms": 300,
+      "app_ready": true
+    }
+  ]
+}

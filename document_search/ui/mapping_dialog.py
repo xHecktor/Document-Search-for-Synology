@@ -82,7 +82,7 @@ class MappingDialog(DeferredContents,QDialog):
         from ..config.settings import Config
         config = getattr(self.controller, 'config', None) or getattr(settings, 'config', None) or Config()
         self.account_tag = AccountTag(account.name if account else config.username,
-                                      color=account.color if account else 'grau',
+                                      color=account.color if account else 'gray',
                                       nas=nas_name(account.dsm_url if account else config.dsm_url))
         account_row = QWidget()
         account_layout = QHBoxLayout(account_row)

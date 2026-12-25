@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_OTHER}}"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "search_word",
+      "value": "{{SEARCH_BOOK}}"
+    },
+    {
+      "action": "setting",
+      "key": "hide_recycle",
+      "value": false
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "setting",
+      "key": "hide_recycle",
+      "value": true
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "setting",
+      "key": "hide_recycle",
+      "value": false
+    },
+    {
+      "action": "search_word",
+      "value": ""
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}",
+        "{{LABEL_B}}"
+      ],
+      "link": "or"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_several",
+      "results": [
+        {
+          "name": "{{TEXT_NAME}}",
+          "source": "drive"
+        },
+        {
+          "name": "{{DRIVE_PDF_NAME}}",
+          "source": "drive"
+        }
+      ]
+    },
+    {
+      "action": "context_menu",
+      "expected": [
+        "Öffnen",
+        "Herunterladen",
+        "Vorschauen für Auswahl laden",
+        "Im Ordner zeigen",
+        "Kopieren",
+        "Auswahlinformationen",
+        "Auswahl aufheben"
+      ]
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

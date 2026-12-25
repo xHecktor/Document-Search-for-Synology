@@ -206,7 +206,7 @@ class WordlistTests(unittest.TestCase):
             return path
 
         def build(job, cancelled, report):
-            report('aufbau', 50.0)
+            report('build', 50.0)
             wordlists.build(job)
             return {'ok': True}
 
@@ -442,7 +442,7 @@ class ProgramsPageTests(unittest.TestCase):
         from document_search.ui.component_table import spelling_row, wordlist_state_text
 
         state = lambda kind, **extra: dict(dict(language='de-de', state=kind, percent=0.0, size=0, message='',
-                                                voll=True), **extra)
+                                                full=True), **extra)
         dictionary = SimpleNamespace(wordlist_states={'de': state('ready', size=94 * 2**20),
                                                       'en': state('ready'), 'es': state('building', percent=60.0),
                                                       'fr': state('waiting'), 'it': state('waiting')})
@@ -462,26 +462,26 @@ class ProgramsPageTests(unittest.TestCase):
         self.assertEqual(row[3], 'ready' if hunspell.library() is not None else 'not_found')
 
 
-class TestlaufTests(unittest.TestCase):
+class TestRunTests(unittest.TestCase):
     def test_plan_0470_is_valid(self):
         import json
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        plan = json.loads((ROOT / 'tests/fixtures/pruefplaene/0470-rechtschreibung.json').read_text(encoding='utf-8'))
-        validate_plan(plan['schritte'])
+        plan = json.loads((ROOT / 'tests/fixtures/test_plans/0470-spellcheck.json').read_text(encoding='utf-8'))
+        validate_plan(plan['steps'])
 
     def test_invalid_steps_are_rejected(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        for step in (dict(aktion='rechtschreibung_faelle', satz='alles'),
-                     dict(aktion='rechtschreibung_faelle', satz='fest', mindestens=-1),
-                     dict(aktion='rechtschreibung_aufbau', warten_s=0)):
+        for step in (dict(action='spellcheck_cases', sentence='alles'),
+                     dict(action='spellcheck_cases', sentence='fixed', min=-1),
+                     dict(action='spellcheck_build', wait_s=0)):
             with self.subTest(step=step), self.assertRaises(ConfigurationError):
                 validate_plan([step])
 
     def test_setup_step_waits_and_reports(self):
-        from document_search import testlauf_rechtschreibung as steps
+        from document_search import test_run_spellcheck as steps
 
         running = [True, True, False]
         setup = SimpleNamespace(running=lambda: running.pop(0) if len(running) > 1 else running[0])
@@ -495,12 +495,12 @@ class TestlaufTests(unittest.TestCase):
                                  extra={})
         from unittest.mock import patch
         with patch.object(steps, 'wait_ms', lambda ms: None):
-            values = steps.setup_step(runner, dict(warten_s=5))
-        self.assertEqual((values['fertig'], values['gesamt']), (2, 2))
-        self.assertIn('wartezeit_s', values)
+            values = steps.setup_step(runner, dict(wait_s=5))
+        self.assertEqual((values['done'], values['total']), (2, 2))
+        self.assertIn('wait_s', values)
         report['languages']['en']['state'] = 'error'
         with patch.object(steps, 'wait_ms', lambda ms: None), self.assertRaises(AssertionError):
-            steps.setup_step(runner, dict(warten_s=5))
+            steps.setup_step(runner, dict(wait_s=5))
 
 
 if __name__ == '__main__':

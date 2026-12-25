@@ -14,7 +14,7 @@ def spelling_for(root, packages, main):
     from document_search.search.mythes import SpellingDictionary
     from document_search.search.spelling_correction import Spelling
     from document_search.search.wordlists import engine_for
-    from document_search.testlauf_vocabulary import fixture_engines
+    from document_search.test_run_vocabulary import fixture_engines
 
     if hunspell.library() is None:
         raise unittest.SkipTest('libhunspell is missing')
@@ -133,7 +133,7 @@ class TriggerTests(unittest.TestCase):
         flow = runner.window.search_flow_part.related
         checks = flow.word_checks()
         stale, kept = Event(), Event()
-        checks.add(('alt', 0), type('Task', (), {'cancelled': stale})())
+        checks.add(('old', 0), type('Task', (), {'cancelled': stale})())
         runner.window.search_input.setText('Rechung')
         checks.add(flow.word_key('Rechung'), type('Task', (), {'cancelled': kept})())
         flow.cancel_stale_words()

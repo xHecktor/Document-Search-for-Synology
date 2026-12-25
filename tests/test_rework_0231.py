@@ -148,8 +148,8 @@ class DefectTests(unittest.TestCase):
     def test_bootstrap_resolves_both_argument_forms_from_invocation_cwd(self):
         from scripts.bootstrap import absolute_test_paths
         base = Path(tempfile.gettempdir()) / 'Aufruf mit Leerzeichen'
-        args = absolute_test_paths(['--testlauf', 'Test ä.json', '--bericht=Ergebnisse', '--demo'], base)
-        self.assertEqual(args, ['--testlauf', str((base/'Test ä.json').resolve()), '--bericht='+str((base/'Ergebnisse').resolve()), '--demo'])
+        args = absolute_test_paths(['--test-run', 'Test ä.json', '--report=Ergebnisse', '--demo'], base)
+        self.assertEqual(args, ['--test-run', str((base/'Test ä.json').resolve()), '--report='+str((base/'Ergebnisse').resolve()), '--demo'])
         self.assertNotIn('cd /d', (Path(__file__).resolve().parents[1]/'start.cmd').read_text(encoding='utf-8'))
 
 
@@ -234,7 +234,7 @@ class RepairUiTests(unittest.TestCase):
             self.assertLessEqual(picker.width(), 960)
             self.assertTrue(QRect(0,0,960,720).contains(picker.geometry()))
         before = self.window.prepared_query()
-        picker.search.setText('pfad')
+        picker.search.setText('path')
         self.assertFalse(picker.options)
         self.assertFalse(hasattr(picker,'storage'))
         self.assertEqual(self.window.prepared_query(),before)

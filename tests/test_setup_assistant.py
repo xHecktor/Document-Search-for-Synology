@@ -85,24 +85,24 @@ class SetupAssistantTests(unittest.TestCase):
 
         dialog = self.open(selected=('ghostscript',), step=3, inspect_only=True)
         state = lambda index: dialog.navigation.item(index).data(STEP_STATE_ROLE)
-        self.assertEqual(state(2), 'offen')
-        self.assertEqual(state(3), 'offen')
+        self.assertEqual(state(2), 'open')
+        self.assertEqual(state(3), 'open')
         self.window.tool_updates.states['ghostscript'] = ToolInfo('ghostscript', True, status='Vorhanden')
         self.window.tool_updates.changed.emit()
-        self.assertEqual(state(3), 'fertig')
+        self.assertEqual(state(3), 'done')
         self.assertTrue(dialog.boxes['ghostscript'].isHidden())
         self.assertFalse(dialog.boxes['ghostscript'].isChecked())
         self.window.tool_updates.states['ghostscript'] = ToolInfo('ghostscript', True, status='Fehler')
         self.window.tool_updates.changed.emit()
-        self.assertEqual(state(3), 'warnung')
+        self.assertEqual(state(3), 'warning')
 
         storage = dialog.storage_page
         path = str(self.window.settings_store.path.parent / 'Synthetisch')
         storage.add_mapping('/Synthetisch', path, 'local')
         storage.mapping_checked('/Synthetisch', path, True)
-        self.assertEqual(state(2), 'fertig')
+        self.assertEqual(state(2), 'done')
         storage.mapping_checked('/Synthetisch', path, False)
-        self.assertEqual(state(2), 'warnung')
+        self.assertEqual(state(2), 'warning')
 
     def test_close_preserves_storage_and_reopen_uses_shared_table(self):
         dialog=self.open(step=2);dialog.storage_page.add_mapping('/Synthetic',r'C:\Synthetic','local')
@@ -119,28 +119,28 @@ class SetupAssistantTests(unittest.TestCase):
         with patch.object(self.window.settings_store,'save') as save,patch.object(self.window.tool_updates,'request') as request:
             dialog=self.open(step=3,inspect_only=True);dialog.close();save.assert_not_called();request.assert_not_called()
 
-    def test_all_testlauf_steps_are_read_only_and_mask_password(self):
-        from document_search.testlauf_setup import setup_data
-        from document_search.testlauf import validate_plan
+    def test_all_test_run_steps_are_read_only_and_mask_password(self):
+        from document_search.test_run_setup import setup_data
+        from document_search.test_run import validate_plan
         for index in range(1,6):
-            validate_plan(dict(version=1,schritte=[dict(aktion='oberflaeche',bereich='einrichtungshilfe',schritt=index)]))
+            validate_plan(dict(version=1,steps=[dict(action='interface',area='setup_guide',step=index)]))
             with patch.object(self.window.settings_store,'save') as save,patch.object(self.window.tool_updates,'request') as request:
                 dialog=self.window.open_setup_assistant(step=index-1,inspect_only=True);self.dialog=dialog
                 dialog.credentials.password.setText('synthetic-secret');self.app.processEvents()
                 values=setup_data(dialog)
-                self.assertEqual(values['schritt'],index)
-                self.assertNotIn('synthetic-secret',str(values));self.assertEqual(len(values['schritte']),5)
-                if index==4:self.assertEqual(len(values['programme']),5)
+                self.assertEqual(values['step'],index)
+                self.assertNotIn('synthetic-secret',str(values));self.assertEqual(len(values['steps']),5)
+                if index==4:self.assertEqual(len(values['programs']),5)
                 dialog.close();save.assert_not_called();request.assert_not_called()
 
-    def test_testlauf_rejects_invalid_step_and_cross_area_parameters(self):
-        from document_search.testlauf import validate_plan
+    def test_test_run_rejects_invalid_step_and_cross_area_parameters(self):
+        from document_search.test_run import validate_plan
         from document_search.errors import ConfigurationError
         for value in (None,0,6,True,'2'):
             with self.subTest(value=value),self.assertRaises(ConfigurationError):
-                validate_plan(dict(version=1,schritte=[dict(aktion='oberflaeche',bereich='einrichtungshilfe',schritt=value)]))
+                validate_plan(dict(version=1,steps=[dict(action='interface',area='setup_guide',step=value)]))
         with self.assertRaises(ConfigurationError):
-            validate_plan(dict(version=1,schritte=[dict(aktion='oberflaeche',bereich='suchhilfe',schritt=1)]))
+            validate_plan(dict(version=1,steps=[dict(action='interface',area='search_help',step=1)]))
 
     def test_old_installer_selection_is_retained_when_connection_missing(self):
         self.window.config=Config.from_settings({});self.service.config=self.window.config

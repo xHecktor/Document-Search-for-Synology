@@ -2,11 +2,11 @@
 
 Selection through arguments (file name, path or pattern),
 ``--jobs N|auto`` for parallel processes, time-critical modules from
-``tests/seriell.txt`` one by one afterwards, ``--slowest N`` for the slowest
+``tests/serial.txt`` one by one afterwards, ``--slowest N`` for the slowest
 modules. Without arguments all modules run one after the other.
 
 ``--shard K/N`` runs only part K of N. Modules are spread by the durations in
-``tests/ci-dauer.txt`` (longest first onto the lightest part), so the CI can run
+``tests/ci-durations.txt`` (longest first onto the lightest part), so the CI can run
 the parts as parallel jobs; together the N parts run every module exactly once.
 """
 
@@ -126,10 +126,10 @@ def shard_value(value):
 
 
 def known_durations(root):
-    """Seconds per module name from ``tests/ci-dauer.txt`` (``name seconds``, ``#`` comment)."""
+    """Seconds per module name from ``tests/ci-durations.txt`` (``name seconds``, ``#`` comment)."""
     durations = {}
     try:
-        lines = (root / "tests/ci-dauer.txt").read_text(encoding="utf-8").splitlines()
+        lines = (root / "tests/ci-durations.txt").read_text(encoding="utf-8").splitlines()
     except OSError:
         return durations
     for line in lines:
@@ -178,8 +178,8 @@ def select_modules(available, requested):
 
 
 def serial_names(root):
-    """Names from ``tests/seriell.txt`` (one module per line, reason after ``#``)."""
-    path = root / "tests/seriell.txt"
+    """Names from ``tests/serial.txt`` (one module per line, reason after ``#``)."""
+    path = root / "tests/serial.txt"
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:

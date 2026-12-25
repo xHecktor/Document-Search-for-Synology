@@ -41,26 +41,26 @@ def probe(kind, text):
 
 class AsyncQmlTests(unittest.TestCase):
     def test_view_loads_under_python_notify(self):
-        values = probe('ansicht', MINIMAL)
+        values = probe('view', MINIMAL)
         self.assertEqual(values['status'], 'ready', values)
         self.assertTrue(values['root'])
         self.assertLess(values['returned_ms'], 5000)  # load_view returns before compiling
 
     def test_view_reports_errors(self):
-        values = probe('ansicht', BROKEN)
+        values = probe('view', BROKEN)
         self.assertEqual(values['status'], 'failed', values)
         self.assertIn('nope', values['error'])
 
 
 class PhotoMapTests(unittest.TestCase):
-    def test_map_start_with_testlauf_application_does_not_block(self):
-        values = probe('karte', MINIMAL)
+    def test_map_start_with_test_run_application_does_not_block(self):
+        values = probe('map', MINIMAL)
         self.assertEqual(values['states'][-2:], ['qml_start', 'qml_ready'], values)
         self.assertTrue(values['root'])
         self.assertEqual(values['errors'], [])
 
     def test_map_qml_error_goes_through_load_failed(self):
-        values = probe('karte', BROKEN)
+        values = probe('map', BROKEN)
         self.assertEqual(values['states'][-1], 'qml', values)
         self.assertEqual(values['notice'], 'The map view could not be loaded.')
         self.assertEqual([error['phase'] for error in values['errors']], ['qml'])

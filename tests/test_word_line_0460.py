@@ -6,14 +6,14 @@ from tests.test_user_way_steps import MapWayTests, window_runner
 
 class WordLineEmptyTests(unittest.TestCase):
     def test_label_and_empty_text_share_one_line_in_the_main_window(self):
-        from document_search.testlauf_runde_0460g import word_line_empty_step
+        from document_search.test_run_round_0460g import word_line_empty_step
 
         runner = window_runner(self)
         runner.window.show()
         values = word_line_empty_step(runner)
-        self.assertEqual(values['leertext'], 'nothing entered yet')
-        self.assertEqual(values['oberkante'][0], values['oberkante'][1])
-        self.assertEqual(values['umbruch'], (False, False))
+        self.assertEqual(values['empty_text'], 'nothing entered yet')
+        self.assertEqual(values['top_edge'][0], values['top_edge'][1])
+        self.assertEqual(values['wrap'], (False, False))
 
 
 class HistoryTypingTests(unittest.TestCase):
@@ -28,13 +28,13 @@ class HistoryTypingTests(unittest.TestCase):
         return runner
 
     def test_typing_after_click_into_empty_field_closes_the_list(self):
-        from document_search.testlauf_runde_0460g import history_typing_step
+        from document_search.test_run_round_0460g import history_typing_step
 
         values = history_typing_step(self.runner_with_history())
-        self.assertTrue(values['leer_geklickt_offen'])
-        self.assertEqual(values['offen_nach_taste'], [False] * 4)
-        self.assertEqual(values['offen_beim_warten_ms'], [])
-        self.assertTrue(values['pfeil_oeffnet'])
+        self.assertTrue(values['empty_clicked_open'])
+        self.assertEqual(values['open_after_key'], [False] * 4)
+        self.assertEqual(values['open_while_wait_ms'], [])
+        self.assertTrue(values['arrow_opens'])
 
     def test_spelling_result_does_not_open_the_list(self):
         from PySide6.QtTest import QTest
@@ -66,18 +66,18 @@ class HistoryTypingTests(unittest.TestCase):
 
 class WordMenuBeforeSearchTests(unittest.TestCase):
     def test_menu_choice_searches_only_after_a_search_with_the_same_text(self):
-        from document_search.testlauf_runde_0460g import word_menu_before_search_step
+        from document_search.test_run_round_0460g import word_menu_before_search_step
 
         runner = window_runner(self, dictionary=True)
         runner.window.show()
         values = word_menu_before_search_step(runner)
-        self.assertEqual(values['vor_suche']['suchauftraege'], 0)
-        self.assertEqual(values['vor_suche']['zeile'], ('Rechnung', 'choice'))
-        self.assertEqual(values['vor_suche']['feld'], 'Rechnung')
-        self.assertEqual(len(values['nach_suche_beim_schliessen']), 1)
+        self.assertEqual(values['before_search']['search_jobs'], 0)
+        self.assertEqual(values['before_search']['line'], ('Rechnung', 'choice'))
+        self.assertEqual(values['before_search']['field'], 'Rechnung')
+        self.assertEqual(len(values['after_search_while_close']), 1)
 
     def test_commit_without_active_search_emits_nothing(self):
-        from document_search.testlauf_nachtrag_l import search_words_flow
+        from document_search.test_run_addendum_l import search_words_flow
         from types import SimpleNamespace
         from document_search.search.nas_query import NasQuery
 
@@ -102,8 +102,8 @@ class MapFieldClearedTests(unittest.TestCase):
             window.search_input.setText('rechnung qy zor Reifen Beleg')
 
         values = self.run_map(self.hits(), before=prefill)
-        self.assertEqual(values['gesucht'], 'Urlaub')
-        self.assertEqual(values['suchfeld'], 'Urlaub')
+        self.assertEqual(values['searched'], 'Urlaub')
+        self.assertEqual(values['search_field'], 'Urlaub')
 
 
 class Round0461Tests(unittest.TestCase):
@@ -126,14 +126,14 @@ class Round0461Tests(unittest.TestCase):
             self.running_until(window, .5)
 
         values = self.run_map(self.hits(), before=previous)
-        self.assertEqual((values['suchfeld'], values['gesucht']), ('Urlaub', 'Urlaub'))
-        self.assertTrue(values['vorige_suche_lief'] and values['lud_beim_klick'])
-        self.assertIn(values['knopf'], ('Search', 'Update search', 'Search again'))
-        self.assertFalse(values['abgebrochen'])
+        self.assertEqual((values['search_field'], values['searched']), ('Urlaub', 'Urlaub'))
+        self.assertTrue(values['previous_search_ran'] and values['loaded_while_click'])
+        self.assertIn(values['button'], ('Search', 'Update search', 'Search again'))
+        self.assertFalse(values['canceled'])
 
     def test_word_menu_step_sends_nothing_to_the_nas_and_waits_only_for_its_own_search(self):
         from unittest.mock import Mock
-        from document_search.testlauf_runde_0460g import word_menu_before_search_step
+        from document_search.test_run_round_0460g import word_menu_before_search_step
 
         runner = window_runner(self, dictionary=True)
         runner.window.show()
@@ -143,13 +143,13 @@ class Round0461Tests(unittest.TestCase):
         values = word_menu_before_search_step(runner)
         service.indicate.assert_not_called()
         service.photos_search.assert_not_called()
-        self.assertEqual(values['zaehlung'], 'unavailable')
-        self.assertIn('indicate', values['gesperrte_nas_aufrufe'])
-        self.assertEqual(len(values['nach_suche_beim_schliessen']), 1)
+        self.assertEqual(values['counting'], 'unavailable')
+        self.assertIn('indicate', values['locked_nas_calls'])
+        self.assertEqual(len(values['after_search_while_close']), 1)
 
     def test_word_menu_step_names_what_it_waited_for(self):
         from unittest.mock import patch
-        from document_search import testlauf_runde_0460g as runde
+        from document_search import test_run_round_0460g as runde
 
         runner = window_runner(self, dictionary=True)
         runner.window.show()
@@ -181,16 +181,16 @@ class SearchButtonTests(unittest.TestCase):
         self.assertEqual(bar.search_button.text(), caption)
 
     def test_running_search_unchanged_cancels_changed_searches_again(self):
-        from document_search.testlauf_runde_0460g import search_button_running_step
+        from document_search.test_run_round_0460g import search_button_running_step
 
         runner = window_runner(self)
         runner.window.show()
         values = search_button_running_step(runner)
-        self.assertEqual(values['unveraendert_knopf'], 'Cancel')
-        self.assertEqual(values['unveraendert']['neue_auftraege'], 0)
-        self.assertTrue(values['unveraendert']['abgebrochen'])
-        self.assertEqual(values['geaendert']['gesucht'], 'Synthetische Suche Drei')
-        self.assertTrue(values['geaendert']['lief_beim_klick'])
+        self.assertEqual(values['unchanged_button'], 'Cancel')
+        self.assertEqual(values['unchanged']['new_jobs'], 0)
+        self.assertTrue(values['unchanged']['canceled'])
+        self.assertEqual(values['changed']['searched'], 'Synthetische Suche Drei')
+        self.assertTrue(values['changed']['ran_while_click'])
 
 
 class NetworkRestartTests(unittest.TestCase):
@@ -205,33 +205,33 @@ class NetworkRestartTests(unittest.TestCase):
         self.addCleanup(share_autoconnect.reset)
 
     def test_network_dialog_follows_draft_a_b_c(self):
-        from document_search.testlauf_runde_0460g import network_restart_step
+        from document_search.test_run_round_0460g import network_restart_step
 
         values = network_restart_step(None)
-        self.assertEqual(values['nicht_verbunden']['zustand'], 'In Windows: not connected (W:)')
-        self.assertFalse(values['nicht_verbunden']['adresse_aendern'])
-        self.assertEqual(values['verbinden_gescheitert']['meldung_art'], 'warning')
-        self.assertEqual(values['zugeordnet']['kaestchen'], (True, True, False))
-        self.assertEqual(values['verbinden_aufrufe'], [('W:', True, False)])  # test window without a keyring
-        self.assertEqual(values['anmeldung_noetig']['zustand'], 'In Windows: not connected (L:) · sign-in needed')
-        self.assertFalse(values['anmeldung_noetig']['adresse_aendern'])
+        self.assertEqual(values['not_connected']['state'], 'In Windows: not connected (W:)')
+        self.assertFalse(values['not_connected']['address_change'])
+        self.assertEqual(values['connect_failed']['message_kind'], 'warning')
+        self.assertEqual(values['mapped']['box'], (True, True, False))
+        self.assertEqual(values['connect_calls'], [('W:', True, False)])  # test window without a keyring
+        self.assertEqual(values['sign_in_needed']['state'], 'In Windows: not connected (L:) · sign-in needed')
+        self.assertFalse(values['sign_in_needed']['address_change'])
 
     def test_storage_page_rows_buttons_and_quiet_connect(self):
-        from document_search.testlauf_runde_0460g import storage_logins_step
+        from document_search.test_run_round_0460g import storage_logins_step
 
         values = storage_logins_step(None)
-        self.assertEqual(values['zeilen'][1][3], 'not connected · 1 of 2 at start')
-        self.assertEqual(values['pruefstatus'], 'Z: not connected')
+        self.assertEqual(values['rows'][1][3], 'not connected · 1 of 2 at start')
+        self.assertEqual(values['check_status'], 'Z: not connected')
 
     def test_autoconnect_rules(self):
-        from document_search.testlauf_runde_0460g import autoconnect_step
+        from document_search.test_run_round_0460g import autoconnect_step
 
         values = autoconnect_step(None)
         self.assertIsNone(values['start'])
-        self.assertEqual(values['erzeugt']['ergebnisse'],
+        self.assertEqual(values['generated']['results'],
                          {'W:': 'connected', 'M:': 'connected', 'Q:': 'connected', 'P:': 'connected',
                           'X:': 'failed', 'L:': 'failed', 'K:': 'without_password', 'S:': 'connected'})
-        self.assertEqual((values['erzeugt']['wege']['S:'], values['erzeugt']['wege']['W:']), ('windows', 'app'))
+        self.assertEqual((values['generated']['ways']['S:'], values['generated']['ways']['W:']), ('windows', 'app'))
 
     def test_setting_is_stored_per_account(self):
         from dataclasses import replace

@@ -13,6 +13,7 @@ from time import perf_counter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from document_search import console_process, splash
+from document_search.config import legacy_names
 
 
 class SetupError(Exception):
@@ -218,18 +219,19 @@ def precompile(root, python):
 
 def absolute_test_paths(arguments, invocation_directory):
     """Resolve CLI files before main.py changes its working directory."""
+    plans, reports = ('--test-run', legacy_names.TEST_RUN_OPTION), ('--report', legacy_names.REPORT_OPTION)
     result, option = [], None
     for argument in arguments:
-        if argument in {'--testlauf', '--bericht'}:
+        if argument in (*plans, *reports):
             option = argument
             result.append(argument)
-        elif argument.startswith(('--testlauf=', '--bericht=')):
+        elif argument.startswith(tuple(name + '=' for name in (*plans, *reports))):
             key, value = argument.split('=', 1)
             result.append(key + '=' + str((invocation_directory / value).resolve()))
-            option = key if key == '--testlauf' else None
+            option = key if key in plans else None
         elif option and not argument.startswith('-'):
             result.append(str((invocation_directory / argument).resolve()))
-            if option == '--bericht':
+            if option in reports:
                 option = None
         else:
             result.append(argument)
@@ -278,9 +280,9 @@ def main(argv=None):
             return 0
         announce("Starting Document Search for Synology …",
                  "Document Search for Synology wird gestartet …")
-        testlauf = any(arg == "--testlauf" or arg.startswith("--testlauf=") for arg in application_args)
-        # --measure-start writes measurements to stdout and therefore needs python.exe, like --testlauf.
-        console = testlauf or "--measure-start" in application_args
+        test_run = any(arg.partition("=")[0] in ("--test-run", legacy_names.TEST_RUN_OPTION) for arg in application_args)
+        # --measure-start writes measurements to stdout and therefore needs python.exe, like --test-run.
+        console = test_run or "--measure-start" in application_args
         if os.name == "nt" and not console and python.with_name("pythonw.exe").exists():
             python = python.with_name("pythonw.exe")
         options = {}

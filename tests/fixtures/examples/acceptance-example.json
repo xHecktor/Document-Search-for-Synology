@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "Beispiel"
+    },
+    {
+      "action": "mode",
+      "value": "all"
+    },
+    {
+      "action": "add_filter",
+      "field": "SYNOMDExtension",
+      "operator": "exact",
+      "value": "pdf"
+    },
+    {
+      "action": "label",
+      "ids": []
+    },
+    {
+      "action": "storage_location",
+      "path": ""
+    },
+    {
+      "action": "filter_selection",
+      "search_text": "format",
+      "choose": "SYNOMDExtension"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 120
+    },
+    {
+      "action": "sort",
+      "column": "name",
+      "descending": false
+    },
+    {
+      "action": "sort",
+      "column": "none",
+      "descending": false
+    },
+    {
+      "action": "section",
+      "source": "universal",
+      "state": "off"
+    },
+    {
+      "action": "section",
+      "source": "universal",
+      "state": "on"
+    },
+    {
+      "action": "mark_results",
+      "name": "Beispiel.pdf",
+      "source": "universal",
+      "folder_contains": "/Beispiel"
+    },
+    {
+      "action": "check",
+      "name_contains": "Beispiel",
+      "open_via_contains": "Download",
+      "nas_call_count": {
+        "api": "SYNO.Finder.FileIndexing.Search",
+        "method": "search",
+        "comparison": "min",
+        "value": 1
+      }
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "action",
+      "name": "in_file_station"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 120
+    },
+    {
+      "action": "pdf_search",
+      "word": "Beispiel",
+      "forward": 2,
+      "back": 1
+    },
+    {
+      "action": "mark_several",
+      "names": [
+        "Beispiel.pdf",
+        "Zweite Datei.pdf"
+      ]
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "scroll",
+      "direction": "down",
+      "pages": 2,
+      "wait_ms": 400
+    },
+    {
+      "action": "scroll",
+      "direction": "up",
+      "pages": 2,
+      "wait_ms": 400
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "view",
+      "value": "matches"
+    },
+    {
+      "action": "view",
+      "value": "details"
+    },
+    {
+      "action": "columns"
+    },
+    {
+      "action": "window"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-app"
+    },
+    {
+      "action": "desktop_screenshot",
+      "name": "02-desktop"
+    },
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "interface",
+      "area": "search_help"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_exception"
+      ],
+      "max": 0
+    },
+    {
+      "action": "result_filters",
+      "section": "availability",
+      "values": []
+    },
+    {
+      "action": "search_help",
+      "state": "open"
+    },
+    {
+      "action": "search_help",
+      "state": "close"
+    },
+    {
+      "action": "dialog",
+      "name": "add_storage_location"
+    },
+    {
+      "action": "drag_divider",
+      "divider": "list_preview",
+      "pixel": -40,
+      "steps": 4,
+      "pause_ms": 100
+    },
+    {
+      "action": "preview_layout",
+      "value": "right"
+    },
+    {
+      "action": "office_sequence",
+      "names": [
+        "Beispiel.docx"
+      ],
+      "pause_ms": 100
+    },
+    {
+      "action": "cancel_search",
+      "timeout_s": 60
+    },
+    {
+      "action": "window_size",
+      "window": "main_window",
+      "widths": [
+        1200,
+        900
+      ],
+      "heights": [
+        800,
+        560
+      ]
+    },
+    {
+      "action": "rework_36",
+      "case": "availability"
+    },
+    {
+      "action": "rework_37_38",
+      "case": "size_limits"
+    },
+    {
+      "action": "rework_41",
+      "case": "network_location_tcp"
+    },
+    {
+      "action": "settings_height",
+      "page": "processing"
+    },
+    {
+      "action": "ocr_reaction"
+    },
+    {
+      "action": "result_filters_5000"
+    },
+    {
+      "action": "manual"
+    },
+    {
+      "action": "spellcheck_languages",
+      "deselected": "fr",
+      "word": "Rechung"
+    },
+    {
+      "action": "word_line_empty"
+    },
+    {
+      "action": "history_while_typing"
+    },
+    {
+      "action": "word_menu_before_search"
+    },
+    {
+      "action": "network_restart"
+    },
+    {
+      "action": "storage_locations_sign_ins"
+    },
+    {
+      "action": "network_program_start"
+    },
+    {
+      "action": "search_button_running_search"
+    },
+    {
+      "action": "language_check",
+      "window": "test_run_consent"
+    },
+    {
+      "action": "share_diagnosis"
+    },
+    {
+      "action": "text_comparison",
+      "window": "about"
+    },
+    {
+      "action": "language_restart",
+      "language": "en"
+    },
+    {
+      "action": "end"
+    }
+  ]
+}

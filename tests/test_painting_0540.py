@@ -10,11 +10,11 @@ import unittest
 from unittest.mock import patch
 
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0540-zeichnen.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0540-painting.json'
 
 
 class DrawingTests(unittest.TestCase):
-    def test_planned_steps_in_a_testlauf_application(self):
+    def test_planned_steps_in_a_test_run_application(self):
         # The main test runner already owns a native QApplication.
         result = subprocess.run(
             [sys.executable, '-m', 'unittest', f'{__name__}.InstrumentedPlan'],
@@ -24,13 +24,13 @@ class DrawingTests(unittest.TestCase):
 
     def test_rejects_bad_drawing_parameters(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import load_plan, validate_plan
+        from document_search.test_run import load_plan, validate_plan
 
-        first, _, probe = load_plan(PLAN)['schritte']
-        for invalid in (dict(first, treffer=True), dict(first, fenster=[1600]),
-                        dict(first, ansicht='tiles'), dict(first, bilder=0),
-                        dict(first, median_hoechstens_ms=float('nan')), dict(first, scrollen=1),
-                        dict(probe, messhuelle_ausserhalb_testlauf='false'), dict(probe, bilder=40)):
+        first, _, probe = load_plan(PLAN)['steps']
+        for invalid in (dict(first, results=True), dict(first, window=[1600]),
+                        dict(first, view='tiles'), dict(first, pictures=0),
+                        dict(first, median_max_ms=float('nan')), dict(first, scroll=1),
+                        dict(probe, measuring_wrapper_outside_test_run='false'), dict(probe, pictures=40)):
             with self.subTest(step=invalid), self.assertRaises(ConfigurationError):
                 validate_plan([invalid])
 
@@ -46,12 +46,12 @@ class InstrumentedPlan(unittest.TestCase):
 
         enable_measurement()
         from document_search.config.settings import Config, SettingsStore
-        from document_search.testlauf import load_plan, run_cli
-        from document_search.testlauf_zeichnen import measurement_installed
-        from document_search.ui.splitter_metrics import TestlaufApplication
+        from document_search.test_run import load_plan, run_cli
+        from document_search.test_run_painting import measurement_installed
+        from document_search.ui.splitter_metrics import TestRunApplication
         from document_search.ui.theme import apply_application_style
 
-        app = TestlaufApplication([])
+        app = TestRunApplication([])
         self.addCleanup(app.ui_watchdog.stop)
         apply_application_style(app)
         paint_messages = []
@@ -63,36 +63,36 @@ class InstrumentedPlan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             plan = load_plan(PLAN)
-            first, compact, probe = plan['schritte']
-            self.assertEqual([first['treffer'], compact['treffer']], [2000, 2000])
-            self.assertEqual([first['bilder'], compact['bilder']], [40, 40])
+            first, compact, probe = plan['steps']
+            self.assertEqual([first['results'], compact['results']], [2000, 2000])
+            self.assertEqual([first['pictures'], compact['pictures']], [40, 40])
             if os.environ.get('SDS_Z1_MESSUNG') != '1':
                 # Check that the plan draws actual frames while leaving acceptance
                 # limits to a dedicated run without concurrent suite modules.
-                plan['schritte'] = [dict(step, median_hoechstens_ms=10_000, hoechstens_ms=10_000)
+                plan['steps'] = [dict(step, median_max_ms=10_000, max_ms=10_000)
                                      for step in (first, compact)] + [probe]
             path = root / PLAN.name
             path.write_text(json.dumps(plan), encoding='utf-8')
-            with patch('document_search.ui.testlauf_consent.require_permission') as consent, \
-                    patch('document_search.testlauf.make_service') as make_service:
-                code = run_cli(app, replace(Config(), testlauf_enabled=True),
-                               SettingsStore(root / 'settings.json'), path, root / 'bericht')
+            with patch('document_search.ui.test_run_consent.require_permission') as consent, \
+                    patch('document_search.test_run.make_service') as make_service:
+                code = run_cli(app, replace(Config(), test_run_enabled=True),
+                               SettingsStore(root / 'settings.json'), path, root / 'report')
             consent.assert_called_once()
             make_service.assert_not_called()
             self.assertTrue(measurement_installed())
-            report = json.loads((root / 'bericht/bericht.json').read_text(encoding='utf-8'))
-            rows = report['schritte']
+            report = json.loads((root / 'report/report.json').read_text(encoding='utf-8'))
+            rows = report['steps']
             if folder := os.environ.get('SDS_Z1_MESSPROTOKOLL'):
                 Path(folder).write_text(json.dumps(report, ensure_ascii=False), encoding='utf-8')
-            self.assertEqual(code, 0, [(row.get('fehler'), row.get('messwerte')) for row in rows])
+            self.assertEqual(code, 0, [(row.get('error'), row.get('values')) for row in rows])
             for row in rows[:2]:
-                values = row['messwerte']
-                self.assertEqual(values['treffer'], 2000)
-                self.assertEqual(values['fenster'], [1600, 1000])
-                self.assertEqual(values['seitengroessen'][0], 100)
-                self.assertGreater(values['erstes_bild']['cell_ms'], 0)
-                self.assertGreater(values['erste_bilder']['bilder'], 0)
-                self.assertEqual(values['ruhe']['bilder'], 40)
-                self.assertEqual(values['scrollen']['bilder'], 40)
-            self.assertFalse(rows[-1]['messwerte']['messhuelle_ausserhalb_testlauf'])
+                values = row['values']
+                self.assertEqual(values['results'], 2000)
+                self.assertEqual(values['window'], [1600, 1000])
+                self.assertEqual(values['page_sizes'][0], 100)
+                self.assertGreater(values['first_picture']['cell_ms'], 0)
+                self.assertGreater(values['first_pictures']['pictures'], 0)
+                self.assertEqual(values['quiet']['pictures'], 40)
+                self.assertEqual(values['scroll']['pictures'], 40)
+            self.assertFalse(rows[-1]['values']['measuring_wrapper_outside_test_run'])
             self.assertEqual(paint_messages, [])

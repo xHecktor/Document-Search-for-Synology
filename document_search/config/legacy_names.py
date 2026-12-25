@@ -13,6 +13,17 @@ SPLASH_ENV_CHANNEL = 'SDS_STARTBILD_KANAL'
 SPLASH_ENV_PID = 'SDS_STARTBILD_PID'
 SPLASH_COMMANDS = {'step': 'schritt', 'alive': 'lebt', 'done': 'fertig', 'state': 'zustand', 'image': 'bild'}
 SPLASH_STEPS = {'load': 'laden', 'settings': 'einstellungen', 'take_over': 'uebernehmen', 'window': 'fenster'}
+# Options of the test run; both names work.
+TEST_RUN_OPTION = '--testlauf'
+REPORT_OPTION = '--bericht'
+ORIGINAL_DESTINATION_OPTION = '--testlauf-downloadziel-original'
+# Keys of old test plans: list of the steps, action of a step (``scripts/convert_test_plan.py`` converts them).
+TEST_PLAN_STEPS, TEST_PLAN_ACTION = 'schritte', 'aktion'
+# Setting that allows the test-run interface.
+TEST_RUN_SETTING = 'testlauf_enabled'
+# Colors of the NAS accounts in the settings.
+ACCOUNT_COLORS = {'blue': 'blau', 'green': 'gruen', 'violet': 'violett', 'red': 'rot', 'turquoise': 'tuerkis',
+                  'brown': 'braun', 'gray': 'grau'}
 # Start times next to the settings.
 START_TIMES_FILE = 'startzeiten.json'
 START_TIMES_STEPS = 'schritte'

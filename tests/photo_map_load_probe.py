@@ -4,9 +4,9 @@ Called from ``tests/test_photo_map_load.py`` with a time limit (a deadlock canno
 ``python -m tests.photo_map_load_probe <kind> <qml>``; prints one JSON line.
 
 Kinds: ``ansicht`` (``qml_loading.load_view`` in a ``QQuickView``), ``karte`` (``PhotoMap`` through the test run step
-``karten_start`` with ``TestlaufApplication``), ``setsource`` (the old synchronous ``setSource``, only to reproduce
-the deadlock), ``setsource_testlauf`` (the same with ``TestlaufApplication``). No wrapper overrides ``notify`` any
-more, so ``setsource`` and ``setsource_testlauf`` run through (test in ``tests/test_notify_wrapper.py``).
+``map_start`` with ``TestRunApplication``), ``setsource`` (the old synchronous ``setSource``, only to reproduce
+the deadlock), ``setsource_test_run`` (the same with ``TestRunApplication``). No wrapper overrides ``notify`` any
+more, so ``setsource`` and ``setsource_test_run`` run through (test in ``tests/test_notify_wrapper.py``).
 """
 import json
 import os
@@ -49,7 +49,7 @@ def run_map(app, qml):
     from pathlib import Path
     from unittest import mock
 
-    from document_search.testlauf_karte_start import map_start_step
+    from document_search.test_run_map_start import map_start_step
     from document_search.ui import photo_map
     from tests.test_user_way_steps import window_runner
 
@@ -89,10 +89,10 @@ def run_map(app, qml):
 
 
 def main(kind, qml):
-    from document_search.ui.splitter_metrics import QtEventApplication, TestlaufApplication
+    from document_search.ui.splitter_metrics import QtEventApplication, TestRunApplication
 
-    app = (TestlaufApplication if kind in ('karte', 'setsource_testlauf') else QtEventApplication)([])
-    runs = {'ansicht': run_view, 'karte': run_map, 'setsource': run_setsource, 'setsource_testlauf': run_setsource}
+    app = (TestRunApplication if kind in ('map', 'setsource_test_run') else QtEventApplication)([])
+    runs = {'view': run_view, 'map': run_map, 'setsource': run_setsource, 'setsource_test_run': run_setsource}
     result = runs[kind](app, qml)
     print(json.dumps(result, ensure_ascii=False, default=str), flush=True)
 

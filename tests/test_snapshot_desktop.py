@@ -69,9 +69,9 @@ def findings(report):
         defects = {key: value for key, value in window["sprachpruefung"].items()
                    if large or key != "ausserhalb"}
         if defects:
-            clipped = defects.get("abgeschnitten_ohne_tooltip", [])
-            found["sprachpruefung"] = dict(defects, text_geometrie=_summary(
-                {key: window["text_geometrie"][key] for key in clipped if key in window["text_geometrie"]}))
+            clipped = defects.get("clipped_without_tooltip", [])
+            found["sprachpruefung"] = dict(defects, text_geometry=_summary(
+                {key: window["text_geometry"][key] for key in clipped if key in window["text_geometry"]}))
         for key in ("ausnahmen", "oberflaechenfehler"):
             if window[key]:
                 found[key] = [{field: value for field, value in error.items() if field != "traceback"}

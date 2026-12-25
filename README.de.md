@@ -113,4 +113,4 @@ Lizenz: [MIT](LICENSE). Synology, DSM und Universal Search sind Marken der
 Synology Inc. Dieses Projekt ist unabhängig und nicht mit Synology verbunden.
 
 <sub>Alle Bilder zeigen erfundene Beispieldaten. Neu erzeugen mit
-`python scripts/github_bilder.py docs/images`.</sub>
+`python scripts/github_images.py docs/images`.</sub>

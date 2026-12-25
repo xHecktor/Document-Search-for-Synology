@@ -4717,7 +4717,7 @@ Bekannte Dateigröße: %3
         <translation>Updates</translation>
     </message>
     <message>
-        <source>Testlauf interface, laboratory and acceptance folders, NAS check</source>
+        <source>Test run interface, laboratory and acceptance folders, NAS check</source>
         <translation>Testlauf-Schnittstelle, Labor- und Abnahmeordner, NAS-Prüfung</translation>
     </message>
     <message>
@@ -4769,15 +4769,15 @@ Bekannte Dateigröße: %3
         <translation>Entwicklung</translation>
     </message>
     <message>
-        <source>Allow the Testlauf interface</source>
+        <source>Allow the test run interface</source>
         <translation>Testlauf-Schnittstelle zulassen</translation>
     </message>
     <message>
-        <source>Testlauf interface</source>
+        <source>Test run interface</source>
         <translation>Testlauf-Schnittstelle</translation>
     </message>
     <message>
-        <source>Every Testlauf needs your confirmation on screen within 60 seconds.</source>
+        <source>Every test run needs your confirmation on screen within 60 seconds.</source>
         <translation>Jeder Testlauf benötigt deine Bestätigung am Bildschirm innerhalb von 60 Sekunden.</translation>
     </message>
     <message>

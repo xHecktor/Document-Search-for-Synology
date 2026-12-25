@@ -81,7 +81,7 @@ class MyThesTests(unittest.TestCase):
             self.assertEqual(word_forms('Urlaub', dictionary=dictionary), ())
 
     def test_faktura_evidence_distinguishes_source_and_import(self):
-        from document_search.testlauf_vocabulary import faktura_evidence
+        from document_search.test_run_vocabulary import faktura_evidence
 
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / 'OpenThesaurus.txt'
@@ -91,9 +91,9 @@ class MyThesTests(unittest.TestCase):
                 path.write_text(text, encoding='utf-8')
                 dictionary.lookup = dictionary.parse(text)
                 result = faktura_evidence(dictionary, Event())
-                self.assertEqual(result['rohbestand'], ['Faktura' + marker])
-                self.assertIs(result['nach_importregeln'], accepted)
-                self.assertIs(result['im_index'], accepted)
+                self.assertEqual(result['raw_inventory'], ['Faktura' + marker])
+                self.assertIs(result['by_import_rules'], accepted)
+                self.assertIs(result['in_index'], accepted)
 
     def test_background_indexes_all_sources_and_queries_only_requested_words(self):
         from document_search.search.mythes import MyThes

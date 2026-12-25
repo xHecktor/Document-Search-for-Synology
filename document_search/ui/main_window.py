@@ -322,7 +322,7 @@ class MainWindow(QMainWindow):
         self.search_flow_part.start_requested.connect(lambda request:request.evaluate(lambda:self.start(*request.args,**request.kwargs)))
         self.search_flow_part.connection_confirmed.connect(self.connection.confirm_success)
         self.search_flow_part.connection_checked.connect(self.connection.record_check)
-        self.search_flow_part.session_expired_requested.connect(lambda request:request.evaluate(lambda:self.connection.session_expired(request.args[0],blocked=getattr(self,"testlauf_active",False))))
+        self.search_flow_part.session_expired_requested.connect(lambda request:request.evaluate(lambda:self.connection.session_expired(request.args[0],blocked=getattr(self,"test_run_active",False))))
         self.search_flow_part.cancel_full_preview_requested.connect(lambda request:request.evaluate(lambda:self.cancel_full_preview(*request.args,**request.kwargs)))
         self.connection.state_changed.connect(
             lambda state, text: self.search_flow_part.connection_changed(state, text, self.connection.presentation.code))

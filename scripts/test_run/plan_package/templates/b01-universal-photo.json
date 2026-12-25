@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "search_word",
+      "value": "{{PHOTO_STEM}}"
+    },
+    {
+      "action": "mode",
+      "value": "name"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_results",
+      "name": "{{PHOTO_NAME}}",
+      "source": "universal",
+      "folder_contains": "{{PHOTO_FOLDER_HINT}}"
+    },
+    {
+      "action": "check",
+      "name_contains": "{{PHOTO_NAME}}"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "action",
+      "name": "in_file_station"
+    },
+    {
+      "action": "preview_loading",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "open",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "show_in_browser",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 180
+    },
+    {
+      "action": "action",
+      "name": "show_in_folder"
+    },
+    {
+      "action": "downloads",
+      "operation": "list"
+    },
+    {
+      "action": "columns"
+    }
+  ]
+}

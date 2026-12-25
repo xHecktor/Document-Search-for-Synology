@@ -1,6 +1,6 @@
 """User-visible error texts in German and in the pseudo language.
 
-``tests/fixtures/texte_de/fehlertexte.json`` was recorded before the conversion: key
+``tests/fixtures/texts_de/error_texts.json`` was recorded before the conversion: key
 ``module:Class.function`` (``#n`` for further texts of the same function), value the German text
 with invented values for the placeholders. After the conversion every text is an English source
 text in ``XTexts.tr`` inside the ``raise`` (or anywhere in ``errors.py``), wrapped in a lambda or in
@@ -25,7 +25,7 @@ from document_search.errors import ConfigurationError, deferred
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "tests/fixtures/texte_de/fehlertexte.json"
+FIXTURE = ROOT / "tests/fixtures/texts_de/error_texts.json"
 # Invented values of the recording, by placeholder position; numbers for counts and codes.
 VALUES = ["Muster Rechnung.pdf", "nas.example.invalid", "Beispielordner", "synthetic-user"]
 NUMERIC = re.compile(r"code|status|count|size|limit|second|number|len|max|min|mb|kb|byte|percent|port|timeout|"

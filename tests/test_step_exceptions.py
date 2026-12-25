@@ -27,7 +27,7 @@ class PhotosStandInTests(unittest.TestCase):
         from document_search import diagnostics
 
         runner = window_runner(self, dictionary=True)
-        runner.diagnostic_durations = {}  # like ``testlauf_steps.Runner``: durations per event
+        runner.diagnostic_durations = {}  # like ``test_run_steps.Runner``: durations per event
         runner.extra = {}
         runtime = runner.window._runtime
         self.assertTrue(runtime.photos_accounts())  # account with Photos: the photo search would run too
@@ -47,21 +47,21 @@ class PhotosStandInTests(unittest.TestCase):
         self.assertNotIn('photos_accounts', runtime.__dict__)  # the step has released the photo search again
 
     def test_spelling_step_searches_without_photos(self):
-        from document_search.testlauf_0430 import spelling_step
+        from document_search.test_run_0430 import spelling_step
 
         self.run_step(spelling_step)
 
     def test_typing_list_step_searches_without_photos(self):
-        from document_search.testlauf_nachtrag_p import typing_list_correction_step
+        from document_search.test_run_addendum_p import typing_list_correction_step
 
         self.run_step(typing_list_correction_step)
 
 
 class VocabularyTests(unittest.TestCase):
     def test_measure_uses_the_spelling_check_of_the_step(self):
-        # ``begriffe_echt`` (``spelling_correction.py:288``): the local set ``spelling`` in ``measure`` hid the check
+        # ``terms_real`` (``spelling_correction.py:288``): the local set ``spelling`` in ``measure`` hid the check
         # (``Spelling``) from ``await_sources``; ``word_check`` got the language codes.
-        from document_search.testlauf_vocabulary import installed_vocabulary_step
+        from document_search.test_run_vocabulary import installed_vocabulary_step
 
         measure = next(code for code in installed_vocabulary_step.__code__.co_consts
                        if getattr(code, 'co_name', '') == 'measure')
@@ -80,14 +80,14 @@ class StandInFlowTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_search_words_step_without_slot_errors(self):
-        from document_search.testlauf_nachtrag_l import search_words_step
+        from document_search.test_run_addendum_l import search_words_step
 
         with CaughtSlotErrors() as errors:
             search_words_step()
         self.assertEqual(errors, [])
 
     def test_spelling_notice_step_without_slot_errors(self):
-        from document_search.testlauf_0441 import spelling_notice_step
+        from document_search.test_run_0441 import spelling_notice_step
 
         with CaughtSlotErrors() as errors:
             spelling_notice_step()

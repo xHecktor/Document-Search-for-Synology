@@ -324,14 +324,14 @@ class AccountTagTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_tag_shows_name_nas_and_color(self):
-        tag = kit.AccountTag('sds-test', 'gruen', 'nas.example')
+        tag = kit.AccountTag('sds-test', 'green', 'nas.example')
         tag.show()
         QApplication.processEvents()
         self.assertIn('sds-test · nas.example', tag.text())
         self.assertEqual(tag.accessibleName(), 'Account sds-test on nas.example')
         self.assertEqual(tag.height(), tokens.HEIGHT_CONTROL + 2)
         tag.set_account('Erika', 'unbekannt')
-        self.assertEqual(tag.account, 'grau')
+        self.assertEqual(tag.account, 'gray')
         self.assertEqual(tag.text(), 'Erika')
         self.assertFalse(tag.dot.pixmap().isNull())
 

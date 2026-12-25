@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 LARGE_BYTES=51_000_000
-FOLDER='urlaub_nur_nas'
+FOLDER='urlaub_only_nas'
 LARGE='urlaub_nur_nas_gross.txt'
 
 

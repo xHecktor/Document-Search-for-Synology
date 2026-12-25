@@ -85,7 +85,7 @@ The docstring of each class has the full description.
 | `Tabs(frame=True)`, `TabStrip()` | Tabs of 32 px; `TabStrip` without a page area, with buttons per tab: `add(title, page=None, buttons=())`, `stack`, `trailing(widget)` | `QTabWidget`, `QTabBar` with an own button row |
 | `List`, `ListWidget(row_height=28\|32, multi=False, dividers=False)` | Simple list, selection as in tables, `rows_height(n)` | `QListView`, `QListWidget` |
 | `StartScreen(name, …)` | Start screen with flowing progress and a display for hangs; `set_step`, `beat`, `finish` | splash images |
-| `StepList(steps)` | List of steps in assistants: `set_state(i, 'offen'\|'fertig'\|'warnung')`, `set_optional`, `set_step_enabled`, `select(i)`, signal `step_chosen(int)` | own step delegate in the window |
+| `StepList(steps)` | List of steps in assistants: `set_state(i, 'open'\|'done'\|'warning')`, `set_optional`, `set_step_enabled`, `select(i)`, signal `step_chosen(int)` | own step delegate in the window |
 | `TextView(text, rich=True, mono=False, wrap=True, links=True, max_lines=None)` | Read-only text with links | `QTextBrowser` |
 | `TextArea(text, placeholder=, read_only=False, mono=False, wrap=True, lines=4)` | Plain text: input, or large read-only texts | `QPlainTextEdit`, `QTextEdit` |
 | `RadioButton(text)`, `RadioGroup(options, details_follow=True)` | Radio button; group with `value()`, `set_value()`, `changed(value)`, `add_detail(value, widget)` | `QRadioButton`, `QButtonGroup` |

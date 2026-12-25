@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "search_words_replace",
+      "type": "qy zor reifn rechung ",
+      "expected_field": "qy zor reifn Rechnung ",
+      "unclear": [
+        "reifn"
+      ],
+      "replaced": [
+        [
+          "rechung",
+          "Rechnung"
+        ]
+      ],
+      "back": [
+        "backspace",
+        "ctrl_z"
+      ],
+      "cursor_stays": true,
+      "after_back_wavy": true
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung",
+      "cursor_in_word_unchanged": true,
+      "focus_lost_replaced": true
+    },
+    {
+      "action": "search_words_replace",
+      "type": "rechung",
+      "enter_at_once": true,
+      "enter_waits_max_ms": 400
+    },
+    {
+      "action": "search_words_meant",
+      "type": "qy zor reifn rechung ",
+      "word": "reifn",
+      "choose": "Reifen",
+      "expected_field": "qy zor Reifen Rechnung ",
+      "similar_to": "Reifen",
+      "previous_ticks_dropped": true
+    },
+    {
+      "action": "search_words_meant",
+      "type": "rechung ",
+      "word": "Rechnung",
+      "choose": "as_typed",
+      "expected_field": "rechung ",
+      "marking": false,
+      "no_repeated_replacing": true
+    },
+    {
+      "action": "search_words_menu",
+      "type": "rechung ",
+      "word": "Rechnung",
+      "only_first_meaning": true,
+      "more_opens_window": true,
+      "plus_counts": true,
+      "first_open_max_ms": 350,
+      "median_max_ms": 100
+    },
+    {
+      "action": "terms_window",
+      "word": "Rechnung",
+      "other_edited": [
+        "Impfung"
+      ],
+      "stays_chosen": true
+    },
+    {
+      "action": "did_you_mean",
+      "search": "qy zor reifn",
+      "case": "with_results",
+      "no_notice": true
+    },
+    {
+      "action": "did_you_mean",
+      "search": "reifn",
+      "case": "without_results",
+      "button": "Reifen"
+    },
+    {
+      "action": "did_you_mean",
+      "search": "reifn",
+      "case": "result_filters_priority"
+    },
+    {
+      "action": "spellcheck_setup",
+      "type": "rechung "
+    },
+    {
+      "action": "search_filter_chips",
+      "filter": 2,
+      "width": 1240
+    },
+    {
+      "action": "search_filter_chips",
+      "filter": 2,
+      "width": 760
+    },
+    {
+      "action": "search_button_load_more",
+      "count_text_during": "wird gezählt"
+    },
+    {
+      "action": "saved_search_text",
+      "type": "qy zor reifn rechung "
+    },
+    {
+      "action": "real_search_words",
+      "word": "rechung",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": true
+    },
+    {
+      "action": "real_search_words",
+      "word": "qy zor reifn rechung",
+      "similar": true,
+      "way": "enter_before_sign_in",
+      "time_rule": true
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

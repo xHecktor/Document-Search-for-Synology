@@ -1,66 +1,66 @@
 {
   "version": 1,
-  "bei_fehler": "weiter",
-  "schritte": [
+  "on_error": "continue",
+  "steps": [
     {
-      "aktion": "einstellung",
-      "schluessel": "preview_visible",
-      "wert": false
+      "action": "setting",
+      "key": "preview_visible",
+      "value": false
     },
     {
-      "aktion": "suchwort",
-      "wert": "Synthetisch AND Dokument"
+      "action": "search_word",
+      "value": "Synthetisch AND Dokument"
     },
     {
-      "aktion": "einstellung",
-      "schluessel": "doubleclick_action",
-      "wert": "open"
+      "action": "setting",
+      "key": "doubleclick_action",
+      "value": "open"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "01-suche"
     },
     {
-      "aktion": "spalten"
+      "action": "columns"
     },
     {
-      "aktion": "filter_hinzufuegen",
-      "feld": "SYNOMDExtension",
+      "action": "add_filter",
+      "field": "SYNOMDExtension",
       "operator": "exact",
-      "wert": "pdf"
+      "value": "pdf"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "02-suche-aktualisieren"
     },
     {
-      "aktion": "alle_filter"
+      "action": "all_filters"
     },
     {
-      "aktion": "suchen"
+      "action": "search"
     },
     {
-      "aktion": "warten_bis",
-      "zustand": "fertig",
+      "action": "wait_until",
+      "state": "done",
       "timeout_s": 600
     },
     {
-      "aktion": "ansicht",
-      "wert": "details"
+      "action": "view",
+      "value": "details"
     },
     {
-      "aktion": "fenster"
+      "action": "window"
     },
     {
-      "aktion": "screenshot",
+      "action": "screenshot",
       "name": "03-layout"
     }
   ]

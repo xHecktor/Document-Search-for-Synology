@@ -114,11 +114,11 @@ class SettingsTests(GermanLocale, unittest.TestCase):
         self.assertFalse([entry for entry in form.rows if entry.label.text() == ''])
 
 
-class TestlaufSettingsTests(unittest.TestCase):
-    def test_preload_results_is_no_longer_a_testlauf_setting(self):
+class TestRunSettingsTests(unittest.TestCase):
+    def test_preload_results_is_no_longer_a_test_run_setting(self):
         # Test plans 0400/0430 use load_step; old user settings are still converted.
         from document_search.config.settings import Config
-        from document_search.testlauf import SETTINGS
+        from document_search.test_run import SETTINGS
 
         self.assertNotIn('preload_results', SETTINGS)
         self.assertIn('load_step', SETTINGS)
@@ -128,8 +128,8 @@ class TestlaufSettingsTests(unittest.TestCase):
         import json
         from pathlib import Path
 
-        root = Path(__file__).resolve().parents[1] / 'tests' / 'fixtures' / 'pruefplaene'
-        for name in ('0400-handpruefung.json', '0430-auftrag-41.json'):
+        root = Path(__file__).resolve().parents[1] / 'tests' / 'fixtures' / 'test_plans'
+        for name in ('0400-manual-check.json', '0430-task-41.json'):
             text = (root / name).read_text(encoding='utf-8')
             with self.subTest(plan=name):
                 self.assertNotIn('preload_results', text)
@@ -181,7 +181,7 @@ class FooterGapTests(unittest.TestCase):
     def gap_before_downloads(self, window):
         from PySide6.QtTest import QTest
 
-        from document_search.testlauf_laden import gap_before_downloads
+        from document_search.test_run_loading import gap_before_downloads
 
         QTest.qWait(50)
         gap = gap_before_downloads(window)
@@ -200,7 +200,7 @@ class FooterGapTests(unittest.TestCase):
         positions = []
         for loading in (False, True):
             window.progress.setVisible(loading)
-            with self.subTest(fortschritt=loading):
+            with self.subTest(progress=loading):
                 self.assertLessEqual(self.gap_before_downloads(window), tokens.SPACE_M)
                 positions.append(details.mapTo(window, QPoint()).x())
                 self.assertEqual(window.progress.parentWidget().isVisible(), loading)

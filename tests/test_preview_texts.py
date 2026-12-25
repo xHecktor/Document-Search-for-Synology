@@ -8,7 +8,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from document_search import i18n
-from document_search.testlauf_preview_texts import german_reference, measured_preview, preview_texts
+from document_search.test_run_preview_texts import german_reference, measured_preview, preview_texts
 
 
 class PreviewTextTests(unittest.TestCase):
@@ -30,10 +30,10 @@ class PreviewTextTests(unittest.TestCase):
     def test_pseudo_preview_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_preview()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        self.assertEqual(result["text_geometrie"], {})
-        self.assertEqual(result["ausserhalb"], [])
-        self.assertGreater(result["ausserhalb_in_bildlaufbereichen"], 0)
+        self.assertEqual(result["texts_without_brackets"], {})
+        self.assertEqual(result["text_geometry"], {})
+        self.assertEqual(result["outside"], [])
+        self.assertGreater(result["outside_in_scroll_areas"], 0)
 
     def test_preview_source_texts_are_english(self):
         with i18n.using_language(self.app, None):

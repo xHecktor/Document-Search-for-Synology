@@ -27,27 +27,27 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
-from document_search.testlauf_wait import wait_ms
+from document_search.test_run_wait import wait_ms
 from tests.snapshot_desktop_probe import REGION, RunnerStandIn, bind_runner_slots, in_running_loop, used_application
 from tests.snapshot_profile import full_profile, recorded_layout_values
 
 # Window of the test run step: module, capture function, pseudo measurement.
 SNAPSHOTS = {
-    "testlauf_zustimmung": ("testlauf_44_43_a", "consent_texts", "measured_consent"),
-    "ueber": ("testlauf_44_43_a", "about_texts", "measured_about"),
-    "vorschau": ("testlauf_preview_texts", "preview_texts", "measured_preview"),
-    "hauptfenster": ("testlauf_main_window_texts", "main_window_texts", "measured_main_window"),
-    "filterleiste": ("testlauf_filter_bar_texts", "filter_bar_texts", "measured_filter_bar"),
-    "suchbedingungen": ("testlauf_search_condition_texts", "search_condition_texts", "measured_search_conditions"),
-    "pdfpruefung": ("testlauf_pdf_audit_texts", "pdf_audit_texts", "measured_pdf_audit"),
-    "netzdialoge": ("testlauf_network_dialog_texts", "network_dialog_texts", "measured_network_dialogs"),
-    "einrichtung": ("testlauf_setup_tool_texts", "setup_tool_texts", "measured_setup_tools"),
-    "einstellungen": ("testlauf_settings_texts", "settings_texts", "measured_settings"),
-    "einstellungen_konten": ("testlauf_settings_account_texts", "settings_account_texts", "measured_settings_accounts"),
-    "ocr": ("testlauf_ocr_texts", "ocr_texts", "measured_ocr"),
-    "rest_b": ("testlauf_rest_b_texts", "rest_b_texts", "measured_rest_b"),
+    "test_run_consent": ("test_run_44_43_a", "consent_texts", "measured_consent"),
+    "about": ("test_run_44_43_a", "about_texts", "measured_about"),
+    "preview": ("test_run_preview_texts", "preview_texts", "measured_preview"),
+    "main_window": ("test_run_main_window_texts", "main_window_texts", "measured_main_window"),
+    "filter_bar": ("test_run_filter_bar_texts", "filter_bar_texts", "measured_filter_bar"),
+    "search_conditions": ("test_run_search_condition_texts", "search_condition_texts", "measured_search_conditions"),
+    "pdf_check": ("test_run_pdf_audit_texts", "pdf_audit_texts", "measured_pdf_audit"),
+    "network_dialogs": ("test_run_network_dialog_texts", "network_dialog_texts", "measured_network_dialogs"),
+    "setup": ("test_run_setup_tool_texts", "setup_tool_texts", "measured_setup_tools"),
+    "settings": ("test_run_settings_texts", "settings_texts", "measured_settings"),
+    "settings_accounts": ("test_run_settings_account_texts", "settings_account_texts", "measured_settings_accounts"),
+    "ocr": ("test_run_ocr_texts", "ocr_texts", "measured_ocr"),
+    "rest_b": ("test_run_rest_b_texts", "rest_b_texts", "measured_rest_b"),
 }
-PSEUDO_DEFECTS = ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")
+PSEUDO_DEFECTS = ("texts_without_brackets", "clipped_without_tooltip", "outside")
 
 
 def _functions(window):
@@ -163,12 +163,12 @@ class SnapshotIsolationCase(unittest.TestCase):
             self.assertTrue(task.finished_event.wait(5))
         diagnostics.RECENT_ERRORS.clear()
         diagnostics.RECENT_ERRORS.extend(recent)
-        self.assertEqual([error["typ"] for error in observed.errors.get("ausnahmen", [])], ["ZeroDivisionError"])
-        self.assertEqual(len(observed.errors.get("oberflaechenfehler", [])), 1)
+        self.assertEqual([error["type"] for error in observed.errors.get("exceptions", [])], ["ZeroDivisionError"])
+        self.assertEqual(len(observed.errors.get("interface_errors", [])), 1)
 
     def check_window(self, window):
         module, capture, measure = _functions(window)
-        expected = module.dialog_reference(window) if window in {"testlauf_zustimmung", "ueber"} \
+        expected = module.dialog_reference(window) if window in {"test_run_consent", "about"} \
             else module.german_reference()
         with self.subTest(profile="empty"):
             with _ObservedTasks() as tasks, _Events() as events, recorded_layout_values() as saved, \
@@ -293,9 +293,9 @@ class FrameTests(unittest.TestCase):
 # Three modules share the windows to stay within the time limit of a test module:
 # this one, tests/test_snapshot_isolation_2.py and tests/test_snapshot_isolation_3.py.
 PARTS = (
-    ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "ocr", "netzdialoge"),
-    ("suchbedingungen", "pdfpruefung", "rest_b"),
-    ("einstellungen_konten", "einrichtung", "einstellungen"),
+    ("test_run_consent", "about", "preview", "main_window", "filter_bar", "ocr", "network_dialogs"),
+    ("search_conditions", "pdf_check", "rest_b"),
+    ("settings_accounts", "setup", "settings"),
 )
 assert sorted(window for part in PARTS for window in part) == sorted(SNAPSHOTS)
 

@@ -54,7 +54,7 @@ class AbortedEmptyAreaTests(unittest.TestCase):
         patcher = patch.object(w.service, 'search', side_effect=search)
         patcher.start()
         self.addCleanup(patcher.stop)
-        w.search_input.setText('synthetisch')
+        w.search_input.setText('synthetic')
         QTest.mouseClick(w.search_button, Qt.MouseButton.LeftButton)
         self.wait(self.started.is_set)
 
@@ -82,7 +82,7 @@ class AbortedEmptyAreaTests(unittest.TestCase):
         self.release.set()
         self.wait(lambda: not w.jobs)
         with patch.object(w.service, 'search', side_effect=lambda key, mode, offset, event, **o: result(key, mode, offset)):
-            w.search_input.setText('neu')
+            w.search_input.setText('new')
             w.start_search()
             self.wait(lambda: not w.search_running() and w.end_state == 'observed')
         self.app.processEvents()
@@ -307,16 +307,16 @@ class PhotosOnlyHitTests(unittest.TestCase):
     def hit(self, space):
         from document_search.photos.search import to_hit
         row = {'id': 7, 'filename': 'IMG_0001.jpg', 'folder_id': 3, 'filesize': 10, 'time': 1700000000}
-        return to_hit(None, space, row, {3: '/Urlaub'}, 'synthetisch', False)
+        return to_hit(None, space, row, {3: '/Urlaub'}, 'synthetic', False)
 
     def test_owner_only_for_personal_space_without_request(self):
         from document_search.photos.api import PERSONAL, SHARED
         personal, shared = self.hit(PERSONAL), self.hit(SHARED)
-        self.assertEqual(dict(personal.metadata).get('Owner'), 'synthetisch')
+        self.assertEqual(dict(personal.metadata).get('Owner'), 'synthetic')
         self.assertNotIn('Owner', dict(shared.metadata))
         model = ResultsModel()
         owner = ResultsModel.COLUMNS.index('owner')
-        self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')
+        self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetic')
         self.assertEqual(model.format_cell(shared, None, owner, False), '—')
         self.assertEqual(model.format_cell(shared, None, 6, False), 'Online only')
 
@@ -332,7 +332,7 @@ class PhotosOnlyHitTests(unittest.TestCase):
 
 
 class InvisibleConsentTests(unittest.TestCase):
-    """With ``QT_QPA_PLATFORM=offscreen``, ``--testlauf`` stops before the confirmation window."""
+    """With ``QT_QPA_PLATFORM=offscreen``, ``--test-run`` stops before the confirmation window."""
 
     @classmethod
     def setUpClass(cls):
@@ -346,30 +346,30 @@ class InvisibleConsentTests(unittest.TestCase):
         import time
         from pathlib import Path
         from document_search.config.settings import Config, SettingsStore
-        from document_search.testlauf import run_cli
-        from document_search.ui import testlauf_consent
+        from document_search.test_run import run_cli
+        from document_search.ui import test_run_consent
         with tempfile.TemporaryDirectory() as folder, \
                 patch.dict('os.environ', {'QT_QPA_PLATFORM': 'offscreen'}), \
-                patch.object(testlauf_consent, 'consent_dialog', side_effect=AssertionError('window shown')), \
-                patch('document_search.testlauf.make_service') as factory:
+                patch.object(test_run_consent, 'consent_dialog', side_effect=AssertionError('window shown')), \
+                patch('document_search.test_run.make_service') as factory:
             root = Path(folder)
             plan = root / 'plan.json'
-            plan.write_text('[{"aktion":"suchwort","wert":"synthetisch"}]', encoding='utf-8')
+            plan.write_text('[{"action":"search_word","value":"synthetisch"}]', encoding='utf-8')
             err = io.StringIO()
             started = time.perf_counter()
             with contextlib.redirect_stderr(err):
-                code = run_cli(self.app, replace(Config(), testlauf_enabled=True), SettingsStore(root / 's.json'),
-                               plan, root / 'bericht')
+                code = run_cli(self.app, replace(Config(), test_run_enabled=True), SettingsStore(root / 's.json'),
+                               plan, root / 'report')
             self.assertLess(time.perf_counter() - started, 5)
             self.assertEqual(code, 1)
             factory.assert_not_called()
             self.assertIn('QT_QPA_PLATFORM', err.getvalue())
             self.assertIn('offscreen', err.getvalue())
-            report = json.loads((root / 'bericht' / 'bericht.json').read_text(encoding='utf-8'))
-            self.assertIn('QT_QPA_PLATFORM', report['fehler']['meldung'])
+            report = json.loads((root / 'report' / 'report.json').read_text(encoding='utf-8'))
+            self.assertIn('QT_QPA_PLATFORM', report['error']['message'])
 
     def test_platform_detection(self):
-        from document_search.ui.testlauf_consent import invisible_platform
+        from document_search.ui.test_run_consent import invisible_platform
         from PySide6.QtGui import QGuiApplication
         for value, expected in (('offscreen', 'offscreen'), ('minimal:x', 'minimal'), ('', None), ('windows', None)):
             with self.subTest(value=value), patch.dict('os.environ', {'QT_QPA_PLATFORM': value}), \
@@ -378,36 +378,36 @@ class InvisibleConsentTests(unittest.TestCase):
 
 
 
-class TestlaufStepTests(unittest.TestCase):
+class TestRunStepTests(unittest.TestCase):
     """Test plan 0620: its actions run in the real window with generated responses."""
 
     def run_action(self, action):
-        from document_search.testlauf_44_k import run_step
+        from document_search.test_run_44_k import run_step
         from tests.test_photos_search_owners import window_runner
         return run_step(window_runner(self), action)
 
     def test_aborted_empty_area(self):
-        values = self.run_action('k_abbruch_leer')['abbruch_leer']
-        self.assertEqual(values['titel'], aborted_title())
-        self.assertTrue(values['leerer_bereich'])
+        values = self.run_action('k_cancellation_empty')['cancellation_empty']
+        self.assertEqual(values['title'], aborted_title())
+        self.assertTrue(values['empty_area'])
 
     def test_third_click(self):
-        states = self.run_action('k_dritter_klick')['dritter_klick']
-        self.assertEqual([s['spalte'] for s in states], [0, 0, -1])
-        self.assertEqual(states[-1]['menue'], 'Relevance')
+        states = self.run_action('k_third_click')['third_click']
+        self.assertEqual([s['column'] for s in states], [0, 0, -1])
+        self.assertEqual(states[-1]['menu'], 'Relevance')
 
     def test_mapping_hint(self):
-        self.assertIn('Freigabe „photo“', self.run_action('k_hinweis_zuordnung')['hinweis_zuordnung'])
+        self.assertIn('Freigabe „photo“', self.run_action('k_notice_mapping')['notice_mapping'])
 
     def test_empty_section(self):
-        values = self.run_action('k_leerer_abschnitt')['leerer_abschnitt']
-        self.assertEqual(values['abschnitte'], ['universal'])
-        self.assertEqual(values['drive_treffer'], 0)
+        values = self.run_action('k_empty_section')['empty_section']
+        self.assertEqual(values['sections'], ['universal'])
+        self.assertEqual(values['drive_results'], 0)
 
     def test_actions_validate(self):
-        from document_search.testlauf import validate_plan
-        validate_plan({'schritte': [{'aktion': a} for a in
-                                    ('k_abbruch_leer', 'k_dritter_klick', 'k_hinweis_zuordnung', 'k_leerer_abschnitt')]})
+        from document_search.test_run import validate_plan
+        validate_plan({'steps': [{'action': a} for a in
+                                    ('k_cancellation_empty', 'k_third_click', 'k_notice_mapping', 'k_empty_section')]})
 
 
 if __name__ == '__main__':

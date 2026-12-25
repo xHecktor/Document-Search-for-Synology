@@ -7,8 +7,8 @@ from unittest.mock import patch
 from document_search.config.settings import Config
 from document_search.ocr.engine import publish
 from document_search.ocr.queue import OcrQueue
-from document_search.testlauf import load_plan
-from tests import test_testlauf as fixture
+from document_search.test_run import load_plan
+from tests import test_test_run as fixture
 
 
 class QueueTests(unittest.TestCase):
@@ -53,14 +53,14 @@ class ReworkPlanTests(unittest.TestCase):
     run_steps = fixture.UiScenarioTests.run_steps
 
     def test_acceptance_cases_use_the_production_controls(self):
-        plan = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0400-handpruefung.json'
-        steps = load_plan(plan)['schritte']
-        first = {'aktion': 'pruefe', 'start_ohne_suchhilfe': True}
-        code, report = self.run_steps([first, {'aktion': 'oberflaeche', 'bereich': 'suchkopf'},
-                                       *[step for step in steps if step['aktion'] in ('nacharbeit_36', 'nacharbeit_37_38', 'nacharbeit_41')]], policy='weiter')
-        self.assertEqual(code, 0, [(entry['nummer'], entry.get('fehler'), entry.get('messwerte')) for entry in report['schritte']
-                                   if entry.get('fehler')])
-        measurements = [entry['messwerte'] for entry in report['schritte']]
-        self.assertFalse(measurements[0]['suchhilfe_gebaut'])
-        self.assertLessEqual(abs(measurements[1]['abstand_oben'] - measurements[1]['abstand_unten']), 2)
-        self.assertIn({'aktion': 'pruefe', 'vorschau_laden_oder_textanfang': True}, steps)
+        plan = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0400-manual-check.json'
+        steps = load_plan(plan)['steps']
+        first = {'action': 'check', 'start_without_search_help': True}
+        code, report = self.run_steps([first, {'action': 'interface', 'area': 'search_header'},
+                                       *[step for step in steps if step['action'] in ('rework_36', 'rework_37_38', 'rework_41')]], policy='continue')
+        self.assertEqual(code, 0, [(entry['number'], entry.get('error'), entry.get('values')) for entry in report['steps']
+                                   if entry.get('error')])
+        measurements = [entry['values'] for entry in report['steps']]
+        self.assertFalse(measurements[0]['search_help_built'])
+        self.assertLessEqual(abs(measurements[1]['distance_top'] - measurements[1]['distance_bottom']), 2)
+        self.assertIn({'action': 'check', 'preview_loading_or_text_start': True}, steps)

@@ -11,7 +11,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
-from document_search.testlauf_settings_account_texts import (
+from document_search.test_run_settings_account_texts import (
     OTHER_PARTS, german_reference, measured_settings_accounts, settings_account_texts)
 
 
@@ -43,13 +43,13 @@ class SettingsAccountTextTests(unittest.TestCase):
         from document_search.drive import share_autoconnect
         from document_search.drive.share_probe import ShareProbe
 
-        lines = [dict(name="share_autoconnect", verbindung="ohne Laufwerk", ergebnis="verbunden"),
-                 dict(name="share_autoconnect", verbindung=share_autoconnect.NO_DRIVE, ergebnis="verbunden"),
-                 dict(name="share_autoconnect", verbindung="Z:", ergebnis="verbunden")]
+        lines = [dict(name="share_autoconnect", connection="ohne Laufwerk", result="connected"),
+                 dict(name="share_autoconnect", connection=share_autoconnect.NO_DRIVE, result="connected"),
+                 dict(name="share_autoconnect", connection="Z:", result="connected")]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "events.jsonl"
             path.write_text("\n".join(json.dumps(line, ensure_ascii=False) for line in lines), encoding="utf-8")
-            stored = [json.loads(line)["verbindung"] for line in path.read_text(encoding="utf-8").splitlines()]
+            stored = [json.loads(line)["connection"] for line in path.read_text(encoding="utf-8").splitlines()]
         for language, expected in (("de", ["ohne Laufwerk", "ohne Laufwerk", "Z:"]),
                                    (None, ["without drive letter", "without drive letter", "Z:"])):
             with self.subTest(language=language), i18n.using_language(self.app, language):
@@ -78,11 +78,11 @@ class SettingsAccountTextTests(unittest.TestCase):
     def test_pseudo_settings_account_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_settings_accounts()
-        self.assertEqual(result["texte_ohne_klammern"], {})
-        clipped = result["abgeschnitten_ohne_tooltip"]
+        self.assertEqual(result["texts_without_brackets"], {})
+        clipped = result["clipped_without_tooltip"]
         # The geometry of the first entries tells a platform font problem from a text problem.
-        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
-        self.assertEqual(result["ausserhalb"], [])
+        self.assertEqual(clipped, [], {key: result["text_geometry"].get(key) for key in clipped[:4]})
+        self.assertEqual(result["outside"], [])
 
     def test_without_catalog_no_german_text_remains(self):
         with i18n.using_language(self.app, None):
@@ -95,8 +95,8 @@ class SettingsAccountTextTests(unittest.TestCase):
         self.assertEqual(german, set())
 
     def test_window_step_for_settings_accounts_raises_no_dialog_error(self):
-        from document_search.testlauf_44_43_a import window_step
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_44_43_a import window_step
+        from document_search.test_run_steps import ExtendedSteps
 
         runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
                                  dialog_error=None)
@@ -105,14 +105,14 @@ class SettingsAccountTextTests(unittest.TestCase):
         watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
         watcher.start()
         try:
-            for action in ("sprachpruefung", "textvergleich"):
+            for action in ("language_check", "text_comparison"):
                 with self.subTest(action=action):
-                    window_step(runner, {"aktion": action, "fenster": "einstellungen_konten"})
+                    window_step(runner, {"action": action, "window": "settings_accounts"})
                     self.assertIsNone(runner.dialog_error)
                     self.assertEqual(runner.surface_dialogs, set())
         finally:
             watcher.stop()
-        self.assertTrue(runner.extra["unveraendert"])
+        self.assertTrue(runner.extra["unchanged"])
 
 
 if __name__ == "__main__":

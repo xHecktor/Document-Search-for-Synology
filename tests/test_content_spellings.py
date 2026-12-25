@@ -29,7 +29,7 @@ class MatchDocIdTests(unittest.TestCase):
                     {'success': True, 'data': {api: {'minVersion': 1, 'maxVersion': 1, 'requestFormat': 'JSON'}}},
                     {'success': True, 'data': {'highlight': {'text': 'x'}, 'total': 1}})
                 client = DsmClient(transport, session=Session('test-session', 1000), clock=lambda: 100)
-                client.highlight(replace(SearchHit.from_payload(hit()), doc_id=doc_id), 'wort')
+                client.highlight(replace(SearchHit.from_payload(hit()), doc_id=doc_id), 'word')
                 self.assertEqual(json.loads(transport.requests[1]['doc_id']), expected)
 
 
@@ -155,13 +155,13 @@ class AcceptTests(unittest.TestCase):
                  ('grünzwirbel', 'Die «Gruenzwirbel»-Lieferung', 'ue instead of ü', 'Gruenzwirbel', 'ue instead of ü'),
                  ('zwirbelquast', 'ein «Zwlrbelquast» in', 'l instead of i', 'Zwlrbelquast', 'l instead of i'),
                  ('zwirbelquast', 'ein <em>Zwirbel</em> &amp; x', None, None, None)]
-        for word, fragment, art, found, detail in cases:
+        for word, fragment, kind, found, detail in cases:
             with self.subTest(fragment=fragment):
                 finding = self.accept(word, fragment)
-                if art is None:
+                if kind is None:
                     self.assertIsNone(finding)
                 else:
-                    self.assertEqual((finding.kind, finding.found, finding.detail), (art, found, detail))
+                    self.assertEqual((finding.kind, finding.found, finding.detail), (kind, found, detail))
 
     def test_rejected(self):
         for word, fragment in (('einladung', 'für «eine» «Ladung» Brennholz'), ('angebot', 'des ersten «Gebots» bleibt'),
@@ -179,9 +179,9 @@ if __name__ == '__main__':
 def plan_0520(action=None):
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json'
-    steps = json.loads(path.read_text(encoding='utf-8'))['schritte']
-    return [step for step in steps if action is None or step['aktion'] == action]
+    path = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0520-content-spellings.json'
+    steps = json.loads(path.read_text(encoding='utf-8'))['steps']
+    return [step for step in steps if action is None or step['action'] == action]
 
 
 class PlanTests(unittest.TestCase):
@@ -190,12 +190,12 @@ class PlanTests(unittest.TestCase):
     def test_plan_is_valid(self):
         from pathlib import Path
 
-        from document_search.testlauf import load_plan
+        from document_search.test_run import load_plan
 
-        plan = load_plan(Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json')
-        self.assertEqual({step['aktion'] for step in plan['schritte']} - {'rechtschreibung_aufbau', 'begriffe_unveraendert'},
-                         {'schreibweisen_inhalt_varianten', 'schreibweisen_inhalt_annahme', 'schreibweisen_inhalt',
-                          'echt_schreibweisen_inhalt'})
+        plan = load_plan(Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0520-content-spellings.json')
+        self.assertEqual({step['action'] for step in plan['steps']} - {'spellcheck_build', 'terms_unchanged'},
+                         {'spellings_content_variants', 'spellings_content_acceptance', 'spellings_content',
+                          'real_spellings_content'})
 
     def runner(self, window=False):
         from tests.test_user_way_steps import window_runner
@@ -209,42 +209,42 @@ class PlanTests(unittest.TestCase):
         return runner
 
     def test_variant_and_accept_steps(self):
-        from document_search.testlauf_schreibweisen_inhalt import accept_step, variants_step
+        from document_search.test_run_content_spellings import accept_step, variants_step
 
         runner = self.runner()
-        for step in plan_0520('schreibweisen_inhalt_varianten'):
-            with self.subTest(wort=step.get('wort', step.get('suche'))):
+        for step in plan_0520('spellings_content_variants'):
+            with self.subTest(word=step.get('word', step.get('search'))):
                 variants_step(runner, step)
-        for step in plan_0520('schreibweisen_inhalt_annahme'):
-            with self.subTest(fundstelle=step['fundstelle']):
+        for step in plan_0520('spellings_content_acceptance'):
+            with self.subTest(match=step['match']):
                 values = accept_step(runner, step)
-                self.assertEqual(values['angenommen'], step['angenommen'])
+                self.assertEqual(values['accepted'], step['accepted'])
 
     def test_every_content_step_of_the_plan(self):
         from unittest.mock import patch
         from document_search import diagnostics
-        from document_search import testlauf_schreibweisen_inhalt as content
+        from document_search import test_run_content_spellings as content
 
         runner = self.runner(window=True)
-        steps = plan_0520('schreibweisen_inhalt')
+        steps = plan_0520('spellings_content')
         self.assertEqual(len(steps), 28)
         content_values = content.content_values
 
         def with_stall(session, step):
-            if step['fall'] == 'zwei_woerter_b_voll':
+            if step['case'] == 'two_words_b_full':
                 diagnostics.event('ui_stall', elapsed_ms=80)
             return content_values(session, step)
 
         with patch.object(content, 'content_values', with_stall):
             for step in steps:
-                with self.subTest(fall=step['fall']):
-                    if step['fall'] == 'vorschau':
-                        step = dict(step, satz='Found as “Zwirbel-quast” (split at end of line).')
+                with self.subTest(case=step['case']):
+                    if step['case'] == 'preview':
+                        step = dict(step, sentence='Found as “Zwirbel-quast” (split at end of line).')
                     values = content.content_step(runner, step)
-                    self.assertEqual(values['fall'], step['fall'])
-            step = next(step for step in steps if step['fall'] == 'zwei_woerter_b_voll')
+                    self.assertEqual(values['case'], step['case'])
+            step = next(step for step in steps if step['case'] == 'two_words_b_full')
             with self.assertRaisesRegex(AssertionError, r'ui_stall above 50 ms: \[80\]'):
-                content.content_step(runner, dict(step, kein_haenger_ueber_ms=50))
+                content.content_step(runner, dict(step, no_stall_over_ms=50))
 
 
 class SearchLoadTests(unittest.TestCase):
@@ -334,11 +334,11 @@ class SearchLoadTests(unittest.TestCase):
 
 
 class RealStepTests(unittest.TestCase):
-    """``echt_schreibweisen_inhalt`` with a staged service instead of the NAS (sequence and report)."""
+    """``real_spellings_content`` with a staged service instead of the NAS (sequence and report)."""
 
     def test_real_step_with_staged_service(self):
-        from document_search.testlauf_runde_0460g import _stage_search
-        from document_search.testlauf_schreibweisen_inhalt import ContentSearch, content_session, real_step
+        from document_search.test_run_round_0460g import _stage_search
+        from document_search.test_run_content_spellings import ContentSearch, content_session, real_step
         from tests.test_user_way_steps import window_runner
         from tests.test_search_words import needs_hunspell
 
@@ -346,17 +346,17 @@ class RealStepTests(unittest.TestCase):
         runner = window_runner(self)
         runner.window.show()
         self.addCleanup(runner.window.close)
-        (step,) = [step for step in plan_0520('echt_schreibweisen_inhalt') if step['tippen'] == 'überweisung']
-        plan = dict(fall='abschnitt', tippen='zwirbelquast', normal=3)
+        (step,) = [step for step in plan_0520('real_spellings_content') if step['type'] == 'überweisung']
+        plan = dict(case='section', type='zwirbelquast', normal=3)
         with content_session(runner, plan) as session:
-            staged = ContentSearch(session['staged'].real, normal=3, variants={}, content={'getrennt': 2},
+            staged = ContentSearch(session['staged'].real, normal=3, variants={}, content={'split': 2},
                                    target='zwirbelquast', name='Konto 1')
             _stage_search(session['flow'].runtime, staged)
-            values = real_step(runner, dict(step, tippen='zwirbelquast', dateien=['SE zwirbelquast getrennt 1.txt'],
-                                            hinweis=False, fehler_1600=False))
-        self.assertTrue(values['hauptsuche_gleich'])
+            values = real_step(runner, dict(step, type='zwirbelquast', files=['SE zwirbelquast split 1.txt'],
+                                            notice=False, error_1600=False))
+        self.assertTrue(values['main_search_equal'])
         self.assertEqual(values['normal'], 3)
-        self.assertEqual(values['ergebnis'], 'treffer')
-        self.assertEqual(len(values['inhalt']), 2)
-        self.assertTrue(values['woerterbuch'])
-        self.assertIsNotNone(values['abschnitt_nach_ms'])
+        self.assertEqual(values['result'], 'found')
+        self.assertEqual(len(values['content']), 2)
+        self.assertTrue(values['dictionary'])
+        self.assertIsNotNone(values['section_after_ms'])

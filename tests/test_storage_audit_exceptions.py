@@ -7,11 +7,11 @@ from tests.test_user_way_steps import window_runner
 
 
 class StorageRefreshStandInTests(unittest.TestCase):
-    """``AttributeError`` in ``storage_refresh.py:refresh:23`` (``tippliste_korrektur``): the placeholder
+    """``AttributeError`` in ``storage_refresh.py:refresh:23`` (``suggestion_list_correction``): the placeholder
     ``EmptySearch`` had no ``resolver``; on Windows ``StorageRefresh`` asks for it every 2 s."""
 
     def run_step(self, step):
-        from document_search import diagnostics, testlauf_runde_0460g
+        from document_search import diagnostics, test_run_round_0460g
 
         runner = window_runner(self, dictionary=True)
         runner.diagnostic_durations = {}
@@ -26,35 +26,35 @@ class StorageRefreshStandInTests(unittest.TestCase):
         diagnostics.add_listener(listener)
         self.addCleanup(diagnostics.remove_listener, listener)
         staged = []
-        original = testlauf_runde_0460g._stage_search
+        original = test_run_round_0460g._stage_search
 
         def stage_and_refresh(runtime, service):
             original(runtime, service)
             staged.append(service)
             runner.window.storage_refresh.refresh()  # like the Windows timer during the step
 
-        with patch.object(testlauf_runde_0460g, '_stage_search', stage_and_refresh):
+        with patch.object(test_run_round_0460g, '_stage_search', stage_and_refresh):
             step(runner)
         self.assertEqual(len(staged), 1)
         self.assertIs(staged[0].resolver, runner.window._runtime.service.resolver)
 
     def test_typing_list_step(self):
-        from document_search.testlauf_nachtrag_p import typing_list_correction_step
+        from document_search.test_run_addendum_p import typing_list_correction_step
 
         self.run_step(typing_list_correction_step)
 
     def test_spelling_step(self):
-        from document_search.testlauf_0430 import spelling_step
+        from document_search.test_run_0430 import spelling_step
 
         self.run_step(spelling_step)
 
 
 class PdfAuditPrebuildTests(unittest.TestCase):
-    """``TypeError`` in ``tools.py:prepare_pdf_audit:82`` (``konto_hinzufuegen``): ``Mock(wraps=store)`` returned a
+    """``TypeError`` in ``tools.py:prepare_pdf_audit:82`` (``add_account``): ``Mock(wraps=store)`` returned a
     mock for ``settings_store.path``; the preparation 11 s after the first frame computed with it."""
 
     def test_prebuild_while_the_account_step_holds_the_store(self):
-        from document_search.testlauf_0441 import UnsavedStore
+        from document_search.test_run_0441 import UnsavedStore
 
         runner = window_runner(self)
         window = runner.window
@@ -70,11 +70,11 @@ class PdfAuditPrebuildTests(unittest.TestCase):
         self.assertEqual(dialog.cache_path, store.path.parent / 'pdf-audit.sqlite')
 
     def test_unsaved_store_does_not_write(self):
-        from document_search.testlauf_0441 import UnsavedStore
+        from document_search.test_run_0441 import UnsavedStore
 
         store = Mock()
         unsaved = UnsavedStore(store)
-        unsaved.save('wert')
+        unsaved.save('value')
         store.save.assert_not_called()
-        self.assertEqual(unsaved.saved, [('wert',)])
+        self.assertEqual(unsaved.saved, [('value',)])
         self.assertIs(unsaved.path, store.path)

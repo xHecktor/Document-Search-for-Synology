@@ -15,19 +15,19 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from document_search.api.client import SEARCH_API
 from document_search.errors import ConfigurationError
-from document_search.testlauf import load_plan, validate_plan
+from document_search.test_run import load_plan, validate_plan
 from document_search.ui.splitter_metrics import (
-    MeasuredApplication, QtEventApplication, TestlaufApplication, event_identity,
+    MeasuredApplication, QtEventApplication, TestRunApplication, event_identity,
 )
 from main import application_class
-from tests import test_testlauf as setup
+from tests import test_test_run as setup
 from tests.test_client import hit, page
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0500a-haenger-messung.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0500a-stall-measurement.json'
 
 
 class InstrumentedQtTests(unittest.TestCase):
-    def run_with_testlauf_application(self, *classes, debug):
+    def run_with_test_run_application(self, *classes, debug):
         names = [f'{__name__}.{cls.__name__}' for cls in classes]
         result = subprocess.run([sys.executable, '-m', 'unittest', '-v', *names],
                                 cwd=PLAN.parents[3], capture_output=True, text=True,
@@ -36,10 +36,10 @@ class InstrumentedQtTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_default_plan(self):
-        self.run_with_testlauf_application(PlanTests, debug=False)
+        self.run_with_test_run_application(PlanTests, debug=False)
 
     def test_opt_in_plan_and_dispatch(self):
-        self.run_with_testlauf_application(PlanTests, QtDispatchTests, debug=True)
+        self.run_with_test_run_application(PlanTests, QtDispatchTests, debug=True)
 
 
 def load_tests(loader, _suite, _pattern):
@@ -49,7 +49,7 @@ def load_tests(loader, _suite, _pattern):
 class PlanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = QApplication.instance() or TestlaufApplication([])
+        cls.app = QApplication.instance() or TestRunApplication([])
 
     def setUp(self):
         self.enterContext(patch('document_search.search.mythes.installation_roots', return_value=()))
@@ -59,22 +59,22 @@ class PlanTests(unittest.TestCase):
     run_steps = setup.UiScenarioTests.run_steps
 
     def test_synthetic_steps_from_0500a(self):
-        steps = [step for step in load_plan(PLAN)['schritte'] if not step['aktion'].startswith('echt_')]
-        self.assertEqual([step['fall'] for step in steps], ['gil', 'qt', 'python'])
+        steps = [step for step in load_plan(PLAN)['steps'] if not step['action'].startswith('real_')]
+        self.assertEqual([step['case'] for step in steps], ['gil', 'qt', 'python'])
         before = len(self.backend.calls)
         # This plan injects stalls into an already opened window.
         with patch.object(self.app.ui_watchdog, 'startup_until', 0), \
                 patch.object(self.window.settings_store, 'save') as save:
-            code, report = self.run_steps(steps, policy='weiter', timeout_s=20)
-        self.assertEqual(code, 0, [(step.get('fehler', {}).get('meldung'), step['messwerte']['haenger_nach_art'])
-                                  for step in report['schritte']])
+            code, report = self.run_steps(steps, policy='continue', timeout_s=20)
+        self.assertEqual(code, 0, [(step.get('error', {}).get('message'), step['values']['stalls_by_kind'])
+                                  for step in report['steps']])
         save.assert_not_called()
         self.assertEqual(len(self.backend.calls), before)
-        gil, qt, python = [row['messwerte'] for row in report['schritte']]
-        self.assertTrue(any('haenger_art_gil_halter' in row['thread_frames'] for row in gil['gil_wait']))
+        gil, qt, python = [row['values'] for row in report['steps']]
+        self.assertTrue(any('stall_kind_gil_holder' in row['thread_frames'] for row in gil['gil_wait']))
         debug = self.app.event_timing is not None
-        self.assertIs(qt['qt_ereignis_geprueft'], debug)
-        self.assertTrue(any(row['art'] == 'qt' for row in qt['ui_stall']))
+        self.assertIs(qt['qt_event_checked'], debug)
+        self.assertTrue(any(row['kind'] == 'qt' for row in qt['ui_stall']))
         self.assertEqual(qt['ui_startup_stall'], [])
         # On Windows QtDispatchTiming gives no values for this stall. The measurement stays open.
         if os.name != 'nt':
@@ -85,15 +85,15 @@ class PlanTests(unittest.TestCase):
                 self.assertFalse({'widget', 'object_name', 'window'} & row.keys())
         if debug:
             self.assertTrue(any(row['kind'] == 'Timer' and row['widget'] == 'QTimer'
-                                and row['object_name'] == 'haenger_art_qt' and row['window'] == self.window.windowTitle()
+                                and row['object_name'] == 'stall_kind_qt' and row['window'] == self.window.windowTitle()
                                 for row in qt['qt_ui_event']))
         else:
             self.assertEqual(qt['qt_ui_event'], [])
-        self.assertTrue(any('haenger_art_python' in row['frames'] for row in python['ui_stall']))
+        self.assertTrue(any('stall_kind_python' in row['frames'] for row in python['ui_stall']))
 
     def test_real_action_types_search_and_sorts_through_menu_with_fake_nas(self):
-        step = next(step for step in load_plan(PLAN)['schritte'] if step['aktion'] == 'echt_haenger')
-        step = dict(step, tippen='überweisung')
+        step = next(step for step in load_plan(PLAN)['steps'] if step['action'] == 'real_stall')
+        step = dict(step, type='überweisung')
         config = replace(self.window.config, load_step=1)
         self.window.config = self.window.service.config = config
         previous_post = self.backend.post
@@ -109,20 +109,20 @@ class PlanTests(unittest.TestCase):
 
         with patch.object(self.backend, 'post', side_effect=fake_post):
             code, report = self.run_steps([step], timeout_s=15)
-        result = report['schritte'][0]
-        self.assertEqual(code, 0, result.get('fehler'))
-        values = result['messwerte']
-        self.assertEqual(values['gesucht'], 'überweisung')
-        self.assertEqual(values['sortieren'], ['datum', 'relevanz'])
-        self.assertEqual(values['treffer'], 2)
+        result = report['steps'][0]
+        self.assertEqual(code, 0, result.get('error'))
+        values = result['values']
+        self.assertEqual(values['searched'], 'überweisung')
+        self.assertEqual(values['sort'], ['date', 'relevance'])
+        self.assertEqual(values['results'], 2)
         self.assertIn(1, offsets)
-        self.assertEqual(set(values['haenger_nach_art']), {'gil', 'qt', 'python'})
+        self.assertEqual(set(values['stalls_by_kind']), {'gil', 'qt', 'python'})
         self.assertIn('gil_wait', values)
 
     def test_plan_rejects_mismatched_cases_and_non_boolean_parameters(self):
-        gil, _, _, real = load_plan(PLAN)['schritte']
-        for invalid in (dict(gil, art='qt'), dict(gil, dauer_ms=True), dict(real, alle_seiten=1),
-                        dict(real, sortieren='datum'), dict(real, sortieren=['name'])):
+        gil, _, _, real = load_plan(PLAN)['steps']
+        for invalid in (dict(gil, kind='qt'), dict(gil, duration_ms=True), dict(real, all_pages=1),
+                        dict(real, sort='date'), dict(real, sort=['name'])):
             with self.subTest(step=invalid), self.assertRaises(ConfigurationError):
                 validate_plan([invalid])
 
@@ -130,15 +130,15 @@ class PlanTests(unittest.TestCase):
 class QtDispatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = QApplication.instance() or TestlaufApplication([])
+        cls.app = QApplication.instance() or TestRunApplication([])
 
     def test_application_selects_native_notify_by_default(self):
         with patch.dict(os.environ, {'SDS_QT_EVENTS': '0'}):
-            self.assertIs(application_class(testlauf=False), MeasuredApplication)
-            self.assertIs(application_class(testlauf=True), TestlaufApplication)
+            self.assertIs(application_class(test_run=False), MeasuredApplication)
+            self.assertIs(application_class(test_run=True), TestRunApplication)
         with patch.dict(os.environ, {'SDS_QT_EVENTS': '1'}):
-            self.assertIs(application_class(testlauf=False), QtEventApplication)
-            self.assertIs(application_class(testlauf=True), TestlaufApplication)
+            self.assertIs(application_class(test_run=False), QtEventApplication)
+            self.assertIs(application_class(test_run=True), TestRunApplication)
         self.assertNotIn('notify', MeasuredApplication.__dict__)
 
     def test_dispatch_times_user_events_once(self):
@@ -180,11 +180,11 @@ class QtDispatchTests(unittest.TestCase):
 
     def test_no_python_notify_override(self):
         # No Python override of ``notify``.
-        for cls in (MeasuredApplication, QtEventApplication, TestlaufApplication):
+        for cls in (MeasuredApplication, QtEventApplication, TestRunApplication):
             self.assertNotIn('notify', cls.__dict__)
 
-    def test_testlauf_tick_is_not_a_qt_event_but_nested_app_events_are(self):
-        # ``Testlauf.tick`` (step, report) takes its own delivery out of the measurement.
+    def test_test_run_tick_is_not_a_qt_event_but_nested_app_events_are(self):
+        # ``test run.tick`` (step, report) takes its own delivery out of the measurement.
         app = QApplication.instance()
 
         class Slow(QWidget):

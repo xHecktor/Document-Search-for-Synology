@@ -23,10 +23,10 @@ def window_runner(case, *, dictionary=False):
         QTest.qWait(20)
         deadline -= 1
     if dictionary:
-        from document_search.testlauf_vocabulary import fixture
+        from document_search.test_run_vocabulary import fixture
 
         runtime = window._runtime
-        runtime.dictionary = fixture(Path(folder.name) / 'woerterbuch')
+        runtime.dictionary = fixture(Path(folder.name) / 'dictionary')
         runtime.dictionary.sources_ready = True
         runtime.config = replace(runtime.config, spelling_enabled=True, suggest_few=False)
     backend = window.service.client_factory(window.service.vault().session()).transport
@@ -37,24 +37,24 @@ def window_runner(case, *, dictionary=False):
 
 class SpellingWayTests(unittest.TestCase):
     def test_every_way_keeps_the_correction_in_the_word_menu(self):
-        from document_search.testlauf_echter_weg import search_words_step
+        from document_search.test_run_real_way import search_words_step
 
         runner = window_runner(self, dictionary=True)
-        for way in ('suchknopf', 'tippliste_enter', 'enter_vor_anmeldung'):
+        for way in ('search_button', 'suggestion_list_enter', 'enter_before_sign_in'):
             for similar in (False, True):
                 with self.subTest(way=way, similar=similar):
                     getattr(runner.window.search_flow_part.related, 'spelling_results', dict)().clear()
-                    values = search_words_step(runner, dict(wort='Rechung', weg=way, aehnliche=similar))
+                    values = search_words_step(runner, dict(word='Rechung', way=way, similar=similar))
                     # The completion list can show its suggestion from its own cache; what counts is the correction in
                     # the menu of the word.
                     # Corrections are listed under “Did you mean”; “Rechung” is unambiguous and is replaced.
-                    self.assertTrue(any(menu['gemeint'] for menu in values['menues']), values)
-                    fallback = way == 'enter_vor_anmeldung' and not values['enter_regel']['fertig']
-                    self.assertEqual(values['gesucht'], 'Rechung' if fallback else 'Rechnung', values)
-                    self.assertTrue(values['bild'])
+                    self.assertTrue(any(menu['meant'] for menu in values['menus']), values)
+                    fallback = way == 'enter_before_sign_in' and not values['enter_rule']['done']
+                    self.assertEqual(values['searched'], 'Rechung' if fallback else 'Rechnung', values)
+                    self.assertTrue(values['picture'])
                     # One lane for the checks; the report gives the time until the last suggestion.
-                    self.assertLessEqual(values['pruefungen_gleichzeitig'], 1, values['woerter'])
-                    self.assertIn('letzter_vorschlag_ms', values)
+                    self.assertLessEqual(values['checks_parallel'], 1, values['words'])
+                    self.assertIn('last_suggestion_ms', values)
 
     def test_search_button_waits_for_the_finished_word_to_be_checked(self):
         from threading import Event
@@ -169,7 +169,7 @@ class SpellingWayTests(unittest.TestCase):
         self.assertIn(pool, runner.window.findChildren(QThreadPool), 'quitting waits for the lane')
         from tests.test_ui import UiTests
         UiTests.wait(self, lambda: flow.word_checks().finished_event.is_set())
-        from document_search.testlauf_echter_weg import _overlap
+        from document_search.test_run_real_way import _overlap
         self.assertEqual(_overlap(flow.word_log()), 1, flow.word_log())
 
     def test_result_from_typing_list_is_used_when_the_search_starts(self):
@@ -208,7 +208,7 @@ class NetworkWayTests(unittest.TestCase):
         from unittest.mock import Mock, patch
         from document_search.config.accounts import Account
         from document_search.drive.windows_shares import Connection, WindowsShares
-        from document_search.testlauf_echter_weg import network_step
+        from document_search.test_run_real_way import network_step
 
         runner = window_runner(self)
         window = runner.window
@@ -239,31 +239,31 @@ class NetworkWayTests(unittest.TestCase):
                 patch.object(WindowsShares, 'free_letters', return_value=('Y:', 'X:')), \
                 patch('document_search.drive.smb_owner.resolve_owners', return_value=owners), \
                 patch('document_search.ui.account_line.foreign_users', side_effect=foreign):
-            return network_step(runner, {'fenster': which})
+            return network_step(runner, {'window': which})
 
     def test_network_shares_per_account_via_the_page_buttons(self):
-        values = self.run_network('netzwerkfreigaben')
-        self.assertEqual(len(values['konten']), 2)
-        second = values['konten'][1]
-        self.assertEqual(second['konto'], 'Konto B')
-        self.assertFalse(any(text == 'Z:' for _, text in second['baum']), second)
+        values = self.run_network('network_shares')
+        self.assertEqual(len(values['accounts']), 2)
+        second = values['accounts'][1]
+        self.assertEqual(second['account'], 'Konto B')
+        self.assertFalse(any(text == 'Z:' for _, text in second['tree']), second)
 
     def test_mapping_dialog_uses_the_account_chosen_on_the_page(self):
-        values = self.run_network('speicherort_hinzufuegen')
-        second = values['konten'][1]
+        values = self.run_network('add_storage_location')
+        second = values['accounts'][1]
         # Measured only after the dialog is built and the Windows connections are queried.
-        for account in values['konten']:
-            self.assertGreaterEqual(account['verbindungen_geladen'], 1, account)
-            self.assertFalse(account['unvollstaendig'], account)
+        for account in values['accounts']:
+            self.assertGreaterEqual(account['connections_loaded'], 1, account)
+            self.assertFalse(account['incomplete'], account)
         # The window compares the owners itself; account B sees the server as foreign.
-        self.assertEqual(values['konten'][1]['fremde_server'], ['nas.example.invalid'])
-        self.assertEqual(values['konten'][0]['fremde_server'], [])
+        self.assertEqual(values['accounts'][1]['foreign_server'], ['nas.example.invalid'])
+        self.assertEqual(values['accounts'][0]['foreign_server'], [])
         # Own account: /home is connected as Z: and appears like that in the tree (even without a selected path).
-        self.assertIn(('/home', 'Z:'), [(path, text.split(' ')[0]) for path, text in values['konten'][0]['baum']])
-        self.assertFalse(any(text == 'Z:' for _, text in second['baum']), second)
-        self.assertIn('childAt', second['klick'])
-        self.assertIn('clicked', second['klick'])
-        self.assertNotIn('/home', [path for path, text in second['baum'] if text == 'Z:'])
+        self.assertIn(('/home', 'Z:'), [(path, text.split(' ')[0]) for path, text in values['accounts'][0]['tree']])
+        self.assertFalse(any(text == 'Z:' for _, text in second['tree']), second)
+        self.assertIn('childAt', second['click'])
+        self.assertIn('clicked', second['click'])
+        self.assertNotIn('/home', [path for path, text in second['tree'] if text == 'Z:'])
 
 
 class InterimRunETests(unittest.TestCase):
@@ -275,8 +275,8 @@ class InterimRunETests(unittest.TestCase):
 
         with patch.object(MappingDialog, 'foreign', lambda self: {}), \
                 patch('document_search.ui.network_shares_dialog.NetworkSharesDialog.foreign_users', lambda self: {}):
-            with self.assertRaisesRegex(AssertionError, 'fremde_server is empty'):
-                NetworkWayTests.run_network(self, 'speicherort_hinzufuegen')
+            with self.assertRaisesRegex(AssertionError, 'foreign_server is empty'):
+                NetworkWayTests.run_network(self, 'add_storage_location')
 
     def test_only_one_choose_folder_button_for_synology_drive(self):
         from unittest.mock import patch
@@ -315,26 +315,26 @@ class InterimRunTests(unittest.TestCase):
     """Spelling check in the steps."""
 
     def test_step_is_red_without_spelling_check(self):
-        from document_search.testlauf_echter_weg import search_words_step
+        from document_search.test_run_real_way import search_words_step
 
         runner = window_runner(self, dictionary=True)
         runtime = runner.window._runtime
         runtime.config = replace(runtime.config, spelling_enabled=False)
         with self.assertRaisesRegex(AssertionError, 'The spelling check is off in the test run'):
-            search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=False))
+            search_words_step(runner, dict(word='Rechung', way='search_button', similar=False))
 
     def test_plan_0460_runs_with_the_users_spelling_setting(self):
         import json
-        from document_search.testlauf import SPELLING_ACTIONS
+        from document_search.test_run import SPELLING_ACTIONS
 
-        plan = json.loads((Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0460-echter-weg.json').read_text(encoding='utf-8'))
-        self.assertTrue(any(step['aktion'] in SPELLING_ACTIONS for step in plan['schritte']))
-        source = (Path(__file__).resolve().parents[1] / 'document_search/testlauf.py').read_text(encoding='utf-8')
+        plan = json.loads((Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0460-real-way.json').read_text(encoding='utf-8'))
+        self.assertTrue(any(step['action'] in SPELLING_ACTIONS for step in plan['steps']))
+        source = (Path(__file__).resolve().parents[1] / 'document_search/test_run.py').read_text(encoding='utf-8')
         self.assertIn('if needs_spelling else config', source)
 
     def test_only_visible_buttons_are_clicked(self):
         from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout
-        from document_search.testlauf_echter_weg import _button
+        from document_search.test_run_real_way import _button
         from document_search.ui.kit import Button
 
         app = QApplication.instance()
@@ -357,7 +357,7 @@ class InterimRunTests(unittest.TestCase):
 class MapWayTests(unittest.TestCase):
     def run_map(self, hits, before=None):
         from unittest.mock import patch
-        from document_search.testlauf_echter_weg import map_step
+        from document_search.test_run_real_way import map_step
         from document_search.ui.photo_map import PhotoMap
 
         runner = window_runner(self)
@@ -383,7 +383,7 @@ class MapWayTests(unittest.TestCase):
                 patch.object(PhotoMap, 'start', loaded), patch.object(PhotoMap, 'run', run):
             if before is not None:
                 before(window)
-            return map_step(runner, {'suche': 'Urlaub'})
+            return map_step(runner, {'search': 'Urlaub'})
 
     @staticmethod
     def hits(*, located_tag=True):
@@ -400,18 +400,18 @@ class MapWayTests(unittest.TestCase):
 
     def test_tag_with_location_and_tag_without_location_are_both_checked(self):
         values = self.run_map(self.hits())
-        self.assertTrue(values['karte_geladen'])
-        located, unlocated = values['faelle']['mit_ort'], values['faelle']['ohne_ort']
-        self.assertEqual(located['kartenpunkte'], 3)
-        self.assertEqual(located['kartenpunkte'] + located['ohne_ort'], located['foto_treffer'])
-        self.assertEqual(located['ausserhalb_nach_alle_zeigen'], 0)
-        self.assertEqual((unlocated['kartenpunkte'], unlocated['ohne_ort']), (0, 4))
-        self.assertTrue(unlocated['hinweis_keine_fotos_mit_ort'])
-        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current result filters (4 without place)')
-        self.assertIs(unlocated['hinweise_karte']['empty_shown'], True)
-        self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': '', 'empty_shown': False})
-        self.assertIn(located['bild_quelle'], ('bildschirm', 'widget'))
-        self.assertTrue(located['bild_karte'].endswith('echt-karte-mit_ort.png'))
+        self.assertTrue(values['map_loaded'])
+        located, unlocated = values['cases']['with_place'], values['cases']['without_place']
+        self.assertEqual(located['map_points'], 3)
+        self.assertEqual(located['map_points'] + located['without_place'], located['photo_results'])
+        self.assertEqual(located['outside_after_show_all'], 0)
+        self.assertEqual((unlocated['map_points'], unlocated['without_place']), (0, 4))
+        self.assertTrue(unlocated['notice_no_photos_with_place'])
+        self.assertEqual(unlocated['notices_map']['empty'], 'No photos with a place for the current result filters (4 without place)')
+        self.assertIs(unlocated['notices_map']['empty_shown'], True)
+        self.assertEqual(located['notices_map'], {'empty': '', 'loading': '', 'empty_shown': False})
+        self.assertIn(located['picture_source'], ('screen', 'widget'))
+        self.assertTrue(located['picture_map'].endswith('real-map-with_place.png'))
         self.assertNotIn('2009', repr(values))
         self.assertNotIn('Strand', repr(values))
 
@@ -424,10 +424,10 @@ class MapWayTests(unittest.TestCase):
         hits += [replace(SearchHit('Scan_ohne.jpg', '/photo/Scan_ohne.jpg', '', False, 'jpg', source='photos'),
                          from_photos=True, photo_tags=('Zz-Scan',))]
         values = self.run_map(hits)
-        self.assertTrue(values['weitere_aufgeklappt'], values)  # the tag without a place is behind “more”
-        self.assertEqual(values['faelle']['mit_ort']['kartenpunkte'], 21)
-        self.assertEqual(values['faelle']['ohne_ort']['kartenpunkte'], 0)
-        self.assertGreater(values['faelle']['ohne_ort']['tag_position'], 6)
+        self.assertTrue(values['further_expanded'], values)  # the tag without a place is behind “more”
+        self.assertEqual(values['cases']['with_place']['map_points'], 21)
+        self.assertEqual(values['cases']['without_place']['map_points'], 0)
+        self.assertGreater(values['cases']['without_place']['tag_position'], 6)
 
     def test_places_behind_collapsed_group_and_parent_are_found(self):
         from document_search.photos.metadata import PLACE_SEPARATOR
@@ -453,13 +453,13 @@ class MapWayTests(unittest.TestCase):
             window.filters.sync_photo_facets = synced
 
         values = self.run_map(hits, before=collapse)
-        self.assertIn('orte', values['orte_stand']['klicks'], values['orte_stand'])
-        self.assertEqual(values['faelle']['mit_ort']['kartenpunkte'], 2, values)
+        self.assertIn('places', values['places_state']['clicks'], values['places_state'])
+        self.assertEqual(values['cases']['with_place']['map_points'], 2, values)
 
     def test_step_is_red_without_a_tag_with_location(self):
         from unittest.mock import patch
-        from document_search import testlauf_echter_weg
-        with patch.object(testlauf_echter_weg, 'PLACE_SECONDS', 0.3), \
+        from document_search import test_run_real_way
+        with patch.object(test_run_real_way, 'PLACE_SECONDS', 0.3), \
                 self.assertRaisesRegex(AssertionError, 'No checkbox under “Places”'):
             self.run_map(self.hits(located_tag=False))
 
@@ -478,18 +478,18 @@ class SpellingLanguagesTests(unittest.TestCase):
         self.assertEqual([item.language for item in DocumentLanguages(disabled=('fr',)).select(items)], ['de-de', 'en-us'])
 
     def test_deselected_language_is_not_checked(self):
-        from document_search.testlauf_echter_weg import spelling_languages_step
+        from document_search.test_run_real_way import spelling_languages_step
 
         runner = window_runner(self, dictionary=True)
-        values = spelling_languages_step(runner, {'abgewaehlt': 'en'})
-        self.assertNotIn('en', {language.split('-')[0] for language in values['geprueft']})
-        self.assertIn('de', {language.split('-')[0] for language in values['geprueft']})
+        values = spelling_languages_step(runner, {'deselected': 'en'})
+        self.assertNotIn('en', {language.split('-')[0] for language in values['checked']})
+        self.assertIn('de', {language.split('-')[0] for language in values['checked']})
         self.assertEqual(runner.window._runtime.dictionary.disabled_thesauri, ())
 
     def test_deselected_language_is_not_prepared(self):
         from threading import Event
         from document_search.search.related_terms import Thesaurus
-        from document_search.testlauf_vocabulary import fixture
+        from document_search.test_run_vocabulary import fixture
 
         with VocabularyDirectory() as folder:
             root = Path(folder)
@@ -509,7 +509,7 @@ class SpellingLanguagesTests(unittest.TestCase):
         from threading import Event
         from document_search import diagnostics
         from document_search.search.spelling_correction import Spelling, warm_up
-        from document_search.testlauf_vocabulary import fixture
+        from document_search.test_run_vocabulary import fixture
 
         with VocabularyDirectory() as folder:
             dictionary = fixture(Path(folder))
@@ -582,16 +582,16 @@ class SpellingLanguagesTests(unittest.TestCase):
     def test_step_is_red_while_the_map_is_not_loaded(self):
         from unittest.mock import patch
         from document_search.search.models import SearchHit
-        from document_search import testlauf_echter_weg
+        from document_search import test_run_real_way
 
         runner = window_runner(self)
         window = runner.window
         hits = [replace(SearchHit(f'Urlaub_{i}.jpg', f'/photo/Urlaub_{i}.jpg', '', False, 'jpg', source='photos',
                                   photo_coordinates=(50.0, 10.0)), from_photos=True, photo_tags=('2009',)) for i in range(2)]
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \
-                patch.object(testlauf_echter_weg, 'MAP_READY_SECONDS', 0.3):
+                patch.object(test_run_real_way, 'MAP_READY_SECONDS', 0.3):
             with self.assertRaisesRegex(AssertionError, 'Map not loaded after 0.3 s'):
-                testlauf_echter_weg.map_step(runner, {'suche': 'Urlaub'})
+                test_run_real_way.map_step(runner, {'search': 'Urlaub'})
 
     def test_merging_two_photos_rows_keeps_the_location(self):
         from document_search.search.models import SearchHit
@@ -615,7 +615,7 @@ class InterimRunCTests(unittest.TestCase):
         from time import perf_counter
         from unittest.mock import patch
         from document_search.search import spelling_correction
-        from document_search.testlauf_vocabulary import fixture
+        from document_search.test_run_vocabulary import fixture
 
         with VocabularyDirectory() as folder:
             dictionary = fixture(Path(folder))
@@ -647,16 +647,16 @@ class InterimRunCTests(unittest.TestCase):
 
     def test_step_does_not_wait_for_the_warm_up(self):
         from unittest.mock import patch
-        from document_search import testlauf_echter_weg
+        from document_search import test_run_real_way
 
         runner = window_runner(self, dictionary=True)
         related = runner.window.search_flow_part.related
         with patch.object(type(related), 'warm_up_running', lambda self: True):
-            values = testlauf_echter_weg.search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=False))
-        self.assertTrue(values['vorwaermen'])
-        entry = next(entry for entry in values['woerter'] if entry['wort'] == 'Rechung')
-        self.assertEqual(entry['ausloeser'], 'wort_fertig')
-        self.assertLess(entry['ende_ms'], 0, 'suggestion before the search')
+            values = test_run_real_way.search_words_step(runner, dict(word='Rechung', way='search_button', similar=False))
+        self.assertTrue(values['warm_up'])
+        entry = next(entry for entry in values['words'] if entry['word'] == 'Rechung')
+        self.assertEqual(entry['trigger'], 'word_finished')
+        self.assertLess(entry['end_ms'], 0, 'suggestion before the search')
 
 class InterimRunC2Tests(unittest.TestCase):
     """handle_dialog closes only windows that are not registered at once."""
@@ -679,8 +679,8 @@ class InterimRunC2Tests(unittest.TestCase):
 
     def test_registered_window_stays_open_until_measured(self):
         from PySide6.QtWidgets import QDialog
-        from document_search.testlauf_echter_weg import _ModalInspection
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_real_way import _ModalInspection
+        from document_search.test_run_steps import ExtendedSteps
 
         dialog = self.modal()
         calls = []
@@ -699,7 +699,7 @@ class InterimRunC2Tests(unittest.TestCase):
         self.assertIsNone(runner.dialog_error)
 
     def test_unregistered_window_is_still_closed(self):
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_steps import ExtendedSteps
 
         dialog = self.modal()
         runner = self.runner(False)
@@ -708,8 +708,8 @@ class InterimRunC2Tests(unittest.TestCase):
         self.assertIn('Unexpected dialog window', str(runner.dialog_error))
 
     def test_wrong_window_ends_the_registered_measurement(self):
-        from document_search.testlauf_echter_weg import _ModalInspection
-        from document_search.testlauf_steps import ExtendedSteps
+        from document_search.test_run_real_way import _ModalInspection
+        from document_search.test_run_steps import ExtendedSteps
         from document_search.ui.mapping_dialog import MappingDialog
 
         dialog = self.modal()
@@ -722,35 +722,35 @@ class InterimRunC2Tests(unittest.TestCase):
 
 
 class HandCheckE8358ecStepTests(unittest.TestCase):
-    """``echt_suchwoerter`` with a correctly spelled “rechnung”."""
+    """``real_search_words`` with a correctly spelled “rechnung”."""
 
     def test_correct_word_has_the_same_similar_terms_as_the_correction(self):
         from unittest.mock import patch
-        from document_search.testlauf_echter_weg import search_words_step
+        from document_search.test_run_real_way import search_words_step
 
         runner = window_runner(self, dictionary=True)
         region = patch('document_search.search.document_languages.user_region', return_value='en-us')
         region.start()
         self.addCleanup(region.stop)
-        corrected = search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=True))
-        typed = search_words_step(runner, dict(wort='rechnung', weg='suchknopf', aehnliche=True))
-        self.assertTrue(typed['richtig_geschrieben'], typed)
-        self.assertEqual(typed['aehnliche_vergleich'], 'gleich', typed)
-        menu = typed['menues'][0]
-        self.assertEqual(menu['aehnliche_grundlage'], 'Rechnung', menu)
-        self.assertIn('invoice', menu['aehnliche_alle'])
-        self.assertEqual(menu['aehnliche_alle'], corrected['menues'][0]['aehnliche_alle'])
-        self.assertNotIn('rechnungen', [term.casefold() for term in menu['aehnliche_alle']])
-        self.assertEqual(typed['ui_stall_zeile_ms'], [])
-        self.assertIsInstance(typed['zeile_aufbau_ms'], float)
+        corrected = search_words_step(runner, dict(word='Rechung', way='search_button', similar=True))
+        typed = search_words_step(runner, dict(word='rechnung', way='search_button', similar=True))
+        self.assertTrue(typed['spelled_correctly'], typed)
+        self.assertEqual(typed['similar_comparison'], 'equal', typed)
+        menu = typed['menus'][0]
+        self.assertEqual(menu['similar_basis'], 'Rechnung', menu)
+        self.assertIn('invoice', menu['similar_all'])
+        self.assertEqual(menu['similar_all'], corrected['menus'][0]['similar_all'])
+        self.assertNotIn('rechnungen', [term.casefold() for term in menu['similar_all']])
+        self.assertEqual(typed['ui_stall_line_ms'], [])
+        self.assertIsInstance(typed['line_build_ms'], float)
 
     def test_different_terms_per_way_turn_the_step_red(self):
-        from document_search.testlauf_echter_weg import search_words_step
+        from document_search.test_run_real_way import search_words_step
 
         runner = window_runner(self, dictionary=True)
         runner.similar_terms_seen = {'rechnung': ('rechung', 'Rechnung', ['Beleg'])}
         with self.assertRaisesRegex(AssertionError, 'Similar terms differ by way'):
-            search_words_step(runner, dict(wort='rechnung', weg='suchknopf', aehnliche=True))
+            search_words_step(runner, dict(word='rechnung', way='search_button', similar=True))
 
 
 class ScrollingMenuTests(unittest.TestCase):
@@ -774,48 +774,48 @@ class RoundClosingTests(unittest.TestCase):
 
     def test_time_rule_parameter_is_validated(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import validate_plan
+        from document_search.test_run import validate_plan
 
-        base = dict(aktion='echt_suchwoerter', wort='rechung', aehnliche=True, weg='suchknopf')
-        validate_plan([dict(base, zeitregel=False)])
+        base = dict(action='real_search_words', word='rechung', similar=True, way='search_button')
+        validate_plan([dict(base, time_rule=False)])
         validate_plan([base])
         with self.assertRaises(ConfigurationError):
-            validate_plan([dict(base, zeitregel='nein')])
+            validate_plan([dict(base, time_rule='no')])
 
     def test_ambiguous_result_is_never_checked(self):
-        from document_search.testlauf_echter_weg import _auto_checked_wrongly
+        from document_search.test_run_real_way import _auto_checked_wrongly
 
         results = {'rechung': dict(reason='suggestion', unique=False, candidates=('Rechnung', 'Brechung')),
                    'reifn': dict(reason='suggestion', unique=True, candidates=('Reifen',))}
         related = SimpleNamespace(word_result=lambda word: results.get(word.casefold()))
         # Replaced automatically means “meant” ≠ “typed” without a choice in the menu.
-        menus = [dict(getippt='rechung', gemeint_gewaehlt='Rechnung'),
-                 dict(getippt='reifn', gemeint_gewaehlt='Reifen'),
-                 dict(getippt='Team', gemeint_gewaehlt='')]
+        menus = [dict(typed='rechung', meant_chosen='Rechnung'),
+                 dict(typed='reifn', meant_chosen='Reifen'),
+                 dict(typed='Team', meant_chosen='')]
         wrong = _auto_checked_wrongly(related, menus)
         self.assertEqual(len(wrong), 1)
         self.assertIn('rechung', wrong[0])
 
     def test_menu_layout_after_0452e(self):
-        from document_search.testlauf_echter_weg import _menu_layout_problems
+        from document_search.test_run_real_way import _menu_layout_problems
 
-        good = [dict(getippt='rechung', abschnitt_ids=['word_search', 'word_related'])]
+        good = [dict(typed='rechung', section_ids=['word_search', 'word_related'])]
         self.assertEqual(_menu_layout_problems(good, True), [])
-        self.assertEqual(_menu_layout_problems([dict(getippt='Team', abschnitt_ids=['word_search'])], False), [])
-        self.assertTrue(_menu_layout_problems([dict(getippt='Team', abschnitt_ids=['word_search'])], True))
+        self.assertEqual(_menu_layout_problems([dict(typed='Team', section_ids=['word_search'])], False), [])
+        self.assertTrue(_menu_layout_problems([dict(typed='Team', section_ids=['word_search'])], True))
         self.assertTrue(_menu_layout_problems(
-            [dict(getippt='x', abschnitt_ids=['unexpected', 'word_search', 'word_related'])], True))
+            [dict(typed='x', section_ids=['unexpected', 'word_search', 'word_related'])], True))
 
     def test_without_time_rule_a_word_without_suggestion_is_not_red(self):
-        from document_search.testlauf_echter_weg import search_words_step
+        from document_search.test_run_real_way import search_words_step
 
         runner = window_runner(self, dictionary=True)
-        values = search_words_step(runner, dict(wort='Xqzvw', weg='suchknopf', aehnliche=False, zeitregel=False))
-        self.assertTrue(values.get('ohne_vorschlag') or values.get('richtig_geschrieben'), values)
-        self.assertFalse(values['zeitregel'])
-        self.assertIn('erste_seite_ms', values)
+        values = search_words_step(runner, dict(word='Xqzvw', way='search_button', similar=False, time_rule=False))
+        self.assertTrue(values.get('without_suggestion') or values.get('spelled_correctly'), values)
+        self.assertFalse(values['time_rule'])
+        self.assertIn('first_page_ms', values)
         with self.assertRaisesRegex(AssertionError, 'no suggestion'):
-            search_words_step(runner, dict(wort='Xqzvw', weg='suchknopf', aehnliche=False))
+            search_words_step(runner, dict(word='Xqzvw', way='search_button', similar=False))
 
 
 class ForeignConnectionTreeTests(unittest.TestCase):

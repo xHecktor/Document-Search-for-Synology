@@ -279,8 +279,8 @@ def _additions_section(mode):
                      StatusButton('ready', 'Connected'), StatusButton('warning', 'Checking')))
     section.add(_row(*[_labelled(sw, text) for sw, text in zip(swatches, ('Red', 'Orange', 'Blue', 'no colour'))]))
     from .widgets import AccountButton, ColorChoice
-    section.add(_row(AccountButton('Private', 'blau'), AccountButton('Office', 'orange', 'warning'),
-                     ColorChoice('gruen', taken=('blau', 'orange'))))
+    section.add(_row(AccountButton('Private', 'blue'), AccountButton('Office', 'orange', 'warning'),
+                     ColorChoice('green', taken=('blue', 'orange'))))
     from .widgets import Chip, Rating
     section.add(_row(Rating(4), Rating(2, editable=True), Chip('probably', removable=False, tone='warning'),
                      Chip('from the name', removable=False, tone='warning'), Chip('Holiday 2026', removable=False)))
@@ -375,8 +375,8 @@ def _step_one_section():
     placement.set_value('subfolder')
     from .views import StepList
     steps = StepList(('Account', 'Sign-in', 'Storage locations'))
-    steps.set_state(0, 'fertig')
-    steps.set_state(1, 'warnung')
+    steps.set_state(0, 'done')
+    steps.set_state(1, 'warning')
     steps.set_optional(2, True)
     steps.set_step_enabled(2, False)
     steps.select(1)

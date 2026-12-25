@@ -1,0 +1,4 @@
+# test run plans without NAS that CI runs on Windows (tests/test_test_plans_ci.py, job test-run-windows).
+# One plan file name from this folder per line; # starts a comment. Only plans whose steps need no NAS
+# (language_check, text_comparison, language_restart, paint) are allowed.
+0650-language.json

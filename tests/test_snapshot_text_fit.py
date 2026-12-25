@@ -16,7 +16,7 @@ from PySide6.QtCore import QRect, QRectF
 from PySide6.QtGui import QFontMetrics, QFontMetricsF
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QVBoxLayout
 
-from document_search.testlauf_44_43_a import measure_dialog, text_fits
+from document_search.test_run_44_43_a import measure_dialog, text_fits
 
 
 class _Integer:
@@ -94,8 +94,8 @@ class TextFitTests(unittest.TestCase):
         dialog.show()
         self.app.processEvents()
         result = measure_dialog(dialog, include_geometry=True)
-        self.assertEqual(result["abgeschnitten_ohne_tooltip"], ["squeezed"])
-        self.assertEqual(result["text_geometrie"]["squeezed"]["branch"], "word_wrap")
+        self.assertEqual(result["clipped_without_tooltip"], ["squeezed"])
+        self.assertEqual(result["text_geometry"]["squeezed"]["branch"], "word_wrap")
 
 
 if __name__ == "__main__":

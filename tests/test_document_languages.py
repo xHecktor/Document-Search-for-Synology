@@ -501,16 +501,16 @@ class WindowTests(DictionaryCase):
         self.assertEqual(dialog.model.language_codes(), ('en',))
 
     def test_step_of_the_test_run_can_switch_german_off(self):
-        from document_search.testlauf import validate_plan
-        from document_search.testlauf_echter_weg import spelling_languages_step
+        from document_search.test_run import validate_plan
+        from document_search.test_run_real_way import spelling_languages_step
 
-        plan = {'schritte': [{'aktion': 'rechtschreibung_sprachen', 'abgewaehlt': 'de'}]}
-        self.assertEqual(validate_plan(plan)['schritte'][0]['abgewaehlt'], 'de')
+        plan = {'steps': [{'action': 'spellcheck_languages', 'deselected': 'de'}]}
+        self.assertEqual(validate_plan(plan)['steps'][0]['deselected'], 'de')
         window = self.window()
         runner = SimpleNamespace(window=window)
-        values = spelling_languages_step(runner, {'abgewaehlt': 'de'})
-        self.assertEqual((values['sprachen'], values['erwartet']), (['en', 'fr'], 'en'))
-        self.assertNotIn('de', {code.split('-')[0] for code in values['geprueft']})
+        values = spelling_languages_step(runner, {'deselected': 'de'})
+        self.assertEqual((values['languages'], values['expected']), (['en', 'fr'], 'en'))
+        self.assertNotIn('de', {code.split('-')[0] for code in values['checked']})
         self.assertEqual(window._runtime.dictionary.document_languages, ())
 
 

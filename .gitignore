@@ -24,6 +24,9 @@ api-diagnostics-private/
 
 # Local UI scenarios can contain private document names and screenshots.
 testlauf-*/
+test-run-*/
+report.json
+report.json.tmp
 bericht.json
 bericht.json.tmp
 

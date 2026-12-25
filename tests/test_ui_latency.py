@@ -124,16 +124,16 @@ class LatencyTests(unittest.TestCase):
 
     def test_startup_heartbeat_excludes_wait_for_first_input(self):
         from PySide6.QtWidgets import QLineEdit
-        from document_search.testlauf_startup import StartupTyping
+        from document_search.test_run_startup import StartupTyping
 
         window = QDialog()
         self.addCleanup(window.close)
         window.search_input = QLineEdit(window)
         window.first_paint_at = 10.0
         window.closing = False
-        with patch('document_search.testlauf_startup.QTimer.singleShot'):
+        with patch('document_search.test_run_startup.QTimer.singleShot'):
             measure = StartupTyping(window)
-        with patch('document_search.testlauf_startup.perf_counter',
+        with patch('document_search.test_run_startup.perf_counter',
                    side_effect=(10.2, 10.2, 10.201, 10.21)):
             measure.start_at_first_paint()
             measure.beat()

@@ -40,15 +40,15 @@ class LayoutLifetimeTests(unittest.TestCase):
 
 class ScenarioIdleTests(unittest.TestCase):
     def test_a_file_action_is_not_idle_until_its_final_release_callback(self):
-        from document_search.testlauf import Testlauf
+        from document_search.test_run import TestRun
         window=SimpleNamespace(jobs={},loading=False,prefetch_pending=False,
             filter_timer=Mock(isActive=Mock(return_value=False)),drive=SimpleNamespace(running=False),
             batch=SimpleNamespace(active=False),tiles=SimpleNamespace(jobs={}),
             files=SimpleNamespace(confirming={},pending_actions={'previous action':object()}),
             transfers=SimpleNamespace(busy=False))
         runner=SimpleNamespace(window=window)
-        self.assertFalse(Testlauf.idle(runner))
-        window.files.pending_actions.clear();self.assertTrue(Testlauf.idle(runner))
+        self.assertFalse(TestRun.idle(runner))
+        window.files.pending_actions.clear();self.assertTrue(TestRun.idle(runner))
 
 
 class DetachedItemTests(unittest.TestCase):

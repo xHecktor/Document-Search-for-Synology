@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": ""
+    },
+    {
+      "action": "mode",
+      "value": "all"
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}",
+        "{{LABEL_B}}"
+      ],
+      "link": "or"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 180
+    },
+    {
+      "action": "mark_several",
+      "results": [
+        {
+          "name": "{{TEXT_NAME}}",
+          "source": "drive"
+        },
+        {
+          "name": "{{DRIVE_PDF_NAME}}",
+          "source": "drive"
+        }
+      ]
+    },
+    {
+      "action": "action",
+      "name": "download",
+      "timeout_s": 360
+    },
+    {
+      "action": "window"
+    }
+  ]
+}

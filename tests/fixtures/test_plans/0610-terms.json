@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Window “Ähnliche Begriffe verwalten”. Fixed order of the groups: word forms, meanings in menu order, translations by language and subject, own terms; every term once; filter “Sprache”; moving only inside a group; planner in the same order. Step 1 uses a generated dictionary, steps 2 and 3 the installed dictionaries of the user (OpenThesaurus, LibreOffice, WikDict) and also check the longest stall (at most 1000 ms). Step 4: window without a chosen word in three widths and two heights from the minimum size 1000 × 640, no cut off or shortened controls. Steps 5 and 6: filter with the dictionaries of the user, the exact word first, at most 100 ms per key, opening without a stall over 800 ms. The saved terms of the user do not change.",
+  "steps": [
+    {
+      "action": "b_terms_groups"
+    },
+    {
+      "action": "b_terms_real",
+      "word": "Rechnung",
+      "stall_max_ms": 1000
+    },
+    {
+      "action": "b_terms_real",
+      "word": "Spülmaschine",
+      "stall_max_ms": 1000
+    },
+    {
+      "action": "window_size",
+      "window": "similar_terms",
+      "widths": [
+        1300,
+        1100,
+        1000
+      ],
+      "heights": [
+        720,
+        640
+      ]
+    },
+    {
+      "action": "terms_filter",
+      "search_word": "Rechnung",
+      "rank": 1,
+      "open_max_ms": 800
+    },
+    {
+      "action": "terms_filter",
+      "search_word": "Bad",
+      "rank": 1,
+      "open_max_ms": 800
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import unittest
 
 from document_search.photos.api import PERSONAL, SHARED, photo_location
-from document_search.testlauf_photos import photo_details_step, photo_mapping_step, photo_search_step
+from document_search.test_run_photos import photo_details_step, photo_mapping_step, photo_search_step
 from document_search.search.models import SearchHit
 
 
@@ -23,9 +23,9 @@ class PhotosFolderTests(unittest.TestCase):
 
     def test_folder_index_is_paged_cached_and_separate_per_space(self):
         result = photo_mapping_step()
-        self.assertEqual(result['seiten'], 3)
-        self.assertEqual(result['abrufe'], 6)
-        self.assertTrue(result['ziel_warm_unter_300_ms'])
+        self.assertEqual(result['pages'], 3)
+        self.assertEqual(result['fetched'], 6)
+        self.assertTrue(result['target_warm_under_300_ms'])
 
     def test_file_paths_are_scoped_to_the_owners_personal_space_and_shared_library(self):
         personal = SearchHit('Probe.dng', '/homes/a/Photos/Album/Probe.dng',
@@ -38,12 +38,12 @@ class PhotosFolderTests(unittest.TestCase):
         self.assertIsNone(photo_location(other, 'a'))
 
     def test_details_fetches_metadata_without_a_file_transfer(self):
-        self.assertEqual(photo_details_step()['metadatenfelder'], 8)
+        self.assertEqual(photo_details_step()['metadata_fields'], 8)
 
     def test_search_filters_both_spaces_and_merges_finder_with_photo_pairs(self):
         result = photo_search_step()
-        self.assertEqual(result['aufnahmepaare'], 2)
-        self.assertEqual(result['zusammengefuehrt'], 1)
+        self.assertEqual(result['photo_pairs'], 2)
+        self.assertEqual(result['merged'], 1)
 
 
     def test_photo_preferences_roundtrip_and_filenames_use_a_whole_day_tolerance(self):
@@ -90,7 +90,7 @@ class PhotosFolderTests(unittest.TestCase):
         from document_search.photos.api import PhotosApi, PhotosCatalog
         from document_search.photos.search import search_photos
         from document_search.search.nas_query import NasQuery
-        from document_search.testlauf_photos import SyntheticPhotos
+        from document_search.test_run_photos import SyntheticPhotos
 
         backend = SyntheticPhotos()
         api = PhotosApi(DsmClient(backend, session=Session('synthetic', time() + 600, False)),
@@ -106,10 +106,10 @@ class PhotosFolderTests(unittest.TestCase):
 
 class PhotosPreviewTests(unittest.TestCase):
     def test_photo_pair_projection_actions_counts_and_selection(self):
-        from document_search.testlauf_photos import photo_pair_step
+        from document_search.test_run_photos import photo_pair_step
 
         report = photo_pair_step()
-        self.assertEqual(report['facetten'], {'Probe': 1})
+        self.assertEqual(report['facets'], {'Probe': 1})
 
     def test_photo_companions_update_open_file_information_after_second_page(self):
         from dataclasses import replace
@@ -226,11 +226,11 @@ class PhotosPreviewTests(unittest.TestCase):
 
         from PySide6.QtWidgets import QApplication
         from document_search.errors import ApiError
-        from document_search.testlauf_photos import photo_failure_step
+        from document_search.test_run_photos import photo_failure_step
         from tests.main_parts_fixture import composition
         from tests.test_ui import UiTests, hit, page
 
-        self.assertEqual(photo_failure_step()['fehlerfaelle'], 3)
+        self.assertEqual(photo_failure_step()['error_cases'], 3)
         window = composition(self)
         self.app = QApplication.instance()
         backend = window.service.client_factory(window.service.vault().session()).transport

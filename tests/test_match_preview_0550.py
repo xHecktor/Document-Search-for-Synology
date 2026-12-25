@@ -8,12 +8,12 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication, QScrollArea
 
 from document_search.search.models import SearchHit
-from document_search.testlauf import load_plan, validate_plan
+from document_search.test_run import load_plan, validate_plan
 from document_search.ui.preview_pane import PreviewPane
-from tests import test_kit_testlauf as setup
+from tests import test_kit_test_run as setup
 
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0550-fundstelle.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0550-match.json'
 
 
 class MatchLayoutTests(unittest.TestCase):
@@ -120,21 +120,21 @@ class MatchPlanTests(unittest.TestCase):
     run_steps = setup.InspectionTests.run_steps
 
     def test_action_reports_the_column_and_hidden_setting(self):
-        plan = validate_plan({'schritte': [
-            {'aktion': 'fundstelle', 'fall': 'trennung', 'bereich_ort': 'rechte_spalte',
-             'ueber_dateiinformationen': True, 'kein_haenger_ueber_ms': 1000},
-            {'aktion': 'fundstelle', 'fall': 'trennung', 'bereich_ort': 'unter_dokument',
-             'dateiinformationen_aus': True, 'bereich_sichtbar': False,
-             'ueber_dateiinformationen': False, 'kein_haenger_ueber_ms': 1000},
+        plan = validate_plan({'steps': [
+            {'action': 'match', 'case': 'hyphenation', 'area_place': 'right_column',
+             'above_file_information': True, 'no_stall_over_ms': 1000},
+            {'action': 'match', 'case': 'hyphenation', 'area_place': 'below_document',
+             'file_information_off': True, 'area_visible': False,
+             'above_file_information': False, 'no_stall_over_ms': 1000},
         ]})
-        code, report = self.run_steps(plan['schritte'], policy='weiter', timeout_s=30)
-        self.assertEqual(code, 0, [row.get('fehler') for row in report['schritte']])
-        one, two = [row['messwerte'] for row in report['schritte']]
-        self.assertEqual((one['bereich_ort'], two['bereich_ort']), ('rechte_spalte', 'unter_dokument'))
-        self.assertTrue(one['ueber_dateiinformationen'])
-        self.assertFalse(one['dateiinformationen_eigener_bildlauf'])
-        self.assertFalse(one['bereich_zaehler_abgeschnitten'])
-        self.assertFalse(two['bereich_sichtbar'])
+        code, report = self.run_steps(plan['steps'], policy='continue', timeout_s=30)
+        self.assertEqual(code, 0, [row.get('error') for row in report['steps']])
+        one, two = [row['values'] for row in report['steps']]
+        self.assertEqual((one['area_place'], two['area_place']), ('right_column', 'below_document'))
+        self.assertTrue(one['above_file_information'])
+        self.assertFalse(one['file_information_own_scrolling'])
+        self.assertFalse(one['area_counter_clipped'])
+        self.assertFalse(two['area_visible'])
 
     def test_synthetic_steps_from_unmodified_plan(self):
         plan = load_plan(PLAN)
@@ -146,25 +146,25 @@ class MatchPlanTests(unittest.TestCase):
             'Suche: Kosten': 'Search: Kosten',
         }
         steps = []
-        for step in plan['schritte']:
-            if step['aktion'].startswith('echt_'):
+        for step in plan['steps']:
+            if step['action'].startswith('real_'):
                 continue
-            overrides = {key: english[step[key]] for key in ('gefunden_als_text', 'hinweis', 'kopf_text')
+            overrides = {key: english[step[key]] for key in ('found_as_text', 'notice', 'header_text')
                          if step.get(key) in english}
-            steps.append(dict(step, kein_haenger_ueber_ms=1000, **overrides))
+            steps.append(dict(step, no_stall_over_ms=1000, **overrides))
         before = len(self.backend.calls)
-        code, report = self.run_steps(steps, policy='weiter', timeout_s=120)
-        failures = [(step['nummer'], step['fehler']['meldung']) for step in report['schritte'] if not step['ok']]
+        code, report = self.run_steps(steps, policy='continue', timeout_s=120)
+        failures = [(step['number'], step['error']['message']) for step in report['steps'] if not step['ok']]
         self.assertEqual(code, 0, failures)
-        self.assertEqual(len(report['schritte']), len(steps))
-        loading = next(row['messwerte'] for step, row in zip(steps, report['schritte'], strict=True)
-                       if step['fall'] == 'nas_blaettern_beim_laden')
-        self.assertEqual(loading['dateiname_beim_laden'], 'Fundstelle 1.pdf')
-        measured = next(row['messwerte'] for step, row in zip(steps, report['schritte'], strict=True)
-                        if step.get('aktuelle_stelle_hervorgehoben'))
-        observations = [measured['ausschnitt_anfang'], *measured['klicks']]
+        self.assertEqual(len(report['steps']), len(steps))
+        loading = next(row['values'] for step, row in zip(steps, report['steps'], strict=True)
+                       if step['case'] == 'nas_paging_while_loading')
+        self.assertEqual(loading['filename_while_loading'], 'Fundstelle 1.pdf')
+        measured = next(row['values'] for step, row in zip(steps, report['steps'], strict=True)
+                        if step.get('current_place_highlighted'))
+        observations = [measured['snippet_beginning'], *measured['clicks']]
         for observation, active in zip(observations, (0, 1, 2, 1), strict=True):
-            marks = observation['markierungen']
+            marks = observation['markings']
             self.assertEqual(len(marks), 3)
-            self.assertEqual([index for index, mark in enumerate(marks) if mark['aktiv']], [active])
+            self.assertEqual([index for index, mark in enumerate(marks) if mark['active']], [active])
         self.assertEqual(len(self.backend.calls), before)

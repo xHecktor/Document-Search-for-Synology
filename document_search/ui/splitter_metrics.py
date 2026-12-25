@@ -171,13 +171,13 @@ def event_identity(receiver):
     return dict(widget=name, object_name=receiver.objectName(), window=title)
 
 
-class TestlaufApplication(QtEventApplication):
+class TestRunApplication(QtEventApplication):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.dispatch_timing = QtDispatchTiming(self)
 
     def watch_window(self, window):
-        metrics = TestlaufEventMetrics(window)
+        metrics = TestRunEventMetrics(window)
         self.event_metrics = metrics
         window.destroyed.connect(lambda: self.clear_window_metrics(metrics))
 
@@ -186,7 +186,7 @@ class TestlaufApplication(QtEventApplication):
             self.event_metrics = None
 
 
-class TestlaufEventMetrics:
+class TestRunEventMetrics:
     TIMED_EVENTS = (QEvent.Type.LayoutRequest, QEvent.Type.Resize,
                     QEvent.Type.Paint, QEvent.Type.UpdateRequest)
 

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "search_word",
+      "value": "Synthetisch"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "done",
+      "timeout_s": 600
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Angeheftet.pdf",
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-1"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Lokal.pdf",
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-2"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Online.pdf",
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-3"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch SMB.pdf",
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-4"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Ablage.pdf",
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-5"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Fremde Freigabe.pdf",
+      "source": "drive",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-6"
+    },
+    {
+      "action": "mark_results",
+      "name": "Synthetisch Unklar.pdf",
+      "source": "universal",
+      "folder_contains": "/Synthetisch"
+    },
+    {
+      "action": "context_menu"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-7"
+    },
+    {
+      "action": "view",
+      "value": "tiles_medium"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-kacheln-mittel"
+    },
+    {
+      "action": "view",
+      "value": "tiles_large"
+    },
+    {
+      "action": "screenshot",
+      "name": "status-kacheln-gross"
+    }
+  ]
+}

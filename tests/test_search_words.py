@@ -13,7 +13,7 @@ from tests.test_user_way_steps import window_runner
 from document_search.i18n import using_region
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / 'tests/fixtures/pruefplaene/0480-suchwoerter-bedienung.json'
+PLAN = ROOT / 'tests/fixtures/test_plans/0480-search-words.json'
 
 
 def needs_hunspell(case):
@@ -26,13 +26,13 @@ class PlanStepTests(unittest.TestCase):
     """Every step of test plan 0480 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_steps(self, action):
-        from document_search import testlauf_suchwoerter as steps
-        from document_search.testlauf_actions import SUCHWOERTER_STEPS
+        from document_search import test_run_search_words as steps
+        from document_search.test_run_actions import SUCHWOERTER_STEPS
 
         needs_hunspell(self)
         results = []
-        for step in json.loads(PLAN.read_text(encoding='utf-8'))['schritte']:
-            if step['aktion'] != action:
+        for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']:
+            if step['action'] != action:
                 continue
             runner = window_runner(self)
             runner.window.show()
@@ -42,102 +42,102 @@ class PlanStepTests(unittest.TestCase):
         return results
 
     def test_replace_in_field(self):
-        typed, cursor, enter = self.run_steps('suchwoerter_ersetzen')
-        self.assertEqual(typed['feld'], 'qy zor reifn Rechnung ')
-        self.assertEqual(typed['gepunktet'], [('Rechnung', 'rechung')])
-        self.assertEqual(set(typed['zurueck'].values()), {'qy zor reifn rechung '})
+        typed, cursor, enter = self.run_steps('search_words_replace')
+        self.assertEqual(typed['field'], 'qy zor reifn Rechnung ')
+        self.assertEqual(typed['dotted'], [('Rechnung', 'rechung')])
+        self.assertEqual(set(typed['back'].values()), {'qy zor reifn rechung '})
         # A word taken back stays marked with a wavy line and a menu, “as typed” preselected, not replaced again.
-        for way, after in typed['nach_zurueck'].items():
+        for way, after in typed['after_back'].items():
             with self.subTest(way=way):
-                self.assertEqual((after['wellig'], after['art'], after['gewaehlt'], after['nicht_erneut_ersetzt']),
+                self.assertEqual((after['wavy'], after['kind'], after['chosen'], after['not_replaced_again']),
                                  (True, 'typo', 'rechung', True), after)
-        self.assertEqual((cursor['feld_mit_cursor'], cursor['feld_fokus_weg']), ('rechung', 'Rechnung'))
-        self.assertLessEqual(enter['gewartet_ms'], 400)
+        self.assertEqual((cursor['field_with_cursor'], cursor['field_focus_lost']), ('rechung', 'Rechnung'))
+        self.assertLessEqual(enter['waited_ms'], 400)
 
     def test_meant_choice(self):
-        reifn, typed = self.run_steps('suchwoerter_gemeint')
-        self.assertEqual(reifn['feld'], 'qy zor Reifen Rechnung ')
-        self.assertTrue(reifn['menue_offen'])
-        self.assertEqual(typed['feld_danach'], 'rechung ')
+        reifn, typed = self.run_steps('search_words_meant')
+        self.assertEqual(reifn['field'], 'qy zor Reifen Rechnung ')
+        self.assertTrue(reifn['menu_open'])
+        self.assertEqual(typed['field_afterwards'], 'rechung ')
 
     def test_menu_first_meaning_and_timing(self):
-        (values,) = self.run_steps('suchwoerter_menue')
-        self.assertLessEqual(len(values['woerterbuch']), 4)
-        self.assertLessEqual(len(values['uebersetzungen']), 2)
+        (values,) = self.run_steps('search_words_menu')
+        self.assertLessEqual(len(values['dictionary']), 4)
+        self.assertLessEqual(len(values['translations']), 2)
         self.assertEqual(values['plus'], '+2')
-        self.assertTrue(values['fenster']['offen'])
+        self.assertTrue(values['window']['is_open'])
 
     def test_did_you_mean(self):
-        with_hits, without, filtered = self.run_steps('meinten_sie')
+        with_hits, without, filtered = self.run_steps('did_you_mean')
         # With results no hint; without results question, button, remark (EmptyState).
-        self.assertEqual(with_hits['hinweis'], dict(ueber_liste='', leer=''))
-        self.assertIn('reifn', with_hits['wellig'])
-        self.assertEqual(without['hinweis']['leer'], 'Did you mean Reifen Or choose the words individually in the line.')
-        self.assertEqual((without['knopf'], without['knopf_baustein']), ('Reifen', 'Button'))
-        self.assertIn('Reifen', without['neu_gesucht'])
-        self.assertEqual(filtered['hinweis'], dict(ueber_liste='', leer=''))
+        self.assertEqual(with_hits['notice'], dict(above_list='', empty=''))
+        self.assertIn('reifn', with_hits['wavy'])
+        self.assertEqual(without['notice']['empty'], 'Did you mean Reifen Or choose the words individually in the line.')
+        self.assertEqual((without['button'], without['button_component']), ('Reifen', 'Button'))
+        self.assertIn('Reifen', without['searched_again'])
+        self.assertEqual(filtered['notice'], dict(above_list='', empty=''))
 
     def test_terms_window_keeps_the_word(self):
-        (values,) = self.run_steps('begriffe_fenster')
-        for name in ('geoeffnet', 'nach_dictionary_changed', 'nach_speicher'):
+        (values,) = self.run_steps('terms_window')
+        for name in ('opened', 'after_dictionary_changed', 'after_memory'):
             with self.subTest(name=name):
                 state = values[name]
-                self.assertEqual((state['rechts'].casefold(), str(state['links']).casefold()), ('rechnung', 'rechnung'), state)
-        self.assertEqual(values['geoeffnet']['filter'], 1 if values['wort_bearbeitet'] else 0)
+                self.assertEqual((state['right'].casefold(), str(state['links']).casefold()), ('rechnung', 'rechnung'), state)
+        self.assertEqual(values['opened']['filter'], 1 if values['word_edited'] else 0)
 
     def test_setup_hint(self):
-        (values,) = self.run_steps('rechtschreibung_einrichtung')
-        self.assertEqual(values['weg'], 'vorlaeufig')
-        self.assertFalse(values['von_selbst'])
+        (values,) = self.run_steps('spellcheck_setup')
+        self.assertEqual(values['way'], 'preliminary')
+        self.assertFalse(values['by_itself'])
 
     def test_chips(self):
-        for values in self.run_steps('suchfilter_chips'):
+        for values in self.run_steps('search_filter_chips'):
             self.assertEqual(len(values['chips']), 2)
-            self.assertEqual(values['abgeschnitten'], [])
+            self.assertEqual(values['clipped'], [])
 
     def test_paging(self):
-        (values,) = self.run_steps('suchknopf_nachladen')
-        self.assertEqual(values['waehrend']['knopf'], 'Cancel')
-        self.assertEqual(values['waehrend']['zeile_unter_suchleiste'], '')
-        self.assertIn('Loading stopped', values['angehalten']['fusszeile'])
-        self.assertTrue(values['angehalten']['fortsetzen'])
-        self.assertFalse(values['fertig']['fortschritt'])
+        (values,) = self.run_steps('search_button_load_more')
+        self.assertEqual(values['during']['button'], 'Cancel')
+        self.assertEqual(values['during']['line_under_search_bar'], '')
+        self.assertIn('Loading stopped', values['halted']['footer'])
+        self.assertTrue(values['halted']['resume'])
+        self.assertFalse(values['done']['progress'])
         # “Details” stays in place while loading despite a different state text; the bar's spacing on the right.
-        self.assertNotEqual(values['zaehlung']['fusszeile'], values['zaehlung']['danach'])
-        self.assertEqual(len(set(values['details_x_laden'])), 1)
+        self.assertNotEqual(values['counting']['footer'], values['counting']['afterwards'])
+        self.assertEqual(len(set(values['details_x_loading'])), 1)
         from document_search.ui.kit import tokens
-        for state in ('waehrend', 'angehalten', 'fertig'):
-            self.assertIn(values[state]['details_abstand_rechts'], (None, tokens.SPACE_S))
-        self.assertIn('Search canceled', values['vor_erster_seite'])
+        for state in ('during', 'halted', 'done'):
+            self.assertIn(values[state]['details_distance_right'], (None, tokens.SPACE_S))
+        self.assertIn('Search canceled', values['before_first_page'])
         # “counting …” while counting, then the number.
-        self.assertEqual(values['zaehlung']['zustand'], 'pending')
-        self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
-        self.assertIn('Universal Search: 150 file(s)', values['zaehlung']['danach'])
+        self.assertEqual(values['counting']['state'], 'pending')
+        self.assertIn('Universal Search: counting …', values['counting']['footer'])
+        self.assertIn('Universal Search: 150 file(s)', values['counting']['afterwards'])
         # 20 pages without a pause, drawing time independent of the number of rows.
-        fast = values['schnell']
-        self.assertEqual(fast['treffer'], 20 * 50)
-        self.assertLessEqual(fast['groesste_luecke_ms'], 100, fast)
-        self.assertLessEqual(fast['neuzeichnungen'], fast['dauer_ms'] / 100 + 2, fast)
-        paint = values['zeichnen_ms']
+        fast = values['fast']
+        self.assertEqual(fast['results'], 20 * 50)
+        self.assertLessEqual(fast['largest_gap_ms'], 100, fast)
+        self.assertLessEqual(fast['repaints'], fast['duration_ms'] / 100 + 2, fast)
+        paint = values['paint_ms']
         self.assertEqual((paint['zeilen_200'], paint['zeilen_2000']), (200, 2000))
         self.assertLessEqual(paint['2000'], paint['200'] + 10, paint)
         self.assertEqual(values['ui_stall_ms'], [])
 
     def test_remembered_text(self):
-        (values,) = self.run_steps('gemerkte_suche_text')
-        self.assertEqual(values['verlauf_text'], 'qy zor reifn Rechnung')
-        self.assertEqual(values['zusaetze'], [['Rechnung', ['Rechnung', 'rechung']]])
+        (values,) = self.run_steps('saved_search_text')
+        self.assertEqual(values['history_text'], 'qy zor reifn Rechnung')
+        self.assertEqual(values['additions'], [['Rechnung', ['Rechnung', 'rechung']]])
 
     def test_plan_0480_is_valid(self):
-        from document_search.testlauf import validate_plan
-        validate_plan(json.loads(PLAN.read_text(encoding='utf-8'))['schritte'])
+        from document_search.test_run import validate_plan
+        validate_plan(json.loads(PLAN.read_text(encoding='utf-8'))['steps'])
 
 
 class RuleTests(unittest.TestCase):
     def setUp(self):
         needs_hunspell(self)
         from dataclasses import replace
-        from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
+        from document_search.test_run_vocabulary import MEANT_WORDS, fixture
 
         self.runner = window_runner(self)
         window = self.runner.window
@@ -148,7 +148,7 @@ class RuleTests(unittest.TestCase):
         self.window, self.flow, self.field = window, window.search_flow_part.related, window.search_input
 
     def type(self, text):
-        from document_search.testlauf_suchwoerter import type_slowly
+        from document_search.test_run_search_words import type_slowly
         self.field.setFocus()
         type_slowly(self.field, text)
 
@@ -242,7 +242,7 @@ class TermsWindowTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         store = TermsStore(Path(folder.name) / 'begriffe.json')
         store.entries['impfung'] = dict(word='Impfung', added=['Spritze'], excluded=[])
-        from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
+        from document_search.test_run_vocabulary import MEANT_WORDS, fixture
 
         dictionary = fixture(Path(folder.name) / 'wb', extra=MEANT_WORDS)
         dictionary.background = False

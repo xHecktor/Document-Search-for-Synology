@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "load_step",
+      "value": 0
+    },
+    {
+      "action": "setting",
+      "key": "expand_default",
+      "value": false
+    },
+    {
+      "action": "search_word",
+      "value": "Rechnung"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true,
+      "comparison": "basis"
+    },
+    {
+      "action": "setting",
+      "key": "expand_default",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": "Rechnung"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall",
+        "vocabulary_foreground"
+      ],
+      "max": 0,
+      "reset": true
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "results_min": 1,
+      "timeout_s": 3
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true,
+      "comparison": "extended"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall",
+        "qt_ui_event",
+        "related_rows_update",
+        "result_table_paint"
+      ],
+      "max": 0,
+      "from_ms": 200
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "vocabulary_foreground"
+      ],
+      "max": 0,
+      "from_ms": 50
+    },
+    {
+      "action": "search_word",
+      "value": "invoice"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true
+    },
+    {
+      "action": "search_word",
+      "value": "Angebot"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true
+    },
+    {
+      "action": "search_word",
+      "value": "Vertrag"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true
+    },
+    {
+      "action": "search_word",
+      "value": "Rechnung"
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall",
+        "vocabulary_foreground"
+      ],
+      "max": 0,
+      "reset": true
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "results_min": 1,
+      "timeout_s": 10
+    },
+    {
+      "action": "wait_until",
+      "timeout_s": 60,
+      "only_measure": true
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "ui_stall",
+        "result_table_paint"
+      ],
+      "max": 0,
+      "from_ms": 200
+    },
+    {
+      "action": "check_log",
+      "events": [
+        "vocabulary_foreground"
+      ],
+      "max": 0,
+      "from_ms": 50
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "similar_terms",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "programs",
+      "max_ms": 800
+    },
+    {
+      "action": "interface",
+      "area": "settings",
+      "page": "search",
+      "max_ms": 800
+    },
+    {
+      "action": "dictionary_programs"
+    },
+    {
+      "action": "ocr_automatic"
+    },
+    {
+      "action": "settings_height",
+      "page": "processing"
+    },
+    {
+      "action": "word_forms_without_dictionary"
+    },
+    {
+      "action": "ocr_char_mapping"
+    },
+    {
+      "action": "libreoffice_thesauri"
+    },
+    {
+      "action": "settings_height",
+      "page": "search"
+    },
+    {
+      "action": "interface",
+      "area": "check_windows",
+      "name": "licenses"
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": true,
+      "unreadable_text": true,
+      "max_ms": 800,
+      "placement_form": true,
+      "marking_header": true
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": false,
+      "marking_header": true
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": false,
+      "marking_header": true
+    },
+    {
+      "action": "interface",
+      "area": "pdf_check",
+      "preview": false,
+      "marking_header": true
+    },
+    {
+      "action": "dictionary_suggestions"
+    },
+    {
+      "action": "openthesaurus_synonyms"
+    },
+    {
+      "action": "results_load_more_3000"
+    },
+    {
+      "action": "spelling_correction"
+    },
+    {
+      "action": "type_in_search_field"
+    },
+    {
+      "action": "sense_groups"
+    },
+    {
+      "action": "start_input"
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QSplitter
 from PySide6.QtTest import QTest
-from document_search.testlauf_storage_surface import tree_geometry
+from document_search.test_run_storage_surface import tree_geometry
 from document_search.ui.mapping_dialog import MappingDialog
 from document_search.ui.kit import KitDelegate,STATE_ROLE
 from tests import test_network_dialog_0400 as fixtures
@@ -54,13 +54,13 @@ class Tree0402(unittest.TestCase):
                 dialog.resize(1600,650);dialog.show();QTest.qWait(20)
                 split=dialog.findChild(QSplitter);split.setSizes([800,800]);QTest.qWait(20)
                 before=tree_geometry(dialog.tree)
-                self.assertTrue(all(row['vollstaendig_lesbar'] for row in before['spalten']),before)
-                self.assertFalse(before['waagerechte_bildlaufleiste'],before)
-                self.assertGreater(before['spalten'][0]['breite'],200)
+                self.assertTrue(all(row['fully_readable'] for row in before['columns']),before)
+                self.assertFalse(before['horizontal_scroll_bar'],before)
+                self.assertGreater(before['columns'][0]['width'],200)
                 sizes=split.sizes();split.setSizes([sizes[0]+100,sizes[1]-100]);QTest.qWait(20)
                 after=tree_geometry(dialog.tree)
-                self.assertGreater(after['spalten'][0]['breite'],before['spalten'][0]['breite'])
-                self.assertEqual(after['spalten'][1]['breite'],before['spalten'][1]['breite'])
+                self.assertGreater(after['columns'][0]['width'],before['columns'][0]['width'])
+                self.assertEqual(after['columns'][1]['width'],before['columns'][1]['width'])
                 dialog.tree.present_connections([]);QTest.qWait(20)
-                self.assertLess(dialog.tree.columnWidth(1),before['spalten'][1]['breite'])
+                self.assertLess(dialog.tree.columnWidth(1),before['columns'][1]['width'])
                 dialog.hide()

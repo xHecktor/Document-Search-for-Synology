@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Painting the result list (Z). Staged service with 2,000 invented results, no request to the NAS.",
+  "steps": [
+    {
+      "action": "paint",
+      "results": 2000,
+      "window": [
+        1600,
+        1000
+      ],
+      "view": "snippets",
+      "pictures": 40,
+      "median_max_ms": 20,
+      "max_ms": 50,
+      "scroll": true
+    },
+    {
+      "action": "paint",
+      "results": 2000,
+      "window": [
+        1600,
+        1000
+      ],
+      "view": "compact",
+      "pictures": 40,
+      "median_max_ms": 30,
+      "max_ms": 50,
+      "scroll": true
+    },
+    {
+      "action": "paint",
+      "results": 2000,
+      "window": [
+        1600,
+        1000
+      ],
+      "view": "compact",
+      "measuring_wrapper_outside_test_run": false
+    }
+  ]
+}

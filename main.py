@@ -21,14 +21,14 @@ if getattr(sys, "frozen", False) and sys.argv[1:2] == ["--wait-restart-pid"]:
     del sys.argv[1:3]
 
 if sys.argv[1:] == ["--painting-measurement-check"]:
-    from document_search.testlauf_zeichnen import measurement_installed
+    from document_search.test_run_painting import measurement_installed
 
     os.write(1, b"true\n" if measurement_installed() else b"false\n")
     raise SystemExit(0)
 
 if len(sys.argv) == 4 and sys.argv[1] == "--memory-measurement":
     # Memory per result in a fresh process (test run, invented results).
-    from document_search.testlauf_laden import measure_child
+    from document_search.test_run_loading import measure_child
 
     raise SystemExit(measure_child(int(sys.argv[2]), int(sys.argv[3])))
 
@@ -94,7 +94,7 @@ START = splash.StartSteps(SPLASH, STARTED_AT)
 from PySide6.QtCore import QObject, QStandardPaths
 from PySide6.QtGui import QIcon
 from document_search.ui.splitter_metrics import MeasuredApplication as QApplication
-from document_search.ui.splitter_metrics import QtEventApplication, TestlaufApplication
+from document_search.ui.splitter_metrics import QtEventApplication, TestRunApplication
 from document_search.ui.latency import run_event_loop
 
 from document_search.config.settings import Config, SettingsStore
@@ -120,9 +120,9 @@ def __getattr__(name):
     raise AttributeError(name)
 
 
-def application_class(*, testlauf):
-    if testlauf:
-        return TestlaufApplication
+def application_class(*, test_run):
+    if test_run:
+        return TestRunApplication
     return QtEventApplication if environ.get('SDS_QT_EVENTS') == '1' else QApplication
 
 
@@ -239,13 +239,13 @@ def main():
         type=Path,
         help="creating this file ends the comparison after the running requests",
     )
-    parser.add_argument('--testlauf', type=Path, action='extend', nargs='+',
+    parser.add_argument('--test-run', legacy_names.TEST_RUN_OPTION, type=Path, action='extend', nargs='+',
                         help='run read-only UI test runs from one or more JSON files')
-    parser.add_argument('--bericht',type=Path,help='local folder for the test-run report and screenshots')
-    parser.add_argument('--testlauf-downloadziel-original', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--report',legacy_names.REPORT_OPTION,type=Path,help='local folder for the test-run report and screenshots')
+    parser.add_argument('--test-run-original-destination', legacy_names.ORIGINAL_DESTINATION_OPTION, action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--no-splash', action='store_true', help='start without a splash screen')
     parser.add_argument(legacy_names.SPLASH_OFF_OPTION, action='store_true', help=argparse.SUPPRESS)
-    # Test run startbild/echt_start: measure from start to visible window, print the values as a JSON line
+    # Test run ``splash``/``real_start``: measure from start to visible window, print the values as a JSON line
     # and end at once; without sign-in, checks and saving.
     parser.add_argument('--measure-start', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
@@ -253,21 +253,21 @@ def main():
     args = parser.parse_args()
     if args.language_restart_probe and (not args.demo or not args.settings or args.measure_start):
         parser.error("--language-restart-probe needs the demo and separate settings")
-    if args.setup_extras and (args.demo or args.self_test or args.testlauf or args.verify_dsm_cases or args.benchmark_dsm_cases):
+    if args.setup_extras and (args.demo or args.self_test or args.test_run or args.verify_dsm_cases or args.benchmark_dsm_cases):
         parser.error('start --setup-extras separately, without the demo or a check job')
-    if args.bericht and not args.testlauf:
-        parser.error('--bericht needs --testlauf')
-    if args.testlauf_downloadziel_original and not args.testlauf:
-        parser.error('--testlauf-downloadziel-original needs --testlauf')
-    if args.measure_start and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
+    if args.report and not args.test_run:
+        parser.error('--report needs --test-run')
+    if args.test_run_original_destination and not args.test_run:
+        parser.error('--test-run-original-destination needs --test-run')
+    if args.measure_start and (args.test_run or args.setup_extras or args.self_test or not args.settings):
         parser.error('--measure-start runs separately and only with --settings (own folder)')
     if args.measure_start:
         # Own process number first; on Windows the python.exe of the virtual
         # environment starts the real Python as a separate process.
         print_measurement(pid=os.getpid())
         open_start_trace(args.settings)
-    if args.testlauf and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
-        parser.error('--testlauf needs an existing real DSM session and runs separately')
+    if args.test_run and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
+        parser.error('--test-run needs an existing real DSM session and runs separately')
     if args.benchmark_dsm_cases and (
         not args.benchmark_dsm_report
         or args.verify_dsm_cases
@@ -279,7 +279,7 @@ def main():
         )
     if args.self_test and args.self_test_report is None:
         parser.error("--self-test-report is required")
-    if args.testlauf:
+    if args.test_run:
         from document_search.ui.result_paint_metrics import enable_measurement
         enable_measurement()
     window_import_started = perf_counter()
@@ -288,7 +288,7 @@ def main():
                        + perf_counter() - window_import_started)
     from document_search.network_trust import configure_https
     configure_https()
-    application = application_class(testlauf=args.testlauf)
+    application = application_class(test_run=args.test_run)
     from document_search.ui.photo_map_web import initialize_webview
     initialize_webview()
     app = application(sys.argv[:1])
@@ -384,13 +384,13 @@ def main():
             return run(
                 DocumentService(config), args.verify_dsm_cases, args.verify_dsm_report
             )
-        if args.testlauf:
-            testlauf_import_started = perf_counter()
-            from document_search.testlauf import run_cli
+        if args.test_run:
+            test_run_import_started = perf_counter()
+            from document_search.test_run import run_cli
 
-            imports_elapsed += perf_counter() - testlauf_import_started
-            return run_cli(app,config,store,args.testlauf,args.bericht,
-                           configured_download_destination=args.testlauf_downloadziel_original,
+            imports_elapsed += perf_counter() - test_run_import_started
+            return run_cli(app,config,store,args.test_run,args.report,
+                           configured_download_destination=args.test_run_original_destination,
                            started_at=STARTED_AT, imports_elapsed=imports_elapsed)
         language_session = None
         if args.restore_language_session:
@@ -421,7 +421,7 @@ def main():
             session_restore.restore(window, language_session)
         window.show()
         if args.language_restart_probe:
-            from document_search.testlauf_44_43_a import run_restart_probe
+            from document_search.test_run_44_43_a import run_restart_probe
 
             run_restart_probe(window, args.language_restart_probe, bool(args.restore_language_session))
         trace_mark('Window visible')

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "setting",
+      "key": "include_drive_shared",
+      "value": true
+    },
+    {
+      "action": "search_word",
+      "value": ""
+    },
+    {
+      "action": "label",
+      "names": [
+        "{{LABEL_A}}"
+      ]
+    },
+    {
+      "action": "add_filter",
+      "field": "SYNOMDTitle",
+      "operator": "contains",
+      "value": "{{SEARCH_GENERAL}}"
+    },
+    {
+      "action": "all_filters"
+    },
+    {
+      "action": "search"
+    },
+    {
+      "action": "wait_until",
+      "state": "incomplete",
+      "reason_contains": "Titel",
+      "timeout_s": 90
+    }
+  ]
+}

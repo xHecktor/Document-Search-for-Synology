@@ -8,9 +8,9 @@ from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QDialog
 from document_search import diagnostics
 from document_search.ui.kit import Button, Splitter, ElidedLabel
 from document_search.ui.splitter_metrics import MeasuredApplication, watch_splitters
-from document_search.ui.latency import StallWatchdog, testlauf_work
-from document_search.testlauf_window_metrics import foreign_windows, upper_space
-from document_search.testlauf_geometry import geometry_data
+from document_search.ui.latency import StallWatchdog, test_run_work
+from document_search.test_run_window_metrics import foreign_windows, upper_space
+from document_search.test_run_geometry import geometry_data
 
 
 class ReworkTests(unittest.TestCase):
@@ -25,8 +25,8 @@ class ReworkTests(unittest.TestCase):
         dialog=QDialog(main);dialog.window=main;dialog.show();self.addCleanup(dialog.close)
         foreign=QWidget();foreign.setWindowTitle('Versehentlich');foreign.resize(123,87);foreign.show();self.addCleanup(foreign.close)
         rows=foreign_windows(main,dialog)
-        self.assertEqual(rows,[dict(klasse='QWidget',titel='Versehentlich',breite=123,hoehe=87)])
-        self.assertEqual(set(rows[0]),{'klasse','titel','breite','hoehe'})
+        self.assertEqual(rows,[dict(class_name='QWidget',title='Versehentlich',width=123,height=87)])
+        self.assertEqual(set(rows[0]),{'class_name','title','width','height'})
 
     def test_standalone_filter_chips_remain_owned_by_the_panel(self):
         from document_search.ui.result_filter_panel import ResultFilterPanel
@@ -132,9 +132,9 @@ class ReworkTests(unittest.TestCase):
         self.addCleanup(setattr,self.app,'ui_watchdog',previous);self.addCleanup(watch.stop)
         records=[];diagnostics.add_listener(records.append);self.addCleanup(diagnostics.remove_listener,records.append)
         QTest.qWait(80)
-        with self.assertRaisesRegex(ValueError,'synthetisch'),testlauf_work():
-            with testlauf_work():time.sleep(.45)
-            raise ValueError('synthetisch')
+        with self.assertRaisesRegex(ValueError,'synthetic'),test_run_work():
+            with test_run_work():time.sleep(.45)
+            raise ValueError('synthetic')
         QTest.qWait(80);self.assertEqual(watch.pause_depth,0)
         self.assertFalse([r for r in records if r['event']=='ui_stall'])
         time.sleep(.45);QTest.qWait(150)
@@ -151,7 +151,7 @@ class ReworkTests(unittest.TestCase):
             with self.subTest(page=key,size='1200x800'):
                 self.assertLessEqual(upper_space(dialog),24)
             dialog.showMaximized();self.settle()
-            with self.subTest(page=key,size='maximiert'):
+            with self.subTest(page=key,size='maximized'):
                 self.assertLessEqual(upper_space(dialog),24)
             dialog.showNormal();dialog.resize(1200,800);self.settle()
 
@@ -172,7 +172,7 @@ class ReworkTests(unittest.TestCase):
         order=[]
         class Dialog(DeferredContents,QDialog):
             _content_fields={'button'}
-            @measured_open('synthetisch')
+            @measured_open('synthetic')
             def __init__(self):
                 super().__init__();QVBoxLayout(self);self.start_contents(self.build())
             def build(self):
@@ -193,10 +193,10 @@ class ReworkTests(unittest.TestCase):
     def test_protocol_counts_only_app_stalls(self):
         from collections import Counter
         from types import SimpleNamespace
-        from document_search.testlauf_steps import ExtendedSteps
-        from document_search.testlauf_report import RunReport
+        from document_search.test_run_steps import ExtendedSteps
+        from document_search.test_run_report import RunReport
         runner=SimpleNamespace(report=RunReport(),diagnostic_counts=Counter(),diagnostic_events=[],active=None)
-        ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall',source='testlauf'))
+        ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall',source='test_run'))
         self.assertEqual(runner.diagnostic_counts['ui_stall'],0)
         ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall'))
         self.assertEqual(runner.diagnostic_counts['ui_stall'],1)
@@ -205,14 +205,14 @@ class ReworkTests(unittest.TestCase):
     def test_empty_space_over_24_pixels_is_rejected(self):
         from types import SimpleNamespace
         from document_search.ui.kit import ScrollPane, Section
-        from document_search.testlauf_window_metrics import window_metrics, assert_window_metrics
+        from document_search.test_run_window_metrics import window_metrics, assert_window_metrics
         dialog=QDialog();self.addCleanup(dialog.close);layout=QVBoxLayout(dialog)
         body=QWidget();rows=QVBoxLayout(body);rows.addSpacing(60);rows.addWidget(Section('Erster Abschnitt'));rows.addStretch()
         host=ScrollPane(body);layout.addWidget(host)
         dialog._page_hosts={'test':host};dialog.tabs=SimpleNamespace(stack=SimpleNamespace(currentWidget=lambda:host))
         dialog.resize(1200,800);dialog.show();self.settle()
         data=window_metrics(dialog)
-        self.assertGreater(data['oberer_leerraum'],24)
+        self.assertGreater(data['upper_empty_space'],24)
         with self.assertRaisesRegex(AssertionError,'empty space'):assert_window_metrics(dialog,data)
 
     def test_collapsed_splitter_content_is_excluded_but_expanded_labels_are_checked(self):
@@ -224,16 +224,16 @@ class ReworkTests(unittest.TestCase):
         split.addWidget(left);split.addWidget(right);root.resize(800,300);root.show();self.settle()
         split.setSizes([40,760]);self.settle()
         self.assertEqual(split.sizes()[0],40)
-        self.assertFalse(geometry_data(root)['text_gekuerzt'])
+        self.assertFalse(geometry_data(root)['text_shortened'])
         split.setSizes([100,700]);self.settle()
-        self.assertTrue(geometry_data(root)['text_gekuerzt'])
+        self.assertTrue(geometry_data(root)['text_shortened'])
 
 
-class TestlaufDispatchTests(unittest.TestCase):
-    def test_sidebar_metrics_remain_scoped_to_the_testlauf_sidebar(self):
+class TestRunDispatchTests(unittest.TestCase):
+    def test_sidebar_metrics_remain_scoped_to_the_test_run_sidebar(self):
         from PySide6.QtGui import QWindow
         from PySide6.QtWidgets import QTableView
-        from document_search.ui.splitter_metrics import TestlaufEventMetrics
+        from document_search.ui.splitter_metrics import TestRunEventMetrics
 
         window = QWidget()
         self.addCleanup(window.deleteLater)
@@ -244,7 +244,7 @@ class TestlaufDispatchTests(unittest.TestCase):
         other = QWidget(window)
         native = QWindow()
         self.addCleanup(native.deleteLater)
-        metrics = TestlaufEventMetrics(window)
+        metrics = TestRunEventMetrics(window)
         event = QEvent(QEvent.Type.LayoutRequest)
         # Region at the start of the delivery (filter on the application object), duration afterwards.
         regions = [metrics.sidebar_region(receiver, event, event.type()) for receiver in (measured, other, native)]

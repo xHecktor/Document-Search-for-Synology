@@ -13,6 +13,7 @@ from ..errors import ConfigurationError
 from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
 from ..photos.map_tiles import DEFAULT_TILE_CONTACT, DEFAULT_TILE_URL, contact_address, tile_template
+from .legacy_names import ACCOUNT_COLORS, TEST_RUN_SETTING, new_name
 from .accounts import ACCOUNT_FIELDS, WEB_ACCESS, Account, account_id, storage_id
 from ..errors import deferred
 
@@ -212,7 +213,7 @@ class Config:
     result_memory_mb: int | None = None
     diagnostic_logging: bool = True
     ui_language: str = "auto"
-    testlauf_enabled: bool = False
+    test_run_enabled: bool = False
     preview_render_diagnostics: bool = False
     preview_whole_page: bool = False
     nas_check_requests: int = 300
@@ -390,7 +391,8 @@ class Config:
         accounts = []
         for row in rows:
             accounts.append(Account.from_config(cls._from_flat(row), name=row.get('name', ''),
-                                                color=row.get('color', ''), used=(item.color for item in accounts)))
+                                                color=new_name(ACCOUNT_COLORS, row.get('color', '')),
+                                                used=(item.color for item in accounts)))
         identifiers = {item.id for item in accounts}
         if len(identifiers) != len(accounts):
             raise ConfigurationError(lambda: ConfigTexts.tr("A NAS account is set up more than once."))
@@ -597,7 +599,7 @@ class Config:
             result_memory_mb=_result_memory(settings),
             diagnostic_logging=_boolean(settings, "diagnostic_logging", True),
             ui_language=_text(settings, "ui_language", "auto"),
-            testlauf_enabled=_boolean(settings, "testlauf_enabled", False),
+            test_run_enabled=_boolean(settings, "test_run_enabled", _boolean(settings, TEST_RUN_SETTING, False)),
             preview_render_diagnostics=False,
             preview_whole_page=False,
             nas_check_requests=_number(settings,'nas_check_requests',300,20,1000),
@@ -640,7 +642,7 @@ class Config:
                 "result_memory_mb",
                 "diagnostic_logging",
                 "ui_language",
-                "testlauf_enabled",
+                "test_run_enabled",
                 "nas_check_requests", "nas_check_seconds",
                 "office_executable",
                 "ghostscript_executable",

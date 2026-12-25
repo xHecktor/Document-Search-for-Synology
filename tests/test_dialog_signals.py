@@ -12,11 +12,11 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 from shiboken6 import getCppPointer
 
 from document_search.ui.kit import Button, CheckBox
-from document_search.ui.splitter_metrics import QtEventTiming, TestlaufApplication
+from document_search.ui.splitter_metrics import QtEventTiming, TestRunApplication
 
 
 class DialogProcessTest(unittest.TestCase):
-    def test_testlauf_dialog(self):
+    def test_test_run_dialog(self):
         # A QApplication cannot be replaced in the test runner's process.
         env = dict(os.environ, SDS_QT_EVENTS='0')
         result = subprocess.run(
@@ -33,7 +33,7 @@ def load_tests(loader, _suite, _pattern):
 
 class DialogClicks(unittest.TestCase):
     def test_slots_and_construction(self):
-        app = TestlaufApplication([])
+        app = TestRunApplication([])
         self.addCleanup(app.ui_watchdog.stop)
         messages, early_wrappers, calls = [], set(), []
         previous_handler = qInstallMessageHandler(lambda _type, _context, message: messages.append(message))

@@ -4,11 +4,11 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from document_search.testlauf import load_plan
-from tests import test_kit_testlauf as setup
+from document_search.test_run import load_plan
+from tests import test_kit_test_run as setup
 
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0560-operatoren.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0560-operators.json'
 
 
 class OperatorPlanTests(unittest.TestCase):
@@ -21,12 +21,12 @@ class OperatorPlanTests(unittest.TestCase):
     def test_synthetic_steps_from_unmodified_plan(self):
         from PySide6.QtCore import QTimer
         from document_search.search import hunspell, wordlists
-        from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
+        from document_search.test_run_vocabulary import MEANT_WORDS, fixture
 
         if hunspell.library() is None:
             self.skipTest('libhunspell is missing')
         plan = load_plan(PLAN)
-        steps = plan['schritte']
+        steps = plan['steps']
         self.assertEqual(len(steps), 24)
         window = self.window
         runtime = window._runtime
@@ -47,16 +47,16 @@ class OperatorPlanTests(unittest.TestCase):
 
         before = len(self.backend.calls)
         with patch.object(related, 'schedule_sources'):
-            code, report = self.run_steps(steps, policy='weiter', timeout_s=120)
-        failures = [(step['nummer'], step['fehler']['meldung']) for step in report['schritte'] if not step['ok']]
+            code, report = self.run_steps(steps, policy='continue', timeout_s=120)
+        failures = [(step['number'], step['error']['message']) for step in report['steps'] if not step['ok']]
         self.assertEqual(code, 0, failures)
-        self.assertEqual(len(report['schritte']), len(steps))
-        for row in report['schritte'][1:8]:
-            measured = row['messwerte']
-            self.assertEqual(measured['gepunktet'], [['Rechnung', 'rechung']])
-            self.assertEqual(measured['wellig'], [])
-        for step, row in zip(steps[8:], report['schritte'][8:], strict=True):
-            self.assertEqual(row['messwerte']['woerter'], step['woerter'])
+        self.assertEqual(len(report['steps']), len(steps))
+        for row in report['steps'][1:8]:
+            measured = row['values']
+            self.assertEqual(measured['dotted'], [['Rechnung', 'rechung']])
+            self.assertEqual(measured['wavy'], [])
+        for step, row in zip(steps[8:], report['steps'][8:], strict=True):
+            self.assertEqual(row['values']['words'], step['words'])
         self.assertEqual(len(self.backend.calls), before)
 
     def test_operator_words_and_symbols_share_the_spelling_exclusion(self):

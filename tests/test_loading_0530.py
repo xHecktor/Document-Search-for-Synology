@@ -6,10 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from document_search.i18n import using_region
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'
-ENGLISH_PLAN = PLAN.with_name('0530-laden-speicher-en.json')
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0530-loading-memory.json'
+ENGLISH_PLAN = PLAN.with_name('0530-loading-memory-en.json')
 # The plan expects German settings texts and German numeric grouping.
-GERMAN_CASES = ('ladeschritt_einstellung', 'speicher_einstellung')
+GERMAN_CASES = ('load_step_setting', 'memory_setting')
 
 
 @contextmanager
@@ -18,15 +18,15 @@ def in_plan_language(step, language='de'):
 
     from document_search import i18n
 
-    german = step['fall'] in GERMAN_CASES
+    german = step['case'] in GERMAN_CASES
     region = using_region('de_DE') if german else nullcontext()
     with i18n.using_language(QApplication.instance(), language if german else None), region:
         yield
 
 
 def plan_0530(action=None, path=PLAN):
-    steps = json.loads(path.read_text(encoding='utf-8'))['schritte']
-    return [step for step in steps if action is None or step['aktion'] == action]
+    steps = json.loads(path.read_text(encoding='utf-8'))['steps']
+    return [step for step in steps if action is None or step['action'] == action]
 
 
 class PlanTests(unittest.TestCase):
@@ -44,7 +44,7 @@ class PlanTests(unittest.TestCase):
         """The step registers the settings and waits until they are closed."""
         from PySide6.QtWidgets import QApplication
 
-        from document_search.testlauf_laden import load_step
+        from document_search.test_run_loading import load_step
         from document_search.ui.dialogs import SettingsDialog
 
         runner = self.runner()
@@ -56,9 +56,9 @@ class PlanTests(unittest.TestCase):
                 super().add(item)
 
         runner.surface_dialogs = Known()
-        for step in plan_0530('laden'):
-            if step['fall'] in GERMAN_CASES:
-                with self.subTest(fall=step['fall']), in_plan_language(step):
+        for step in plan_0530('loading'):
+            if step['case'] in GERMAN_CASES:
+                with self.subTest(case=step['case']), in_plan_language(step):
                     load_step(runner, step)
                     self.assertFalse(runner.surface_dialogs)
                     self.assertFalse([widget for widget in QApplication.topLevelWidgets()
@@ -71,25 +71,25 @@ class PlanTests(unittest.TestCase):
         from unittest import mock
 
         from document_search import console_process
-        from document_search.testlauf_laden import load_step
+        from document_search.test_run_loading import load_step
 
-        step = next(step for step in plan_0530('laden') if step['fall'] == 'speicher_messung')
+        step = next(step for step in plan_0530('loading') if step['case'] == 'memory_measurement')
         failed = subprocess.CompletedProcess([], 1, stdout='\n'.join(f'zeile {n}' for n in range(30))
-                                             + '\n{"fehler": "OSError", "stelle": "testlauf_laden.py:x:1"}\n',
+                                             + '\n{"error": "OSError", "place": "test_run_loading.py:x:1"}\n',
                                              stderr='Traceback\nOSError: kaputt\n')
         runner = SimpleNamespace(extra={}, window=None)
         with mock.patch.object(console_process, 'run', return_value=failed), self.assertRaises(AssertionError) as caught:
             load_step(runner, step)
         self.assertIn('OSError', str(caught.exception))
-        self.assertEqual(runner.extra['rueckgabe'], 1)
+        self.assertEqual(runner.extra['returned'], 1)
         self.assertEqual(len(runner.extra['stdout']), 20)
         self.assertEqual(runner.extra['stderr'][-1], 'OSError: kaputt')
-        self.assertEqual(runner.extra['fall'], 'speicher_messung')
+        self.assertEqual(runner.extra['case'], 'memory_measurement')
 
     def test_main_search_count_leaves_out_spellings(self):
-        """``geladen_hauptsuche`` without results from spellings and without Drive."""
+        """``loaded_main_search`` without results from spellings and without Drive."""
         from document_search.search.models import SearchHit
-        from document_search.testlauf_laden import loaded, main_search
+        from document_search.test_run_loading import loaded, main_search
 
         rows = [(SearchHit('a.pdf', '/a/a.pdf', '', False), None),
                 (SearchHit('b.pdf', '/a/b.pdf', '', False, spelling='split'), None),
@@ -100,39 +100,39 @@ class PlanTests(unittest.TestCase):
 
     def test_plan_is_valid_and_rejects_bad_steps(self):
         from document_search.errors import ConfigurationError
-        from document_search.testlauf import load_plan, validate_plan
+        from document_search.test_run import load_plan, validate_plan
 
         plan = load_plan(PLAN)
-        self.assertEqual({step['aktion'] for step in plan['schritte']}, {'laden', 'echt_laden'})
-        first, second = plan['schritte'][:2]
-        for invalid in (dict(first, fall='unbekannt'), dict(second, ladeschritt=-1), dict(second, knoepfe=['Weiter']),
-                        dict(second, seiten='20'), dict(first, ladeschritt=1000), dict(second, bild='ja'),
-                        {'aktion': 'echt_laden', 'ladeschritt': 1000}):
+        self.assertEqual({step['action'] for step in plan['steps']}, {'loading', 'real_loading'})
+        first, second = plan['steps'][:2]
+        for invalid in (dict(first, case='unknown'), dict(second, load_step=-1), dict(second, buttons=['Weiter']),
+                        dict(second, pages='20'), dict(first, load_step=1000), dict(second, picture='ja'),
+                        {'action': 'real_loading', 'load_step': 1000}):
             with self.subTest(step=invalid), self.assertRaises(ConfigurationError):
                 validate_plan([invalid])
 
     def test_every_step_except_real_ones(self):
-        from document_search.testlauf_laden import load_step
+        from document_search.test_run_loading import load_step
 
         runner = self.runner()
-        for number, step in enumerate(plan_0530('laden'), 1):
+        for number, step in enumerate(plan_0530('loading'), 1):
             runner.report.step_number = number
-            with self.subTest(number=number, fall=step['fall']), in_plan_language(step):
+            with self.subTest(number=number, case=step['case']), in_plan_language(step):
                 values = load_step(runner, step)
-                self.assertEqual(values['fall'], step['fall'])
+                self.assertEqual(values['case'], step['case'])
 
     def test_english_plan_differs_only_in_compared_texts(self):
-        from document_search.testlauf import load_plan
-        from document_search.testlauf_laden import load_step
+        from document_search.test_run import load_plan
+        from document_search.test_run_loading import load_step
 
-        self.assertEqual(load_plan(ENGLISH_PLAN)['sprache'], 'en')
-        texts = {'zeilen_leistung', 'anzeige', 'anzeige_danach'}
+        self.assertEqual(load_plan(ENGLISH_PLAN)['language'], 'en')
+        texts = {'rows_performance', 'display', 'display_afterwards'}
         german, english = plan_0530(), plan_0530(path=ENGLISH_PLAN)
         self.assertEqual([{key: value for key, value in step.items() if key not in texts} for step in english],
                          [{key: value for key, value in step.items() if key not in texts} for step in german])
         runner = self.runner()
         for number, step in enumerate(english, 1):
-            if step.get('fall') in GERMAN_CASES:
+            if step.get('case') in GERMAN_CASES:
                 runner.report.step_number = number
                 with self.subTest(number=number), in_plan_language(step, 'en'):
                     load_step(runner, step)
@@ -142,25 +142,25 @@ class PlanTests(unittest.TestCase):
         import socket
         from unittest import mock
 
-        from document_search.testlauf_laden import load_step
+        from document_search.test_run_loading import load_step
 
         runner = self.runner()
-        steps = [step for step in plan_0530('laden') if step['fall'] == 'abbruch_verbindung']
+        steps = [step for step in plan_0530('loading') if step['case'] == 'cancellation_connection']
         self.assertEqual(len(steps), 2)
         with mock.patch.object(socket.socket, 'shutdown', lambda *args: None):
             for step in steps:
-                with self.subTest(schliessen=step.get('schliessen', False)):
+                with self.subTest(close=step.get('close', False)):
                     values = load_step(runner, step)
-                    self.assertEqual(values['ergebnis'], 'UserCancelled')
-        self.assertTrue(values['schritte'])
-        self.assertFalse([row for row in values['schritte'] if row.endswith(': error')])
+                    self.assertEqual(values['result'], 'UserCancelled')
+        self.assertTrue(values['steps'])
+        self.assertFalse([row for row in values['steps'] if row.endswith(': error')])
 
     def test_real_step_with_staged_service(self):
-        """``echt_laden`` with a staged service instead of the NAS (sequence and report)."""
+        """``real_loading`` with a staged service instead of the NAS (sequence and report)."""
         from dataclasses import replace
 
-        from document_search.testlauf_laden import LoadingSearch, real_step
-        from document_search.testlauf_runde_0460g import _stage_search, _unstage_search
+        from document_search.test_run_loading import LoadingSearch, real_step
+        from document_search.test_run_round_0460g import _stage_search, _unstage_search
 
         runner = self.runner()
         runtime = runner.window.search_flow_part.runtime
@@ -170,14 +170,14 @@ class PlanTests(unittest.TestCase):
         runtime.config = replace(runtime.config, spelling_enabled=False, name_spellings=False,
                                  content_spellings=False, include_drive_shared=False, page_size=20)
         try:
-            for step in plan_0530('echt_laden'):
-                with self.subTest(ladeschritt=step['ladeschritt']):
-                    values = real_step(runner, dict(step, bild=False))
-                    if step['ladeschritt']:
-                        self.assertEqual([row['geladen'] for row in values['klicks']], [2000, 2500])
-                        self.assertEqual(values['nachgeladen'], 0)
+            for step in plan_0530('real_loading'):
+                with self.subTest(load_step=step['load_step']):
+                    values = real_step(runner, dict(step, picture=False))
+                    if step['load_step']:
+                        self.assertEqual([row['loaded'] for row in values['clicks']], [2000, 2500])
+                        self.assertEqual(values['loaded_later'], 0)
                     else:
-                        self.assertEqual(values['geladen'], 2500)
+                        self.assertEqual(values['loaded'], 2500)
         finally:
             _unstage_search(runtime, saved[0])
             runtime.config = saved[1]
@@ -192,7 +192,7 @@ class TransportAbortTests(unittest.TestCase):
 
         from document_search.api.transport import HttpsTransport, nas_request_slots
         from document_search.errors import UserCancelled
-        from document_search.testlauf_laden import SilentServer
+        from document_search.test_run_loading import SilentServer
 
         server = SilentServer(10)
         self.addCleanup(server.close)
@@ -216,7 +216,7 @@ class TransportAbortTests(unittest.TestCase):
 
         from document_search.api import transport as module
         from document_search.errors import UserCancelled
-        from document_search.testlauf_laden import SilentServer
+        from document_search.test_run_loading import SilentServer
 
         server = SilentServer(10)
         self.addCleanup(server.close)

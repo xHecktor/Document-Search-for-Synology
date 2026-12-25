@@ -54,7 +54,7 @@ class PlaceholderVisibilityTests(unittest.TestCase):
         return json.loads((Path(__file__).parent/'fixtures/native_storage_0272.json').read_text(encoding='utf-8'))
 
     def pinned(self):
-        return next(row for row in self.rows() if row['phase']=='dauerhaft_angeheftet')
+        return next(row for row in self.rows() if row['phase']=='always_pinned')
 
     def test_all_existing_samples_cross_the_disguised_native_binding(self):
         hit=SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False)
@@ -63,7 +63,7 @@ class PlaceholderVisibilityTests(unittest.TestCase):
                 fake=DisguisedWindows(row)
                 with patch('ctypes.WinDLL',create=True,side_effect=fake.dll),patch('builtins.open',side_effect=AssertionError('No contents')):
                     result=WindowsStorageApi().capture(r'X:\Synthetisch\Beispiel.pdf')
-                expected='online' if row['phase']=='nur_online' else 'pinned' if row['phase']=='dauerhaft_angeheftet' else 'cloud_local'
+                expected='online' if row['phase']=='online_only' else 'pinned' if row['phase']=='always_pinned' else 'cloud_local'
                 self.assertEqual(result.classification()[0],expected)
                 self.assertEqual(result.attributes,row['attributes'])
                 self.assertEqual(result.reparse_tag,row['reparse_tag'])

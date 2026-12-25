@@ -3,12 +3,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from document_search import testlauf_startbild
+from document_search import test_run_splash
 from document_search.errors import ConfigurationError
-from document_search.testlauf import load_plan, validate_plan
-from tests import test_testlauf as setup
+from document_search.test_run import load_plan, validate_plan
+from tests import test_test_run as setup
 
-PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0500c-startbild.json'
+PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/test_plans/0500c-splash.json'
 
 
 class SplashPlanTests(unittest.TestCase):
@@ -26,74 +26,74 @@ class SplashPlanTests(unittest.TestCase):
         return sorted(path.name for path in folder.iterdir() if path.name != 'report')
 
     def test_steps_from_0500c_except_real_ones(self):
-        steps = [step for step in load_plan(PLAN)['schritte'] if not step['aktion'].startswith('echt_')]
-        self.assertEqual([step['fall'] for step in steps],
-                         ['ablauf', 'hauptprozess_endet', 'haenger', 'dialog_vorher', 'update_lang'])
+        steps = [step for step in load_plan(PLAN)['steps'] if not step['action'].startswith('real_')]
+        self.assertEqual([step['case'] for step in steps],
+                         ['sequence', 'main_process_ends', 'stall', 'dialog_before', 'update_lang'])
         before = len(self.backend.calls)
         settings = self.listing()
-        make = testlauf_startbild._Folder.__init__
+        make = test_run_splash._Folder.__init__
 
         def german(folder, *args, **options):
             # The start screen reads its language from the settings of its folder.
             make(folder, *args, **options)
             (folder.path / 'settings.json').write_text('{"ui_language": "de"}', encoding='utf-8')
 
-        self.enterContext(patch.object(testlauf_startbild._Folder, '__init__', german))
+        self.enterContext(patch.object(test_run_splash._Folder, '__init__', german))
         with patch.object(self.window.settings_store, 'save') as save:
-            code, report = self.run_steps(steps, policy='weiter', timeout_s=240)
-        results = report['schritte']
-        self.assertEqual(code, 0, [(row.get('fehler'), row.get('messwerte')) for row in results])
+            code, report = self.run_steps(steps, policy='continue', timeout_s=240)
+        results = report['steps']
+        self.assertEqual(code, 0, [(row.get('error'), row.get('values')) for row in results])
         save.assert_not_called()
         self.assertEqual(len(self.backend.calls), before)
         # No trace of the started processes (after 11 s the window itself creates pdf-audit.sqlite).
         self.assertFalse({'start-times.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(settings)))
-        flow, ends, stall, dialog, update = [row['messwerte'] for row in results]
-        self.assertEqual(flow['schritte'], steps[0]['schritte'])
-        self.assertLessEqual(flow['schliesst_nach_fertig_ms'], 500)
-        self.assertTrue((self.root / 'report' / flow['bild_a']).is_file())
-        self.assertLessEqual(ends['schliesst_nach_ms'], 2000)
-        self.assertTrue(stall['waehrenddessen']['keine_rueckmeldung'])
-        self.assertIn('Keine Rückmeldung seit', stall['waehrenddessen']['haenger_text'])
-        self.assertFalse(stall['danach_keine_rueckmeldung'])
-        self.assertTrue((self.root / 'report' / stall['bild_d']).is_file())
-        self.assertTrue(dialog['geschlossen_vor_dialog'])
+        flow, ends, stall, dialog, update = [row['values'] for row in results]
+        self.assertEqual(flow['steps'], steps[0]['steps'])
+        self.assertLessEqual(flow['closes_after_done_ms'], 500)
+        self.assertTrue((self.root / 'report' / flow['picture_a']).is_file())
+        self.assertLessEqual(ends['closes_after_ms'], 2000)
+        self.assertTrue(stall['meanwhile']['no_response'])
+        self.assertIn('Keine Rückmeldung seit', stall['meanwhile']['stall_text'])
+        self.assertFalse(stall['afterwards_no_response'])
+        self.assertTrue((self.root / 'report' / stall['picture_d']).is_file())
+        self.assertTrue(dialog['closed_before_dialog'])
         self.assertEqual(dialog['dialog'], 'take over old data')
         # Process number of the real process; signs of life during the update.
-        self.assertTrue(ends['pid_echt'])
-        self.assertFalse(update['keine_rueckmeldung'])
-        self.assertGreater(update['zustaende_update'], 60)
-        self.assertEqual(update['schritte'][:2], ['Update laden …', 'Programmteile laden …'])
-        self.assertIn('Schritt 1 von 4', update['update_zaehler_zuletzt'])
+        self.assertTrue(ends['pid_real'])
+        self.assertFalse(update['no_response'])
+        self.assertGreater(update['states_update'], 60)
+        self.assertEqual(update['steps'][:2], ['Update laden …', 'Programmteile laden …'])
+        self.assertIn('Schritt 1 von 4', update['update_counter_last'])
         self.assertTrue(update['bootstrap_ms'] >= 20000, update['bootstrap_ms'])
         # Exit code and end of stderr in the report.
-        self.assertEqual(update['exitcode'], 0, update['stderr_ende'])
-        self.assertIsInstance(update['stderr_ende'], list)
+        self.assertEqual(update['exitcode'], 0, update['stderr_end'])
+        self.assertIsInstance(update['stderr_end'], list)
         # Text lines of the bootstrap and exit code of main.py.
-        self.assertIn('Document Search for Synology wird gestartet …', update['stdout_ende'])
+        self.assertIn('Document Search for Synology wird gestartet …', update['stdout_end'])
         self.assertEqual(update['exitcode_main'], 0)
 
     def test_real_start_measures_with_and_without_start_screen(self):
-        step = dict(next(step for step in load_plan(PLAN)['schritte'] if step['aktion'] == 'echt_start'),
-                    wiederholungen=1, mehrkosten_startbild_hoechstens_ms=5000)
+        step = dict(next(step for step in load_plan(PLAN)['steps'] if step['action'] == 'real_start'),
+                    repetitions=1, extra_cost_splash_max_ms=5000)
         before = self.listing()
         code, report = self.run_steps([step], timeout_s=120)
-        result = report['schritte'][0]
-        self.assertEqual(code, 0, result.get('fehler'))
-        values = result['messwerte']
-        self.assertEqual(set(values['sichtbar_ms']), {'mit', 'ohne'})
-        self.assertIs(values['app_ready']['mit']['startbild'], True)
-        self.assertIs(values['app_ready']['ohne']['startbild'], False)
-        self.assertEqual(values['app_ready_fehlt'], {'mit': [], 'ohne': []})
+        result = report['steps'][0]
+        self.assertEqual(code, 0, result.get('error'))
+        values = result['values']
+        self.assertEqual(set(values['visible_ms']), {'with_name', 'without'})
+        self.assertIs(values['app_ready']['with_name']['splash'], True)
+        self.assertIs(values['app_ready']['without']['splash'], False)
+        self.assertEqual(values['app_ready_missing'], {'with_name': [], 'without': []})
         self.assertFalse({'start-times.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(before)))
 
     def test_plan_rejects_unknown_cases_and_parameters(self):
-        flow, ends, stall, dialog, update, real = load_plan(PLAN)['schritte']
-        for invalid in (dict(flow, fall='anders'), dict(flow, stillstand_s=16), dict(stall, stillstand_s=10),
-                        dict(stall, zustand='haengt'), dict(dialog, geschlossen_vor_dialog=1),
-                        dict(ends, schliesst_nach_ms='2000'), dict(real, wiederholungen=0),
-                        dict(real, app_ready='ja'), dict(flow, schritte=[]), dict(update, update_dauer_s=5),
-                        dict(update, keine_rueckmeldung='nein'), dict(update, schritte_beginnen_mit='Update'),
-                        dict(flow, update_dauer_s=20)):
+        flow, ends, stall, dialog, update, real = load_plan(PLAN)['steps']
+        for invalid in (dict(flow, case='anders'), dict(flow, standstill_s=16), dict(stall, standstill_s=10),
+                        dict(stall, state='haengt'), dict(dialog, closed_before_dialog=1),
+                        dict(ends, closes_after_ms='2000'), dict(real, repetitions=0),
+                        dict(real, app_ready='ja'), dict(flow, steps=[]), dict(update, update_duration_s=5),
+                        dict(update, no_response='no'), dict(update, steps_begin_with='Update'),
+                        dict(flow, update_duration_s=20)):
             with self.subTest(step=invalid), self.assertRaises(ConfigurationError):
                 validate_plan([invalid])
 

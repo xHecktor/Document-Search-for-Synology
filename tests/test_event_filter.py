@@ -37,7 +37,7 @@ class EventFilterTests(unittest.TestCase):
             for _ in range(8):self.app.processEvents()
             self.assertFalse(installed)
             self.assertEqual(len(application_filters()),0)
-            from document_search.testlauf_widgets import WindowObserver
+            from document_search.test_run_widgets import WindowObserver
             observer=WindowObserver(owner)
             self.assertEqual(len(application_filters()),0)
             self.assertFalse(installed)
@@ -255,7 +255,7 @@ class RouteLogTests(unittest.TestCase):
 
 
 class AcceptanceMetricTests(unittest.TestCase):
-    from tests import test_testlauf_erweiterung as fixture
+    from tests import test_test_run_extension as fixture
     setUpClass=classmethod(fixture.ExtendedUiTests.setUpClass.__func__)
     setUp=fixture.ExtendedUiTests.setUp
     tearDown=fixture.ExtendedUiTests.tearDown
@@ -263,30 +263,30 @@ class AcceptanceMetricTests(unittest.TestCase):
     add_hits=fixture.ExtendedUiTests.add_hits
 
     def test_preview_modes_and_filter_count_are_measurable_without_saving(self):
-        from tests.test_testlauf_erweiterung import step
+        from tests.test_test_run_extension import step
         from document_search.preview.reader import Preview
         hit,_=self.add_hits()[0]
         self.window.preview.show_details(hit,None,'')
         self.window.preview.show_preview(Preview('text','Synthetic text'),'Synthetic.txt')
         with patch.object(self.window.settings_store,'save') as save:
-            code,report=self.run_steps([step('pruefe',anwendungsfilter=1)]+[
-                step('vorschau_layout',wert='rechts',informationen=mode,breite=600)
+            code,report=self.run_steps([step('check',application_filter=1)]+[
+                step('preview_layout',value='right',information=mode,width=600)
                 for mode in ('beside','tabs','auto')])
-        self.assertEqual(code,0,[(row.get('fehler')) for row in report['schritte']])
+        self.assertEqual(code,0,[(row.get('error')) for row in report['steps']])
         save.assert_not_called()
-        for row,expected in zip(report['schritte'][1:],[[],['Document','Information'],['Document','Information']]):
-            self.assertEqual(row['messwerte']['reiter'],expected)
-            self.assertLessEqual(row['messwerte']['abstand_oben'],8)
-            self.assertEqual(row['messwerte']['vorschaubreite'],600)
+        for row,expected in zip(report['steps'][1:],[[],['Document','Information'],['Document','Information']]):
+            self.assertEqual(row['values']['tab'],expected)
+            self.assertLessEqual(row['values']['distance_top'],8)
+            self.assertEqual(row['values']['preview_width'],600)
 
     def test_new_plan_parameters_are_validated_strictly(self):
-        from document_search.testlauf import validate_plan,load_plan
+        from document_search.test_run import validate_plan,load_plan
         from document_search.errors import ConfigurationError
-        load_plan('tests/fixtures/pruefplaene/0400-handpruefung.json')
-        for record in (dict(aktion='pruefe',anwendungsfilter=True),
-            dict(aktion='vorschau_layout',wert='rechts',informationen='invalid'),
-            dict(aktion='vorschau_layout',wert='rechts',breite=100),
-            dict(aktion='protokoll_pruefen',ereignisse=['ui_stall'],hoechstens=0,erstes_bild_ms=0)):
+        load_plan('tests/fixtures/test_plans/0400-manual-check.json')
+        for record in (dict(action='check',application_filter=True),
+            dict(action='preview_layout',value='right',information='invalid'),
+            dict(action='preview_layout',value='right',width=100),
+            dict(action='check_log',events=['ui_stall'],max=0,first_picture_ms=0)):
             with self.assertRaises(ConfigurationError):validate_plan([record])
 
     def test_pdf_viewer_minimums_keep_900px_request_inside_window(self):
@@ -310,52 +310,52 @@ class AcceptanceMetricTests(unittest.TestCase):
         self.assertEqual(pane.information_mode,'beside')
 
     def test_pdf_and_search_header_are_measurable(self):
-        from tests.test_testlauf_erweiterung import step
+        from tests.test_test_run_extension import step
         self.window.resize(1100, 760)
         code, report = self.run_steps([
-            step('oberflaeche', bereich='suchkopf'),
-            step('suchwort', wert='sommerurlaub reisebericht dokumentensammlung jahresübersicht ' * 10),
-            step('oberflaeche', bereich='suchkopf', gekuerzt=True),
-            step('oberflaeche', bereich='pdf_pruefung', vorschau=True, ablageformular=True, markierungskopf=True),
-            step('oberflaeche', bereich='pdf_pruefung', vorschau=False, markierungskopf=True),
-        ], policy='weiter')
-        errors = [(entry['nummer'], entry.get('fehler'),
-                   {key: value for key, value in entry['messwerte'].items() if key in (
-                       'ungezeichnet','oberkanten','liste_breite','mit_datei','ocr_wechsel',
-                       'suchkopf_hoehe','satz_zeilen','gekuerzt','satz_rechts','ablageformular','markierungskopf')})
-                  for entry in report['schritte'] if not entry['ok']]
+            step('interface', area='search_header'),
+            step('search_word', value='sommerurlaub reisebericht dokumentensammlung jahresübersicht ' * 10),
+            step('interface', area='search_header', shortened=True),
+            step('interface', area='pdf_check', preview=True, placement_form=True, marking_header=True),
+            step('interface', area='pdf_check', preview=False, marking_header=True),
+        ], policy='continue')
+        errors = [(entry['number'], entry.get('error'),
+                   {key: value for key, value in entry['values'].items() if key in (
+                       'undrawn','top_edges','list_width','with_file','ocr_switch',
+                       'search_header_height','sentence_lines','shortened','sentence_right','placement_form','marking_header')})
+                  for entry in report['steps'] if not entry['ok']]
         self.assertEqual(code, 0, errors)
-        with_preview, without_preview = (entry['messwerte'] for entry in report['schritte'][-2:])
+        with_preview, without_preview = (entry['values'] for entry in report['steps'][-2:])
         for metrics in (with_preview, without_preview):
-            self.assertEqual(metrics['markierungskopf']['text'], '')
-            self.assertFalse(metrics['markierungskopf']['gekuerzt'])
-        filing = with_preview['ablageformular']
-        self.assertEqual(set(filing), {'intern', 'extern'})
+            self.assertEqual(metrics['marking_header']['text'], '')
+            self.assertFalse(metrics['marking_header']['shortened'])
+        filing = with_preview['placement_form']
+        self.assertEqual(set(filing), {'internal', 'external'})
         for values in filing.values():
-            self.assertEqual({mode: option['trennlinien'] for mode, option in values['optionen'].items()},
+            self.assertEqual({mode: option['divider_lines'] for mode, option in values['options'].items()},
                              dict(replace=0, adjacent=0, subfolder=0, folder=0))
 
     def test_recycle_sections_and_duration_filter_are_measurable(self):
-        from tests.test_testlauf_erweiterung import step
+        from tests.test_test_run_extension import step
         from document_search import diagnostics
-        from document_search.testlauf import Testlauf
+        from document_search.test_run import TestRun
         hit, path = self.add_hits(1)[0]
         self.window.model.append_rows([(replace(hit, share_path='/Freigabe/#recycle/Beispiel.txt'), path)])
         self.window.refresh_facets()
-        original = Testlauf.protocol_step
+        original = TestRun.protocol_step
         def protocol(runner, parameters):
             for elapsed in (999, 1000, 1001, None):
                 diagnostics.event('ui_stall', elapsed_ms=elapsed)
             original(runner, parameters)
-        with patch.object(Testlauf, 'protocol_step', protocol):
+        with patch.object(TestRun, 'protocol_step', protocol):
             code, report = self.run_steps([
-                step('einstellung', schluessel='sections', wert=True),
-                step('oberflaeche', bereich='papierkorb'),
-                step('einstellung', schluessel='hide_recycle', wert=False),
-                step('oberflaeche', bereich='papierkorb'),
-                step('einstellung', schluessel='sections', wert=False),
-                step('oberflaeche', bereich='papierkorb'),
-                step('protokoll_pruefen', ereignisse=['ui_stall'], hoechstens=2, ab_ms=1000),
+                step('setting', key='sections', value=True),
+                step('interface', area='recycle_bin'),
+                step('setting', key='hide_recycle', value=False),
+                step('interface', area='recycle_bin'),
+                step('setting', key='sections', value=False),
+                step('interface', area='recycle_bin'),
+                step('check_log', events=['ui_stall'], max=2, from_ms=1000),
             ])
-        self.assertEqual(code, 0, [entry.get('fehler') for entry in report['schritte']])
-        self.assertEqual(report['schritte'][-1]['messwerte']['ereignis_anzahl'], 2)
+        self.assertEqual(code, 0, [entry.get('error') for entry in report['steps']])
+        self.assertEqual(report['steps'][-1]['values']['event_count'], 2)

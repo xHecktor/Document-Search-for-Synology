@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "purpose": "Basis of the translation. Steps 1 and 2: the windows “Testlauf zulassen?” and “Über” in the pseudo language, without texts without brackets, cut off texts without a tooltip and elements outside; steps 3 and 4: the same windows in German with the same visible texts as 0.44.0; step 5: “Jetzt neu starten” in a demo process of its own restores window position, search text, query and result count. The other steps check the remaining windows with invented states in the pseudo language and compare their German texts. No NAS, no traces in the settings of the test computer. The start time is measured by plan 0500c.",
+  "steps": [
+    {
+      "action": "language_check",
+      "window": "test_run_consent"
+    },
+    {
+      "action": "language_check",
+      "window": "about"
+    },
+    {
+      "action": "language_check",
+      "window": "preview"
+    },
+    {
+      "action": "language_check",
+      "window": "main_window"
+    },
+    {
+      "action": "language_check",
+      "window": "filter_bar"
+    },
+    {
+      "action": "language_check",
+      "window": "search_conditions"
+    },
+    {
+      "action": "language_check",
+      "window": "pdf_check"
+    },
+    {
+      "action": "language_check",
+      "window": "network_dialogs"
+    },
+    {
+      "action": "language_check",
+      "window": "setup"
+    },
+    {
+      "action": "language_check",
+      "window": "settings"
+    },
+    {
+      "action": "language_check",
+      "window": "settings_accounts"
+    },
+    {
+      "action": "language_check",
+      "window": "ocr"
+    },
+    {
+      "action": "language_check",
+      "window": "rest_b"
+    },
+    {
+      "action": "text_comparison",
+      "window": "test_run_consent"
+    },
+    {
+      "action": "text_comparison",
+      "window": "about"
+    },
+    {
+      "action": "text_comparison",
+      "window": "preview"
+    },
+    {
+      "action": "text_comparison",
+      "window": "main_window"
+    },
+    {
+      "action": "text_comparison",
+      "window": "filter_bar"
+    },
+    {
+      "action": "text_comparison",
+      "window": "search_conditions"
+    },
+    {
+      "action": "text_comparison",
+      "window": "pdf_check"
+    },
+    {
+      "action": "text_comparison",
+      "window": "network_dialogs"
+    },
+    {
+      "action": "text_comparison",
+      "window": "setup"
+    },
+    {
+      "action": "text_comparison",
+      "window": "settings"
+    },
+    {
+      "action": "text_comparison",
+      "window": "settings_accounts"
+    },
+    {
+      "action": "text_comparison",
+      "window": "ocr"
+    },
+    {
+      "action": "text_comparison",
+      "window": "rest_b"
+    },
+    {
+      "action": "language_restart",
+      "language": "en"
+    }
+  ]
+}

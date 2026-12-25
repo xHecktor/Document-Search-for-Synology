@@ -167,7 +167,7 @@ class AddAccountDialog(WorkspaceDialog):
                 #: %1 is the user name, %2 the NAS address.
                 self.credentials.identity.setText(AddAccountTexts.tr("%1 · %2").replace('%2', self.draft.dsm_url)
                                                   .replace('%1', self.draft.username))
-                self.steps.set_state(0, 'fertig')
+                self.steps.set_state(0, 'done')
                 self.notice.clear()
                 self.go(1)
             elif index == 1:
@@ -209,7 +209,7 @@ class AddAccountDialog(WorkspaceDialog):
         if not self.isVisible() and self.result():
             return
         self.next_button.setEnabled(True)
-        self.steps.set_state(1, 'fertig' if ok else 'warnung')
+        self.steps.set_state(1, 'done' if ok else 'warning')
         self.notice.setText(AddAccountTexts.tr("Signed in.") if ok else AddAccountTexts.tr("Account saved. Sign-in required."))
         service = self.controller.runtime.service_for_account(self.identifier)
         if ok and service is self.controller.runtime.service:

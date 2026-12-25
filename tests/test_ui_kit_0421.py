@@ -83,7 +83,7 @@ class DecisionDialogTests(unittest.TestCase):
     def build(self):
         dialog = kit.DecisionDialog('Vor dem Start', 'Einleitung', accept='OCR starten')
         first = dialog.section('Text nicht lesbar', 'Erklärung')
-        first.choice('weg', [('overlay', 'Textebene darüberlegen', ['gleich groß'], ['Reste bleiben'], True),
+        first.choice('way', [('overlay', 'Textebene darüberlegen', ['gleich groß'], ['Reste bleiben'], True),
                              ('rebuild', 'Seiten als Bild neu aufbauen', ['sauber'], ['größer'])])
         self.files = first.details('Betroffene Dateien (1)', ['Beispiel.pdf'])
         second = dialog.section('Geschützt (2 PDFs)')
@@ -93,7 +93,7 @@ class DecisionDialogTests(unittest.TestCase):
 
     def test_values_and_recommended_default(self):
         dialog = self.build()
-        self.assertEqual(dialog.values(), {'weg': 'overlay', 'restricted': False, 'password': ''})
+        self.assertEqual(dialog.values(), {'way': 'overlay', 'restricted': False, 'password': ''})
         self.assertIn('(recommended)', ' '.join(b.text() for b in dialog.findChildren(kit.RadioButton)))
 
     def test_password_cleared_after_reading(self):
@@ -134,7 +134,7 @@ class DecisionWrapTests(unittest.TestCase):
     def test_long_texts_wrap_without_clipping(self):
         dialog = kit.DecisionDialog('Titel', 'Einleitung ' * 40, accept='Start')
         section = dialog.section('Abschnitt')
-        group = section.choice('weg', [('a', 'Eins', ['Vorteil ' * 20], ['Nachteil ' * 20], True), ('b', 'Zwei', [], [])])
+        group = section.choice('way', [('a', 'Eins', ['Vorteil ' * 20], ['Nachteil ' * 20], True), ('b', 'Zwei', [], [])])
         box = section.check('ok', self.LONG)
         dialog.show()
         settle()
@@ -197,7 +197,7 @@ class SectionWrapTests(unittest.TestCase):
         from pathlib import Path
         from PySide6.QtWidgets import QVBoxLayout, QWidget
         from document_search.ocr.abbyy_tasks import read_task
-        from document_search.testlauf_settings_height import settings_height
+        from document_search.test_run_settings_height import settings_height
         from document_search.ui.abbyy_task_form import AbbyyTaskForm
         task = read_task(Path(__file__).parent / 'fixtures/abbyy/SDS-Test.hft')
         body = QWidget()
@@ -217,7 +217,7 @@ class SectionWrapTests(unittest.TestCase):
                 for _ in range(5):
                     self.app.processEvents()
                 self.assertLessEqual(section.minimumSizeHint().height(), section.heightForWidth(section.width()))
-                self.assertLessEqual(settings_height(pane)['scrollbarer_leerraum_unten'], 40)
+                self.assertLessEqual(settings_height(pane)['scrollable_empty_space_bottom'], 40)
 
 
 class TableGroupRowsTests(unittest.TestCase):
@@ -292,26 +292,26 @@ class AccountKitTests(unittest.TestCase):
             for value in values:
                 with self.subTest(value=value):
                     self.assertGreaterEqual(contrast(QColor(value), QColor(palette.card)), 3.0)
-        self.assertEqual(tokens.next_account_color(['blau']), 'gruen')
-        self.assertEqual(tokens.next_account_color(list(tokens.ACCOUNT_COLOR_KEYS)), 'blau')
-        self.assertEqual(tokens.account_color_name('tuerkis'), 'Turquoise')
+        self.assertEqual(tokens.next_account_color(['blue']), 'green')
+        self.assertEqual(tokens.next_account_color(list(tokens.ACCOUNT_COLOR_KEYS)), 'blue')
+        self.assertEqual(tokens.account_color_name('turquoise'), 'Turquoise')
 
     def test_account_button(self):
-        button = kit.AccountButton('Privat', 'blau')
+        button = kit.AccountButton('Privat', 'blue')
         self.addCleanup(button.deleteLater)
         ready = button.sizeHint().width()
         button.set_status('error')
         self.assertGreater(button.sizeHint().width(), ready)
         self.assertEqual(button.text(), 'Privat')
-        button.set_account('Büro', 'unbekannt')
-        self.assertEqual(button.account, 'grau')
+        button.set_account('Büro', 'unknown')
+        self.assertEqual(button.account, 'gray')
         button.resize(button.sizeHint())
         button.grab()
 
     def test_color_choice(self):
         from PySide6.QtCore import QPoint, Qt
         from PySide6.QtTest import QTest
-        choice = kit.ColorChoice('blau', taken=('gruen',))
+        choice = kit.ColorChoice('blue', taken=('green',))
         self.addCleanup(choice.deleteLater)
         seen = []
         choice.changed.connect(seen.append)
@@ -321,11 +321,11 @@ class AccountKitTests(unittest.TestCase):
         self.assertEqual(choice.value(), 'orange')
         QTest.keyClick(choice, Qt.Key.Key_Right)
         QTest.keyClick(choice, Qt.Key.Key_Space)
-        self.assertEqual(seen, ['orange', 'violett'])
-        choice.set_value('violett')
-        self.assertEqual(seen, ['orange', 'violett'])
+        self.assertEqual(seen, ['orange', 'violet'])
+        choice.set_value('violet')
+        self.assertEqual(seen, ['orange', 'violet'])
         choice.grab()
-        icon = kit.icons.account_dot('rot', choice)
+        icon = kit.icons.account_dot('red', choice)
         self.assertFalse(icon.isNull())
 
 

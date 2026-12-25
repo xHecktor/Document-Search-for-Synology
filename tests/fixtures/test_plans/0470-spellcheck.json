@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "on_error": "continue",
+  "steps": [
+    {
+      "action": "spellcheck_build",
+      "wait_s": 900
+    },
+    {
+      "action": "spellcheck_cases",
+      "sentence": "fixed",
+      "min": 32,
+      "wrongly_replaced": 0
+    },
+    {
+      "action": "spellcheck_cases",
+      "sentence": "document_words",
+      "min": 19,
+      "wrongly_replaced": 0
+    },
+    {
+      "action": "spellcheck_cases",
+      "sentence": "correct",
+      "marked_max": 0
+    },
+    {
+      "action": "spellcheck_cases",
+      "sentence": "fixed",
+      "main_language": "en",
+      "wrongly_replaced_max": 1
+    },
+    {
+      "action": "real_search_words",
+      "word": "rechung",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": true
+    },
+    {
+      "action": "real_search_words",
+      "word": "kontoauzug",
+      "similar": true,
+      "way": "suggestion_list_enter",
+      "time_rule": true
+    },
+    {
+      "action": "real_search_words",
+      "word": "invioce",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": true
+    },
+    {
+      "action": "real_search_words",
+      "word": "qy zor reifn rechung",
+      "similar": true,
+      "way": "enter_before_sign_in",
+      "time_rule": false
+    },
+    {
+      "action": "real_search_words",
+      "word": "rechnung",
+      "similar": true,
+      "way": "search_button",
+      "time_rule": true
+    },
+    {
+      "action": "spellcheck_languages",
+      "deselected": "fr"
+    },
+    {
+      "action": "terms_unchanged"
+    }
+  ]
+}

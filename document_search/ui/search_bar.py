@@ -474,7 +474,7 @@ class SearchBar(SubmittedMarks, QWidget):
 
     def operator_hint_text(self):
         """Shown hint as plain text (empty when the box does not show it)."""
-        return self.search_input.popup_state()['hinweis']
+        return self.search_input.popup_state()['notice']
 
     def clear_function_names(self, text):
         """Text changed without typing (``setText``, history): no list. Typing emits ``textEdited``

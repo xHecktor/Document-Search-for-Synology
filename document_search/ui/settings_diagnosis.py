@@ -32,7 +32,7 @@ def state_title(key):
 
 
 def development_summary():
-    return DiagnosisShareTexts.tr("Testlauf interface, laboratory and acceptance folders, NAS check")
+    return DiagnosisShareTexts.tr("Test run interface, laboratory and acceptance folders, NAS check")
 
 
 def attach(dialog, page):
@@ -116,10 +116,10 @@ def attach_steps(dialog, page):
     form = Form()
     yield
     development.add(form)
-    dialog.testlauf_enabled = CheckBox(DiagnosisShareTexts.tr("Allow the Testlauf interface"))
-    dialog.testlauf_enabled.setChecked(dialog.config.testlauf_enabled)
+    dialog.test_run_enabled = CheckBox(DiagnosisShareTexts.tr("Allow the test run interface"))
+    dialog.test_run_enabled.setChecked(dialog.config.test_run_enabled)
     yield
-    form.add_row(DiagnosisShareTexts.tr("Testlauf interface"), dialog.testlauf_enabled, help_text=DiagnosisShareTexts.tr("Every Testlauf needs your confirmation on screen within 60 seconds."))
+    form.add_row(DiagnosisShareTexts.tr("Test run interface"), dialog.test_run_enabled, help_text=DiagnosisShareTexts.tr("Every test run needs your confirmation on screen within 60 seconds."))
     if owner is not None and hasattr(owner, '_runtime'):
         from .deferred import submit
 

@@ -62,7 +62,7 @@ class LazyPhotoGroupsTests(unittest.TestCase):
 
     def test_photos_sync_only_changed_widgets_and_keeps_staged_selection(self):
         from unittest.mock import patch
-        from document_search.testlauf_echter_weg import _wait
+        from document_search.test_run_real_way import _wait
 
         panel = self.panel()
         rows, counts = self.hits()
