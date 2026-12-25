@@ -352,10 +352,15 @@ def language_menu_step(runner):
     timer = QTimer()
     timer.timeout.connect(answer)
     timer.start(20)
+    watcher = getattr(runner, "dialog_timer", None)  # it would close the question as an unexpected one
+    if watcher is not None:
+        watcher.stop()
     try:
         entries[other].trigger()
     finally:
         timer.stop()
+        if watcher is not None:
+            watcher.start()
     still_checked = [value for value, action in entries.items() if action.isChecked()]
     values = dict(name=menu.title(), entries=[action.text() for action in menu.actions()], checked=checked,
                   chosen=other, question=questions, checked_after_cancel=still_checked,
