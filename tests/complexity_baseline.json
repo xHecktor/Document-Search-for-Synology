@@ -423,7 +423,7 @@
   "max": 30
  },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
-  "max": 37
+  "max": 24
  },
  "document_search/ui/credential_panel.py:CredentialPanel.refresh_actions": {
   "max": 22

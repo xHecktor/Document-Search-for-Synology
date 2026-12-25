@@ -406,43 +406,12 @@ class ConditionRow(Frame):
             self.place_editors()
 
     def rebuild(self, *_, original=None):
+        """New editors for the chosen property and comparison; values are kept where they still fit."""
         key = self.field.currentData()
         kind = FIELDS[key][1]
         previous = original or dict(operator=self.operator.currentData(), value="", end="")
-        current = LAST_DAYS if previous.get("relative_days") else previous["operator"]
-        self.operator.blockSignals(True)
-        self.operator.clear()
-        stored = self.original if self.original.get("field") == key else {}
-        for label, value, status in operator_choices(
-            key, current, keep=(stored.get("operator"),) if stored else (), technical=self.technical
-        ):
-            if label is None:
-                self.operator.insertSeparator(self.operator.count())
-                continue
-            marker = {
-                #: Comparison not yet checked against the NAS; %1 is its name.
-                operator_status.OPEN: lambda: ConditionRowTexts.tr("%1 · unverified"),
-                #: %1 is the name of a comparison with doubtful results on the NAS.
-                operator_status.SUSPICIOUS: lambda: ConditionRowTexts.tr("%1 · suspicious"),
-                #: %1 is the name of a comparison that the NAS does not honour.
-                operator_status.REFUTED: lambda: ConditionRowTexts.tr("%1 · refuted"),
-            }.get(status)
-            self.operator.addItem(marker().replace("%1", label) if marker else label, value)
-            position = self.operator.count() - 1
-            tip = operator_status.hint(key, "range" if value == LAST_DAYS else value)
-            if tip:
-                self.operator.setItemData(position, tip, Qt.ItemDataRole.ToolTipRole)
-            if status in (operator_status.SUSPICIOUS, operator_status.REFUTED):
-                self.operator.setItemData(
-                    position, theme_color(self, "warning"), Qt.ItemDataRole.ForegroundRole
-                )
-        self.operator.setCurrentIndex(max(0, self.operator.findData(current)))
-        self.operator.blockSignals(False)
+        self.fill_operators(key, LAST_DAYS if previous.get("relative_days") else previous["operator"])
         selected = self.operator.currentData()
-        if kind == "identity":
-            known = self.directory.get("users" if key == "SYNOMDOwnerUserID" else "groups", ())
-        else:
-            known = self.known.get(key, ())
         if selected == LAST_DAYS:
             self.set_editors(
                 DaysValue(previous.get("relative_days", "30")),
@@ -450,11 +419,16 @@ class ConditionRow(Frame):
             )
             self.enable_end()
             return
+        directory = "users" if key == "SYNOMDOwnerUserID" else "groups"
+        if (selected.startswith("synology") or selected == "is_not") and key in CHOICES:
+            known = CHOICES[key]
+        elif kind == "identity":
+            known = self.directory.get(directory, ())
+        else:
+            known = self.known.get(key, ())
         editor_kind = input_kind(key, selected, kind)
         if kind == "date" and selected == "not_between" and any("T" in previous[k] for k in ("value", "end")):
             editor_kind = "datetime"
-        if (selected.startswith("synology") or selected == "is_not") and key in CHOICES:
-            known = CHOICES[key]
         # Changing the comparison is explicit; incompatible editor values are
         # cleared rather than coercing an aperture string into a number.
         if editor_kind in {"number", "size", "duration"}:
@@ -489,22 +463,56 @@ class ConditionRow(Frame):
         end = EndValue(last, timed)
         if end.time_check is not None:
             end.time_check.toggled.connect(self.switch_time)
-        for marker, cell in (("legacy_lower", value), ("legacy_upper", last)):
-            if marker in previous and cell.value_stack:
-                cell.empty_button.setText(
-                    ConditionRowTexts.tr("Stored lower limit")
-                    if marker.endswith("lower")
-                    else ConditionRowTexts.tr("Stored upper limit")
+        self.label_legacy_limits(previous, value, last)
+        self.set_editors(value, end)
+        if kind == "identity":
+            self.identity_selected.emit(directory)
+        self.enable_end()
+
+    def fill_operators(self, key, current):
+        """All comparisons of the property with what is known about them on the NAS."""
+        markers = {
+            #: Comparison not yet checked against the NAS; %1 is its name.
+            operator_status.OPEN: ConditionRowTexts.tr("%1 · unverified"),
+            #: %1 is the name of a comparison with doubtful results on the NAS.
+            operator_status.SUSPICIOUS: ConditionRowTexts.tr("%1 · suspicious"),
+            #: %1 is the name of a comparison that the NAS does not honour.
+            operator_status.REFUTED: ConditionRowTexts.tr("%1 · refuted"),
+        }
+        self.operator.blockSignals(True)
+        self.operator.clear()
+        stored = self.original if self.original.get("field") == key else {}
+        for label, value, status in operator_choices(
+            key, current, keep=(stored.get("operator"),) if stored else (), technical=self.technical
+        ):
+            if label is None:
+                self.operator.insertSeparator(self.operator.count())
+                continue
+            self.operator.addItem(markers.get(status, "%1").replace("%1", label), value)
+            position = self.operator.count() - 1
+            tip = operator_status.hint(key, "range" if value == LAST_DAYS else value)
+            if tip:
+                self.operator.setItemData(position, tip, Qt.ItemDataRole.ToolTipRole)
+            if status in (operator_status.SUSPICIOUS, operator_status.REFUTED):
+                self.operator.setItemData(
+                    position, theme_color(self, "warning"), Qt.ItemDataRole.ForegroundRole
                 )
+        self.operator.setCurrentIndex(max(0, self.operator.findData(current)))
+        self.operator.blockSignals(False)
+
+    @staticmethod
+    def label_legacy_limits(previous, value, last):
+        for marker, cell, label in (
+            ("legacy_lower", value, ConditionRowTexts.tr("Stored lower limit")),
+            ("legacy_upper", last, ConditionRowTexts.tr("Stored upper limit")),
+        ):
+            if marker in previous and cell.value_stack:
+                cell.empty_button.setText(label)
                 cell.empty_button.setToolTip(
                     #: %1 is a limit that an older version stored in its own API notation.
                     ConditionRowTexts.tr("Historical API limit %1 stays unchanged as long as this row is not edited.")
                     .replace("%1", previous[marker])
                 )
-        self.set_editors(value, end)
-        if kind == "identity":
-            self.identity_selected.emit("users" if key == "SYNOMDOwnerUserID" else "groups")
-        self.enable_end()
 
     def enable_end(self):
         ranged = self.operator.currentData() in RANGES
