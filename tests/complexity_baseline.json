@@ -608,9 +608,6 @@
  "document_search/ui/result_cell_formatting.py:ResultCellFormatting.format_cell": {
   "max": 38
  },
- "document_search/ui/result_delegate.py:snippet_lines": {
-  "max": 46
- },
  "document_search/ui/result_facet_view.py:ResultFacetView.set_facets": {
   "max": 27
  },

@@ -13,8 +13,27 @@ from ..search.highlights import snippet_parts
 
 def snippet_lines(text, font, width, max_lines=2):
     """Return the actual painted text parts, wrapping with their bold metrics."""
+    metrics=QFontMetrics(font)
+    chars=cut_to_first_match(marked_chars(text),metrics,width)
+    if not chars:return ()
+    bold=QFont(font);bold.setWeight(QFont.Weight.DemiBold)
+    ranges=wrapped_ranges(chars,font,width,max_lines)
+    lines=[]
+    for number,(start,end) in enumerate(ranges):
+        values=chars[start:end]
+        while values and values[-1][0]==' ':values.pop()
+        if number==len(ranges)-1 and end<len(chars):
+            def measured():return sum(QFontMetrics(bold if marked else font).horizontalAdvance(part) for part,marked in grouped(values))
+            while values and measured()+metrics.horizontalAdvance('…')>width:values.pop()
+            while values and values[-1][0]==' ':values.pop()
+            values.append(('…',False))
+        lines.append(tuple(grouped(values)))
+    return tuple(lines)
+
+
+def marked_chars(text):
+    """``[(character, marked), …]`` with single spaces and "…" for a leading "..."."""
     import re
-    from bisect import bisect_left
     chars=[]
     for value,marked in snippet_parts(text):
         for char in re.sub(r'\s+',' ',value):
@@ -22,30 +41,35 @@ def snippet_lines(text, font, width, max_lines=2):
             chars.append((char,marked))
     while chars and chars[-1][0]==' ':chars.pop()
     if ''.join(char for char,_ in chars[:3])=='...':chars=[('…',False),*chars[3:]]
-    # Keep a distant first match in the two-line excerpt. This explicitly cuts
-    # the beginning, so mark that cut rather than implying the source starts here.
+    return chars
+
+
+def cut_to_first_match(chars, metrics, width):
+    """Keep a distant first match in the two-line excerpt. This explicitly cuts
+    the beginning, so mark that cut rather than implying the source starts here."""
     first=next((i for i,(_,marked) in enumerate(chars) if marked),0)
-    metrics=QFontMetrics(font)
-    if first and metrics.horizontalAdvance(''.join(c for c,_ in chars[:first]))>width:
-        low,high=0,first
-        while low<high:
-            middle=(low+high)//2
-            if metrics.horizontalAdvance(''.join(c for c,_ in chars[middle:first]))>width/2:low=middle+1
-            else:high=middle
-        cut=low
-        while cut<first and chars[cut][0]!=' ':cut+=1
-        while cut<first and chars[cut][0]==' ':cut+=1
-        chars=[('…',False),(' ',False),*chars[cut:]]
-    if not chars:return ()
-    text=''.join(char for char,_ in chars)
+    if not first or metrics.horizontalAdvance(''.join(c for c,_ in chars[:first]))<=width:return chars
+    low,high=0,first
+    while low<high:
+        middle=(low+high)//2
+        if metrics.horizontalAdvance(''.join(c for c,_ in chars[middle:first]))>width/2:low=middle+1
+        else:high=middle
+    cut=low
+    while cut<first and chars[cut][0]!=' ':cut+=1
+    while cut<first and chars[cut][0]==' ':cut+=1
+    return [('…',False),(' ',False),*chars[cut:]]
+
+
+def wrapped_ranges(chars, font, width, max_lines):
+    """``[(start, end), …]`` in ``chars`` per line; Qt counts in UTF-16 units."""
+    from bisect import bisect_left
     utf16=[0]
     for char,_ in chars:utf16.append(utf16[-1]+(2 if ord(char)>0xffff else 1))
-    layout=QTextLayout(text,font);option=QTextOption();option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere);layout.setTextOption(option)
+    layout=QTextLayout(''.join(char for char,_ in chars),font);option=QTextOption();option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere);layout.setTextOption(option)
     formats=[];start=0
-    while start<len(chars):
-        end=start+1
-        while end<len(chars) and chars[end][1]==chars[start][1]:end+=1
-        if chars[start][1]:
+    for part,marked in grouped(chars):
+        end=start+len(part)
+        if marked:
             item=QTextLayout.FormatRange();item.start=utf16[start];item.length=utf16[end]-utf16[start];item.format=QTextCharFormat();item.format.setFontWeight(QFont.Weight.DemiBold);formats.append(item)
         start=end
     layout.setFormats(formats)
@@ -61,24 +85,16 @@ def snippet_lines(text, font, width, max_lines=2):
                            bisect_left(utf16, line.textStart() + line.textLength())))
     finally:
         layout.endLayout()
-    bold=QFont(font);bold.setWeight(QFont.Weight.DemiBold)
-    def grouped(values):
-        result=[]
-        for char,marked in values:
-            if result and result[-1][1]==marked:result[-1]=(result[-1][0]+char,marked)
-            else:result.append((char,marked))
-        return result
-    lines=[]
-    for number,(start,end) in enumerate(ranges):
-        values=chars[start:end]
-        while values and values[-1][0]==' ':values.pop()
-        if number==len(ranges)-1 and end<len(chars):
-            def measured():return sum(QFontMetrics(bold if marked else font).horizontalAdvance(part) for part,marked in grouped(values))
-            while values and measured()+metrics.horizontalAdvance('…')>width:values.pop()
-            while values and values[-1][0]==' ':values.pop()
-            values.append(('…',False))
-        lines.append(tuple(grouped(values)))
-    return tuple(lines)
+    return ranges
+
+
+def grouped(chars):
+    """Neighbouring characters with the same mark as one part."""
+    parts=[]
+    for char,marked in chars:
+        if parts and parts[-1][1]==marked:parts[-1]=(parts[-1][0]+char,marked)
+        else:parts.append((char,marked))
+    return parts
 
 
 from .exceptions import SafePainting
