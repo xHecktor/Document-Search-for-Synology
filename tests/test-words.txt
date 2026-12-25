@@ -695,6 +695,7 @@ außerhalb
 avi
 await
 away
+axby
 aze
 bach
 backends
@@ -1232,6 +1233,7 @@ complex
 composed
 compoundflag
 compoundmin
+compoundrule
 comprehensible
 compressed
 compte
@@ -2331,6 +2333,7 @@ followup
 fontbbox
 fontdir
 fontmatrix
+forbiddenword
 forces
 fordert
 foreignapplication
@@ -4175,6 +4178,7 @@ nebenkostenabrechnug
 nebenkostenabrechnung
 nebenläufigen
 nechter
+needaffix
 needs
 nef
 negations
@@ -4673,6 +4677,7 @@ pfeilmenü
 pfeiltasten
 pflanze
 pflicht
+pfx
 photofilters
 photoplaces
 photosmap
@@ -6215,6 +6220,7 @@ took
 tooldivider
 tooltips
 topf
+tor
 touched
 touchpad
 tounicode
@@ -6299,6 +6305,7 @@ tyv
 tät
 täten
 töpfe
+tür
 türkis
 türkisch
 uac
@@ -6326,6 +6333,7 @@ ufffdrnerkissen
 ufffdrper
 ufo
 ugs
+uhr
 uhrzeit
 uig
 uigurisch
