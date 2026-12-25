@@ -377,6 +377,7 @@ class QueryBarController(QObject):
         """One notice: syntax error > slow syntax > date rewrite > draft."""
         from ...search.interpretation import blocking_errors
         segments = self.interpretation()
+        self.query_state.corrections = []
         errors = blocking_errors(segments)
         # While typing, no error message and no marking; only submitting reports the error
         # (``SearchBar.submit_errors``), until the text changes.
@@ -405,6 +406,7 @@ class QueryBarController(QObject):
             query, slow = None, ''
         hint = next((segment for segment in segments if segment.kind == WARNING and 'corrected' in segment.extra), None)
         if hint is not None:
+            self.query_state.corrections.append(hint.extra['corrected'])
             message = QueryBarTexts.tr("“%1” is searched as a word. Write %2 to use it as an operator. <a href=\"fix:0\">Insert %2</a>")
             return 'warning', message.replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.text))
         if slow:

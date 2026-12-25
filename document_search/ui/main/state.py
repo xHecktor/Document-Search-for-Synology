@@ -64,6 +64,7 @@ class QueryState:
     _history_pending_identity: str | None | Unset = UNSET
     active_saved_name: str | None | Unset = UNSET
     active_saved_snapshot: tuple[NasQuery, ResultFilters] | None | Unset = UNSET
+    corrections: list[str] | Unset = UNSET
     history_drive_shared: bool | None = None
     history_filters_pending: bool | Unset = UNSET
 
