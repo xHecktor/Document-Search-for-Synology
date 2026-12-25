@@ -58,13 +58,10 @@ class EntryTests(unittest.TestCase):
         dialog=self.window.open_pdf_audit();path=str(Path(self.directory.name)/'synthetic-smb.pdf');pdf(Path(path),scan=True)
         dialog.accept_files((path,),smb=frozenset({path}));self.wait(lambda:dialog.worker is None,timeout=10)
         self.assertFalse(dialog.ocr_destination.currentData());self.assertTrue(dialog.ocr_destination.model().item(1).isEnabled());dialog.close()
-    def test_options_summary_is_live_and_abbyy_has_its_own_text(self):
+    def test_the_mode_explains_itself_and_abbyy_is_no_engine(self):
         w=self.window;w.config=replace(w.config,ocr_rotate_pages=True,ocr_deskew=True,ocr_pdfa=False)
-        dialog=w.open_pdf_audit();self.assertIn('Orientation on · Deskew on · PDF/A off',dialog.ocr_options.text())
+        dialog=w.open_pdf_audit();self.assertEqual(dialog.ocr_engine.findData('abbyy'),-1)
         dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('redo'));self.assertIn('redo',dialog.ocr_mode.toolTip());self.assertIn('vectors',dialog.ocr_mode.toolTip())
-        dialog.ocr_engine.setCurrentIndex(dialog.ocr_engine.findData('abbyy'))
-        self.assertNotIn('abbyy',[dialog.ocr_engine.itemData(i) for i in range(dialog.ocr_engine.count())])
-        with patch.object(w,'edit_settings') as edit:dialog.open_processing_settings();edit.assert_called_once_with('processing')
         dialog.close()
     def test_auto_modes_and_output_keep_originals_and_report_effective_mode(self):
         root=Path(self.directory.name);event=threading.Event();tools=OcrToolchain('ready','Synthetic',executable='synthetic',skip=('--mode','skip'),redo=('--mode','redo'))
@@ -100,8 +97,8 @@ class EntryTests(unittest.TestCase):
         self.assertTrue(text.endswith('The NAS index updates later.'))
         signed=(replace(rows[0],signed=True),)
         self.enterContext(using_region('de_DE'))
-        text=confirmation(signed,replace(cfg,ocr_engine='abbyy'),**dict(base,engine='ABBYY',replace_source=True),smb=True,lossy=True,used_pages=20,skipped=1)
-        for phrase in ('recycle bin','signature','lossily','network shares','2 ABBYY page(s)','4.478','1 file(s) are skipped'):self.assertIn(phrase,text)
+        text=confirmation(signed,cfg,**dict(base,replace_source=True),smb=True,skipped=1)
+        for phrase in ('recycle bin','signature','network shares','1 file(s) are skipped'):self.assertIn(phrase,text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True))
         self.assertIn('Deskewing changes',text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True,mode='redo'))

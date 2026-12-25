@@ -287,11 +287,6 @@ def _decision_states(capture, recorder, directory, own=None):
     engine = dict((value, label) for label, value in CHOICES)["tesseract"]
     text = confirmation(results, Config(ocr_deskew=True), engine=engine, language="[languages]", mode="auto",
                         mode_label="[mode]", replace_source=True, skipped=1, smb=True)
-    abbyy = confirmation(results, Config(ocr_engine="abbyy", abbyy_page_reserve=200), engine="ABBYY",
-                         language="[languages]", mode="redo", mode_label="[mode]", replace_source=True,
-                         compression_unknown=True, used_pages=20)
-    lossy = confirmation(results[:1], Config(ocr_engine="abbyy"), engine="ABBYY", language="[languages]",
-                         mode="redo", mode_label="[mode]", replace_source=True, lossy=True)
     copy = confirmation(results[:2], Config(), engine=engine, language="[languages]", mode="redo",
                         mode_label="[mode]", replace_source=False)
 
@@ -305,7 +300,6 @@ def _decision_states(capture, recorder, directory, own=None):
     cases = (
         ("decision_confirmation", dict(confirmation=text, replacing=True)),
         ("decision_copy", dict(confirmation=copy)),
-        ("decision_abbyy", dict(confirmation=abbyy + "\n\n" + lossy, replacing=True, engine="abbyy")),
         ("decision_protected", dict(protected=protected, form_files=2, attachment_files=1, replacing=True,
                                     confirmation=text)),
         ("decision_forms", dict(form_files=1, confirmation=copy)),
@@ -464,8 +458,6 @@ def _language_states(capture, own=None):
         ("languages_paddle", dict(value="", engine="paddleocr", states=states), True, False),
         ("languages_missing", dict(value="deu", engine="tesseract", states={}), True, False),
         ("languages_plain", dict(value="deu+eng", engine="tesseract", states=states), False, True),
-        ("languages_abbyy", dict(value="deu", engine="abbyy", states=states), False, False),
-        ("languages_abbyy_plain", dict(value="deu", engine="abbyy", states=states), False, True),
     )
     for name, options, expanded, plain in cases:
         host = QWidget()
@@ -677,11 +669,8 @@ def _engine_messages(directory):
         messages["process.skipped"] = engine.process_pdf("/synthetic/scan.pdf", root, Config(), None, event).message
 
     tools = OcrToolchain("ready", "", engine="tesseract")
-    messages["options.abbyy"] = " | ".join(options.command_options(Config(), replace(tools, engine="abbyy"), "auto")[1])
     messages["options.notes"] = " | ".join(options.command_options(Config(ocr_rotate_pages=True, ocr_deskew=True), tools, "redo")[1])
     messages["options.pdfa"] = _message(lambda: options.command_options(Config(ocr_pdfa=True), tools, "auto"))
-    messages["options.summary"] = options.summary(Config(ocr_rotate_pages=True, ocr_deskew=False, ocr_pdfa=True))
-    messages["options.summary_abbyy"] = options.summary(Config(), "abbyy")
     for mode in ("auto", "missing", "mixed", "redo"):
         messages[f"options.mode[{mode}]"] = options.mode_help(mode)
 

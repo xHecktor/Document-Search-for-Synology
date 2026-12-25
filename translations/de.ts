@@ -1387,10 +1387,6 @@
         <translation>PDF-Dateien auswählen und prüfen</translation>
     </message>
     <message>
-        <source>ABBYY processes whole files. The adjusted page selection is not applied.</source>
-        <translation>ABBYY verarbeitet ganze Dateien. Die angepasste Seitenwahl wird dabei nicht angewendet.</translation>
-    </message>
-    <message>
         <source>%1 shown · %2 marked · %3</source>
         <translation>%1 angezeigt · %2 markiert · %3</translation>
     </message>
@@ -8638,10 +8634,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Sprachen: %1</translation>
     </message>
     <message>
-        <source>Set by the Hot Folder task</source>
-        <translation>Legt die Hot-Folder-Aufgabe fest</translation>
-    </message>
-    <message>
         <source>Text layer: %1</source>
         <translation>Textebene: %1</translation>
     </message>
@@ -8662,14 +8654,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Das Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</translation>
     </message>
     <message>
-        <source>The image compression of this ABBYY task was not recognized; the page images may be recompressed lossily.</source>
-        <translation>Bildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder können verlustbehaftet neu komprimiert werden.</translation>
-    </message>
-    <message>
-        <source>ABBYY recompresses the page images of this task lossily.</source>
-        <translation>ABBYY komprimiert die Seitenbilder dieser Aufgabe verlustbehaftet neu.</translation>
-    </message>
-    <message>
         <source>Deskewing changes the page image.</source>
         <translation>Schräglage korrigieren verändert das Seitenbild.</translation>
     </message>
@@ -8680,25 +8664,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>On network shares, the recycle bin needs a #recycle folder in the share.</source>
         <translation>Bei Netzwerkfreigaben benötigt der Papierkorb einen Ordner #recycle in der Freigabe.</translation>
-    </message>
-    <message>
-        <source>%1, remaining reserve: %2. Runs outside the app are not counted.</source>
-        <extracomment>%1 is a text such as &quot;3 ABBYY pages&quot;, %2 a text such as &quot;200 pages&quot;.</extracomment>
-        <translation>%1, verbleibende Reserve: %2. Läufe außerhalb der App zählen nicht mit.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln ABBYY page(s)</source>
-        <translation>
-            <numerusform>%Ln ABBYY-Seite</numerusform>
-            <numerusform>%Ln ABBYY-Seiten</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln page(s)</source>
-        <translation>
-            <numerusform>%Ln Seite</numerusform>
-            <numerusform>%Ln Seiten</numerusform>
-        </translation>
     </message>
     <message numerus="yes">
         <source>%Ln file(s) are skipped.</source>
@@ -9494,10 +9459,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>OcrLanguagesTexts</name>
     <message>
-        <source>The Hot Folder task sets the languages</source>
-        <translation>Sprachen legt die Hot-Folder-Aufgabe fest</translation>
-    </message>
-    <message>
         <source>Choose OCR languages</source>
         <translation>OCR-Sprachen auswählen</translation>
     </message>
@@ -9837,10 +9798,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>OcrOptionTexts</name>
     <message>
-        <source>Image processing is set by the Hot Folder task.</source>
-        <translation>Bildverarbeitung legt die Hot-Folder-Aufgabe fest.</translation>
-    </message>
-    <message>
         <source>The orientation model is missing; processing without automatic rotation.</source>
         <translation>Modell für Ausrichtung fehlt; Verarbeitung ohne automatische Drehung.</translation>
     </message>
@@ -9851,34 +9808,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>PDF/A needs a function-checked Ghostscript. Check it under Programs or deselect PDF/A.</source>
         <translation>PDF/A benötigt funktionsgeprüftes Ghostscript. Unter Programme prüfen oder PDF/A abwählen.</translation>
-    </message>
-    <message>
-        <source>Image processing is set by the Hot Folder task</source>
-        <translation>Bildverarbeitung legt die Hot-Folder-Aufgabe fest</translation>
-    </message>
-    <message>
-        <source>Orientation on</source>
-        <translation>Ausrichtung an</translation>
-    </message>
-    <message>
-        <source>Orientation off</source>
-        <translation>Ausrichtung aus</translation>
-    </message>
-    <message>
-        <source>Deskew on</source>
-        <translation>Schräglage an</translation>
-    </message>
-    <message>
-        <source>Deskew off</source>
-        <translation>Schräglage aus</translation>
-    </message>
-    <message>
-        <source>PDF/A on</source>
-        <translation>PDF/A an</translation>
-    </message>
-    <message>
-        <source>PDF/A off</source>
-        <translation>PDF/A aus</translation>
     </message>
     <message>
         <source>Add to marked pages: recognize only marked image pages without usable text. Existing digital text is kept. Fully searchable files are skipped.</source>

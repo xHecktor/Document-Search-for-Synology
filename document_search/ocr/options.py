@@ -1,4 +1,4 @@
-"""Job options validated against OCRmyPDF 17.13, never silently applied to ABBYY."""
+"""Job options validated against OCRmyPDF 17.13."""
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError
@@ -10,7 +10,6 @@ class OcrOptionTexts(QObject):
 
 def command_options(config,tools,mode):
     flags=[];notes=[]
-    if tools.engine=='abbyy':return (),(OcrOptionTexts.tr("Image processing is set by the Hot Folder task."),)
     if config.ocr_rotate_pages:
         if tools.orientation_ready:flags.append('--rotate-pages')
         else:notes.append(OcrOptionTexts.tr("The orientation model is missing; processing without automatic rotation."))
@@ -20,14 +19,6 @@ def command_options(config,tools,mode):
     if config.ocr_pdfa and not tools.ghostscript_ready:
         raise ConfigurationError(OcrOptionTexts.tr("PDF/A needs a function-checked Ghostscript. Check it under Programs or deselect PDF/A."))
     return (*flags,'--output-type','pdfa' if config.ocr_pdfa else 'pdf'),tuple(notes)
-
-
-def summary(config,engine=None):
-    if (engine or config.ocr_engine)=='abbyy':return OcrOptionTexts.tr("Image processing is set by the Hot Folder task")
-    return ' · '.join((
-        OcrOptionTexts.tr("Orientation on") if config.ocr_rotate_pages else OcrOptionTexts.tr("Orientation off"),
-        OcrOptionTexts.tr("Deskew on") if config.ocr_deskew else OcrOptionTexts.tr("Deskew off"),
-        OcrOptionTexts.tr("PDF/A on") if config.ocr_pdfa else OcrOptionTexts.tr("PDF/A off")))
 
 
 def mode_help(mode):

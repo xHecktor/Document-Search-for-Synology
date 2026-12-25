@@ -343,7 +343,7 @@ class SettingsFlow:
             related.store_changed()
         audit = getattr(self.dialogs, 'pdf_audit_dialog', None)
         if audit is not None:
-            audit.refresh_option_summary()
+            audit.refresh_engine_options()
 
     def apply_history_settings(self, previous, config):
         if changed(previous, config, 'include_drive_shared'):

@@ -133,7 +133,7 @@ class SettingsApplyTests(unittest.TestCase):
         self.dialogs.session_trial_run = self.log.trial
         self.dialogs.nas_check_dialog = self.log.nas_check
         self.assertEqual(self.finish(include_drive_shared=not BASE.include_drive_shared),
-                         ['audit.refresh_option_summary', 'trial.connection_changed', 'nas_check.jobs.invalidate',
+                         ['audit.refresh_engine_options', 'trial.connection_changed', 'nas_check.jobs.invalidate',
                           'nas_check.close'])
         self.assertIsNone(self.query_state.history_drive_shared)
 

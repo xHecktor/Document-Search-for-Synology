@@ -22,14 +22,13 @@ class WrapperLifetimeTests(unittest.TestCase):
         self.assertEqual(during_reset,[0], 'C++ clear must finish before Python item wrappers are released')
         self.assertEqual(len(finalized),count)
 
-    def test_unchanged_languages_keep_items_and_restore_controls_after_abbyy(self):
+    def test_unchanged_languages_keep_items_and_keep_controls_with_the_same_engine(self):
         from document_search.ui.ocr_languages import OcrLanguages
         picker=OcrLanguages();self.addCleanup(picker.close)
         resets=[];picker.list.model().modelReset.connect(lambda:resets.append(True))
         first=picker.list.item(0);picker.refresh()
         self.assertFalse(resets);self.assertIs(picker.list.item(0),first)
         picker.button.setChecked(True)
-        picker.set_engine('abbyy');self.assertTrue(picker.button.isHidden())
         picker.set_engine('auto')
         self.assertFalse(picker.button.isHidden());self.assertFalse(picker.manage.isHidden())
         self.assertFalse(picker.list.isHidden());self.assertIn('Only installed languages',picker.hint.text())

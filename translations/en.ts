@@ -553,20 +553,6 @@
         </translation>
     </message>
     <message numerus="yes">
-        <source>%Ln ABBYY page(s)</source>
-        <translation>
-            <numerusform>%Ln ABBYY page</numerusform>
-            <numerusform>%Ln ABBYY pages</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln page(s)</source>
-        <translation>
-            <numerusform>%Ln page</numerusform>
-            <numerusform>%Ln pages</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>%Ln file(s) are skipped.</source>
         <translation>
             <numerusform>%Ln file is skipped.</numerusform>

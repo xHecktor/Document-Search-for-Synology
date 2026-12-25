@@ -278,10 +278,6 @@ class AuditScan:
         self.controls.progress.hide()
         from .workers import retire_thread
         retire_thread(worker)
-        if isinstance(worker, OcrThread) and worker.config.ocr_engine == 'abbyy':
-            updates = self.controls.tool_updates
-            if updates is not None:
-                updates.check('abbyy')
         if isinstance(worker, OcrThread):
             self.controls.dialog_parent.run_results.finish()
         if isinstance(worker, FileAuditThread):

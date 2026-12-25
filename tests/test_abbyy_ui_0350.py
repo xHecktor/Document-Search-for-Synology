@@ -30,12 +30,3 @@ class AbbyyUiTests(unittest.TestCase):
             dialog=SettingsDialog(w.config,w);dialog.tabs.set_page('programs');dialog.show();dialog.extra_components.table.setCurrentCell(dialog.extra_components.keys.index('abbyy'),0);self.app.processEvents()
             launch.assert_not_called();dialog.extra_components.abbyy_start.click()
             launch.assert_called_once_with('C:/Synthetisch/HotFolder.exe');dialog.close()
-
-    def test_finished_abbyy_job_refreshes_the_shared_page_counter(self):
-        from document_search.ui.pdf_audit_dialog import OcrThread
-        from dataclasses import replace
-        w=self.window;dialog=w.open_pdf_audit()
-        dialog.worker=OcrThread(replace(w.config,ocr_engine='abbyy'),(),False,dialog)
-        with patch.object(w.tool_updates,'check') as check:
-            dialog.on_worker_finished();check.assert_called_once_with('abbyy')
-        dialog.close()

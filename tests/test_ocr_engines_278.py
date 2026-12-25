@@ -38,8 +38,7 @@ class EngineTests(unittest.TestCase):
         self.engines['paddleocr'].probe.return_value=replace(self.paddle,status='missing')
         result=resolve(self.config,self.event,engines=self.engines)
         self.assertIn('Automatic selection: Tesseract',result.message)
-        result=resolve(replace(self.config,ocr_engine='abbyy',ocr_fallback=True),self.event,engines=self.engines)
-        self.assertEqual(result.engine,'tesseract');self.assertNotIn('abbyy',ENGINES)
+        self.assertNotIn('abbyy',ENGINES)
     def test_settings_roundtrip_and_unknown_engine_rejected(self):
         config=replace(self.config,ocr_engine='paddleocr',ocr_fallback=True,paddle_runtime='synthetic-runtime',abbyy_executable='synthetic-program')
         self.assertEqual(Config.from_settings(config.to_settings()),config)

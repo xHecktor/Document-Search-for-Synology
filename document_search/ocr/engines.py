@@ -91,15 +91,14 @@ ENGINES={'paddleocr':Paddle(),'tesseract':Tesseract()}
 def resolve(config,cancelled=None,*,engines=None):
     event=cancelled if cancelled is not None else threading.Event()
     engines=engines if engines is not None else ENGINES
-    choice='auto' if config.ocr_engine=='abbyy' else config.ocr_engine
-    if choice=='auto':
+    if config.ocr_engine=='auto':
         paddle=engines['paddleocr'].probe(config,event)
         if paddle.ready:return paddle
         tess=engines['tesseract'].probe(config,event)
         #: %1 explains why PaddleOCR is not used, %2 is the Tesseract state.
         return replace(tess,message=OcrEngineChoiceTexts.tr("Automatic selection: Tesseract. %1 %2").replace('%2',tess.message).replace('%1',paddle.message))
-    result=engines[choice].probe(config,event)
-    if not result.ready and config.ocr_fallback and choice=='paddleocr':
+    result=engines[config.ocr_engine].probe(config,event)
+    if not result.ready and config.ocr_fallback and config.ocr_engine=='paddleocr':
         alternative=engines['tesseract'].probe(config,event)
         return replace(alternative,message=OcrEngineChoiceTexts.tr("Configured fallback to Tesseract. PaddleOCR is not available. %1").replace('%1',alternative.message))
     return result
