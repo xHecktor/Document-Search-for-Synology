@@ -8666,13 +8666,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Bei Netzwerkfreigaben benötigt der Papierkorb einen Ordner #recycle in der Freigabe.</translation>
     </message>
     <message numerus="yes">
-        <source>%Ln page(s)</source>
-        <translation>
-            <numerusform>%Ln Seite</numerusform>
-            <numerusform>%Ln Seiten</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>%Ln file(s) are skipped.</source>
         <translation>
             <numerusform>%Ln Datei wird übersprungen.</numerusform>
