@@ -11,7 +11,7 @@ from ... import diagnostics
 from ..dialogs import SettingsDialog
 
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 
@@ -372,13 +372,7 @@ class SettingsFlow:
         self.dialogs.settings_dialog = None
         dialog.hide()
         if program_action_allowed and result == QDialog.DialogCode.Accepted and getattr(dialog, 'restart_language', False):
-            from ...language_session import restart
-
-            try:
-                restart(self.controls.dialog_parent)
-            except (OSError, SearchError):
-                self.controls.status.setText(LanguageRestartTexts.tr("The app could not restart."))
-                self.controls.status.show()
+            self.restart_for_language()
             return
         requested = getattr(dialog, 'requested_tool', '')
         if requested and program_action_allowed:
@@ -387,6 +381,43 @@ class SettingsFlow:
             else:
                 self.controls.entry_open_update_dialog()
                 self.services.tool_updates.request(requested)
+
+    def restart_for_language(self):
+        from ...language_session import restart
+
+        try:
+            restart(self.controls.dialog_parent)
+        except (OSError, SearchError):
+            self.controls.status.setText(LanguageRestartTexts.tr("The app could not restart."))
+            self.controls.status.show()
+
+    def language_change_blocked(self):
+        """Same locks as the settings: the app is closing or a connection action is running."""
+        return self.tasks_closing() or self.controls.dialog_parent.account_controls.block_pending_action()
+
+    def change_language(self, preference):
+        """Help menu: save only the language; restart in the same cases as the settings."""
+        from ...i18n_language import language_changes
+        from ..settings_pages import confirm_language_restart
+
+        if preference == self.runtime.config.ui_language or self.language_change_blocked():
+            return
+        restart = language_changes(preference, self.controls.dialog_parent.started_language_preference)
+        # An action can start while the question is open.
+        if restart and (not confirm_language_restart(self.controls.dialog_parent) or self.language_change_blocked()):
+            return
+        config = replace(self.runtime.config, ui_language=preference)
+        try:
+            self.runtime.settings_store.save(config)
+        except (SearchError, OSError):
+            self.controls.status.setText(SettingsFlowTexts.tr("Could not save settings."))
+            self.controls.status.show()
+            return
+        self.runtime.config = self.runtime.service.config = config
+        self.controls.status.setText(SettingsFlowTexts.tr("Settings saved."))
+        self.controls.status.show()
+        if restart:
+            self.restart_for_language()
 
     def programs_window(self):
         from shiboken6 import isValid

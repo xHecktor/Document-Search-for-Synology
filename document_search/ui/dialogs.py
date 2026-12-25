@@ -469,9 +469,9 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         """The interface would load another language; saving then restarts the app by itself."""
         if 'general' not in self._built_pages:
             return False
-        from ..i18n_language import resolve_language
+        from ..i18n_language import language_changes
 
-        return resolve_language(self.ui_language.currentData()) != resolve_language(self.started_language_preference)
+        return language_changes(self.ui_language.currentData(), self.started_language_preference)
 
     def save(self, *, restart=False):
         try:

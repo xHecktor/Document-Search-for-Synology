@@ -7,6 +7,8 @@
 With **Automatic** selected, the interface follows the Windows display language.
 Under **Tools → Settings … → General → Language**, choose **English** or
 **Deutsch**. When you save, the app restarts by itself and restores your search.
+You can also switch in the menu **Help → Language / Sprache**, which carries both
+names in every interface language.
 Dates, numbers and file sizes use the Windows regional format independently of
 this setting.
 

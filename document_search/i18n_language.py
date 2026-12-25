@@ -19,6 +19,11 @@ def resolve_language(preference="auto", *, locale=None):
     return "en"
 
 
+def language_changes(preference, started):
+    """The interface would load another language than with the preference ``started`` of this run."""
+    return resolve_language(preference) != resolve_language(started)
+
+
 def saved_preference(folder):
     """Language chosen in the settings of this folder, for the start screen; "auto" if it cannot be read."""
     import json

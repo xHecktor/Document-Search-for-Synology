@@ -250,16 +250,33 @@ def start_background(dialog):
     if key:schedule_page(dialog,key)
 
 
+def language_options():
+    """Labels and values of the interface language, for the settings and the Help menu."""
+    return [(SettingsLanguageTexts.tr("Automatic"), "auto"), ("English", "en"), ("Deutsch", "de")]
+
+
+def confirm_language_restart(parent):
+    """Question of the Help menu; the settings show the same text below the field."""
+    from .message_dialog import MessageDialog, StandardButton
+
+    dialog = MessageDialog(
+        parent, SettingsLanguageTexts.tr("Language"),
+        SettingsLanguageTexts.tr("When the language changes, the app restarts after saving and restores your search."),
+        StandardButton.Yes | StandardButton.Cancel, StandardButton.Yes,
+        captions={StandardButton.Yes: SettingsLanguageTexts.tr("Restart now")})
+    dialog.setObjectName("languageRestartDialog")
+    dialog.exec()
+    chosen = dialog.chosen
+    dialog.deleteLater()
+    return chosen == StandardButton.Yes
+
+
 def build_general(dialog):
     layout = dialog._page_hosts["general"].widget().layout()
     section = Section(SettingsLanguageTexts.tr("Interface"))
     layout.addWidget(section)
     form = section.add(Form())
-    dialog.ui_language = dialog.choice([
-        (SettingsLanguageTexts.tr("Automatic"), "auto"),
-        ("English", "en"),
-        ("Deutsch", "de"),
-    ], dialog.config.ui_language)
+    dialog.ui_language = dialog.choice(language_options(), dialog.config.ui_language)
     dialog.ui_language.setObjectName("uiLanguageChoice")
     dialog.restart_language_button = Button(SettingsLanguageTexts.tr("Restart now"))
     dialog.restart_language_button.setObjectName("restartLanguageButton")

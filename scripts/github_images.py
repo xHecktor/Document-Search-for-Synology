@@ -1,6 +1,7 @@
 """Images for the GitHub page from invented example data (no NAS, no real files).
 
 Usage: QT_QPA_PLATFORM=offscreen python scripts/github_images.py <output folder>
+Only the language menu in both languages: --language-menu <output folder>
 """
 import io
 import sys
@@ -177,6 +178,47 @@ def main(output):
         return window, app
 
 
+def language_menu(output):
+    """The Help menu with the open language submenu above the main window, English and German."""
+    from PySide6.QtCore import QPoint, QSettings
+    from PySide6.QtGui import QPixmap
+
+    from document_search.i18n import using_language
+
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    app = QApplication.instance() or QApplication([])
+    apply_application_style(app)
+    for language in ('en', 'de'):
+        with using_language(app, language), tempfile.TemporaryDirectory() as directory:
+            config = Config(ui_language=language)
+            layout = QSettings(str(Path(directory) / 'layout.ini'), QSettings.Format.IniFormat)
+            layout.setValue('preview_visible', False)
+            window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'),
+                                service=ExampleService(config), demo=True, layout_settings=layout)
+            window.resize(720, 600)
+            window.show()
+            window.search_input.setText('Rechnung')
+            window.start_search()
+            settle(app, 1.5)
+            menu, submenu = window.application_menus[-1], window.language_menu
+            bar = window.application_menu_bar
+            menu.popup(bar.mapToGlobal(bar.actionGeometry(menu.menuAction()).bottomLeft()))
+            menu.setActiveAction(submenu.menuAction())
+            submenu.popup(menu.mapToGlobal(menu.actionGeometry(submenu.menuAction()).topRight()))
+            settle(app, 0.3)
+            # Twice the resolution, independent of the scale factor of the screen.
+            image = QPixmap(2 * window.width(), 2 * 330)
+            image.setDevicePixelRatio(2)
+            for widget in (window, menu, submenu):
+                widget.render(image, window.mapFromGlobal(widget.mapToGlobal(QPoint(0, 0))))
+            image.save(str(output / f'language-menu-{language}.png'))
+            submenu.hide()
+            menu.hide()
+            window.close()
+            settle(app, 1.0)
+
+
 def show(app, widget, size, target):
     widget.resize(*size)
     widget.show()
@@ -254,4 +296,7 @@ def setup_window(app, window, output):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'github-images')
+    if sys.argv[1:2] == ['--language-menu']:
+        language_menu(sys.argv[2] if len(sys.argv) > 2 else 'github-images')
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else 'github-images')

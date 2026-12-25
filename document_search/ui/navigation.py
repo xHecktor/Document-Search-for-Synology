@@ -259,6 +259,8 @@ def build_menus(w):
     action(help, AboutTexts.tr("Keyboard shortcuts"), w.keyboard_help)
     action(help,AboutTexts.tr("Explain icons …"),lambda:show_storage_legend(w))
     help.addSeparator()
+    from .language_menu import add_language_menu
+    w.language_menu = add_language_menu(w, help)
     action(help, AboutTexts.tr("Check for updates …"), lambda: w.open_update_dialog())
     def licenses():
         from .license_information import show_license_information
