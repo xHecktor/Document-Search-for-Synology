@@ -12,7 +12,7 @@ from PySide6.QtCore import QPoint, QRectF, Qt, QTimer
 from PySide6 import QtGui
 from PySide6.QtGui import QFontMetrics, QFontMetricsF, QTextDocument
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QDialog, QLabel, QWidget
 
 from . import __version__, console_process, i18n
 from .config.settings import Config, SettingsStore
@@ -21,7 +21,7 @@ from .test_run_wait import wait_ms
 
 WINDOWS = ("test_run_consent", "about", "preview", "main_window", "ocr", "filter_bar", "search_conditions",
            "pdf_check", "network_dialogs", "setup", "settings", "settings_accounts", "rest_b")
-LANGUAGE_ACTIONS = ("language_check", "text_comparison", "language_restart")
+LANGUAGE_ACTIONS = ("language_check", "text_comparison", "language_restart", "language_menu")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
 # Visible texts of 0.44.0, sorted with repetitions (e.g. title and heading).
@@ -326,6 +326,55 @@ def measured_consent():
 
 def measured_about():
     return _dialog("about")
+
+
+def language_menu_step(runner):
+    """Help › Language: name, entries and check mark; another language with "Cancel" saves nothing."""
+    from .i18n_language import language_changes
+    from .ui.message_dialog import StandardButton
+
+    window = runner.window
+    menu, config, store = window.language_menu, window.config, window.settings_store
+    menu.aboutToShow.emit()
+    entries = {action.data(): action for action in menu.actions()}
+    checked = [value for value, action in entries.items() if action.isChecked()]
+    other = next(value for value in ("en", "de") if language_changes(value, window.started_language_preference))
+    saved = store.path.read_bytes() if store.path.is_file() else None
+    questions = []
+
+    def answer():
+        dialog = window.findChild(QDialog, "languageRestartDialog")
+        if dialog is None or not dialog.isVisible():
+            return
+        questions.append(plain_text(dialog.message))
+        dialog.choose(StandardButton.Cancel)
+
+    timer = QTimer()
+    timer.timeout.connect(answer)
+    timer.start(20)
+    try:
+        entries[other].trigger()
+    finally:
+        timer.stop()
+    still_checked = [value for value, action in entries.items() if action.isChecked()]
+    values = dict(name=menu.title(), entries=[action.text() for action in menu.actions()], checked=checked,
+                  chosen=other, question=questions, checked_after_cancel=still_checked,
+                  nothing_saved=(store.path.read_bytes() if store.path.is_file() else None) == saved
+                  and window.config is config)
+    runner.extra.update(values)
+    problems = []
+    if {part.strip() for part in menu.title().split("/")} != {"Language", "Sprache"}:
+        problems.append("name without both languages")
+    if list(entries) != list(PREFERENCES) or values["entries"][1:] != ["English", "Deutsch"]:
+        problems.append("entries")
+    if checked != [config.ui_language] or still_checked != checked:
+        problems.append("check mark")
+    if len(questions) != 1:
+        problems.append("question")
+    if not values["nothing_saved"]:
+        problems.append("saved in spite of Cancel")
+    if problems:
+        raise AssertionError(f"Language menu: {', '.join(problems)}: {values}")
 
 
 def restart_step(runner, step):

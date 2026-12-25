@@ -167,6 +167,18 @@ class LanguageMenuTests(unittest.TestCase):
         self.assertEqual(self.window.status.text(), "The app could not restart.")
         self.assertEqual(self.checked(), ["de"])
 
+    def test_step_of_the_test_run(self):
+        from document_search.test_run_44_43_a import language_menu_step
+
+        runner = SimpleNamespace(window=self.window, extra={})
+        with patch.object(MessageDialog, "exec", QDialog.exec):
+            language_menu_step(runner)
+        self.assertEqual((runner.extra["chosen"], runner.extra["checked_after_cancel"]), ("de", ["auto"]))
+        self.assert_unchanged()
+        with patch.object(MessageDialog, "exec", lambda dialog: dialog.choose(StandardButton.Yes)), \
+                self.assertRaisesRegex(AssertionError, "saved in spite of Cancel"):
+            language_menu_step(runner)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,11 @@ from .test_run_widgets import rect_data
 class InspectionActions(KitSurfaceSteps):
     def inspection_action(self, step):
         action=step['action'];w=self.window
-        if action in ('language_check', 'text_comparison', 'language_restart'):
+        if action == 'language_menu':
+            from .test_run_44_43_a import language_menu_step
+
+            language_menu_step(self)
+        elif action in ('language_check', 'text_comparison', 'language_restart'):
             from .test_run_44_43_a import restart_step, window_step
 
             (restart_step if action == 'language_restart' else window_step)(self, step)

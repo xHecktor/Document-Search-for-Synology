@@ -1,7 +1,7 @@
 """Synthetic main-window states shared by the test suite and the test run."""
 
 import json
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -97,6 +97,13 @@ def _wait_for(check, state):
         wait_ms(10)
     if not check():
         raise AssertionError(f"Main window did not settle: {state}")
+
+
+def _rows_placed(menu):
+    from PySide6.QtWidgets import QLabel
+
+    return all(menu.rect().contains(label.rect().translated(label.mapTo(menu, QPoint())))
+               for label in menu.findChildren(QLabel) if label.isVisibleTo(menu))
 
 
 # The frame keeps saved layout values, installed programs and the network out of the snapshot.
@@ -222,7 +229,9 @@ def main_window_texts(*, inspect=None):
             menu = related.field_word_menu(0, len("Rechnung"))
             menu.popup(window.search_input.mapToGlobal(QPoint(0, window.search_input.height())))
             try:
-                # QWidgetAction captions become visible only when the menu opens.
+                # QWidgetAction captions become visible only when the menu opens; Windows places them a moment later.
+                with suppress(AssertionError):
+                    _wait_for(lambda: _rows_placed(menu), "spelling menu")
                 capture("spelling_menu", menu)
             finally:
                 menu.hide()

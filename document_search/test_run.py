@@ -905,7 +905,7 @@ def run_cli(app, config, store, source, directory=None, *, configured_download_d
                          for account in config.with_account_settings().accounts)
         config = replace(config, accounts=accounts, history_enabled=False, spelling_enabled=False,
                          keep_connection=False, logout_on_exit=False)
-        offline_actions = {'paint', 'language_check', 'text_comparison', 'language_restart'}
+        offline_actions = {'paint', 'language_check', 'text_comparison', 'language_restart', 'language_menu'}
         offline_plans = [all(step['action'] in offline_actions for step in plan['steps']) for plan in plans]
         if not all(offline_plans):
             config.require_connection()

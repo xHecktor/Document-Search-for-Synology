@@ -207,8 +207,13 @@ def staged(runner, step, services):
         if bar.expand_check.isChecked():
             bar.expand_check.setChecked(False)
         window.table.sortByColumn(-1, header.sortIndicatorOrder())
+        # The invented results belong to invented accounts and have no file; a selected row must not load a preview.
+        window.preview_timer.stop()
+        window.preview_timer.blockSignals(True)
         yield window
     finally:
+        window.preview_timer.stop()
+        window.preview_timer.blockSignals(False)
         for service in services:
             service.release.set()
         for name in ('add_query', 'set_count'):
