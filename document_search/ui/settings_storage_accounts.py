@@ -229,88 +229,17 @@ class StorageAccounts:
 
     def present_access(self, account):
         """Table of the Windows block: Drive Client and one row per server name."""
-        from ..drive.account_bindings import Bindings
-        from ..drive.windows_shares import server_of
-
         address = account.dsm_url if account else self.config.dsm_url
-        accounts = self.nas_accounts(address)
-        bindings = self.windows_bindings.get(address, Bindings())
-        by_user = {item.username.casefold(): item for item in accounts}
         #: %1 is the NAS host name.
         self.access.set_title(StorageAccountsTexts.tr("Windows sign-ins at %1").replace('%1', nas_name(address)))
-        config = self.config.for_account(account.id) if account else self.config
-        aliases = set(bindings.known_servers) | {nas_name(address).casefold(), *map(str.casefold, config.network_servers)}
-        connections = [row for row in getattr(self.dialog, 'windows_connections', ()) or ()
-                       if server_of(row.remote) in aliases]
-        servers = sorted({server_of(row.remote) for row in connections} | aliases,
-                         key=lambda name: (name != nas_name(address).casefold(), name))
-        owners = self.smb_owners.get(address, {})
-        named = {owner for owner in owners.values() if owner}
-        from ..drive import share_autoconnect as autoconnect
-
-        rows = []
-        drive_account = by_user.get(bindings.drive_user.casefold()) if bindings.drive_user else None
-        folder = next((task.sync_folder for task in bindings.drive_tasks), '')
-        #: %1 is the local Synology Drive folder.
-        folder_text = lambda path: StorageAccountsTexts.tr("Folder: %1").replace('%1', path)
-        rows.append(dict(kind='drive', way='Synology Drive Client', owner=drive_account,
-                         label=bindings.drive_user or '–', letters='–',
-                         state=(folder_text(short_path(folder)) if folder else StorageAccountsTexts.tr("not detected"), 'neutral'),
-                         tooltip=folder_text(folder) if folder else ''))
-        for server in servers:
-            own = [row for row in connections if server_of(row.remote) == server]
-            letters = ', '.join(sorted({row.local for row in own if row.local})) or '–'
-            connected = any(row.connected for row in own)
-            owner = next((item for item in accounts if item.id == owners.get(server)), None)
-            entry = dict(kind='share', way=f'\\\\{server}', server=server, owner=owner, letters=letters,
-                         connections=own, connected=connected, tooltip='')
-            if own:
-                entry['label'] = owner.name if owner else StorageAccountsTexts.tr("unknown")
-                entry['placeholder'] = owner is None
-                if connected:
-                    entry['state'] = (StorageAccountsTexts.tr("connected"), 'ready')
-                else:
-                    # Counts instead of listing: how many connections are connected at start.
-                    starting = len(autoconnect.targets(self.config, own))
-                    #: %1 counts the connections connected at start, %2 all connections of this name.
-                    entry['state'] = (StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', str(len(own)))
-                                      .replace('%1', str(starting)) if starting
-                                      else StorageAccountsTexts.tr("not connected · none at start"), 'error')
-                    entry['tooltip'] = StorageAccountsTexts.tr("The account is unknown until the sign-in is connected.")
-            else:
-                entry.update(kind='free', label=StorageAccountsTexts.tr("free"), placeholder=True,
-                             state=(StorageAccountsTexts.tr("home network only") if private_name(server) else StorageAccountsTexts.tr("free"), 'neutral'),
-                             missing=next((item for item in accounts if item.id not in named), None))
-            rows.append(entry)
+        rows = self.access_entries(account, address)
         table = self.access_table
         selected = self.selected_access()
         chosen = selected['way'] if selected else ''
         with QSignalBlocker(table):
             table.setRowCount(len(rows))
             for index, entry in enumerate(rows):
-                way_item = QTableWidgetItem(entry['way'])
-                #: %1 is a server name such as \\\\nas.example.
-                way_item.setToolTip(StorageAccountsTexts.tr("Network share %1").replace('%1', entry['way']) if entry['kind'] != 'drive'
-                                    else entry['way'])
-                table.setItem(index, 0, way_item)
-                owner = entry['owner']
-                item = QTableWidgetItem(owner.name if owner else entry['label'])
-                if owner is not None:
-                    item.setIcon(icons.account_dot(owner.color, table))
-                elif entry.get('placeholder'):
-                    item.setForeground(table.palette().placeholderText())
-                if entry['tooltip'] and entry['kind'] == 'share':
-                    item.setToolTip(entry['tooltip'])
-                table.setItem(index, 1, item)
-                letters = QTableWidgetItem(entry['letters'])
-                letters.setToolTip(entry['letters'])
-                table.setItem(index, 2, letters)
-                state, tone = entry['state']
-                state_item = QTableWidgetItem(state)
-                state_item.setData(STATE_ROLE, tone)
-                if entry['kind'] == 'drive' and entry['tooltip']:
-                    state_item.setToolTip(entry['tooltip'])
-                table.setItem(index, 3, state_item)
+                self.fill_access_row(index, entry)
             self.access_rows = rows
             table.clearSelection()
             match = next((index for index, entry in enumerate(rows) if entry['way'] == chosen), -1)
@@ -324,6 +253,94 @@ class StorageAccounts:
         if callable(layout) and layout() is not None:
             layout().schedule()
         self.update_access_buttons()
+
+    def access_entries(self, account, address):
+        from ..drive.account_bindings import Bindings
+        from ..drive.windows_shares import server_of
+
+        accounts = self.nas_accounts(address)
+        bindings = self.windows_bindings.get(address, Bindings())
+        config = self.config.for_account(account.id) if account else self.config
+        aliases = set(bindings.known_servers) | {nas_name(address).casefold(), *map(str.casefold, config.network_servers)}
+        connections = [row for row in getattr(self.dialog, 'windows_connections', ()) or ()
+                       if server_of(row.remote) in aliases]
+        servers = sorted({server_of(row.remote) for row in connections} | aliases,
+                         key=lambda name: (name != nas_name(address).casefold(), name))
+        owners = self.smb_owners.get(address, {})
+        named = {owner for owner in owners.values() if owner}
+        # Offered for a free name: the first account without a sign-in of its own.
+        missing = next((item for item in accounts if item.id not in named), None)
+        rows = [self.drive_entry(bindings, accounts)]
+        for server in servers:
+            own = [row for row in connections if server_of(row.remote) == server]
+            owner = next((item for item in accounts if item.id == owners.get(server)), None)
+            rows.append(self.share_entry(server, own, owner, missing))
+        return rows
+
+    @staticmethod
+    def drive_entry(bindings, accounts):
+        by_user = {item.username.casefold(): item for item in accounts}
+        drive_account = by_user.get(bindings.drive_user.casefold()) if bindings.drive_user else None
+        folder = next((task.sync_folder for task in bindings.drive_tasks), '')
+        #: %1 is the local Synology Drive folder.
+        folder_text = lambda path: StorageAccountsTexts.tr("Folder: %1").replace('%1', path)
+        return dict(kind='drive', way='Synology Drive Client', owner=drive_account,
+                    label=bindings.drive_user or '–', letters='–',
+                    state=(folder_text(short_path(folder)) if folder else StorageAccountsTexts.tr("not detected"), 'neutral'),
+                    tooltip=folder_text(folder) if folder else '')
+
+    def share_entry(self, server, own, owner, missing):
+        """Row of one server name with its ``own`` Windows connections; without any it is free."""
+        from ..drive import share_autoconnect as autoconnect
+
+        letters = ', '.join(sorted({row.local for row in own if row.local})) or '–'
+        connected = any(row.connected for row in own)
+        entry = dict(kind='share', way=f'\\\\{server}', server=server, owner=owner, letters=letters,
+                     connections=own, connected=connected, tooltip='')
+        if not own:
+            entry.update(kind='free', label=StorageAccountsTexts.tr("free"), placeholder=True,
+                         state=(StorageAccountsTexts.tr("home network only") if private_name(server) else StorageAccountsTexts.tr("free"), 'neutral'),
+                         missing=missing)
+            return entry
+        entry['label'] = owner.name if owner else StorageAccountsTexts.tr("unknown")
+        entry['placeholder'] = owner is None
+        if connected:
+            entry['state'] = (StorageAccountsTexts.tr("connected"), 'ready')
+            return entry
+        # Counts instead of listing: how many connections are connected at start.
+        starting = len(autoconnect.targets(self.config, own))
+        #: %1 counts the connections connected at start, %2 all connections of this name.
+        entry['state'] = (StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', str(len(own)))
+                          .replace('%1', str(starting)) if starting
+                          else StorageAccountsTexts.tr("not connected · none at start"), 'error')
+        entry['tooltip'] = StorageAccountsTexts.tr("The account is unknown until the sign-in is connected.")
+        return entry
+
+    def fill_access_row(self, index, entry):
+        table = self.access_table
+        way_item = QTableWidgetItem(entry['way'])
+        #: %1 is a server name such as \\\\nas.example.
+        way_item.setToolTip(StorageAccountsTexts.tr("Network share %1").replace('%1', entry['way']) if entry['kind'] != 'drive'
+                            else entry['way'])
+        table.setItem(index, 0, way_item)
+        owner = entry['owner']
+        item = QTableWidgetItem(owner.name if owner else entry['label'])
+        if owner is not None:
+            item.setIcon(icons.account_dot(owner.color, table))
+        elif entry.get('placeholder'):
+            item.setForeground(table.palette().placeholderText())
+        if entry['tooltip'] and entry['kind'] == 'share':
+            item.setToolTip(entry['tooltip'])
+        table.setItem(index, 1, item)
+        letters = QTableWidgetItem(entry['letters'])
+        letters.setToolTip(entry['letters'])
+        table.setItem(index, 2, letters)
+        state, tone = entry['state']
+        state_item = QTableWidgetItem(state)
+        state_item.setData(STATE_ROLE, tone)
+        if entry['kind'] == 'drive' and entry['tooltip']:
+            state_item.setToolTip(entry['tooltip'])
+        table.setItem(index, 3, state_item)
 
     def selected_access(self):
         rows = getattr(self, 'access_rows', [])
