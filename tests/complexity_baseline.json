@@ -635,9 +635,6 @@
  "document_search/ui/results_model.py:ResultsProxy.set_sections": {
   "max": 23
  },
- "document_search/ui/searches_page.py:SearchesPage.refresh": {
-  "max": 44
- },
  "document_search/ui/settings_accounts.py:AccountSettings.select": {
   "max": 29
  },

@@ -114,49 +114,60 @@ class SearchesPage(QWidget):
   return [entry for stamp,entry in sorted(unique.values(),key=lambda pair:pair[0],reverse=True)]
  def refresh(self,*args):
   selected={history_identity(entry) for entry in self.selected()};position=self.table.verticalScrollBar().value()
-  entries=self.entries();needle=self.search.text().casefold();rows=[];today=datetime.now().astimezone().date();monday=today-timedelta(days=today.weekday());grouped={key:[] for key in ('today','week','older')}
-  for entry in entries:
-   text,filters,source=snapshot_columns(entry);name=entry.get('_saved_name','')
-   if needle and needle not in (name+' '+text+' '+filters+' '+source).casefold():continue
-   if self.is_history:
-    _,stamp=timestamp(entry.get('last_used_at') or entry.get('created_at'));day=datetime.fromtimestamp(stamp).date();group='today' if day==today else 'week' if day>=monday else 'older';grouped[group].append(entry)
-   else:rows.append(entry)
-  if self.is_history:
-   for group,values in grouped.items():
-    if values:rows.append((group,len(values)));rows.extend(values)
+  entries=self.entries();rows=self.listed_rows(entries)
   visible_entries=[entry for entry in rows if not isinstance(entry,tuple)];sources={snapshot_columns(entry)[2] for entry in visible_entries};mixed_sources=len(sources)>1
   self.table.setColumnCount(6 if mixed_sources else 5);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Name and search') if not self.is_history else SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Results')]+([SearchesPageTexts.tr('Source')] if mixed_sources else []))
-  self.table.clearSpans();self.table.setRowCount(0);self.table.setRowCount(len(rows));self.group_rows={};saved_identities={history_identity(entry):name for name,entry in self.saved.documents().items()};hidden=False
+  self.table.clearSpans();self.table.setRowCount(0);self.table.setRowCount(len(rows));self.group_rows={};saved_identities={history_identity(entry) for entry in self.saved.documents().values()};hidden=False
   for row,entry in enumerate(rows):
    if isinstance(entry,tuple):
-    group,count=entry;hidden=self.collapsed(group)
-    #: History group heading with its number of entries.
-    item=QTableWidgetItem(SearchesPageTexts.tr('%1 (%2)').replace('%2',str(count)).replace('%1',group_title(group)));item.setIcon(icons.icon('chevron-right' if hidden else 'chevron-down',self.table));item.setData(GROUP_ROLE,True);font=item.font();font.setBold(True);item.setFont(font);item.setBackground(color(self,'background'));self.table.setItem(row,0,item);self.table.setSpan(row,0,1,self.table.columnCount());self.table.setRowHeight(row,30);self.table.setRowHidden(row,False);self.group_rows[row]=group;continue
-   identity=history_identity(entry);saved_name=saved_identities.get(identity);meta=entry if self.is_history else entry.get('metadata',{});date,stamp=timestamp(meta.get('last_used_at') or meta.get('created_at'));count=meta.get('hit_count')
-   values=['',snapshot_columns(entry)[0],
-    #: How often a search was used: %1 is the number.
-    SearchesPageTexts.tr('%1 ×').replace('%1',str(meta.get('used_count',1))),recent_time(meta.get('last_used_at') or meta.get('created_at')),str(count) if count is not None else '']
-   if mixed_sources:values.append(snapshot_columns(entry)[2])
-   for column,value in enumerate(values):
-    item=QTableWidgetItem(value);item.setData(ENTRY_ROLE,entry);item.setData(Qt.ItemDataRole.UserRole,entry if self.is_history else entry['_saved_name']);self.table.setItem(row,column,item)
-    if column==0:item.setData(STAR_ROLE,bool(saved_name));item.setToolTip(SearchesPageTexts.tr('Stop remembering') if saved_name else SearchesPageTexts.tr('Remember search'))
-    if column in (2,4):item.setTextAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter)
-    if column==1:
-     item.setData(CHIPS_ROLE,[compact_chip(c) for c in filter_chips(entry)]);item.setData(TITLE_ROLE,entry.get('_saved_name'))
-     from ..search.nas_query import NasQuery
-     query=NasQuery(text=entry['legacy_text']) if entry.get('schema')==1 else NasQuery.from_dict(entry['nas_query'])
-     modes={'all':lambda:SearchesPageTexts.tr('Name and content'),'name':lambda:SearchesPageTexts.tr('Name only'),'content':lambda:SearchesPageTexts.tr('Content only')}
-     #: Tooltip of a stored search: %1 search text, %2 search mode, %3 yes or no, %4 one filter per line.
-     item.setToolTip(fill(SearchesPageTexts.tr('Search filters (next search)\nSearch text: %1\nSearch mode: %2\nSimilar terms: %3\nLocal result filters\n%4'),
-      query.text,modes[query.mode](),SearchesPageTexts.tr('Yes') if query.expand else SearchesPageTexts.tr('No'),'\n'.join(filter_chips(entry))))
-   self.table.setRowHidden(row,hidden if self.is_history else False)
+    group,count=entry;hidden=self.collapsed(group);self.fill_group_row(row,group,count,hidden)
+   else:
+    self.fill_entry_row(row,entry,history_identity(entry) in saved_identities,mixed_sources);self.table.setRowHidden(row,hidden if self.is_history else False)
+  self.select_again(selected)
+  self.table.resizeRowsToContents();self.table.verticalScrollBar().setValue(position);self.table.setVisible(bool(visible_entries));self.empty.setVisible(not visible_entries);self.status.setText(
+   SearchesPageTexts.tr('%Ln entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
+   else SearchesPageTexts.tr('%n saved searches. Long locations are shortened; the full path is in the tooltip.','',len(entries)))
+ def listed_rows(self,entries):
+  """Entries that match the search field; the history is grouped, with ``(group, number)`` as heading."""
+  needle=self.search.text().casefold();matching=[]
+  for entry in entries:
+   text,filters,source=snapshot_columns(entry)
+   if needle in (entry.get('_saved_name','')+' '+text+' '+filters+' '+source).casefold():matching.append(entry)
+  if not self.is_history:return matching
+  today=datetime.now().astimezone().date();monday=today-timedelta(days=today.weekday());grouped={key:[] for key in ('today','week','older')}
+  for entry in matching:
+   _,stamp=timestamp(entry.get('last_used_at') or entry.get('created_at'));day=datetime.fromtimestamp(stamp).date();grouped['today' if day==today else 'week' if day>=monday else 'older'].append(entry)
+  rows=[]
+  for group,values in grouped.items():
+   if values:rows.append((group,len(values)));rows.extend(values)
+  return rows
+ def fill_group_row(self,row,group,count,hidden):
+  #: History group heading with its number of entries.
+  item=QTableWidgetItem(SearchesPageTexts.tr('%1 (%2)').replace('%2',str(count)).replace('%1',group_title(group)));item.setIcon(icons.icon('chevron-right' if hidden else 'chevron-down',self.table));item.setData(GROUP_ROLE,True);font=item.font();font.setBold(True);item.setFont(font);item.setBackground(color(self,'background'));self.table.setItem(row,0,item);self.table.setSpan(row,0,1,self.table.columnCount());self.table.setRowHeight(row,30);self.table.setRowHidden(row,False);self.group_rows[row]=group
+ def fill_entry_row(self,row,entry,remembered,mixed_sources):
+  meta=entry if self.is_history else entry.get('metadata',{});count=meta.get('hit_count');title,_,source=snapshot_columns(entry)
+  values=['',title,
+   #: How often a search was used: %1 is the number.
+   SearchesPageTexts.tr('%1 ×').replace('%1',str(meta.get('used_count',1))),recent_time(meta.get('last_used_at') or meta.get('created_at')),str(count) if count is not None else '']
+  if mixed_sources:values.append(source)
+  for column,value in enumerate(values):
+   item=QTableWidgetItem(value);item.setData(ENTRY_ROLE,entry);item.setData(Qt.ItemDataRole.UserRole,entry if self.is_history else entry['_saved_name']);self.table.setItem(row,column,item)
+   if column==0:item.setData(STAR_ROLE,remembered);item.setToolTip(SearchesPageTexts.tr('Stop remembering') if remembered else SearchesPageTexts.tr('Remember search'))
+   if column==1:self.describe_search(item,entry)
+   if column in (2,4):item.setTextAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter)
+ def describe_search(self,item,entry):
+  from ..search.nas_query import NasQuery
+  chips=filter_chips(entry);item.setData(CHIPS_ROLE,[compact_chip(c) for c in chips]);item.setData(TITLE_ROLE,entry.get('_saved_name'))
+  query=NasQuery(text=entry['legacy_text']) if entry.get('schema')==1 else NasQuery.from_dict(entry['nas_query'])
+  modes={'all':SearchesPageTexts.tr('Name and content'),'name':SearchesPageTexts.tr('Name only'),'content':SearchesPageTexts.tr('Content only')}
+  #: Tooltip of a stored search: %1 search text, %2 search mode, %3 yes or no, %4 one filter per line.
+  item.setToolTip(fill(SearchesPageTexts.tr('Search filters (next search)\nSearch text: %1\nSearch mode: %2\nSimilar terms: %3\nLocal result filters\n%4'),
+   query.text,modes[query.mode],SearchesPageTexts.tr('Yes') if query.expand else SearchesPageTexts.tr('No'),'\n'.join(chips)))
+ def select_again(self,selected):
   for row in range(self.table.rowCount()):
    item=self.table.item(row,1)
    if row not in self.group_rows and item is not None and history_identity(item.data(ENTRY_ROLE)) in selected and not self.table.isRowHidden(row):
     self.table.selectionModel().select(self.table.model().index(row,1),QItemSelectionModel.SelectionFlag.Select|QItemSelectionModel.SelectionFlag.Rows)
-  self.table.resizeRowsToContents();self.table.verticalScrollBar().setValue(position);self.table.setVisible(bool(visible_entries));self.empty.setVisible(not visible_entries);self.status.setText(
-   SearchesPageTexts.tr('%Ln entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
-   else SearchesPageTexts.tr('%n saved searches. Long locations are shortened; the full path is in the tooltip.','',len(entries)))
  def selected(self):return [self.table.item(index.row(),1).data(ENTRY_ROLE) for index in self.table.selectionModel().selectedRows() if index.row() not in self.group_rows and self.table.item(index.row(),1)]
  def clicked(self,row,column):
   if row in self.group_rows:
