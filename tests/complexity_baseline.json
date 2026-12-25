@@ -345,16 +345,7 @@
   "max": 28
  },
  "document_search/search/service.py:DocumentService.drive_search": {
-  "max": 28
- },
- "document_search/search/service.py:DocumentService.obtain_file": {
-  "max": 28
- },
- "document_search/search/service.py:DocumentService.preview": {
-  "max": 53
- },
- "document_search/search/service.py:DocumentService.search": {
-  "max": 45
+  "max": 21
  },
  "document_search/search/spelling_correction.py:Spelling.check": {
   "max": 41

@@ -34,7 +34,6 @@ class ServiceTexts(QObject):
     pass
 
 
-
 @dataclass(frozen=True)
 class SearchResults:
     page: SearchPage
@@ -440,6 +439,16 @@ class DocumentService:
                 self._drive_labels = api.labels()
             return self._drive_labels
 
+    @staticmethod
+    def _saved_label_scope(query):
+        """Path prefix of a legacy saved scope, empty for everything.
+
+        These scopes remain effective although all label requests now use the proven form without
+        location. Newly selected labels keep the default "everywhere" scope."""
+        if not query.labels or query.where == "everywhere":
+            return ""
+        return "/mydrive/" if query.where == "mydrive" else "/shared-with-me/"
+
     @summarized_routes
     def drive_search(self, query, cancelled, *, directory=None, progress=None, stop=None):
         from ..drive.api import DriveResult
@@ -457,27 +466,22 @@ class DocumentService:
                 return True, DriveResult((), False, ServiceTexts.tr("Label no longer exists")), ()
         base = dict(location=None if query.labels else "shared_with_me",
                     enable_content_search=query.mode != "name", content_snippet=query.mode != "name")
-        if query.labels:
-            if query.label_match == "all":
-                translation = replace(translation, conditions=translation.conditions + tuple(
-                    ("leaf", {"labels": [key]}) for key in dict.fromkeys(query.labels)))
-            else:
-                base["labels"] = list(query.labels)
-        legacy_prefix = ("/mydrive/" if query.where == "mydrive" else "/shared-with-me/") if query.labels and query.where != "everywhere" else None
-        callback = None
-        if progress is not None:
-            def callback(hits):
-                selected = tuple(self.own_hit(hit) for hit in hits
-                                 if legacy_prefix is None or hit.share_path.startswith(legacy_prefix))
-                if selected:
-                    progress(selected)
-        result = retry.run(lambda: execute(api, translation, base, progress=callback, stop=stop))
-        result = replace(result, hits=tuple(self.own_hit(hit) for hit in result.hits))
-        if legacy_prefix:
-            # Legacy saved scopes remain effective although all label requests
-            # now use the proven form without location. Newly selected labels
-            # keep the default "everywhere" scope.
-            result = replace(result, hits=tuple(hit for hit in result.hits if hit.share_path.startswith(legacy_prefix)))
+        if query.labels and query.label_match == "all":
+            translation = replace(translation, conditions=translation.conditions + tuple(
+                ("leaf", {"labels": [key]}) for key in dict.fromkeys(query.labels)))
+        elif query.labels:
+            base["labels"] = list(query.labels)
+        scope = self._saved_label_scope(query)
+
+        def own_hits(hits):
+            return tuple(self.own_hit(hit) for hit in hits if hit.share_path.startswith(scope))
+
+        def report(hits):
+            if selected := own_hits(hits):
+                progress(selected)
+
+        result = retry.run(lambda: execute(api, translation, base, progress=report if progress is not None else None, stop=stop))
+        result = replace(result, hits=own_hits(result.hits))
         if not result.hits and result.code in {105, 405}:
             with self._drive_lock:
                 self._drive_capability = (api.client._session().sid, False)
@@ -657,11 +661,11 @@ class DocumentService:
         route = self.route(hit, cancelled)
         if route and route.availability == Availability.CACHED:
             return route
+        from ..preview.policy import storage_route
         try:
             resolved = self.file_route(hit)
         except ConfigurationError:
             resolved = None
-        from ..preview.policy import storage_route
         if resolved and not resolved.is_local and hit.source == 'drive':
             resolved = None
         access = storage_route(resolved)
@@ -670,16 +674,23 @@ class DocumentService:
         if resolved and (resolved.content_available or not resolved.is_local
                          or provider and resolved.availability == Availability.ONLINE):
             if max_bytes is not None and access != 'local':
-                import os
-                size = getattr(resolved.native_storage, 'logical_size', None)
-                if size is None:
-                    try:
-                        size = os.stat(resolved.path).st_size
-                    except FileNotFoundError:
-                        raise ConfigurationError(lambda: ServiceTexts.tr("The file no longer exists.")) from None
-                if size > max_bytes:
-                    raise ConfigurationError(lambda: ServiceTexts.tr("The file size has changed. Request the file again."))
+                self._check_confirmed_size(resolved, max_bytes)
             return resolved
+        return self._acquire_copy(hit, cancelled, max_bytes=max_bytes, make_space=make_space)
+
+    @staticmethod
+    def _check_confirmed_size(route, max_bytes):
+        size = getattr(route.native_storage, 'logical_size', None)
+        if size is None:
+            try:
+                size = os.stat(route.path).st_size
+            except FileNotFoundError:
+                raise ConfigurationError(lambda: ServiceTexts.tr("The file no longer exists.")) from None
+        if size > max_bytes:
+            raise ConfigurationError(lambda: ServiceTexts.tr("The file size has changed. Request the file again."))
+
+    def _acquire_copy(self, hit, cancelled, *, max_bytes, make_space):
+        """App copy of the file, through the shared transfer queue when the UI has bound one."""
         options = {} if max_bytes is None else {'max_bytes': max_bytes}
         if make_space:
             options['make_space'] = True
@@ -789,33 +800,60 @@ class DocumentService:
             if first_search:
                 self._first_search = False
         client.transport.defer_timeout_status = first_search
-        retried_timeout = False
+
+        def send(serial):
+            return client.search(
+                compiled,
+                mode=mode,
+                offset=offset,
+                size=self.config.page_size if size is None else size,
+                directories_first=self.config.directories_first,
+                criteria=criteria,
+                orig_keyword=keyword if history else '',
+                query_id=query_id,
+                query_serial=serial,
+            )
+
+        try:
+            page = self._send_with_repetitions(send, client, query_serial, cancelled,
+                                               offset=offset, first_search=first_search)
+        except SessionExpired:
+            vault.invalidate_session(session)
+            raise
+        self.sessions().activity(session=client.session)
+        # Measure per block where the time after the NAS response goes (only measuring).
+        own_started = time.perf_counter()
+        page = replace(page, hits=tuple(self.own_hit(hit) for hit in page.hits))
+        own_ms = (time.perf_counter() - own_started) * 1000
+        if probe_only:
+            paths, timing = (None,) * len(page.hits), dict(route_ms=0.0, route_max_ms=0)
+        else:
+            paths, timing = self._measured_routes(page.hits, cancelled)
+        event(
+            "search_batch_ready",
+            offset=offset,
+            hits=len(page.hits),
+            total=page.total,
+            elapsed_ms=round((time.monotonic() - started) * 1000),
+            own_ms=round(own_ms, 2),
+            **timing,
+        )
+        return SearchResults(page, paths, keyword, mode)
+
+    def _send_with_repetitions(self, send, client, serial, cancelled, *, offset, first_search):
+        """Send a page request; repeat it after a timeout of the first search, after 1600 and after a connection error.
+
+        Every repetition sends ``query_serial`` + 1 with the same ``query_id``; with the same
+        ``query_serial`` the NAS otherwise aborts the repetition with 1600 while the first request is
+        still running (measured). Without a given number the client counts itself.
+        """
+        timeout_repeatable, connection_repeatable = first_search, True
         retries_1600 = 0
-        attempt = 0
-        # Every repetition (after a timeout, 1600 or a connection error) sends
-        # ``query_serial`` + 1 with the same ``query_id``; with the same ``query_serial`` the
-        # NAS otherwise aborts the repetition with 1600 while the first request is still
-        # running (measured). Without a given number the client counts itself.
-        serial = query_serial
         while True:
             if cancelled.is_set():
                 raise UserCancelled()
             try:
-                page = client.search(
-                    compiled,
-                    mode=mode,
-                    offset=offset,
-                    size=self.config.page_size if size is None else size,
-                    directories_first=self.config.directories_first,
-                    criteria=criteria,
-                    orig_keyword=keyword if history else '',
-                    query_id=query_id,
-                    query_serial=serial,
-                )
-                break
-            except SessionExpired:
-                vault.invalidate_session(session)
-                raise
+                return send(serial)
             except ApiError as exc:
                 # Observed Finder 1600 responses succeeded when the same read
                 # was repeated. Three attempts in 3 s were not enough
@@ -825,64 +863,49 @@ class DocumentService:
                     raise
                 delay = RETRY_1600_SECONDS[retries_1600]
                 retries_1600 += 1
+                connection_repeatable = False
                 event("search_retry", offset=offset, code=exc.code, attempt=retries_1600, delay_seconds=delay)
-                if cancelled.wait(delay):
-                    raise UserCancelled()
-                serial = None if serial is None else serial + 1
             except TransportError as exc:
-                if first_search and not retried_timeout and exc.kind == "timeout":
-                    retried_timeout = True
+                if timeout_repeatable and exc.kind == "timeout":
+                    timeout_repeatable = False
                     client.transport.timeout = 20
                     event("search_retry", offset=offset, kind="timeout", timeout_seconds=20)
-                    serial = None if serial is None else serial + 1
-                    continue
-                self.sessions().state = "offline"
-                if attempt or not exc.retryable or client.session is None:
-                    raise
-                if cancelled.wait(0.25):
-                    raise UserCancelled()
-                serial = None if serial is None else serial + 1
-            attempt += 1
-        self.sessions().activity(session=client.session)
-        # Measure per block where the time after the NAS response goes (only measuring).
+                    delay = 0
+                else:
+                    self.sessions().state = "offline"
+                    if not connection_repeatable or not exc.retryable or client.session is None:
+                        raise
+                    connection_repeatable = False
+                    delay = 0.25
+            if delay and cancelled.wait(delay):
+                raise UserCancelled()
+            serial = None if serial is None else serial + 1
+
+    def _measured_routes(self, hits, cancelled):
+        """Route per result and the measured times for the log, with the slowest route in detail."""
         from .route_diagnostics import measure_route
-        own_started = time.perf_counter()
-        page = replace(page, hits=tuple(self.own_hit(hit) for hit in page.hits))
-        own_ms = (time.perf_counter() - own_started) * 1000
-        paths = [None] * len(page.hits) if probe_only else []
-        route_total, slowest = 0.0, None
-        for hit in () if probe_only else page.hits:
+
+        paths, total, slowest = [], 0.0, None
+        for hit in hits:
             if cancelled.is_set():
                 raise UserCancelled()
             with measure_route() as probe:
                 try:
-                    paths.append(
-                        self.route(hit) if hit.readable else None
-                    )
+                    paths.append(self.route(hit) if hit.readable else None)
                 except ConfigurationError:
                     paths.append(None)
-            route_total += probe.elapsed
+            total += probe.elapsed
             if slowest is None or probe.elapsed > slowest.elapsed:
                 slowest = probe
-        timing = {}
+        timing = dict(route_ms=round(total * 1000, 2), route_max_ms=0)
         if slowest is not None:
             name, seconds = slowest.slowest_part()
-            timing = dict(route_state=slowest.state, route_reason=slowest.reason,
+            timing.update(route_max_ms=round(slowest.elapsed * 1000, 2),
+                          route_state=slowest.state, route_reason=slowest.reason,
                           route_part=name, route_part_ms=round(seconds * 1000, 2),
                           route_parts=json.dumps({key: round(value * 1000, 2) for key, value in slowest.parts.items()},
                                                  separators=(',', ':'), sort_keys=True))
-        event(
-            "search_batch_ready",
-            offset=offset,
-            hits=len(page.hits),
-            total=page.total,
-            elapsed_ms=round((time.monotonic() - started) * 1000),
-            own_ms=round(own_ms, 2),
-            route_ms=round(route_total * 1000, 2),
-            route_max_ms=round(slowest.elapsed * 1000, 2) if slowest is not None else 0,
-            **timing,
-        )
-        return SearchResults(page, tuple(paths), keyword, mode)
+        return tuple(paths), timing
 
     def indicate(self, query, cancelled):
         if cancelled.is_set():
@@ -991,110 +1014,149 @@ class DocumentService:
         return self.preview(hit,cancelled,text_ready=text_ready)
 
     def preview(self, hit, cancelled, *, text_ready=None):
-        from ..preview.policy import automatic_limit, large_notice
-        from ..preview.reader import (Preview, read_preview, IMAGE_TYPES, VIDEO_TYPES, MAX_TEXT,
-                                      is_prefix_preview, text_prefix_preview)
-        from pathlib import PurePosixPath
+        """Preview within the automatic limits; above them a notice that offers "Load preview"."""
+        from ..preview.policy import automatic_limit
+        from ..preview.reader import is_prefix_preview
 
         if hit.is_dir or not hit.readable:
             raise ConfigurationError(
                 lambda: ServiceTexts.tr("No preview is available for folders or unreadable results.")
             )
+        resolved, mapping_notice = self._preview_route(hit, cancelled)
+        limit = automatic_limit(self.config, resolved, home=self.network_home)
+        if resolved is not None and (resolved.content_available or not resolved.is_local):
+            return self._windows_preview(hit, resolved, limit, cancelled, text_ready)
+        if is_prefix_preview(hit.name):
+            return self._text_start_preview(hit, cancelled)
+        placeholder = resolved is not None and resolved.availability == Availability.ONLINE
+        over_limit = hit.size is None or limit == 0 or hit.size > limit
+        preview = self._photos_preview(hit, cancelled, mapping_notice)
+        if preview is None and hit.source != 'drive':
+            preview = self._thumbnail_preview(hit, cancelled, mapping_notice, placeholder, over_limit)
+        if preview is not None:
+            return preview
+        if over_limit:
+            return self._load_offer(hit.size)
+        return self._nas_file_preview(hit, cancelled, limit, placeholder, text_ready)
+
+    @staticmethod
+    def _load_offer(size, route='nas'):
+        """Notice in place of the preview; the user can load it."""
+        from ..preview.policy import large_notice
+        from ..preview.reader import Preview
+
+        return Preview('message', large_notice(size), online=True, requires_download=True, size=size, transfer_route=route)
+
+    def _preview_route(self, hit, cancelled):
+        """Windows route or downloaded copy, and why no Windows route applies."""
+        mapping_notice = ""
         try:
             resolved, _ = self.resolver.validated(hit.share_path)
-            mapping_notice = ""
         except ConfigurationError as error:
-            resolved = None
-            mapping_notice = str(error)
-        online = resolved is not None and resolved.availability == Availability.ONLINE
-        is_image = PurePosixPath(hit.name).suffix.lower() in IMAGE_TYPES
-        is_video = PurePosixPath(hit.name).suffix.lower() in VIDEO_TYPES
-        home = self.network_home
-        if resolved is None or (not resolved.content_available and self._download_store is not None):
-            cached_route = self.route(hit, cancelled) if self._download_store is not None else None
+            resolved, mapping_notice = None, str(error)
+        if resolved is not None and (resolved.content_available or self._download_store is None):
+            return resolved, mapping_notice
+        if self._download_store is not None:
+            cached_route = self.route(hit, cancelled)
             if cached_route is not None and cached_route.availability == Availability.CACHED:
-                resolved = cached_route
-            else:
-                cached = self.cached_file(hit, cancelled)
-                if cached:
-                    resolved = ResolvedPath(str(cached), True, Availability.CACHED)
-        limit = automatic_limit(self.config, resolved, home=home)
-        remote = resolved is None or (resolved.is_local and not resolved.content_available)
-        prefix = is_prefix_preview(hit.name)
-        if remote and prefix:
-            try:
-                partial = self.file_station(cancelled).read_prefix(hit.share_path, MAX_TEXT)
-                if partial is not None:
-                    data, total = partial
-                    return text_prefix_preview(data, total, hit.name)
-            except (UserCancelled, SessionExpired):
-                raise
-            except (SearchError, OSError):
-                pass
-            return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
-        over_limit = hit.size is None or limit == 0 or hit.size > limit
-        if remote:
-            try:
-                raw = self.photos_thumbnail(hit, cancelled, size='xl')
-                if raw:
-                    from ..preview.reader import image_preview
-                    return replace(image_preview(raw, cancelled, notice=ServiceTexts.tr("Image preview from Synology Photos")),
-                                   size=hit.size, mapping_notice=mapping_notice)
-            except UserCancelled:
-                raise
-            except (SearchError, OSError):
-                pass
-            if hit.source == 'photos':
-                return Preview('message', ServiceTexts.tr("Synology Photos provides no preview."),
-                               online=True, size=hit.size, transfer_route='nas')
-        if remote and hit.source != 'drive' and (is_image or is_video):
-            try:
-                result = self._thumbnail(hit, cancelled)
-                if is_video:
-                    result = replace(result, notice=ServiceTexts.tr("Still image from the NAS"))
-                if online or (over_limit and not is_video):
-                    notice = ServiceTexts.tr("Online file. Choose “Load preview” for the document content.")
-                    return replace(result, online=True, notice='\n'.join(filter(None, (result.notice, notice))),
-                                   mapping_notice=mapping_notice, size=hit.size, transfer_route='nas')
-                return replace(result, mapping_notice=mapping_notice) if mapping_notice else result
-            except (UserCancelled, SessionExpired):
-                raise
-            except SearchError:
-                pass
-        if remote and over_limit:
-            return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
-        if remote:
-            try:
-                if online and resolved is not None:
-                    request = self.prepare_full_preview(hit, cancelled)
-                    if request.size > limit:
-                        return Preview('message', large_notice(request.size), online=True, requires_download=True,
-                                       size=request.size, transfer_route='nas')
-                    return self.preview_full(hit, request, cancelled)
-                from ..preview.reader import preview_limit
-                preview_limit(hit.name)
-                path = self.remote_file(hit, cancelled, max_bytes=limit)
-                route = ResolvedPath(str(path), True, Availability.CACHED)
-                result = read_preview(path, cancelled, office_executable=self.config.office_executable,
-                                      max_bytes=limit, text_ready=text_ready)
-                self.touch_cached(hit, route)
-                return result
-            except (UserCancelled, SessionExpired):
-                raise
-            except (SearchError, OSError):
-                return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
+                return cached_route, mapping_notice
+        cached = self.cached_file(hit, cancelled)
+        if cached:
+            resolved = ResolvedPath(str(cached), True, Availability.CACHED)
+        return resolved, mapping_notice
+
+    def _text_start_preview(self, hit, cancelled):
+        """The first bytes of a text file directly from the NAS, without a copy."""
+        from ..preview.reader import MAX_TEXT, text_prefix_preview
+
+        try:
+            partial = self.file_station(cancelled).read_prefix(hit.share_path, MAX_TEXT)
+            if partial is not None:
+                data, total = partial
+                return text_prefix_preview(data, total, hit.name)
+        except (UserCancelled, SessionExpired):
+            raise
+        except (SearchError, OSError):
+            pass
+        return self._load_offer(hit.size)
+
+    def _photos_preview(self, hit, cancelled, mapping_notice):
+        """Large thumbnail of Synology Photos; None when another source has to answer."""
+        from ..preview.reader import Preview, image_preview
+
+        try:
+            raw = self.photos_thumbnail(hit, cancelled, size='xl')
+            if raw:
+                return replace(image_preview(raw, cancelled, notice=ServiceTexts.tr("Image preview from Synology Photos")),
+                               size=hit.size, mapping_notice=mapping_notice)
+        except UserCancelled:
+            raise
+        except (SearchError, OSError):
+            pass
+        if hit.source == 'photos':
+            return Preview('message', ServiceTexts.tr("Synology Photos provides no preview."),
+                           online=True, size=hit.size, transfer_route='nas')
+        return None
+
+    def _thumbnail_preview(self, hit, cancelled, mapping_notice, placeholder, over_limit):
+        """NAS thumbnail of an image or video; None for other files or without a thumbnail."""
+        from pathlib import PurePosixPath
+        from ..preview.reader import IMAGE_TYPES, VIDEO_TYPES
+
+        extension = PurePosixPath(hit.name).suffix.lower()
+        is_video = extension in VIDEO_TYPES
+        if not is_video and extension not in IMAGE_TYPES:
+            return None
+        try:
+            result = self._thumbnail(hit, cancelled)
+        except (UserCancelled, SessionExpired):
+            raise
+        except SearchError:
+            return None
+        if is_video:
+            result = replace(result, notice=ServiceTexts.tr("Still image from the NAS"))
+        if placeholder or (over_limit and not is_video):
+            notice = ServiceTexts.tr("Online file. Choose “Load preview” for the document content.")
+            return replace(result, online=True, notice='\n'.join(filter(None, (result.notice, notice))),
+                           mapping_notice=mapping_notice, size=hit.size, transfer_route='nas')
+        return replace(result, mapping_notice=mapping_notice) if mapping_notice else result
+
+    def _nas_file_preview(self, hit, cancelled, limit, placeholder, text_ready):
+        """Load the file within the limit: a placeholder through Synology Drive, others as an app copy."""
+        from ..preview.reader import preview_limit, read_preview
+
+        try:
+            if placeholder:
+                request = self.prepare_full_preview(hit, cancelled)
+                if request.size > limit:
+                    return self._load_offer(request.size)
+                return self.preview_full(hit, request, cancelled)
+            preview_limit(hit.name)
+            path = self.remote_file(hit, cancelled, max_bytes=limit)
+            result = read_preview(path, cancelled, office_executable=self.config.office_executable,
+                                  max_bytes=limit, text_ready=text_ready)
+            self.touch_cached(hit, ResolvedPath(str(path), True, Availability.CACHED))
+            return result
+        except (UserCancelled, SessionExpired):
+            raise
+        except (SearchError, OSError):
+            return self._load_offer(hit.size)
+
+    def _windows_preview(self, hit, resolved, limit, cancelled, text_ready):
+        """Read a local file, an app copy or a file on a network share."""
+        from ..preview.reader import is_prefix_preview, read_preview
         from ..transfers import measure_speed
-        import os
+
         try:
             size = os.stat(resolved.path).st_size
         except OSError:
             if not resolved.is_local:
-                return Preview('message', large_notice(None), online=True, requires_download=True, transfer_route='smb')
+                return self._load_offer(None, 'smb')
             raise ConfigurationError(lambda: ServiceTexts.tr("The file could not be read through the chosen access route.")) from None
-        if not prefix and (limit == 0 or size > limit):
-            return Preview('message', large_notice(size), online=True, requires_download=True, size=size,
-                           transfer_route=None if resolved.is_local else 'smb')
-        with measure_speed(self.transfer_manager, 'smb' if not resolved.is_local else None):
+        route = None if resolved.is_local else 'smb'
+        if not is_prefix_preview(hit.name) and (limit == 0 or size > limit):
+            return self._load_offer(size, route)
+        with measure_speed(self.transfer_manager, route):
             result = read_preview(resolved.path, cancelled, office_executable=self.config.office_executable,
                                   max_bytes=limit, **({'text_ready': text_ready} if text_ready else {}))
         self.touch_cached(hit, resolved)
