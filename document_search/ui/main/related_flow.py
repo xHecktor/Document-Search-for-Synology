@@ -60,6 +60,42 @@ class PreparedPage:
 from .search_words import SearchWords
 
 
+def from_dictionary(variant):
+    """Terms from dictionaries and word forms; the others were added by hand."""
+    return bool(variant.category or variant.is_word_form)
+
+
+def planned_words(text):
+    """Words of the search text that are long enough for related terms."""
+    from ...search.expansion import expansion_words
+
+    return tuple(word for word in expansion_words(NasQuery(text=text, expand=True))
+                 if sum(char.isalpha() for char in word) >= 3)
+
+
+def plan_with_dictionary(planner, query, words, cancelled):
+    """In the background: (word data that was read, variants, language labels)."""
+    from ...search.expansion import dictionary_spellings
+
+    dictionary = planner.dictionary
+    if dictionary is None:
+        return {}, planner.build_plan(query, vocabulary=dict.fromkeys(word.casefold() for word in words)), {}
+    rows = dictionary.read_words(words, cancelled) if dictionary.sources_ready else {}
+    data = {word.casefold(): rows.get(word.casefold()) or dictionary.word_data(word) for word in words}
+    # Plan in the spelling of the dictionary (in the background).
+    variants = planner.build_plan(dictionary_spellings(query, dictionary), vocabulary=data)
+    if hasattr(dictionary, 'warm_frequencies'):
+        # Read the frequencies of the terms in the background (the menu sorts from memory).
+        dictionary.warm_frequencies((variant.related_word, term_language(variant, data, dictionary))
+                                    for variant in variants[1:] if variant.related_word)
+    return rows, variants, variant_language_labels(dictionary, variants, vocabulary=data)
+
+
+def term_language(variant, data, dictionary):
+    source = data.get(variant.source_word.casefold())
+    return (variant.meaning.language if variant.meaning else '') or source and source.language or dictionary.languages.unmarked
+
+
 class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, ContentSpellings, NameSpellings, SpellingFlow, SpellingWarmup, SpellingSetupFlow):
     KINDS=frozenset({'related_single','dictionary_download'})
     dictionary_changed=Signal()
@@ -475,8 +511,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             self.start_spelling(NasQuery(text=self.controls.search_input.text().strip()), check=False)
 
     def preview_related(self, *, vocabulary_prepared=False, background=False):
-        from ...search.expansion import PlanningTerms, dictionary_spellings, expansion_words
-        from ..deferred import submit
+        from ...search.expansion import dictionary_spellings
 
         text = self.controls.search_input.text().strip()
         enabled = self.controls.search_bar.expand_check.isChecked()
@@ -488,49 +523,39 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         self.preview_words = text
         if getattr(self, '_choice_query', None) != text:
             self._preview_choices = {}
-        query = NasQuery(text=text, expand=True)
-        words = tuple(word for word in expansion_words(query) if sum(char.isalpha() for char in word) >= 3)
-        if not words:
+        if not planned_words(text):
             self.preview_variants = ()
             if enabled:
                 self.controls.panel.present_disabled()
             return
         active = self.controls.search_state.active
         self.previewing = not active or active.query.text != text
-        # Plan after the search too; the basis is the corrected text, so that
-        # "Related terms for <best suggestion>" has terms.
-        corrections = self.word_corrections(text) if hasattr(self, 'word_corrections') else {}
-        if corrections:
-            planned = text
-            for (start, end), candidates in sorted(corrections.items(), reverse=True):
-                planned = planned[:start] + candidates[0] + planned[end:]
-            query = NasQuery(text=planned, expand=True)
-            words = tuple(word for word in expansion_words(query) if sum(char.isalpha() for char in word) >= 3)
+        planned = self.corrected_text(text)
         planner = self.runtime.expansion_planner(selections=self.current_choices(text).copy())
-        dictionary = planner.dictionary
-        if not background and (vocabulary_prepared or not getattr(dictionary, 'background', False)):
-            self.present_preview(text, planner.plan(dictionary_spellings(query, dictionary)))
+        if not background and (vocabulary_prepared or not getattr(planner.dictionary, 'background', False)):
+            self.present_preview(text, planner.plan(dictionary_spellings(NasQuery(text=planned, expand=True), planner.dictionary)))
             return
+        self.plan_in_background(text, planned, planner)
+
+    def corrected_text(self, text):
+        """Plan after the search too; the basis is the corrected text, so that
+        "Related terms for <best suggestion>" has terms."""
+        for (start, end), candidates in sorted(self.word_corrections(text).items(), reverse=True):
+            text = text[:start] + candidates[0] + text[end:]
+        return text
+
+    def plan_in_background(self, text, planned, planner):
+        from ...search.expansion import PlanningTerms
+        from ..deferred import submit
+
+        words = planned_words(planned)
+        dictionary = planner.dictionary
         if self._preview_task is not None:
             self._preview_task.cancelled.set()
         if planner.store:
             planner.store = PlanningTerms.snapshot(planner.store, words, planner.remember_choices)
         generation = dictionary.vocabulary_generation if dictionary is not None else 0
-
-        def calculate(cancelled):
-            if dictionary is None:
-                return {}, planner.build_plan(query, vocabulary=dict.fromkeys(word.casefold() for word in words)), {}
-            rows = dictionary.read_words(words, cancelled) if dictionary.sources_ready else {}
-            data = {word.casefold(): rows.get(word.casefold()) or dictionary.word_data(word) for word in words}
-            # Plan in the spelling of the dictionary (in the background).
-            variants = planner.build_plan(dictionary_spellings(query, dictionary), vocabulary=data)
-            if hasattr(dictionary, 'warm_frequencies'):
-                # Read the frequencies of the terms in the background (the menu sorts from memory).
-                dictionary.warm_frequencies((variant.related_word, (variant.meaning.language if variant.meaning else '')
-                                             or data.get(variant.source_word.casefold(), None) and
-                                             data[variant.source_word.casefold()].language or dictionary.languages.unmarked)
-                                            for variant in variants[1:] if variant.related_word)
-            return rows, variants, variant_language_labels(dictionary, variants, vocabulary=data)
+        query = NasQuery(text=planned, expand=True)
 
         def publish(result):
             if (self.tasks.closing or self._preview_task is not task
@@ -545,7 +570,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
                 dictionary.publish_words(rows)
             self.present_preview(text, variants, labels=labels)
 
-        task = submit(self.controls.panel, 'vocabulary_preview', calculate, publish)
+        task = submit(self.controls.panel, 'vocabulary_preview',
+                      lambda cancelled: plan_with_dictionary(planner, query, words, cancelled), publish)
         self._preview_task = task
 
     def present_preview(self, text, variants, *, labels=None):
@@ -683,54 +709,67 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         if not chosen:
             return
         store = self.runtime.related
-        remembered = self.runtime.config.remember_related_choices and store is not None
-        save = False
-        for variant in chosen:
-            if (variant.category or variant.is_word_form) and remembered:
+        if self.runtime.config.remember_related_choices and store is not None:
+            found = [variant for variant in chosen if from_dictionary(variant)]
+            for variant in found:
                 store.choose(variant.source_word, variant.related_word, checked, save=False)
-                save = True
-        if save:
-            store.save(notify=False)
-        if preview:
-            text = self.controls.search_input.text().strip()
-            if getattr(self, '_choice_query', None) != text:
-                self._choice_query = text
-                self._preview_choices = {}
-            indices = {variant.index for variant in chosen}
-            for variant in chosen:
-                if variant.category or variant.is_word_form:
-                    self._preview_choices[variant.source_word.casefold(), variant.related_word.casefold()] = checked
-                elif store is not None:
-                    store.exclude(variant.source_word, variant.related_word, not checked, save=False)
-                    save = True
-            if save and any(not (variant.category or variant.is_word_form) for variant in chosen):
+            if found:
                 store.save(notify=False)
-            self.present_preview(text, tuple(replace(variant, excluded=not checked) if variant.index in indices
-                                             else variant for variant in variants),
-                                 labels=getattr(self, '_preview_labels', None))
-            return
+        if preview:
+            self.toggle_previewed_terms(variants, chosen, checked)
+        else:
+            self.toggle_searched_terms(chosen, checked)
 
-        excluded = self.search_progress.excluded_variants
+    def toggle_previewed_terms(self, variants, chosen, checked):
+        """Before the search: remember the choice for this text and show the plan with it."""
+        text = self.controls.search_input.text().strip()
+        if getattr(self, '_choice_query', None) != text:
+            self._choice_query = text
+            self._preview_choices = {}
+        store = self.runtime.related
+        excluded = False
+        for variant in chosen:
+            if from_dictionary(variant):
+                self._preview_choices[variant.source_word.casefold(), variant.related_word.casefold()] = checked
+            elif store is not None:
+                store.exclude(variant.source_word, variant.related_word, not checked, save=False)
+                excluded = True
+        if excluded:
+            store.save(notify=False)
+        indices = {variant.index for variant in chosen}
+        self.present_preview(text, tuple(replace(variant, excluded=not checked) if variant.index in indices
+                                         else variant for variant in variants),
+                             labels=getattr(self, '_preview_labels', None))
+
+    def toggle_searched_terms(self, chosen, checked):
+        """After the search: show or hide the results of the terms; search terms that were not searched yet."""
+        progress = self.search_progress
         indices = {variant.index for variant in chosen}
         if checked:
-            excluded.difference_update(indices)
+            progress.excluded_variants.difference_update(indices)
         else:
-            excluded.update(indices)
-        self.controls.proxy.inner.excluded_variants = excluded
-        self.controls.proxy.inner.invalidateFilter()
-        self.controls.proxy.rebuild()
-        original_loading = (self.search_progress.variant_index == 0 and self.can_continue()
-                            and (self.search_progress.loading or self.search_progress.prefetch_pending))
+            progress.excluded_variants.update(indices)
+        self.apply_excluded_variants()
+        original_loading = (progress.variant_index == 0 and self.can_continue()
+                            and (progress.loading or progress.prefetch_pending))
         if checked and not original_loading and not self.offline:
-            pending = tuple(variant for variant in chosen if (variant.category or variant.is_word_form)
-                            and variant.index != self.search_progress.variant_index
-                            and variant.index not in self.search_progress.fetched_variants
-                            and variant.index not in self.single_inflight)
+            pending = tuple(variant for variant in chosen if from_dictionary(variant) and not self.search_known(variant.index))
             if pending:
                 self.start_related_variants(pending)
         self.refresh_related_panel()
         self.interpretation_changed.emit()
         self.refresh_requested.emit()
+
+    def search_known(self, index):
+        """The results of this variant are loaded or being loaded."""
+        progress = self.search_progress
+        return index == progress.variant_index or index in progress.fetched_variants or index in self.single_inflight
+
+    def apply_excluded_variants(self):
+        proxy = self.controls.proxy
+        proxy.inner.excluded_variants = self.search_progress.excluded_variants
+        proxy.inner.invalidateFilter()
+        proxy.rebuild()
 
     def add_related_term(self,term):
         if self.previewing:
@@ -793,6 +832,5 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         for variant in self.search_progress.search_variants[1:]:
             if variant.source_word.casefold()==word.casefold() and variant.related_word.casefold()==term.casefold():
                 self.search_progress.excluded_variants.discard(variant.index)
-        self.controls.proxy.inner.excluded_variants=self.search_progress.excluded_variants
-        self.controls.proxy.inner.invalidateFilter();self.controls.proxy.rebuild()
+        self.apply_excluded_variants()
         self.remembered_changed.emit();self.refresh_related_panel();self.interpretation_changed.emit()
