@@ -40,6 +40,23 @@ def field_title(key):
 
 
 
+def detected_path(state,field):
+    """Path that the last check of the program found for this field."""
+    if field=='ocr_tessdata':return check_value(state,'model_folder')
+    if field=='paddle_runtime':return check_value(state,'runtime_folder')
+    if field=='abbyy_hotfolder_executable':return check_value(state,'hot_folder_path')
+    if field=='abbyy_executable':return check_value(state,'fine_reader_path',state.path)
+    return state.path
+
+
+def draft_note(key,state,changed,proven):
+    if not changed:return ProgramSettingsTexts.tr("Automatically detected paths stay automatic until you choose your own path.")
+    if not proven:return ProgramSettingsTexts.tr("Unsaved path. The function check is running or still open.")
+    if state.functional or key=='abbyy' and state.validated:return ProgramSettingsTexts.tr("Draft checked. Used only after saving.")
+    #: %1 is the message of the failed check.
+    return ProgramSettingsTexts.tr("Draft not ready yet. %1").replace('%1',message_text(state.message))
+
+
 class ProgramSettings(QWidget):
     def __init__(self,dialog,components, *, deferred=False):
         super().__init__(components.content_layout.parentWidget())
@@ -163,19 +180,11 @@ class ProgramSettings(QWidget):
             raw=getattr(self.dialog,field).text()
             preference='office_executable' if field=='office' else field
             changed|=raw!=getattr(self.dialog.config,preference)
-            detected=(check_value(state,'model_folder') if field=='ocr_tessdata' else
-                check_value(state,'runtime_folder') if field=='paddle_runtime' else
-                check_value(state,'hot_folder_path') if field=='abbyy_hotfolder_executable' else
-                check_value(state,'fine_reader_path',state.path) if field=='abbyy_executable' else state.path)
-            self.views[field].setText(raw or detected or ProgramSettingsTexts.tr("Not detected yet"))
+            self.views[field].setText(raw or detected_path(state,field) or ProgramSettingsTexts.tr("Not detected yet"))
             if field in self.mode_labels:self.mode_labels[field].setText(ProgramSettingsTexts.tr("Custom") if raw else ProgramSettingsTexts.tr("Automatic"))
             for button in self.controls[field]:
                 set_enabled(button,key not in manager.active,ProgramSettingsTexts.tr("A check or setup is running."))
-        #: %1 is the message of the failed check.
-        self.draft_notes[key].setText((ProgramSettingsTexts.tr("Draft checked. Used only after saving.") if state.functional or key=='abbyy' and state.validated else
-            ProgramSettingsTexts.tr("Draft not ready yet. %1").replace('%1',message_text(state.message))) if changed and proven else
-            ProgramSettingsTexts.tr("Unsaved path. The function check is running or still open.") if changed else
-            ProgramSettingsTexts.tr("Automatically detected paths stay automatic until you choose your own path."))
+        self.draft_notes[key].setText(draft_note(key,state,changed,proven))
 
 
 def attach(dialog):
