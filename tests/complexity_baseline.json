@@ -257,12 +257,6 @@
  "document_search/photos/inventory.py:PhotoInventory.inferred": {
   "max": 26
  },
- "document_search/photos/search.py:property_hits": {
-  "max": 23
- },
- "document_search/photos/search.py:search_photos": {
-  "max": 109
- },
  "document_search/preview/batch.py:execute": {
   "max": 26
  },
