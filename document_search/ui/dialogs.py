@@ -302,35 +302,33 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
 
     def refresh_ocr_options(self,*args):
         if 'ocr_fallback' not in self.__dict__:return
-        engine=self.ocr_engine.currentData();abbyy=engine=='abbyy'
-        window=self.parentWidget();updates=getattr(window,'tool_updates',None)
-        gs=bool(updates and updates.ghostscript_ready)
+        engine=self.ocr_engine.currentData()
+        updates=getattr(self.parentWidget(),'tool_updates',None)
+        gs=self.ghostscript_usable(updates)
+        redo=self.ocr_default_mode.currentData()=='redo'
+        set_enabled(self.ocr_rotate_pages,True)
+        #: %1 is the OCR mode "Renew OCR text layer".
+        set_enabled(self.ocr_deskew,not redo,DialogTexts.tr("The mode “%1” corrects no skew.").replace('%1',DialogTexts.tr("Renew OCR text layer")))
+        set_enabled(self.ocr_pdfa,gs,DialogTexts.tr("PDF/A needs a function-checked Ghostscript. Set it up under %1.").replace('%1',DialogTexts.tr("Programs and updates")))
+        for widget in (self.ocr_rotate_pages,self.ocr_deskew):widget.setToolTip('')
+        self.ocr_pdfa.setToolTip('' if gs else message_text(updates.ghostscript_message) if updates else DialogTexts.tr("Ghostscript not function-checked"))
+        fallback_row=next((form.row_of(self.ocr_fallback) for form in self.findChildren(Form) if form.row_of(self.ocr_fallback) is not None),None)
+        if fallback_row is not None:fallback_row.set_visible(engine in {'auto','paddleocr'})
+        else:self.ocr_fallback.setVisible(engine in {'auto','paddleocr'})
+        info=updates.states.get('tesseract') if updates else None
+        notes=[]
+        if self.ocr_rotate_pages.isChecked() and engine=='tesseract' and (not info or 'osd' not in info.languages):notes.append(DialogTexts.tr("Model for orientation missing."))
+        if not gs:notes.append(DialogTexts.tr("PDF/A needs a function-checked Ghostscript."))
+        self.ocr_option_status.setText(' '.join(notes))
+
+    def ghostscript_usable(self,updates):
+        """A check of the entered but not yet saved path counts more than the state of the saved one."""
         draft=self.draft_program_states.get('ghostscript') if hasattr(self,'draft_program_states') else None
         if updates and draft:
             try:matches=updates.config_binding('ghostscript',draft[0])==updates.config_binding('ghostscript',self.processing_config())
             except SearchError:matches=False
-            if matches:gs=draft[1].functional
-        redo=self.ocr_default_mode.currentData()=='redo'
-        for widget in (self.ocr_rotate_pages,self.ocr_deskew,self.ocr_pdfa):
-            allowed=not abbyy and (widget is not self.ocr_pdfa or gs) and (widget is not self.ocr_deskew or not redo)
-            #: %1 is the OCR mode "Renew OCR text layer".
-            reason=DialogTexts.tr("Set by the Hot Folder task.") if abbyy else DialogTexts.tr("The mode “%1” corrects no skew.").replace('%1',DialogTexts.tr("Renew OCR text layer")) if widget is self.ocr_deskew and redo else DialogTexts.tr("PDF/A needs a function-checked Ghostscript. Set it up under %1.").replace('%1',DialogTexts.tr("Programs and updates"))
-            set_enabled(widget,allowed,reason)
-            widget.setToolTip(DialogTexts.tr("Set by the Hot Folder task") if abbyy else (message_text(updates.ghostscript_message) if updates else DialogTexts.tr("Ghostscript not function-checked")) if widget is self.ocr_pdfa and not gs else '')
-        fallback_row=next((form.row_of(self.ocr_fallback) for form in self.findChildren(Form) if form.row_of(self.ocr_fallback) is not None),None)
-        if fallback_row is not None:fallback_row.set_visible(engine in {'auto','paddleocr'})
-        else:self.ocr_fallback.setVisible(engine in {'auto','paddleocr'})
-        if abbyy:
-            self.ocr_option_status.setText(DialogTexts.tr("Set by the Hot Folder task"))
-            if hasattr(self,'ocr_status') and updates:
-                state=updates.states['abbyy'];message=message_text(state.message)
-                self.ocr_status.setText(status_text(state)+('. '+message if message else ''))
-        else:
-            info=updates.states.get('tesseract') if updates else None
-            notes=[]
-            if self.ocr_rotate_pages.isChecked() and engine=='tesseract' and (not info or 'osd' not in info.languages):notes.append(DialogTexts.tr("Model for orientation missing."))
-            if not gs:notes.append(DialogTexts.tr("PDF/A needs a function-checked Ghostscript."))
-            self.ocr_option_status.setText(' '.join(notes))
+            if matches:return draft[1].functional
+        return bool(updates and updates.ghostscript_ready)
 
     def manage_ocr_languages(self,key):
         window=self.parentWidget()

@@ -18351,11 +18351,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Verwerfen und fortfahren</translation>
     </message>
     <message>
-        <source>Set by the Hot Folder task.</source>
-        <extracomment>%1 is the OCR mode &quot;Renew OCR text layer&quot;.</extracomment>
-        <translation>Legt die Hot-Folder-Aufgabe fest.</translation>
-    </message>
-    <message>
         <source>The mode “%1” corrects no skew.</source>
         <translation>Im Modus „%1“ wird keine Schräglage korrigiert.</translation>
     </message>
@@ -18370,10 +18365,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Programs and updates</source>
         <translation>Programme und Updates</translation>
-    </message>
-    <message>
-        <source>Set by the Hot Folder task</source>
-        <translation>Legt die Hot-Folder-Aufgabe fest</translation>
     </message>
     <message>
         <source>Ghostscript not function-checked</source>
