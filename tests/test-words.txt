@@ -432,6 +432,7 @@ appid
 applicable
 applies
 appname
+appsfeatures
 ara
 arabic
 arabisch
@@ -4273,6 +4274,7 @@ nimmt
 nin
 nina
 nindex
+nine
 ninhalt
 ninstallationsquelle
 ninstallationsstatus
