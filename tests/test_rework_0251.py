@@ -118,11 +118,11 @@ class RepairCoreTests(unittest.TestCase):
     def test_explorer_uses_same_native_call_for_single_and_multiple_and_hresult_fallback(self):
         paths=[r'X:\Beispiel Ordner\Unterordner\..\ä (2).pdf',r'X:\Beispiel Ordner\Zweite.pdf']
         for count in (1,2):
-            with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder') as native,patch('document_search.drive.explorer.subprocess.Popen') as process:
+            with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder') as native,patch('subprocess.Popen') as process:
                 reveal_files(paths[:count])
                 native.assert_called_once_with(tuple(p.replace('Unterordner\\..\\','') for p in paths[:count]))
                 process.assert_not_called()
-        with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder',side_effect=ShellSelectionError('HRESULT')),patch('document_search.drive.explorer.subprocess.Popen') as process:
+        with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder',side_effect=ShellSelectionError('HRESULT')),patch('subprocess.Popen') as process:
             reveal_files(paths[:1])
             process.assert_called_once_with('explorer.exe /select,"X:\\Beispiel Ordner\\ä (2).pdf"',shell=False)
 

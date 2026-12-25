@@ -181,7 +181,7 @@ class PdfUsabilityTests(unittest.TestCase):
         self.dialog = PdfAuditDialog(self.cache_path, self.settings)
         self.dialog.show()
         self.assertFalse(self.dialog.table.isColumnHidden(2))
-        with patch('document_search.ui.pdf_audit_dialog.PdfAudit.scan', side_effect=AssertionError('PDF scan during load')):
+        with patch('document_search.pdf_audit.engine.PdfAudit.scan', side_effect=AssertionError('PDF scan during load')):
             self.assertFalse(hasattr(self.dialog,"load_last"))
             self.app.processEvents()
             self.wait()
@@ -197,7 +197,7 @@ class PdfUsabilityTests(unittest.TestCase):
             progress(1, 2, PdfResult(str(self.root / 'first.pdf'), 'none', 1, (1,)))
             raise UserCancelled()
         worker = AuditThread(self.cache_path, [str(self.root)], False)
-        with patch('document_search.ui.pdf_audit_dialog.PdfAudit.scan', side_effect=scan):
+        with patch('document_search.pdf_audit.engine.PdfAudit.scan', side_effect=scan):
             worker.run()
         cache = AuditCache(self.cache_path)
         try:

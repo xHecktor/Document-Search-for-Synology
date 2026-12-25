@@ -170,7 +170,7 @@ class DownloadUiTests(unittest.TestCase):
         from document_search.drive.windows_files import open_in_browser
         target=Path(self.directory.name)/'Beispiel ä # &.pdf'
         target.write_bytes(b'fake')
-        with patch('document_search.drive.windows_files.browser_executable',return_value='synthetic-browser.exe'),patch('document_search.drive.windows_files.subprocess.Popen') as popen:
+        with patch('document_search.drive.windows_files.browser_executable',return_value='synthetic-browser.exe'),patch('subprocess.Popen') as popen:
             open_in_browser(target)
         command=popen.call_args.args[0]
         self.assertEqual(command[0],'synthetic-browser.exe')

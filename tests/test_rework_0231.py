@@ -122,7 +122,7 @@ class DefectTests(unittest.TestCase):
 
     def test_explorer_single_file_native_selection_without_process(self):
         path = 'C:\\Beispiel Ordner\\ä & #.pdf'
-        with patch('document_search.drive.explorer.os.name','nt'), patch('document_search.drive.explorer.select_in_folder') as native, patch('document_search.drive.explorer.subprocess.Popen') as popen:
+        with patch('document_search.drive.explorer.os.name','nt'), patch('document_search.drive.explorer.select_in_folder') as native, patch('subprocess.Popen') as popen:
             reveal_files([path])
         native.assert_called_once_with((path,))
         popen.assert_not_called()

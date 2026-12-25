@@ -571,7 +571,7 @@ def _other_worker_messages(folder):
         messages["restore.done"] = _ended(RestoreThread("[journal]"))
     with _swap(replacement, "restore_backup", _raise(UserCancelled())):
         messages["restore.cancelled"] = _ended(RestoreThread("[journal]"))
-    with _swap(replacement, "restore_backup", _raise(RuntimeError("synthetic"))):
+    with _swap(replacement, "restore_backup", _raise(RuntimeError("synthetic"))), _quiet_failures():
         messages["restore.failed"] = _ended(RestoreThread("[journal]"))
 
     store = folder / "exchange.sqlite"
@@ -581,7 +581,8 @@ def _other_worker_messages(folder):
 
     page = _pdf(folder / "trial.pdf")
     messages["trial.missing_page"] = _ended(PageTrial(Config(), str(page), 9, None))
-    messages["trial.failed"] = _ended(PageTrial(Config(), str(folder / "absent.pdf"), 0, None))
+    with _quiet_failures():
+        messages["trial.failed"] = _ended(PageTrial(Config(), str(folder / "absent.pdf"), 0, None))
     worker = PageTrial(Config(), str(page), 0, None)
     worker.cancelled.set()
     messages["trial.cancelled"] = _ended(worker)

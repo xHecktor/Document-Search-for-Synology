@@ -506,7 +506,7 @@ class ValidationTests(unittest.TestCase):
         recorder=lambda kind,target:events.append((kind,target)) or False
         external.install(recorder)
         self.addCleanup(lambda:external.uninstall(recorder))
-        with patch.object(QDesktopServices,'openUrl') as url,patch('os.startfile',create=True) as start,patch('document_search.drive.explorer.subprocess.Popen') as process:
+        with patch.object(QDesktopServices,'openUrl') as url,patch('os.startfile',create=True) as start,patch('subprocess.Popen') as process:
             external.open_url('https://nas.example.invalid/?a=b%20c')
             external.open_file('synthetic.txt')
             external.reveal(['synthetic.txt'])

@@ -12,14 +12,14 @@ import threading
 class ExplorerSelectionTests(unittest.TestCase):
     def test_single_file_uses_select_argument_without_shell(self):
         path=r'C:\Drive\Beispiel ä & #.pdf'
-        with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder') as selected,patch('document_search.drive.explorer.subprocess.Popen') as opened:
+        with patch('document_search.drive.explorer.os.name','nt'),patch('document_search.drive.explorer.select_in_folder') as selected,patch('subprocess.Popen') as opened:
             reveal_files((path,))
         selected.assert_called_once_with((path,))
         opened.assert_not_called()
 
     def test_multiple_in_one_folder_use_one_shell_selection(self):
         paths=(r'C:\Drive\A.pdf',r'C:\Drive\B.pdf')
-        with patch('document_search.drive.explorer.os.name','nt'), patch('document_search.drive.explorer.select_in_folder') as selected, patch('document_search.drive.explorer.subprocess.Popen') as opened:
+        with patch('document_search.drive.explorer.os.name','nt'), patch('document_search.drive.explorer.select_in_folder') as selected, patch('subprocess.Popen') as opened:
             reveal_files(paths)
         selected.assert_called_once_with(paths)
         opened.assert_not_called()
