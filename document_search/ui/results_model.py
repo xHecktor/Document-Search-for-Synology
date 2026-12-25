@@ -379,7 +379,6 @@ class ResultsProxy(QAbstractProxyModel):
             return section_visible(count, self.section_status.get(key))
         return bool(count) or key in self.open_sections
 
-    @measure_load('sections')
     def update_section_headers(self, changed):
         """Insert, remove or repaint single headers; the rows between them stay."""
         headers = {self.entries[row]: row for row in self.header_positions}
@@ -402,6 +401,7 @@ class ResultsProxy(QAbstractProxyModel):
                 self.dataChanged.emit(self.index(row, 0), self.index(row, 0), [Qt.ItemDataRole.DisplayRole,
                     Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ForegroundRole, Qt.ItemDataRole.BackgroundRole])
 
+    @measure_load('sections')
     def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
