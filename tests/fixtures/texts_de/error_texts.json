@@ -252,7 +252,6 @@
   "document_search/preview/reader:image_preview": "Die Bilddatei ist für die Vorschau zu groß.",
   "document_search/preview/reader:image_preview #2": "Die Bildabmessungen sind ungültig oder überschreiten die sichere Grenze von 200 Megapixeln.",
   "document_search/preview/reader:image_preview #3": "Das Bildformat konnte nicht gelesen werden.",
-  "document_search/preview_probe:check_current.operation": "Vorschauprüfung fehlgeschlagen. Protokoll öffnen.",
   "document_search/search/account_search:AccountSearch.search": "Suche für alle beteiligten Konten fehlgeschlagen. Anmeldung in der Kontoliste prüfen.",
   "document_search/search/account_search:AccountSearch.indicate": "Für mindestens ein Konto fehlt eine bestätigte Trefferzahl.",
   "document_search/search/counts:NativeCounts.parse": "DSM liefert keine bestätigte native Trefferzählung.",

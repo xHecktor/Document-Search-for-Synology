@@ -32,11 +32,6 @@ if len(sys.argv) == 4 and sys.argv[1] == "--memory-measurement":
 
     raise SystemExit(measure_child(int(sys.argv[2]), int(sys.argv[3])))
 
-if len(sys.argv)>2 and sys.argv[1]=='--preview-probe':
-    from scripts.claude.vorschau_probe import main as probe_main
-    probe_main(sys.argv[2:])
-    raise SystemExit(0)
-
 if len(sys.argv) == 4 and sys.argv[1] == "--preview-worker":
     from document_search.preview.on_demand import run_job
 

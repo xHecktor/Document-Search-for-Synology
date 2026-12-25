@@ -4797,18 +4797,6 @@ Bekannte Dateigröße: %3
         <translation>Der Photos-Zwischenspeicher konnte nicht geleert werden.</translation>
     </message>
     <message>
-        <source>Check current PDF …</source>
-        <translation>Aktuelle PDF prüfen …</translation>
-    </message>
-    <message>
-        <source>Check preview</source>
-        <translation>Vorschau prüfen</translation>
-    </message>
-    <message>
-        <source>Compares the current PDF with pdfium and opens the result folder.</source>
-        <translation>Vergleicht die aktuelle PDF mit pdfium und öffnet den Ergebnisordner.</translation>
-    </message>
-    <message>
         <source>Laboratory folder</source>
         <translation>Laborordner</translation>
     </message>
@@ -22321,13 +22309,6 @@ Installiert am %3</translation>
     <message>
         <source>Text preview · Install LibreOffice in the settings for the full Office layout.</source>
         <translation>Textvorschau · Für das vollständige Office-Layout LibreOffice in den Einstellungen installieren.</translation>
-    </message>
-</context>
-<context>
-    <name>PreviewProbeTexts</name>
-    <message>
-        <source>Preview check failed. Open the log.</source>
-        <translation>Vorschauprüfung fehlgeschlagen. Protokoll öffnen.</translation>
     </message>
 </context>
 <context>

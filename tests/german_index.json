@@ -201,10 +201,6 @@
  "document_search/photos/api.py": [
   "SYNO.Foto"
  ],
- "document_search/preview_probe.py": [
-  "--ausgabe",
-  "--seite"
- ],
  "document_search/search/content_spellings.py": [
   "ß",
   "ä",
