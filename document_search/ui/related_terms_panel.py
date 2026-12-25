@@ -151,17 +151,52 @@ class RelatedTermsPanel(QWidget):
         self._categories = categories or {}
         self.document_languages = languages or self.document_languages
         language_labels = language_labels or {}
-        query = variants[0].query.text if variants else ''
-        if query != self._query:
-            self.suggestions.set_expanded(False)
-            for _, header, _, _ in self.meanings.values():
-                header.set_expanded(False)
-            self._query = query
-            self.editor.hide()
-            self.editor.clear()
-            self.error.hide()
+        self.follow_query(variants[0].query.text if variants else '')
+
+        def checked(index):
+            if selected is not None:
+                return index in selected
+            return index not in excluded and (preview or counts.get(index) is not None)
+
         forbidden = {(word.casefold(), term.casefold()) for word, entry in remembered
                      for term in entry.get('excluded', ())}
+        rows = self.listed_terms(variants, checked, remembered, forbidden)
+        metadata = tuple((variant.meaning, variant.fixed) for variant in variants)
+        structure = (self.document_languages.unmarked, tuple(rows.items()), metadata, tuple(language_labels.items()),
+                     tuple(self._categories.items()), tuple(sorted(forbidden)))
+        if structure != self._structure:
+            started = perf_counter()
+            self._structure = structure
+            self.update_rows(rows, language_labels, metadata)
+            self.present_remembered(remembered)
+            diagnostics.event('related_rows_update', count=len(rows),
+                              elapsed_ms=round((perf_counter() - started) * 1000, 2))
+        self.show_counts(counts, running, preview)
+        self.off.hide()
+        self.rows.show()
+        self.remembered.setVisible(bool(self.remembered_rows))
+        self.add_button.setVisible(self.editor.isHidden())
+        self.suggestions.setVisible(bool(self.suggestions.content.count()))
+        self.meaning_rows.setVisible(bool(self.meaning_layout.count()))
+        section = self.parentWidget().parentWidget() if self.parentWidget() is not None else None
+        if isinstance(section, Section):
+            section.show()
+        self.show()
+
+    def follow_query(self, query):
+        """A new search text starts with collapsed groups and without an open input field."""
+        if query == self._query:
+            return
+        self.suggestions.set_expanded(False)
+        for _, header, _, _ in self.meanings.values():
+            header.set_expanded(False)
+        self._query = query
+        self.editor.hide()
+        self.editor.clear()
+        self.error.hide()
+
+    def listed_terms(self, variants, checked, remembered, forbidden):
+        """``{(search word, term): (variant index, checked)}``; reserve terms have no index."""
         rows = {}
         for index, variant in enumerate(variants):
             if index == 0:
@@ -173,26 +208,15 @@ class RelatedTermsPanel(QWidget):
                         rows[(word, word)] = (0, True)
                 continue
             key = (variant.source_word, variant.related_word or variant.query.text)
-            if tuple(part.casefold() for part in key) in forbidden:
-                continue
-            checked = index == 0 or (index in selected if selected is not None else
-                                     index not in excluded and (preview or counts.get(index) is not None))
-            rows[key] = (index, checked)
+            if tuple(part.casefold() for part in key) not in forbidden:
+                rows[key] = (index, checked(index))
         for word, entry in remembered:
             for term in entry.get('reserve', ()):
-                key = (word, term)
                 if (word.casefold(), term.casefold()) not in forbidden:
-                    rows.setdefault(key, (None, False))
-        metadata = tuple((variant.meaning, variant.fixed) for variant in variants)
-        structure = (self.document_languages.unmarked, tuple(rows.items()), metadata, tuple(language_labels.items()),
-                     tuple(self._categories.items()), tuple(sorted(forbidden)))
-        if structure != self._structure:
-            started = perf_counter()
-            self._structure = structure
-            self.update_rows(rows, language_labels, metadata)
-            self.present_remembered(remembered)
-            diagnostics.event('related_rows_update', count=len(rows),
-                              elapsed_ms=round((perf_counter() - started) * 1000, 2))
+                    rows.setdefault((word, term), (None, False))
+        return rows
+
+    def show_counts(self, counts, running, preview):
         for index, (check, count) in self.checks.items():
             text = '…' if index in running else str(counts[index]) if counts.get(index) is not None else ''
             if count.text() != text:
@@ -205,16 +229,6 @@ class RelatedTermsPanel(QWidget):
             if button.isEnabled() != enabled:
                 button.setEnabled(enabled)
                 button.setToolTip(RelatedTermsTexts.tr('Search for this term afterwards') if enabled else RelatedTermsTexts.tr('Searching for the term …'))
-        self.off.hide()
-        self.rows.show()
-        self.remembered.setVisible(bool(self.remembered_rows))
-        self.add_button.setVisible(self.editor.isHidden())
-        self.suggestions.setVisible(bool(self.suggestions.content.count()))
-        self.meaning_rows.setVisible(bool(self.meaning_layout.count()))
-        section = self.parentWidget().parentWidget() if self.parentWidget() is not None else None
-        if isinstance(section, Section):
-            section.show()
-        self.show()
 
     def meaning_group(self, meaning):
         if meaning not in self.meanings:
