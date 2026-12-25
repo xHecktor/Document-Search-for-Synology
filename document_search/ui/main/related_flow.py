@@ -161,7 +161,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             dictionary.invalidate_vocabulary()
             self.dictionary_changed.emit()
             self.refresh_after_source_load()
-            self.start_wordlists()  # word lists of the selected languages (finished ones at once)
+            self.start_wordlists(restart=False)  # word lists of the selected languages (finished ones at once)
             self.resume_spelling()
             self.reset_warm_up()
             if repairs:

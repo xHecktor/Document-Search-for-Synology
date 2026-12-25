@@ -39,9 +39,13 @@ class SpellingSetupFlow:
         chosen = correction_dictionaries(languages.select(dictionary.spelling), main=languages.main)
         return [(code_for(item.language), item) for item in chosen]
 
-    def start_wordlists(self):
+    def start_wordlists(self, *, restart=True):
+        """``restart=False``: a build of the same dictionaries goes on; the second reading of the sources
+        adds only word indexes and must not cancel minutes of work."""
         if self.tasks.closing:
             return None
+        if not restart and self.builds_same_wordlists():
+            return self._wordlist_setup
         self.stop_wordlists()
         dictionary = self.runtime.dictionary
         if dictionary is None or not self.runtime.config.spelling_enabled:
@@ -64,6 +68,13 @@ class SpellingSetupFlow:
         timer.start()
         self.poll_wordlists()
         return setup
+
+    def builds_same_wordlists(self):
+        setup = self.wordlist_setup()
+        if setup is None or self.runtime.dictionary is None or not self.runtime.config.spelling_enabled:
+            return False
+        files = lambda jobs: [(code, item.dictionary, item.affix) for code, item in jobs]
+        return files(setup.jobs) == files(self.wordlist_jobs())
 
     def stop_wordlists(self):
         setup = getattr(self, '_wordlist_setup', None)

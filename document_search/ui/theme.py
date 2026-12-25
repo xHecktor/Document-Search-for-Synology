@@ -332,9 +332,12 @@ def apply_application_style(app):
     spin-box and combo-box sub-controls: arrows are painted over the text and
     drop-down frames lose their edges. Fusion renders stylesheet-styled inputs
     consistently on Windows and Linux and still follows the system palette.
+
+    Set only once: ``setStyle`` goes through all widgets, and if Python deletes an earlier
+    window meanwhile, Qt meets a deleted widget and crashes.
     """
     from PySide6.QtWidgets import QStyleFactory
-    if "Fusion" in QStyleFactory.keys():
+    if app.style().name().casefold() != "fusion" and "Fusion" in QStyleFactory.keys():
         app.setStyle("Fusion")
 
 

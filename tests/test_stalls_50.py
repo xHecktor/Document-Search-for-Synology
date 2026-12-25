@@ -713,5 +713,37 @@ class SmallPointsTests(StallTests):
         self.assertEqual(len(case.source.mythes), 3)
 
 
+    def test_second_reading_keeps_the_running_build_of_the_word_lists(self):
+        from types import SimpleNamespace
+        from document_search.search import wordlists
+        window = self.window()
+        related = window.search_flow_part.related
+        window._runtime.config = replace(window._runtime.config, spelling_enabled=True)
+        window._runtime.dictionary = SimpleNamespace(base_path=self.root / 'OpenThesaurus.txt', spelling_engines={},
+                                                     wordlist_states={})
+        item = SimpleNamespace(language='de', dictionary='de.dic', affix='de.aff', indexed_path='')
+        jobs = [('de', item)]
+        with patch.object(wordlists.Setup, 'start', lambda setup: setup), \
+                patch.object(related, 'wordlist_jobs', side_effect=lambda: list(jobs)):
+            first = related.start_wordlists(restart=False)
+            jobs[0] = ('de', SimpleNamespace(**{**vars(item), 'indexed_path': 'index'}))
+            self.assertIs(related.start_wordlists(restart=False), first)
+            self.assertFalse(first.cancelled.is_set())
+            self.assertIsNot(related.start_wordlists(), first)  # "try again" and changed settings
+            self.assertTrue(first.cancelled.is_set())
+            second = related.wordlist_setup()
+            jobs.append(('en', SimpleNamespace(language='en', dictionary='en.dic', affix='en.aff', indexed_path='')))
+            self.assertIsNot(related.start_wordlists(restart=False), second)
+            related.stop_wordlists()
+
+    def test_style_is_set_only_once(self):
+        """``setStyle`` goes through all widgets; an earlier window deleted meanwhile crashed Qt."""
+        from document_search.ui.theme import apply_application_style
+        apply_application_style(self.app)
+        style = self.app.style()
+        apply_application_style(self.app)
+        self.assertIs(self.app.style(), style)
+
+
 if __name__ == '__main__':
     unittest.main()

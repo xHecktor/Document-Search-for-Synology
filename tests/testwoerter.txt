@@ -1236,6 +1236,7 @@ countingsearch
 covering
 covers
 crash
+crashed
 crashes
 createdesktopicon
 createfolder
@@ -3756,6 +3757,7 @@ maßgeblich
 maßgebliche
 mean
 means
+meanwhile
 measuring
 medien
 medium
