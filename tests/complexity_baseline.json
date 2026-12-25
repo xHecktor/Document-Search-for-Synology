@@ -509,15 +509,6 @@
  "document_search/ui/main/auxiliary_windows.py:AuxiliaryWindows.open_setup_assistant": {
   "max": 23
  },
- "document_search/ui/main/preview_control.py:PreviewController.completed": {
-  "max": 23
- },
- "document_search/ui/main/query_bar.py:QueryBarController.refresh_suggestions": {
-  "max": 24
- },
- "document_search/ui/main/query_bar.py:QueryBarController.update_slow_query_notice": {
-  "max": 30
- },
  "document_search/ui/main/results.py:ResultsController.result_context_menu": {
   "max": 23
  },

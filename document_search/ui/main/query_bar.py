@@ -23,6 +23,28 @@ class QueryBarTexts(QObject):
     pass
 
 
+DATE_FIELDS = ('SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate')
+
+
+def history_proposal(entry):
+    """Row of an earlier search for the suggestion list: (text, group, data, caption, tooltip)."""
+    from ...search.suggestions import history_filter_description
+
+    word = entry.get('legacy_text', entry.get('nas_query', {}).get('text', ''))
+    caption = word or QueryBarTexts.tr("Search with filters only")
+    tooltip = ''
+    if entry['schema'] == 2:
+        query = NasQuery.from_dict(entry['nas_query'])
+        caption += ' · ' + {'all': QueryBarTexts.tr("Name + content"), 'name': QueryBarTexts.tr("Filename"), 'content': QueryBarTexts.tr("Content")}[query.mode]
+        if query.summary_items():
+            caption += ' · ' + query.summary()
+        tooltip = QueryBarTexts.tr("\nTime: %1").replace("%1", entry["created_at"])
+        tooltip += (QueryBarTexts.tr("\nAdditional Drive source: On") if entry["options"]["include_drive_shared"]
+                    else QueryBarTexts.tr("\nAdditional Drive source: Off"))
+        tooltip += QueryBarTexts.tr("\nResult filters: %1").replace("%1", history_filter_description(entry["result_filters"]))
+    return word, 'history', {'history': entry}, caption, caption + tooltip
+
+
 @dataclass
 class QueryBarControls:
     dialog_parent: QWidget
@@ -250,44 +272,52 @@ class QueryBarController(QObject):
             self.refresh_suggestions()
 
     def refresh_suggestions(self, history_only=False):
+        from ..history_presentation import unique_entries
+
+        completer = self.controls.completer
         text = self.controls.search_input.text()
-        proposals = []
-        was_open = self.controls.completer.popup().isVisible()
-        history_only = history_only or (self.controls.completer.history_mode and was_open)
-        self.controls.completer.history_mode = history_only
+        was_open = completer.popup().isVisible()
+        history_only = history_only or (completer.history_mode and was_open)
+        completer.history_mode = history_only
         # No "Did you mean" here; corrections are in the menu of the word.
         needle = text.casefold()
-        from ..history_presentation import unique_entries
-        for entry in unique_entries(self.controls.search_history.entries()):
-            word = entry.get('legacy_text', entry.get('nas_query', {}).get('text', ''))
-            caption = word or QueryBarTexts.tr("Search with filters only")
-            if entry['schema'] == 2:
-                query = NasQuery.from_dict(entry['nas_query'])
-                caption += ' · ' + {'all': QueryBarTexts.tr("Name + content"), 'name': QueryBarTexts.tr("Filename"), 'content': QueryBarTexts.tr("Content")}[query.mode]
-                items = query.summary_items()
-                if items:
-                    caption += ' · ' + query.summary()
-            tooltip = caption
-            if entry['schema'] == 2:
-                tooltip += QueryBarTexts.tr("\nTime: %1").replace("%1", entry["created_at"])
-                tooltip += (QueryBarTexts.tr("\nAdditional Drive source: On") if entry["options"]["include_drive_shared"]
-                            else QueryBarTexts.tr("\nAdditional Drive source: Off"))
-                from ...search.suggestions import history_filter_description
-                tooltip += QueryBarTexts.tr("\nResult filters: %1").replace("%1", history_filter_description(entry["result_filters"]))
-            if needle in caption.casefold():
-                proposals.append((word, 'history', {'history': entry}, caption, tooltip))
+        searched = [proposal for proposal in map(history_proposal, unique_entries(self.controls.search_history.entries()))
+                    if needle in proposal[3].casefold()]
         if history_only:
-            self.controls.completer.update(proposals[:10])
-            if not proposals:
-                from PySide6.QtGui import QStandardItem
-                item = QStandardItem(QueryBarTexts.tr("No matching searches in local history."))
-                set_enabled(item, False)
-                self.controls.completer.items.appendRow(item)
-            self.controls.completer.add_history_footer()
-            self.controls.completer.complete()
+            self.show_history_list(searched)
             return
-        saved = []
-        seen = set()
+        saved = self.saved_proposals(needle)
+        seen = {proposal[0].strip().casefold() for proposal in saved}
+        history = []
+        for proposal in searched:
+            key = proposal[0].strip().casefold()
+            if key not in seen:
+                seen.add(key)
+                history.append(proposal)
+        found = bool(history or saved)
+        if not history and self.runtime.config.history_enabled:
+            history.append(('', 'history', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
+        completer.update((history + saved)[:20], grouped=True)
+        # Unless the history was requested, only refresh an open list, never open one.
+        if text and found and was_open:
+            completer.complete()
+        else:
+            completer.popup().hide()
+
+    def show_history_list(self, proposals):
+        completer = self.controls.completer
+        completer.update(proposals[:10])
+        if not proposals:
+            from PySide6.QtGui import QStandardItem
+            item = QStandardItem(QueryBarTexts.tr("No matching searches in local history."))
+            set_enabled(item, False)
+            completer.items.appendRow(item)
+        completer.add_history_footer()
+        completer.complete()
+
+    def saved_proposals(self, needle):
+        """Saved searches, each search text once."""
+        saved, seen = [], set()
         try:
             for name, entry in self.controls.saved_store.documents().items():
                 word = entry.get('nas_query', {}).get('text', entry.get('keyword', ''))
@@ -297,22 +327,7 @@ class QueryBarController(QObject):
                     seen.add(key)
         except (SearchError, OSError):
             pass
-        history = []
-        for proposal in proposals:
-            key = proposal[0].strip().casefold()
-            if key not in seen:
-                seen.add(key)
-                history.append(proposal)
-        if not history and self.runtime.config.history_enabled:
-            history.append(('', 'history', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
-        proposals = history + saved
-        self.controls.completer.update(proposals[:20], grouped=True)
-        has_choices = any(not proposal[2].get('empty') for proposal in proposals)
-        # Unless the history was requested, only refresh an open list, never open one.
-        if text and has_choices and was_open:
-            self.controls.completer.complete()
-        else:
-            self.controls.completer.popup().hide()
+        return saved
 
     def expand_search(self):
         self.controls.expand_check.setChecked(True)
@@ -362,10 +377,7 @@ class QueryBarController(QObject):
 
     def update_slow_query_notice(self):
         """One notice: syntax error > slow syntax > date rewrite > draft."""
-        import html
-        from ...search.interpretation import WARNING, DATE, blocking_errors
-        from ...search.native_time import native_request
-        from ...search.query_warnings import slow_query_warning
+        from ...search.interpretation import blocking_errors
         segments = self.interpretation()
         self.query_state.corrections = []
         errors = blocking_errors(segments)
@@ -373,8 +385,17 @@ class QueryBarController(QObject):
         # (``SearchBar.submit_errors``), until the text changes.
         bar = self.controls.search_bar
         bar.set_syntax_errors(bar.shown_errors() if hasattr(bar, 'shown_errors') else errors)
-        level, message = ('', '')
-        query_error = ''
+        # Syntax errors and "Closing parenthesis added" are shown in "Searching for".
+        level, message = self.query_notice(segments) if not errors else ('info', '')
+        bar.show_notice(message, level)
+        self.update_search_button()
+
+    def query_notice(self, segments):
+        """(Level, rich text) for a query without syntax errors."""
+        import html
+        from ...search.interpretation import WARNING, DATE
+        from ...search.native_time import native_request
+        from ...search.query_warnings import slow_query_warning
         try:
             query = self.prepared_query()
             legacy = query.legacy_text is not None
@@ -382,41 +403,43 @@ class QueryBarController(QObject):
                                         query.criteria(), legacy=legacy)
             slow = slow_query_warning(keyword)
         except (SearchError, ValueError, OverflowError, OSError) as error:
-            query, slow = (None, '')
-            query_error = str(error)
-        suggestions = [s for s in segments if s.kind == WARNING and 'corrected' in s.extra]
-        dates = [s for s in segments if s.kind == DATE]
-        # Syntax errors and "Closing parenthesis added" are shown in "Searching for".
-        if errors:
-            pass
-        elif query_error:
-            level, message = ('error', QueryBarTexts.tr("Check search filters: ") + html.escape(query_error))
-        elif suggestions:
-            level = 'warning'
-            hint = suggestions[0]
+            if str(error):
+                return 'error', QueryBarTexts.tr("Check search filters: ") + html.escape(str(error))
+            query, slow = None, ''
+        hint = next((segment for segment in segments if segment.kind == WARNING and 'corrected' in segment.extra), None)
+        if hint is not None:
             self.query_state.corrections.append(hint.extra['corrected'])
             message = QueryBarTexts.tr("“%1” is searched as a word. Write %2 to use it as an operator. <a href=\"fix:0\">Insert %2</a>")
-            message = message.replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.text))
-        elif slow:
-            level, message = ('warning', html.escape(slow))
-        elif dates:
-            manual = query is not None and any((dict(item).get('field') in ('SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate') for item in query.extra_criteria))
-            level = 'warning' if manual else 'info'
-            quoted_dates = html.escape('“, „'.join(segment.text for segment in dates))
-            message = QueryBarTexts.tr("“%1” is sent as a date filter.").replace("%1", quoted_dates)
-            if manual:
-                message += QueryBarTexts.tr(" The date filter above also applies (AND).")
-        self.controls.search_bar.show_notice(message, level or 'info')
+            return 'warning', message.replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.text))
+        if slow:
+            return 'warning', html.escape(slow)
+        dates = [segment.text for segment in segments if segment.kind == DATE]
+        if not dates:
+            return 'info', ''
+        message = QueryBarTexts.tr("“%1” is sent as a date filter.").replace("%1", html.escape('“, „'.join(dates)))
+        if query is not None and any(dict(item).get('field') in DATE_FIELDS for item in query.extra_criteria):
+            return 'warning', message + QueryBarTexts.tr(" The date filter above also applies (AND).")
+        return 'info', message
+
+    def update_search_button(self):
         base = self.controls.nas_filters.base
         empty = not self.controls.search_input.text().strip() and not (base.labels or base.has_photo_filters)
-        available=invoke(self.search_available_requested)
-        reason = QueryBarTexts.tr("Sign in or reconnect first.") if not available else QueryBarTexts.tr("An action is in progress.") if self.tasks.action_id is not None else QueryBarTexts.tr("Enter a search term or filter.") if empty else QueryBarTexts.tr("Correct the search text.")
+        available = invoke(self.search_available_requested)
+        idle = self.tasks.action_id is None
+        if not available:
+            reason = QueryBarTexts.tr("Sign in or reconnect first.")
+        elif not idle:
+            reason = QueryBarTexts.tr("An action is in progress.")
+        elif empty:
+            reason = QueryBarTexts.tr("Enter a search term or filter.")
+        else:
+            reason = QueryBarTexts.tr("Correct the search text.")
+        button = self.controls.search_button
         # With a syntax error "Search" stays usable; only submitting names the error.
-        set_enabled(self.controls.search_button, self.search_running() or (available and not empty and (self.tasks.action_id is None)), reason)
-        if self.controls.search_button.isEnabled():
-            tooltip = (QueryBarTexts.tr("Cancel the current search. Downloads and OCR will continue.")
-                       if self.search_running() else QueryBarTexts.tr("Start search (F5)"))
-            self.controls.search_button.setToolTip(tooltip)
+        set_enabled(button, self.search_running() or (available and not empty and idle), reason)
+        if button.isEnabled():
+            button.setToolTip(QueryBarTexts.tr("Cancel the current search. Downloads and OCR will continue.")
+                              if self.search_running() else QueryBarTexts.tr("Start search (F5)"))
 
     def mark_search_edit(self, text):
         self._edited_search_text = text

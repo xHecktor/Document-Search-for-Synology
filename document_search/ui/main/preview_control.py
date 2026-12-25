@@ -376,62 +376,70 @@ class PreviewController(QObject):
         return invoke(self.selected_rows_requested,*args,**kwargs)
 
     def completed(self, identifier, kind, value):
+        """Take over the result of a preview job; results of older jobs are dropped."""
+        state = self.preview_state
         if kind == 'photos_details':
             if identifier == self.photos_id:
                 self.photos_id = None
-                current, _ = self.selected()
-                key, account, rows, coordinates, notice = value
-                if current and hit_identity(current) == key and current.account_id == account:
-                    from ..photo_map import embedded_map_available, show_on_map
-
-                    owner = self.controls.dialog_parent
-                    map_action = (lambda: show_on_map(owner, coordinates)) if coordinates and embedded_map_available() else None
-                    self.controls.preview.info.show_photos_details(rows, coordinates=coordinates,
-                                                                  show_on_map=map_action,
-                                                                  map_provider=self.runtime.config.photos_map_provider,
-                                                                  notice=notice)
-            return True
-        if kind == 'highlight':
-            if identifier == self.preview_state.highlight_id:
-                self.preview_state.highlight_id = None
+                self.show_photos_details(*value)
+        elif kind == 'highlight':
+            if identifier == state.highlight_id:
+                state.highlight_id = None
                 fragment, offset = value
                 if fragment.get('exact_unavailable'):
                     self.controls.preview.disable_exact_highlights()
                 else:
                     self.controls.preview.show_fragment(fragment, offset)
-            return True
-        if kind == 'preview_prepare':
-            if identifier == self.preview_state.preview_id:
+        elif kind == 'preview_prepare':
+            if identifier == state.preview_id:
                 self.confirm_full_preview(identifier, value)
-            return True
-        if kind in {'preview', 'preview_full'}:
-            if identifier == self.preview_state.preview_id:
-                self.preview_state.preview_id = None
-                current, _ = self.selected()
-                if current is None or hit_identity(current) != self.preview_state.preview_target:
-                    self.services.activity.record('preview_discarded', request=identifier, state='stale_selection')
-                    return True
-                self.controls.preview.show_preview(value, self.preview_state.preview_name)
-                self.controls.preview.set_online(False)
-                if value.online:
-                    self.online_preview_controls(current)
-                    if not self.runtime.demo:
-                        from ...transfers import duration_label
-                        manager = getattr(self.runtime.service_for_hit(current), 'transfer_manager', None)
-                        seconds = manager.estimate(value.transfer_route, value.size) if manager else None
-                        label = PreviewControlTexts.tr("Load preview")
-                        if value.size is not None:
-                            size = file_size(value.size)
-                            if seconds is None:
-                                label = PreviewControlTexts.tr("Load preview (%1)").replace("%1", size)
-                            else:
-                                label = PreviewControlTexts.tr("Load preview (%1, %2)").replace(
-                                    "%1", size).replace("%2", duration_label(seconds))
-                        self.controls.preview.full_preview_button.setText(label)
-                elif value.mapping_notice:
-                    self.controls.preview.set_online(False, reason=value.mapping_notice, mapping_required=True)
-            return True
-        return False
+        elif kind in {'preview', 'preview_full'}:
+            if identifier == state.preview_id:
+                state.preview_id = None
+                self.show_loaded_preview(identifier, value)
+        else:
+            return False
+        return True
+
+    def show_photos_details(self, key, account, rows, coordinates, notice):
+        current, _ = self.selected()
+        if not current or hit_identity(current) != key or current.account_id != account:
+            return
+        from ..photo_map import embedded_map_available, show_on_map
+
+        owner = self.controls.dialog_parent
+        map_action = (lambda: show_on_map(owner, coordinates)) if coordinates and embedded_map_available() else None
+        self.controls.preview.info.show_photos_details(rows, coordinates=coordinates,
+                                                      show_on_map=map_action,
+                                                      map_provider=self.runtime.config.photos_map_provider,
+                                                      notice=notice)
+
+    def show_loaded_preview(self, identifier, value):
+        preview = self.controls.preview
+        current, _ = self.selected()
+        if current is None or hit_identity(current) != self.preview_state.preview_target:
+            self.services.activity.record('preview_discarded', request=identifier, state='stale_selection')
+            return
+        preview.show_preview(value, self.preview_state.preview_name)
+        preview.set_online(False)
+        if value.online:
+            self.online_preview_controls(current)
+            if not self.runtime.demo:
+                preview.full_preview_button.setText(self.load_preview_caption(current, value))
+        elif value.mapping_notice:
+            preview.set_online(False, reason=value.mapping_notice, mapping_required=True)
+
+    def load_preview_caption(self, hit, value):
+        """"Load preview" with size and expected duration, as far as they are known."""
+        from ...transfers import duration_label
+        manager = getattr(self.runtime.service_for_hit(hit), 'transfer_manager', None)
+        seconds = manager.estimate(value.transfer_route, value.size) if manager else None
+        if value.size is None:
+            return PreviewControlTexts.tr("Load preview")
+        size = file_size(value.size)
+        if seconds is None:
+            return PreviewControlTexts.tr("Load preview (%1)").replace("%1", size)
+        return PreviewControlTexts.tr("Load preview (%1, %2)").replace("%1", size).replace("%2", duration_label(seconds))
 
     def failed(self, identifier, kind, text, expired):
         if kind == 'photos_details':
