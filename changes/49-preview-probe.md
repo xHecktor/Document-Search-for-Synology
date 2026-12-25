@@ -1,1 +1,0 @@
-- The button "Check current PDF …" under Settings › Diagnosis is gone. It was a tool for development and has not worked since 0.45.

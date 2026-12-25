@@ -1,1 +1,0 @@
-- For developers: code that only tests still called is removed, among it the first ABBYY hand-over from 0.35.0. The hand-over to a Hot Folder under "External program" is unchanged.
