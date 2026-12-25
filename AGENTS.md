@@ -38,7 +38,7 @@ This repository is public. Every push is visible at once, including work-in-prog
 4. **No test-run output in the repository.** Reports, ZIP files, logs and screenshots from test runs
    against a real NAS contain real file names. They never go into the repository, a commit, a PR, an
    issue or a comment. Only invented reproductions (a test with catalogued values) and numbers.
-5. **Images** only in `docs/bilder/` (made by `scripts/github_bilder.py` from invented data) and
+5. **Images** only in `docs/images/` (made by `scripts/github_bilder.py` from invented data) and
    `tests/fixtures/`.
 6. **No credentials** anywhere, not even example tokens that look real.
 7. **Commit identity:** author name and e-mail of every commit are public. Use a GitHub noreply
@@ -77,11 +77,11 @@ This repository is public. Every push is visible at once, including work-in-prog
 
 ## Building
 
-- Before changing a window read `docs/ui-regeln.md` and `document_search/ui/kit/README.md`.
+- Before changing a window read `docs/ui-rules.md` and `document_search/ui/kit/README.md`.
 - Whoever changes a file switches its controls to the kit and lowers the guard list
-  (`docs/ui-regeln.md`, "Umstellen beim Vorbeigehen").
+  (`docs/ui-rules.md`, "Switching while passing by").
 - Every function with a user interface must be checkable through the test run
-  (`start.cmd --testlauf`) in the same task (`docs/ui-regeln.md`, "Prüfbarkeit über den Testlauf").
+  (`start.cmd --testlauf`) in the same task (`docs/ui-rules.md`, "Checkable through the test run").
 - User-visible changes update the manual in `docs/handbuch/` in the same task.
 - Only open-source dependencies. Do not tie solutions to Windows APIs where a cross-platform way
   exists.

@@ -172,4 +172,4 @@ The gallery shows all components in light and dark next to each other. With `--o
 `kit-dark.png` and `kit-gallery.png` (device pixel ratio 2). `test_ui_kit.py` also checks that the colours match
 `theme.colors` as long as `theme.py` exists.
 
-Rules for extensions: `docs/ui-regeln.md`.
+Rules for extensions: `docs/ui-rules.md`.

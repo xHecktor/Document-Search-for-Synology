@@ -23,7 +23,7 @@ FILTERS = {'photo_tag': 'general_tag', 'photo_place': 'geocoding', 'photo_person
 MAX_RESULTS = 5000
 
 
-NO_MATCHING_PHOTOS = 'Keine passenden Fotos in den zugänglichen Bereichen.'
+NO_MATCHING_PHOTOS = 'No matching photos in the accessible areas.'
 
 
 @dataclass(frozen=True)
@@ -34,9 +34,9 @@ class PhotoSearchResult:
 
     def status(self):
         if self.complete:
-            return 'vollständig' if self.rows else NO_MATCHING_PHOTOS
+            return 'complete' if self.rows else NO_MATCHING_PHOTOS
         messages = tuple(dict.fromkeys(map(photo_notice, self.errors)))
-        return 'unvollständig · ' + ' '.join(messages or ('Treffergrenze erreicht.',))
+        return 'incomplete · ' + ' '.join(messages or ('Result limit reached.',))
 
 
 def matching_ids(rows, text):
@@ -128,13 +128,13 @@ def to_hit(api, space, row, folders, username, use_filename_date):
     logical = ('/home/Photos' if space == PERSONAL else '/photo') + path
     absolute = '/homes/' + username + '/Photos' + path if space == PERSONAL else logical
     named = filename_capture_date(filename, captured) if use_filename_date else None
-    fields = (('Aufgenommen', captured),) if captured else ()
+    fields = (('Taken', captured),) if captured else ()
     if named is not None:
         captured = named.isoformat()
-        fields = (('Aufgenommen (aus Name)', captured),)
+        fields = (('Taken (from filename)', captured),)
     if space == PERSONAL and username:
-        # Auftrag 44 K5: im persönlichen Bereich gehört die Bibliothek dem Konto; ohne weitere Anfrage.
-        fields = (*fields, ('Besitzer', username))
+        # In the personal area the library belongs to the account; no further request needed.
+        fields = (*fields, ('Owner', username))
     metrics = dict(details.exif)
 
     def single(value):
@@ -146,15 +146,15 @@ def to_hit(api, space, row, folders, username, use_filename_date):
                      photo_taken=captured, from_photos=True, photo_coordinates=details.coordinates,
                      photo_revision=str(row.get('indexed_time') or row.get('version') or ''),
                      photo_camera=single(details.camera), photo_lens=single(details.lens),
-                     photo_focal_length=single(metrics.get('Brennweite')),
-                     photo_exposure=single(metrics.get('Belichtungszeit')),
-                     photo_aperture=single(metrics.get('Blende')), photo_iso=single(metrics.get('ISO')))
+                     photo_focal_length=single(metrics.get('Focal length')),
+                     photo_exposure=single(metrics.get('Exposure time')),
+                     photo_aperture=single(metrics.get('Aperture')), photo_iso=single(metrics.get('ISO')))
 
 
 SUGGESTIONS = {
     'general_tag': ('general_tag_id', 'Tag'),
     'person': ('person_id', 'Person'),
-    'concept': ('concept_id', 'Thema'),
+    'concept': ('concept_id', 'Topic'),
     'album': ('album_id', 'Album'),
     'shared_with_me': ('passphrase', 'Album'),
 }
@@ -210,7 +210,7 @@ def property_hits(api, space, word, places, time_range, limit, *, kinds=None):
         if isinstance(name, str) and name and value != '':
             sources.append(('list', {parameter: value}, f'{label}: {name}'))
     if ids := matching_ids(places, word):
-        sources.append(('list_with_filter', {'geocoding': list(ids)}, f'Ort: {word}'))
+        sources.append(('list_with_filter', {'geocoding': list(ids)}, f'Place: {word}'))
     hits, reasons, complete = {}, {}, True
     for method, filters, reason in sources:
         time_filter = {'time': [time_range]} if time_range and method == 'list_with_filter' else time_range
@@ -394,12 +394,14 @@ def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_da
                         label, coordinates = estimate
                         hit = replace(hit, photo_places=(SearchTexts.tr("%1 (estimated)").replace("%1", label),), photo_coordinates=coordinates,
                                       photo_place_inferred=True,
-                                      metadata=(*hit.metadata, ('Ort vermutet', SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
+                                      metadata=(*hit.metadata, ('Place estimated',
+                                                 SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
                 if labels := reasons.get(identifier):
                     hit = replace(hit,
-                                  photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Thema: '))),
+                                  photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels
+                                                                     if label.startswith('Topic: '))),
                                   photo_albums=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Album: '))),
-                                  metadata=(*hit.metadata, ('Photos-Treffergrund', ', '.join(dict.fromkeys(labels)))))
+                                  metadata=(*hit.metadata, ('Match reason in Photos', ', '.join(dict.fromkeys(labels)))))
                 found.append(hit)
         except UserCancelled:
             raise
@@ -410,8 +412,8 @@ def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_da
 
 
 def internal_failure(error):
-    """Unerwarteter Fehler eines Kontos (Teil M9): Ort und Art ins Protokoll, Suche der
-    übrigen Konten läuft weiter. Keine Namen oder Pfade im Ereignis."""
+    """Unexpected error of one account: place and kind go to the log, the search of the
+    other accounts continues. No names or paths in the event."""
     import traceback
     from .. import diagnostics
     from ..errors import ConfigurationError

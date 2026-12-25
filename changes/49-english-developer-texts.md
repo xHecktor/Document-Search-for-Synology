@@ -1,0 +1,1 @@
+- Comments, documentation, developer messages and names in the code are now in English; the behavior and both languages of the app are unchanged (task 49).

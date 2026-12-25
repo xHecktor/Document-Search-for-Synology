@@ -71,8 +71,37 @@ class ThumbnailTests(TestCase):
         fresh.disk_limit=0
         fresh.trim()
         self.assertFalse(list(self.root.glob('*.png')))
-        self.assertFalse(list(self.root.glob('.miniatur-*')))
+        self.assertFalse(list(self.root.glob('.thumbnail-*')))
         self.assertNotIn('Beispiel',str(list(self.root.iterdir())))
+
+    def test_folder_of_0470_is_taken_over_once(self):
+        account,key='c'*64,'a'*64
+        for first_use in ('get','remove'):
+            data=self.root/first_use
+            # Version 0.47.0: <data>/Miniaturen/<account>/<key>.png
+            old=data/'Miniaturen'
+            (old/account).mkdir(parents=True)
+            self.image.save(str(old/account/(key+'.png')),'PNG')
+            with patch('document_search.thumbnails.cache.application_data',return_value=data):
+                cache=ThumbnailCache()
+                if first_use=='get':
+                    self.assertEqual(cache.get(account+'/'+key).size(),self.image.size())
+                    cache.put(account+'/'+'b'*64,self.image)
+                    self.assertIsNotNone(ThumbnailCache().get(account+'/'+key))
+                    self.assertIsNotNone(ThumbnailCache().get(account+'/'+'b'*64))
+                else:
+                    cache.remove_account(account)
+                    self.assertFalse(list(data.rglob('*.png')))
+            self.assertEqual([path.name for path in data.iterdir()],['thumbnails'])
+
+    def test_old_folder_next_to_the_new_one_keeps_no_images_of_a_removed_account(self):
+        account,key='c'*64,'a'*64
+        for folder in ('Miniaturen','thumbnails'):
+            (self.root/folder/account).mkdir(parents=True)
+            self.image.save(str(self.root/folder/account/(key+'.png')),'PNG')
+        with patch('document_search.thumbnails.cache.application_data',return_value=self.root):
+            ThumbnailCache().remove_account(account)
+        self.assertFalse(list(self.root.rglob('*.png')))
 
     def test_unusable_data_and_symbolic_cache_path_fail_closed(self):
         for raw in (b'{"success":true}',b'<svg xmlns="http://www.w3.org/2000/svg"><image href="file:///private"/></svg>',b'not an image'):
@@ -101,7 +130,7 @@ class ThumbnailTests(TestCase):
     def test_windows_placeholders_are_cache_only_never_read_original(self):
         factory=Mock(return_value=self.image)
         for attributes in (0x1000,0x40000,0x400000,0x401000):
-            with patch('builtins.open',side_effect=AssertionError('Original darf nicht gelesen werden')):
+            with patch('builtins.open',side_effect=AssertionError('the original must not be read')):
                 image=shell_thumbnail(r'X:\Synthetisch\Bild.jpg',lstat=lambda p:SimpleNamespace(st_file_attributes=attributes),factory=factory)
             self.assertIs(image,self.image)
             self.assertEqual(factory.call_args.args[2],THUMBNAIL_ONLY|IN_CACHE_ONLY)
@@ -118,7 +147,7 @@ class ThumbnailTests(TestCase):
         service.photos_thumbnail.return_value=None
         service.client.return_value=client
         for path in (None,ResolvedPath('\\\\server.example\\share\\Beispiel.jpg',False)):
-            with patch('document_search.thumbnails.source.shell_thumbnail',side_effect=AssertionError('Keine lokale Universal-Miniatur')):
+            with patch('document_search.thumbnails.source.shell_thumbnail',side_effect=AssertionError('no local Universal Search thumbnail')):
                 result=load_thumbnail(service,file_hit(),path,'tiles_medium',self.event)
             self.assertFalse(result.isNull())
         client.thumbnail.assert_called_with(file_hit(),size='large',cancelled=self.event)
@@ -131,7 +160,7 @@ class ThumbnailTests(TestCase):
             self.assertIs(load_thumbnail(service,file_hit(),local,'tiles_medium',self.event),self.image)
         client.thumbnail.assert_not_called()
 
-    def test_drive_local_and_ablage_use_shell_without_network(self):
+    def test_drive_local_and_downloads_use_shell_without_network(self):
         service=Mock()
         local=ResolvedPath(r'X:\Beispiele\Bild.jpg',True,Availability.LOCAL)
         service.resolver.validated.return_value=(local,None)

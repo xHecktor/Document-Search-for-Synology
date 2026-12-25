@@ -41,7 +41,7 @@ def settings_height(host):
             'unterkante': section.mapTo(body, QPoint()).y() + section.height(),
             **widget_height(section),
         })
-    # Speicherorte zeigt beim Lesen einen Status und einen Fortschrittsbalken unter den Abschnitten.
+    # While reading, the storage locations page shows a status and a progress bar below the sections.
     layout = body.layout()
     visible = [layout.itemAt(i).widget() for i in range(layout.count())]
     bottom = max((widget.geometry().bottom() + 1 for widget in visible

@@ -180,7 +180,7 @@ class DriveUiTests(unittest.TestCase):
         self.assertTrue(action.toolTip())
 
     def test_drive_rows_never_consume_universal_load_step(self):
-        # Abnahme L, Punkt 1: Drive liegt außerhalb der Ladeschritte.
+        # Drive is outside the load steps.
         w = self.window
         w.config = replace(w.config, load_step=2)
         self.transport.responses = [page([hit("A.pdf", "/home/Drive/A.pdf")], total=2), page([hit("B.pdf", "/home/Drive/B.pdf")], total=2)]
@@ -270,5 +270,5 @@ class DriveUiTests(unittest.TestCase):
                          and image.pixelColor(x, y).red() > 200
                          and image.pixelColor(x, y).green() < 80
                          and image.pixelColor(x, y).blue() < 80]
-                self.assertTrue(red_x, "Kennzeichnung muss tatsächlich gezeichnet werden")
+                self.assertTrue(red_x, "the label must really be painted")
                 self.assertGreater(min(red_x), option.fontMetrics.horizontalAdvance("Kurz.pdf"))

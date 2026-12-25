@@ -1,4 +1,4 @@
-"""Round 2 acceptance with real clicks: chips, editor, OR groups (section 5)."""
+"""Acceptance with real clicks: chips, editor, OR groups."""
 
 import os
 
@@ -179,7 +179,7 @@ class Round2UiTests(unittest.TestCase):
         self.assertFalse(self.window.total.toolTip())
         self.assertEqual(self.window.filter_button.text(), "Result filters")
 
-    def test_dateityp_with_synology_category_via_add_filter(self):
+    def test_file_type_with_synology_category_via_add_filter(self):
         bar = self.window.chip_bar
         picker = bar.field_menu
         picker.search.setText("format")

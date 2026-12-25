@@ -66,7 +66,7 @@ def spelling(text, words=WORDS):
         )
         for cost, word in [pair for pair in candidates if pair[0] <= limit][:3]:
             result.append(
-                (text[: match.start()] + word + text[match.end() :], "Rechtschreibung")
+                (text[: match.start()] + word + text[match.end() :], "spelling")
             )
     return result[:12]
 

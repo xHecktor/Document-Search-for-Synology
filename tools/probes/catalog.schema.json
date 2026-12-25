@@ -1244,5 +1244,5 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "Dateigröße, doppelte Schlüssel/IDs und feldabhängige Werte werden zusätzlich vom Python-Validator geprüft."
+  "$comment": "The Python validator also checks file size, duplicate keys/IDs and field-dependent values."
 }

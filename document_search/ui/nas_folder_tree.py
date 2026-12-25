@@ -13,8 +13,8 @@ class NasFolderTree(TreeWidget):
     error=Signal(str)
     def __init__(self,settings,controller,prefix='',parent=None):
         super().__init__(parent);self.controller=controller;self.pending={};self.closed=False;self.connection_rows=();self.windows_loading=False;self.foreign={}
-        # Runde R-Abschluss: Pfade aus dem NAS bzw. der Einstellungsseite (bleiben) und Pfade, die nur aus
-        # einer Windows-Verbindung stammen (fallen weg, sobald die Verbindung als fremd erkannt ist).
+        # Paths from the NAS or the settings page (they stay) and paths that come only from a Windows
+        # connection (dropped as soon as the connection is known to belong to another account).
         self.known_paths=set();self.connection_paths=set()
         self.setItemDelegateForColumn(1,KitDelegate(self))
         self.setHeaderLabels([NasFolderTreeTexts.tr("NAS folder"),NasFolderTreeTexts.tr("In Windows")])
@@ -34,7 +34,7 @@ class NasFolderTree(TreeWidget):
         self.reload(prefix,load=False)
         if controller:QTimer.singleShot(0,self,self.load_roots)
     def reload(self,prefix='',*,load=True):
-        """Baum für das aktuell gewählte Konto neu aufbauen (Teil L7)."""
+        """Rebuild the tree for the currently chosen account."""
         settings,controller=self.settings,self.controller
         if load and controller:
             for identifier in self.pending:controller.cancel_task(identifier)
@@ -42,8 +42,8 @@ class NasFolderTree(TreeWidget):
         self.clear();self.known_paths=set();self.connection_paths=set()
         paths=[]
         if self.settings_account_matches():
-            # Teil P1: Bestand und Zuordnungstabelle der Einstellungsseite gehören
-            # zu deren Konto; für ein anderes Konto („Anmelden als“) nicht anzeigen.
+            # Inventory and assignment table of the settings page belong to its
+            # account; do not show them for another account ("Sign in as").
             snapshot=settings.__dict__.get('inventory_snapshot')
             paths=[row['path'] for row in snapshot.shares] if snapshot and isinstance(snapshot.shares,tuple) else []
             table=settings.__dict__.get('mappings')
@@ -55,7 +55,7 @@ class NasFolderTree(TreeWidget):
         self.select_path(prefix)
         if load and controller:self.load_roots()
     def settings_account_matches(self):
-        """Gehört der Baum zum Konto, dessen Liste die Einstellungsseite zeigt?"""
+        """Does the tree belong to the account whose list the settings page shows?"""
         account=getattr(self.controller,'account_id',None) if self.controller is not None else None
         if not account:return True
         settings=self.settings
@@ -121,15 +121,15 @@ class NasFolderTree(TreeWidget):
     def failed(self,identifier,kind,text,expired):
         if not self.closed and identifier in self.pending:self.pending.pop(identifier);self.error.emit(text)
     def present_connections(self,rows,*,loading=False,foreign=None):
-        """``foreign``: Servername → Benutzer eines anderen Kontos; solche
-        Verbindungen gelten für dieses Konto nicht als „Verbunden“ (Teil L7)."""
+        """``foreign``: server name → user of another account; such
+        connections do not count as "Connected" for this account."""
         from ..drive.windows_shares import matching_connection,server_of,share_root
         self.connection_rows=tuple(rows);self.windows_loading=loading
         if foreign is not None:self.foreign={key.casefold():value for key,value in foreign.items()}
-        # Teil R1: Verbindungen eines anderen Kontos zählen auch für „In Windows“ nicht.
+        # Connections of another account do not count for "In Windows" either.
         own=[row for row in rows if server_of(row.remote) not in self.foreign]
-        # Runde R-Abschluss (0460f, sds-test): Ordner nur aus eigenen Verbindungen aufnehmen, und erst wenn
-        # die Besitzer bekannt sind (nicht während „wird geprüft …“); früher aufgenommene fremde fallen weg.
+        # Add folders only from this account's own connections, and only once the owners are known (not
+        # during "checking …"); folders of other accounts that were added earlier are dropped.
         if not loading:
             for row in own:self.add_path('/'+'/'.join(row.remote.strip('\\').split('\\')[1:]),connection=True)
             self.drop_foreign_paths(own)
@@ -138,12 +138,12 @@ class NasFolderTree(TreeWidget):
             connection,target=matching_connection(path,own)
             direct=bool(connection and ('/'+'/'.join(connection.remote.strip('\\').split('\\')[1:])).casefold()==path.casefold())
             state=None
-            # Teil M4/M5 (0451d): nur der Weg („Z:“, „über Z:“, „–“), kein Benutzername.
+            # Only the route ("Z:", "through Z:", "–"), no user name.
             if loading:text=NasFolderTreeTexts.tr("checking …")
             elif connection is None:text='–';state=None
             #: %1 drive letter or network path of the connection that contains the folder.
             elif not direct:text=NasFolderTreeTexts.tr("through %1").replace('%1',connection.local or share_root(connection.remote))
-            # Runde nach 0460g (5a, Entwurf 0451e): „W: nicht verbunden“, ohne Laufwerk ohne Pfad.
+            # "W: not connected"; without a drive letter, no path.
             #: %1 drive letter.
             elif not connection.connected:text=NasFolderTreeTexts.tr("%1 not connected").replace('%1',connection.local) if connection.local else NasFolderTreeTexts.tr("not connected");state='error'
             else:text=connection.local or NasFolderTreeTexts.tr("without drive");state='ready'

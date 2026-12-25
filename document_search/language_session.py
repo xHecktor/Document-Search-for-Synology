@@ -172,7 +172,7 @@ def restart(window):
     if window.demo:
         args.append("--demo")
         if probe := getattr(window, "language_restart_probe", None):
-            args.extend(["--sprachneustart-probe", probe, "--ohne-startbild"])
+            args.extend(["--language-restart-probe", probe, "--no-splash"])
     try:
         updates.restart_for_update(settings_path=settings_path, update=False, application_args=args)
     except SearchError:

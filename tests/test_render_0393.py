@@ -23,11 +23,11 @@ class RenderTests(unittest.TestCase):
  def test_target_survives_missing_overview_and_cache_pressure(self):
   view=self.view();view.CACHE_BYTES=32*1024*1024;image=QImage(512,512,QImage.Format.Format_RGB32);image.fill(Qt.GlobalColor.white)
   for page in range(32):view.store_image((view.generation,900+page,2048,2048,0,0),image.copy())
-  self.wait(lambda:bool(view.diagnostic_snapshot()['tiles']) and all(tile['state']=='ziel' for tile in view.diagnostic_snapshot()['tiles']),.5)
+  self.wait(lambda:bool(view.diagnostic_snapshot()['tiles']) and all(tile['state']=='target' for tile in view.diagnostic_snapshot()['tiles']),.5)
   targets={key for key in view.cache if key[4]>=0 and key[1]==0};self.assertTrue(targets)
   for key in list(view.cache):
    if key[4]==-1:view.remove_cached(key)
-  self.assertTrue(targets<=set(view.cache));self.assertTrue(all(tile['state']=='ziel' for tile in view.diagnostic_snapshot()['tiles']))
+  self.assertTrue(targets<=set(view.cache));self.assertTrue(all(tile['state']=='target' for tile in view.diagnostic_snapshot()['tiles']))
  def test_first_overview_is_visible_before_another_render_callback(self):
   view=self.view();self.app.processEvents();view.cache.clear();view.cache_bytes=0;view.pending.clear();key=view.overview_key(0)
   with patch.object(view,'request_image'):
@@ -67,6 +67,6 @@ class RenderTests(unittest.TestCase):
  def test_countercheck_and_png_export(self):
   view=self.view();view.whole_page_render=True;view.viewport().update();self.wait(lambda:any(key[4]==-2 for key in view.cache))
   with tempfile.TemporaryDirectory() as folder:
-   paths=view.save_render_diagnostics(folder);self.assertGreater(len(paths),1);self.assertTrue(all(path.exists() for path in paths));self.assertTrue((Path(folder)/'renderdiagnose.json').exists())
+   paths=view.save_render_diagnostics(folder);self.assertGreater(len(paths),1);self.assertTrue(all(path.exists() for path in paths));self.assertTrue((Path(folder)/'render-diagnosis.json').exists())
 
 if __name__=='__main__':unittest.main()

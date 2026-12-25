@@ -9,7 +9,7 @@ Universal Search. Type a word, see all matching files on the NAS at once, look a
 preview and open the document with a double click, whether it is stored locally,
 synced by Synology Drive or only on the NAS.
 
-![Main window with a search for "Rechnung", the result list and a PDF preview](docs/bilder/hauptfenster.png)
+![Main window with a search for "Rechnung", the result list and a PDF preview](docs/images/main-window.png)
 
 ## Why?
 
@@ -36,7 +36,7 @@ The PDF check finds PDFs without text, such as scanned contracts, and makes them
 searchable with OCR, either with Tesseract inside the app or through an existing ABBYY
 FineReader hot folder. The original can be kept.
 
-![PDF check with scanned contracts and page preview](docs/bilder/pdf-pruefung.png)
+![PDF check with scanned contracts and page preview](docs/images/pdf-check.png)
 
 ### Result filters, saved searches and Synology Drive
 
@@ -56,7 +56,7 @@ them by album, place, tag, person or date, or show them on a map.
 How large may a file be before the app asks? At home it can be more than on the road. The
 app detects where you are.
 
-![Size limits at home and away](docs/bilder/einstellungen-dateien.png)
+![Size limits at home and away](docs/images/settings-files.png)
 
 ## Ready in three steps
 
@@ -69,7 +69,7 @@ app detects where you are.
    The password is stored in the Windows Credential Manager.
 3. **Search.** Everything else is in the [manual](docs/manual/README.md).
 
-![Setup assistant on first start](docs/bilder/einrichtungshilfe.png)
+![Setup assistant on first start](docs/images/setup-assistant.png)
 
 Optionally the setup assistant maps NAS folders to Windows folders and sets up helper
 programs such as LibreOffice (Office preview) or Tesseract (OCR), each only after you confirm.
@@ -108,4 +108,4 @@ License: [MIT](LICENSE). Synology, DSM and Universal Search are trademarks of Sy
 This project is independent and not affiliated with Synology.
 
 <sub>All images show invented sample data. Regenerate them with
-`python scripts/github_bilder.py docs/bilder`.</sub>
+`python scripts/github_bilder.py docs/images`.</sub>

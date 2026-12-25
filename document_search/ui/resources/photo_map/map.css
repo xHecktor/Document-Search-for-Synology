@@ -48,7 +48,7 @@ html, body, #map { margin: 0; width: 100%; height: 100%; }
 .map-button:disabled { color: var(--kit-muted); cursor: default; }
 .leaflet-control-zoom { position: relative; }
 .leaflet-control-zoom > .map-button {
-    /* Teil M8: Breite nach Inhalt, nicht nach der Zoomleiste. */
+    /* Width by content, not by the zoom bar. */
     width: max-content;
     position: absolute;
     top: calc(100% + var(--kit-space-xs));
@@ -112,6 +112,6 @@ html, body, #map { margin: 0; width: 100%; height: 100%; }
 @keyframes point-selection { 0% { transform: scale(1); } 55% { transform: scale(1.34); } 100% { transform: scale(1.2); } }
 .selection-box { position: absolute; z-index: 1000; border: 2px dashed var(--kit-accent-line); background: var(--kit-selection); opacity: .65; pointer-events: none; }
 
-/* Teil P8: Hinweis ohne Fotos mit Ort, eigene Zeile über dem Link „Fotos ohne Ort“. */
+/* Hint when there are no photos with a location, separate line above the link "Photos without a location". */
 .map-empty { display: block; color: var(--kit-text); padding: var(--kit-space-xs); }
 .map-empty[hidden] { display: none; }

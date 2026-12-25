@@ -24,16 +24,16 @@ class ResultFacetView:
         setting = 'photos_show_' + field.removeprefix('photo_')
         return available and getattr(config, setting, True)
 
-    @measure_load('facetten')
+    @measure_load('facets')
     def set_facets(self, values):
         from .photo_filters import photo_fields
 
-        # Runde A (7a): alle Fotofelder, auch solange die Gruppen von „Photos“ noch nicht gebaut sind.
+        # All photo fields, also as long as the groups of "Photos" have not been built.
         signature = values, self.current, tuple(self.show_photo_facet(field, True) for field in photo_fields())
         previous = getattr(self, '_presented_facets', None)
         if previous == signature:
             return
-        observations.count('trefferfilter_neu_aufgebaut')
+        observations.count('result_filters_rebuilt')
         self._presented_facets = signature
         previous_selection = previous[1] if previous else None
         old_categories, old_extensions, old_shares = self.category_counts, self.extension_counts, self.share_counts
@@ -100,7 +100,7 @@ class ResultFacetView:
         finally:
             self.restoring = False
         if any(self.photo_terms.values()) and self.translate_photo_terms(self.current) != self.current:
-            # Gespeicherte Tag-/Ort-/Personen-Wörter, sobald passende Einträge geladen sind.
+            # Stored tag/place/person words, once matching entries are loaded.
             QTimer.singleShot(0, self, lambda: self.restore(self.translate_photo_terms(self.current)))
         if self.current.extensions and previous_endings != set(self.extension_counts):
             self.update_chips()
@@ -143,13 +143,12 @@ class ResultFacetView:
             box.setProperty('labelColor', color)
             box.setIcon(color_dot(color))
 
-    @measure_load('facetten_photos')
+    @measure_load('facets_photos')
     def sync_photo_facets(self):
-        from .photo_filters import CAPTURE, PHOTO_GROUPS, capture_fields, group_labels
-        from ..search.result_filters import PHOTO_FACETS
+        from .photo_filters import CAPTURE, PHOTO_GROUPS, capture_fields, capture_labels, group_labels
 
         if self.photo_groups is None:
-            return  # Runde A (7a): ``ensure_photo_groups`` gleicht beim Bauen ab
+            return  # ``ensure_photo_groups`` syncs when it builds them
         shown = {}
         photo_counts = getattr(self, 'photo_counts', {})
         previous_counts = getattr(self, '_shown_photo_counts', {})
@@ -172,7 +171,7 @@ class ResultFacetView:
             top[CAPTURE] = len(exif)
         old_exif, old_top = getattr(self, '_shown_photo_groups', ({}, {}))
         if exif != old_exif:
-            self.photo_capture.sync(exif, (), PHOTO_FACETS, capture_fields(), update_selection=False)
+            self.photo_capture.sync(exif, (), capture_labels(), capture_fields(), update_selection=False)
         if top != old_top:
             self.photo_groups.sync(top, (), group_labels(), (*PHOTO_GROUPS, CAPTURE), update_selection=False)
         if pending:
@@ -188,7 +187,7 @@ class ResultFacetView:
         self._shown_photo_groups = exif, top
         self.update_photo_states()
 
-    @measure_load('facetten_photos')
+    @measure_load('facets_photos')
     def sync_next_photo_facet(self):
         # Creating checkboxes for several large Photos groups in a single
         # callback can stall the entire GUI. Apply one group per timer tick.
@@ -232,7 +231,7 @@ class ResultFacetView:
                     box.blockSignals(blocked)
 
     def choose_photo_group(self, key):
-        """Klick auf das Kästchen einer Gruppe: alle Einträge wählen, bei voller Auswahl leeren."""
+        """Click on a group's checkbox: select all entries, or clear them when all are selected."""
         from dataclasses import replace
         from PySide6.QtCore import Qt
         from .photo_filters import group_fields
@@ -244,9 +243,9 @@ class ResultFacetView:
                                                for field in fields}))
 
     def translate_photo_terms(self, filters):
-        """Gespeicherte Suchwörter für Tag, Ort, Person als Kästchen übernehmen.
+        """Take over stored search words for tag, place and person as checkboxes.
 
-        Ohne passenden Eintrag bleibt der Wert erhalten und erscheint als Chip.
+        Without a matching entry the value is kept and appears as a chip.
         """
         from dataclasses import replace
         from ..photos.metadata import PLACE_SEPARATOR

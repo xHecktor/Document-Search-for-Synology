@@ -302,8 +302,8 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(bootstrap.main([]), 0)
             self.assertEqual(run.call_args.args[0][0], str(python.with_name('pythonw.exe')))
 
-    def test_windows_startmessung_starts_main_with_console_python(self):
-        """Runde Q-c3: ``--startmessung`` braucht stdout (Messzeilen) – python.exe wie ``--testlauf``."""
+    def test_windows_measured_start_uses_console_python(self):
+        """``--measure-start`` needs stdout (measuring lines): python.exe as with ``--testlauf``."""
         from contextlib import nullcontext
         from types import SimpleNamespace
 
@@ -316,7 +316,7 @@ class SetupTests(unittest.TestCase):
               patch.object(bootstrap, 'environment_ready', return_value=False),
               patch.object(bootstrap, 'run_process', return_value=subprocess.CompletedProcess([], 0)) as run,
               redirect_stdout(io.StringIO())):
-            self.assertEqual(bootstrap.main(['--settings', 'x/settings.json', '--startmessung']), 0)
+            self.assertEqual(bootstrap.main(['--settings', 'x/settings.json', '--measure-start']), 0)
             self.assertEqual(run.call_args.args[0][0], str(python))
             self.assertTrue(run.call_args.kwargs['gui'])
             self.assertEqual(bootstrap.main(['--settings', 'x/settings.json']), 0)

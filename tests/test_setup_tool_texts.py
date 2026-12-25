@@ -37,7 +37,7 @@ class SetupToolTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic program errors must not count as a surface error in a Testlauf step."""
+        """Synthetic program errors must not count as a surface error in a test run step."""
         real = diagnostics.failure, diagnostics.event
         events = []
         recent = len(diagnostics.RECENT_ERRORS)
@@ -64,7 +64,7 @@ class SetupToolTextTests(unittest.TestCase):
     def test_setup_tool_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
             states = setup_tool_texts()
-        # Pages of other parts of task 43 (D2, D3) keep their German texts until those parts.
+        # German texts of pages that do not belong to this module are left out.
         values = {text for state in states.values() for key, text in state.items() if not foreign_key(key)}
         joined = " | ".join(values)
         for text in ("Setup guide", "Check connection", "Programs and updates", "Cache", "Install"):
@@ -100,7 +100,7 @@ class SetupToolTextTests(unittest.TestCase):
 
 
 class OldToolChecksFileTests(unittest.TestCase):
-    """A tool-checks file written before task 43 D5 holds German display texts instead of keys."""
+    """A tool-checks file of an older version holds German display texts instead of keys."""
 
     OLD_FILE = {
         "schema": 1,

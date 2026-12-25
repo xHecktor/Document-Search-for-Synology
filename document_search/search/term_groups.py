@@ -1,16 +1,16 @@
-"""Gruppen ähnlicher Begriffe eines Wortes in fester Folge (Auftrag 44 B, Entwurf 0510b).
+"""Groups of similar terms of a word in a fixed order.
 
-Fenster „Ähnliche Begriffe verwalten“ und Planer verwenden dieselbe Einteilung (09.12.):
-eigene Begriffe (wie bis 0.44.0 immer zuerst gesucht), Wortformen, die Bedeutungen in
-Menüreihenfolge, die Übersetzungen je Sprache und Sachgebiet, zuletzt je Sprache die Übersetzungen ohne
-Bedeutungsangabe (WikDict ``is_good = 0``, nach Score, nie vorab angehakt, nur angehakt
-gesucht, nicht im Menü am Wort). Verschoben wird nur innerhalb einer Gruppe.
+The window "Manage similar terms" and the planner use the same grouping:
+own terms (always searched first, as up to 0.44.0), word forms, the meanings in
+menu order, the translations by language and subject, last by language the translations without
+meaning information (WikDict ``is_good = 0``, by score, never checked in advance, searched only
+when checked, not in the menu at the word). Terms move only inside a group.
 
-Rang in der Gruppe: zuerst die gespeicherte Reihenfolge des Wortes (``TermsStore`` ``order``), dann
-die Reihenfolge des Menüs am Wort (gemerkte Wahl, Punkte, Häufigkeit). Die bisherige Reihenfolge lag
-über alle Begriffe; auf eine Gruppe beschränkt ergibt sie deren neuen Rang. So wird der alte Rang
-ohne eigenen Umbau der gespeicherten Daten in die Gruppenfolge umgerechnet; beim nächsten Verschieben
-schreibt das Fenster die Reihenfolge Gruppe für Gruppe neu.
+Rank in the group: first the saved order of the word (``TermsStore`` ``order``), then
+the order of the menu at the word (remembered choice, score, frequency). The earlier order covered
+all terms; limited to one group it gives that group's new rank. This converts the old rank
+into the group order without a separate migration of the saved data; at the next move
+the window writes the order again group by group.
 """
 from dataclasses import dataclass, field
 
@@ -22,7 +22,7 @@ class TermGroupTexts(QObject):
 
 
 KINDS = ('own', 'form', 'meaning', 'translation', 'unverified')
-# Arten, die das Menü am Wort anbietet; ``unverified`` nur im Fenster (09.12.).
+# Kinds offered by the menu at the word; ``unverified`` only in the window.
 MENU_KINDS = ('own', 'form', 'meaning', 'translation')
 
 
@@ -33,7 +33,7 @@ class TermGroup:
     kind: str
     name: str
     terms: list = field(default_factory=list)
-    number: int = 0  # Bedeutung 1, 2, … (nur ``meaning`` aus dem Wörterbuch; 0 bei mitgelieferten Vorschlägen)
+    number: int = 0  # meaning 1, 2, … (only ``meaning`` from the dictionary; 0 for built-in suggestions)
     language: str = ''
     topic: str = ''
 
@@ -73,7 +73,7 @@ def _language_name(code):
     try:
         from .mythes import language_name
         return language_name(code)
-    except Exception:  # ohne Qt oder unbekannter Code
+    except Exception:  # without Qt or unknown code
         return code
 
 
@@ -90,9 +90,9 @@ def unverified_title(language):
 
 
 def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', extra_own=()):
-    """Gruppen zu ``word`` in fester Folge; jeder Begriff steht nur in der ersten Gruppe, in der er vorkommt.
+    """Groups for ``word`` in a fixed order; each term is only in the first group in which it occurs.
 
-    ``extra_own``: weitere eigene Begriffe (Vorgaben ohne Begriffsspeicher)."""
+    ``extra_own``: further own terms (defaults without a term store)."""
     from .document_languages import DocumentLanguages
     from .related_terms import word_forms
 
@@ -129,9 +129,9 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
 
     own = list(store.entry(word)['added']) if store is not None else []
     own.extend(term for term in extra_own if term.casefold() not in {value.casefold() for value in own})
-    # Mitgelieferte Vorgaben (``DEFAULT_ADDITIONS``), die niemand selbst hinzugefügt hat, sind Vorschläge wie bis
-    # 0.44.0 (hinter den Bedeutungen, nicht vorab angehakt), keine eigenen Begriffe.
-    # Ohne Deutsch entfallen sie (``without_builtin``).
+    # Built-in defaults (``DEFAULT_ADDITIONS``) that nobody added personally are suggestions as up to
+    # 0.44.0 (after the meanings, not checked in advance), not own terms.
+    # Without German they are left out (``without_builtin``).
     from .expansion import builtin_additions, without_builtin
     manual = {term.casefold() for term in (store.entry(word).get('manual_added', ()) if store is not None else ())}
     own = without_builtin(word, own, {*manual, *(term.casefold() for term in extra_own)}, languages)
@@ -143,8 +143,8 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
              else word_forms(word, filename=mode == 'name'))
     groups.append(TermGroup('form', '', fresh(forms, _own)))
     if dictionary is not None:
-        # Wie das Menü am Wort (``related_groups``): ein Begriff gehört zur ersten Bedeutung, in der er
-        # steht; die Bedeutungen folgen der Häufigkeit ihrer Begriffe, die Begriffe ihrem Rang.
+        # Like the menu at the word (``related_groups``): a term belongs to the first meaning that
+        # contains it; the meanings follow the frequency of their terms, the terms their rank.
         senses = [(index, terms) for index, sense in enumerate(dictionary.synonym_senses(word, data=data))
                   if (terms := fresh(sense))]
         senses.sort(key=lambda item: -sum(frequency(term, language) for term in item[1]))
@@ -167,7 +167,7 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
         groups.extend(translations.values())
         unverified = getattr(dictionary, 'unverified_translations', None)
         for code, terms in (unverified(word, data=data) if unverified is not None else ()):
-            # Reihenfolge von WikDict (Score); nur der gespeicherte Rang des Fensters geht vor.
+            # Order of WikDict (score); only the saved rank of the window comes first.
             groups.append(TermGroup('unverified', '', fresh(terms, _phrase), language=code))
     if dictionary is None and (suggestions := fresh(suggestions, _own)):
         groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions))
@@ -180,9 +180,9 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
 
 
 def checked_unverified(groups, word, store):
-    """Übersetzungen ohne Bedeutungsangabe, die angehakt sind (gemerkte Wahl ``True``), in Gruppenfolge.
+    """Translations without meaning information that are checked (remembered choice ``True``), in group order.
 
-    Für den Planer (Strang 1, O3): nur diese nimmt er auf, nie vorab angehakt (09.12.)."""
+    For the planner: it takes only these, never checked in advance."""
     if store is None:
         return []
     excluded = {term.casefold() for term in store.entry(word).get('excluded', ())}
@@ -191,18 +191,18 @@ def checked_unverified(groups, word, store):
 
 
 def flat_order(groups):
-    """Alle Begriffe in Gruppenfolge."""
+    """All terms in group order."""
     return [term for group in groups for term in group.terms]
 
 
 def positions(groups):
-    """``{begriff.casefold(): (Art, Stelle)}`` für den Planer."""
+    """``{term.casefold(): (kind, position)}`` for the planner."""
     return {term.casefold(): (group.rank, index)
             for index, (group, term) in enumerate((group, term) for group in groups for term in group.terms)}
 
 
 def moved(groups, term, delta=None, *, top=False):
-    """Neue Gesamtreihenfolge nach dem Verschieben von ``term`` innerhalb seiner Gruppe, sonst ``None``."""
+    """New overall order after moving ``term`` inside its group, otherwise ``None``."""
     for group in groups:
         keys = [value.casefold() for value in group.terms]
         if term.casefold() not in keys:
@@ -218,8 +218,8 @@ def moved(groups, term, delta=None, *, top=False):
 
 
 def translation_pairs(dictionary):
-    """Eingeschaltete WikDict-Paare (Fremdsprache), wie ``Thesaurus.read_translation_senses`` sie liest;
-    ohne Deutsch keine."""
+    """Enabled WikDict pairs (foreign language) as ``Thesaurus.read_translation_senses`` reads them;
+    none without German."""
     from .document_languages import DocumentLanguages
 
     wikdict = getattr(dictionary, 'wikdict', None)
@@ -235,16 +235,16 @@ def translation_pairs(dictionary):
         try:
             if code not in off and (code in status or wikdict.path(code).exists()):
                 result.append(code)
-        except Exception:  # ungültiges Sprachpaar
+        except Exception:  # invalid language pair
             continue
     return tuple(result)
 
 
 def word_languages(dictionary):
-    """Wörter fremder Sprachen für die linke Liste des Fensters: ``{wort: {Sprache, …}}`` (klein).
+    """Words of foreign languages for the left list of the window: ``{word: {language, …}}`` (lower case).
 
-    Deutsch liefert OpenThesaurus (``lookup``); dazu die Kopfwörter der LibreOffice-Thesauri gewählter
-    Sprachen und die fremdsprachigen Wörter jedes eingeschalteten WikDict-Paares. Läuft im Hintergrund."""
+    German comes from OpenThesaurus (``lookup``); in addition the headwords of the LibreOffice thesauri of chosen
+    languages and the foreign words of every enabled WikDict pair. Runs in the background."""
     from .document_languages import DocumentLanguages
 
     result = {}
@@ -257,7 +257,7 @@ def word_languages(dictionary):
             words = item.entries[1]
             for word in words:
                 result.setdefault(str(word).casefold(), set()).add(code)
-        except Exception:  # Thesaurus nicht lesbar: ohne seine Wörter
+        except Exception:  # thesaurus not readable: without its words
             continue
     wikdict = getattr(dictionary, 'wikdict', None)
     for code in translation_pairs(dictionary):
@@ -267,7 +267,7 @@ def word_languages(dictionary):
 
 
 def source_summary(dictionary):
-    """Zeile „Quellen: …“ unter dem Fenster (Entwurf 0510b, Legende 4)."""
+    """Line "Sources: …" below the window."""
     from .document_languages import DocumentLanguages
 
     parts = []

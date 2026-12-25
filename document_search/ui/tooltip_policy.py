@@ -29,18 +29,18 @@ class ResultTooltipPolicy(QObject):
         w=self.window
         if not isValid(w) or not isValid(obj) or not isinstance(obj,QWidget):return False
         table=w.table;preview=w.preview
-        scoped=((table.horizontalHeader(),'spaltenkopf'),(preview.metadata,'dateiinformationen'),
-                (table,'ergebnisliste'),(w.tiles.view,'kacheln'),(preview,'vorschau'),
-                (w.results_heading,'trefferkopf'),(w.total,'ergebniszaehler'),
-                (w.result_status,'suchstatus'),(w.search_bar.interpretation,'suchsatz'),
-                (w.search_bar.notice,'suchhinweis'))
+        scoped=((table.horizontalHeader(),'column_header'),(preview.metadata,'file_information'),
+                (table,'result_list'),(w.tiles.view,'tiles'),(preview,'preview'),
+                (w.results_heading,'result_header'),(w.total,'result_counter'),
+                (w.result_status,'search_status'),(w.search_bar.interpretation,'search_sentence'),
+                (w.search_bar.notice,'search_notice'))
         origin=next((name for root,name in scoped if isValid(root) and (obj is root or root.isAncestorOf(obj))),None)
         if origin is None:return False
         if obj is table.viewport():
             index=table.indexAt(event.pos())
             if index.isValid() and index.column()==3 and index.data(Qt.ItemDataRole.UserRole) is not None:return False
-        # Auftrag 44 Nacharbeit (8), Runde 3 (5): der volle Umfang ist der feste Tooltip der Zeile „Gesucht wird“
-        # (``WordLine.set_tooltip``: Zeile, Label, Umfang und „…“).
+        # The full scope is the fixed tooltip of the line "Searching for" (``WordLine.set_tooltip``:
+        # line, label, scope and "…").
         line=w.search_bar.interpretation
         from .preview.details import size_caption
         if obj in (preview.metadata.labels.get(size_caption()), line, line.label, line.scope, line.more):return False

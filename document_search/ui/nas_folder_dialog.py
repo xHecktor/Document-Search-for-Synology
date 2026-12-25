@@ -200,7 +200,7 @@ class NasFolderDialog(QDialog):
         from ..drive.paths import PathMapping
         table=self.network_settings.mappings
         for row in range(table.rowCount()):
-            if self.network_settings.mapping_kind(row) not in {'Lokal','SMB'}:continue
+            if self.network_settings.mapping_kind(row) not in {'local','SMB'}:continue
             try:mapping=PathMapping(table.item(row,0).text(),table.item(row,1).text());candidate=mapping.candidate(path)
             except Exception:continue
             if candidate:return candidate
@@ -211,8 +211,8 @@ class NasFolderDialog(QDialog):
         for row in range(table.rowCount()):
             prefix=table.item(row,0).text().rstrip('/')
             kind=self.network_settings.mapping_kind(row)
-            if kind not in {'Lokal','SMB'}:continue
-            local=kind=='Lokal'
+            if kind not in {'local','SMB'}:continue
+            local=kind=='local'
             target=table.item(row,1).text()
             if path==prefix:
                 #: %1 NAS folder, %2 Windows path.

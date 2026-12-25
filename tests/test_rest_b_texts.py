@@ -1,4 +1,4 @@
-"""Text and layout contracts of the remaining part B windows (file actions, photo map and filters,
+"""Text and layout contracts of further windows (file actions, photo map and filters,
 keyboard shortcuts, licenses, closing, deferred dialog, start screen, availability choices)."""
 
 import os
@@ -36,7 +36,7 @@ class RestBTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic errors must not count as surface errors in a Testlauf step."""
+        """Synthetic errors must not count as surface errors in a test run step."""
         real = diagnostics.failure
         events = []
         recent = len(diagnostics.RECENT_ERRORS)

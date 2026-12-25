@@ -9,7 +9,7 @@ from PySide6.QtPdf import QPdfDocument, QPdfDocumentRenderOptions
 from PySide6.QtWidgets import QApplication
 
 from document_search.ui.pdf_viewer import PdfViewer
-from scripts.messen_pdf_flackern import beispiel_pdf, messen
+from scripts.measure_pdf_flicker import sample_pdf, measure
 from tests.waiting import wait_for
 
 
@@ -23,7 +23,7 @@ class PdfTileTests(unittest.TestCase):
 
     def setUp(self):
         self.view = PdfViewer()
-        self.data = beispiel_pdf(4)
+        self.data = sample_pdf(4)
         self.buffer = QBuffer(self.data)
         self.buffer.open(QIODevice.OpenModeFlag.ReadOnly)
         self.document = QPdfDocument(self.view)
@@ -53,7 +53,7 @@ class PdfTileTests(unittest.TestCase):
         for step in (lambda: bar.setValue(bar.value()+40),
                      lambda: bar.setValue(bar.value()-40),
                      lambda: self.view.setZoomFactor(self.view.zoomFactor()*1.05)):
-            white, frames = messen(self.view, step, anzahl=80)
+            white, frames = measure(self.view, step, count=80)
             self.assertGreater(frames, 0)
             self.assertEqual(white, 0)
             self.assertLessEqual(sum(image.sizeInBytes() for key,image in self.view.cache.items() if key[4]!=-1),self.view.CACHE_BYTES)

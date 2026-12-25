@@ -134,12 +134,12 @@ class StorageStatusTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('storage_probe', source)
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         samples = []
-        for phase, flags in (('nur_online', 0x1000), ('lokal_verfuegbar', 0), ('angeheftet', FILE_ATTRIBUTE_PINNED)):
-            report = module.erfasse(r'X:\Private\Never-export.pdf', phase,
+        for phase, flags in (('online_only', 0x1000), ('locally_available', 0), ('pinned', FILE_ATTRIBUTE_PINNED)):
+            report = module.record(r'X:\Private\Never-export.pdf', phase,
                 lstat=lambda p: SimpleNamespace(st_file_attributes=flags, st_reparse_tag=0, st_mode=stat.S_IFREG))
             self.assertNotIn('Private', str(report))
             self.assertNotIn('Never-export', str(report))
             samples.append(report)
-        self.assertTrue(module.bewerte(samples)['attribute_unterscheidbar'])
-        samples[-1]['pinned_lokal_nach_attributen'] = False
-        self.assertFalse(module.bewerte(samples)['attribute_unterscheidbar'])
+        self.assertTrue(module.evaluate(samples)['attributes_distinguishable'])
+        samples[-1]['pinned_local_by_attributes'] = False
+        self.assertFalse(module.evaluate(samples)['attributes_distinguishable'])

@@ -1,4 +1,4 @@
-"""Synthetic states of the remaining windows of task 43 part B for tests and Testlauf.
+"""Synthetic states of the remaining windows for tests and the test run.
 
 Covers file actions (success, errors, questions), the photo map with and without places,
 the photo filters, the keyboard shortcuts, the license information, closing the main
@@ -58,7 +58,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -738,34 +738,34 @@ def _single_window_states(capture, own, directory):
 
 def _start_screen_states(capture, own):
     from . import __version__
-    from .ui.startbild_fenster import Startbild
+    from .ui.splash_window import SplashWindow
 
     app = QApplication.instance()
     icon = app.windowIcon()
     with _swap(app, "quit", lambda: None):
-        screen = Startbild(app, None, version=__version__)
+        screen = SplashWindow(app, None, version=__version__)
     app.setWindowIcon(icon)
     screen.screen._now = lambda: 100.0
     with _owned(own, screen.screen):
         screen.screen.show()
         wait_ms(0)
         capture("start_screen", screen.screen)
-        for key in ("laden", "einstellungen", "fenster"):
-            screen.zeile(f"schritt {key}")
-            capture(f"start_screen_{key}", screen.screen)
-        screen.zeiten = {"version": "0.0.1"}
-        screen.zeile(f"version {__version__}")
+        for key, state in (("load", "laden"), ("settings", "einstellungen"), ("window", "fenster")):
+            screen.line(f"step {key}")
+            capture(f"start_screen_{state}", screen.screen)  # names of the German reference texts
+        screen.times = {"version": "0.0.1"}
+        screen.line(f"version {__version__}")
         capture("start_screen_updated", screen.screen)
         screen.screen.close()
     screen.screen.deleteLater()
     # Settings of an earlier version are taken over: the settings step has its own text.
     with _swap(app, "quit", lambda: None):
-        screen = Startbild(app, None, version=__version__)
+        screen = SplashWindow(app, None, version=__version__)
     app.setWindowIcon(icon)
     screen.screen._now = lambda: 100.0
     with _owned(own, screen.screen):
         screen.screen.show()
-        screen.zeile("schritt einstellungen uebernehmen")
+        screen.line("step settings take_over")
         capture("start_screen_migration", screen.screen)
         screen.screen.close()
     screen.screen.deleteLater()
@@ -773,9 +773,9 @@ def _start_screen_states(capture, own):
 
 @isolated()
 def rest_b_texts(*, inspect=None, own=None):
-    """Exercise the remaining windows of part B with synthetic values and isolated settings.
+    """Exercise the remaining windows with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
@@ -783,7 +783,7 @@ def rest_b_texts(*, inspect=None, own=None):
 
     def capture(name, root, show=False):
         if show:
-            # Recorded prompts are shown for the capture only; they belong to the Testlauf step.
+            # Recorded prompts are shown for the capture only; they belong to the test-run step.
             with _owned(own, root):
                 root.show()
                 wait_ms(0)

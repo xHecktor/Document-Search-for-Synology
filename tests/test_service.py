@@ -140,7 +140,7 @@ class ServiceTests(unittest.TestCase):
         def post(parameters):
             observed.append((self.transport.timeout, manager.state))
             if len(observed) == 1:
-                raise TransportError('Zeitüberschreitung', retryable=True, kind='timeout')
+                raise TransportError('timeout', retryable=True, kind='timeout')
             return page()
 
         with patch.object(self.transport, 'post', side_effect=post):
@@ -168,11 +168,11 @@ class ServiceTests(unittest.TestCase):
                 query_id="synthetic-context",
                 query_serial=12,
             )
-        # Teil N4: Wartezeiten 2 und 5 s vor dem zweiten und dritten Versuch.
+        # Waits of 2 and 5 s before the second and third attempt.
         self.assertEqual(waits, [2, 5])
         self.assertEqual(len(result.page.hits), 1)
         self.assertEqual(len(self.transport.requests), 3)
-        # Abnahme S-d, Punkt 1: gleiche Seite und query_id, je Wiederholung query_serial + 1.
+        # Same page and query_id, query_serial + 1 for each retry.
         first = self.transport.requests[0]
         self.assertTrue(all({key: value for key, value in request.items() if key != "query_serial"}
                             == {key: value for key, value in first.items() if key != "query_serial"}
@@ -197,7 +197,7 @@ class ServiceTests(unittest.TestCase):
             with self.assertRaises(ApiError), patch.object(
                     self.event, "wait", side_effect=lambda delay: waits.append(delay) or False):
                 self.service.search("rechnung", "all", 0, self.event)
-            # Teil N4: 1600 dreimal wiederholt nach 2, 5 und 10 s, dann Fehler.
+            # 1600 is retried three times after 2, 5 and 10 s, then it is an error.
             self.assertEqual(waits, [2, 5, 10] if code == 1600 else [])
             self.assertEqual(len(self.transport.requests), attempts)
             self.assertEqual(self.service.sessions().state, "connected")

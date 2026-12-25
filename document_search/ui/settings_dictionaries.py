@@ -61,7 +61,7 @@ def search_status(dictionary):
 
 def office_languages(dictionary):
     thesauri = {item.language for item in dictionary.mythes}
-    # Teil Q12: auch gefundene, aber abgewählte (nicht vorbereitete) Rechtschreibsprachen.
+    # Also spelling languages that were found but are not chosen (not prepared).
     spelling = {item.language for item in dictionary.spelling} | set(getattr(dictionary, 'found_spelling', ()) or ())
     names = {}
     for package in sorted(thesauri | spelling):
@@ -75,9 +75,9 @@ LANGUAGE_COLUMN_WIDTH = 200
 
 def choice_grid():
     widget = QWidget()
-    # Teil W8 (09.12.): mehrzeilig wie ``CheckGroup(vertical=True)``. Abstand oben wie ein einzelnes
-    # Kästchen in seiner Zeile, damit die Sprachen nicht an der Trennlinie kleben; die Bezeichnung
-    # steht auf Höhe der ersten Zeile.
+    # Several lines like ``CheckGroup(vertical=True)``. Space above as for a single checkbox in its
+    # row, so the languages do not stick to the separator line; the caption is level with the
+    # first line.
     widget.kit_multirow = True
     pad = max(0, (tokens.HEIGHT_CONTROL + tokens.SPACE_S - CheckBox('').sizeHint().height()) // 2)
     grid = QGridLayout(widget)
@@ -227,7 +227,7 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
     if flow is not None:
         from .lifetime import connect_for
 
-        connect_for(dialog, flow.dictionary_changed, refresh)  # Runde L2: nicht über das Fenster hinaus
+        connect_for(dialog, flow.dictionary_changed, refresh)  # not beyond the lifetime of the window
     if staged:
         return refresh_steps()
     refresh()

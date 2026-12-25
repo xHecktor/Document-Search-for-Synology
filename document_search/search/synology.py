@@ -16,9 +16,9 @@ from ..errors import ConfigurationError
 class SynologyTexts(QObject):
     pass
 
-ORIGINAL = "Original-Synology-Syntax nachgewiesen"
-EXTENSION = "Eigene Ähnliche Begriffe, NAS-Wirkung getestet"
-UNVERIFIED = "Noch nicht verifiziert"
+ORIGINAL = "Original Synology syntax proven"
+EXTENSION = "Own related terms, effect on the NAS tested"
+UNVERIFIED = "Not verified yet"
 
 
 def operators(field):

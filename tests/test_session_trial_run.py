@@ -1,4 +1,4 @@
-"""Historical evidence helpers retained after E5 removed the unused trial UI."""
+"""Historical evidence helpers retained after the unused trial UI was removed."""
 from pathlib import Path
 import tempfile,threading,time,unittest
 from unittest.mock import patch

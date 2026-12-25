@@ -1,8 +1,8 @@
 """Saved searches written by 0.11.2 load and send the identical NAS request.
 
-One deliberate exception, recorded in the fixture: "enthält nicht" is sent as
+One deliberate exception, recorded in the fixture: “does not contain” is sent as
 "* && !wert" instead of "!wert". The old form returned no hits at all on the
-NAS (live 17.10.2026); the saved condition itself is unchanged.
+NAS (checked on a real NAS); the saved condition itself is unchanged.
 """
 
 import json
@@ -64,8 +64,8 @@ class SavedRequestTests(unittest.TestCase):
     def test_old_syntax_and_content_fields_survive(self):
         loaded = documents()
         self.assertEqual(loaded["Boolean alt"]["nas_query"]["syntax"], "boolean")
-        inhalt = NasQuery.from_dict(loaded["Inhalt"]["nas_query"])
-        items = inhalt.summary_items()
+        content = NasQuery.from_dict(loaded["Inhalt"]["nas_query"])
+        items = content.summary_items()
         self.assertTrue(any(i.key == "content_all" and not i.editable for i in items))
         self.assertEqual(NasQuery().syntax, "simple")
 

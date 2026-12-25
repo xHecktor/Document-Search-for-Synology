@@ -1,8 +1,8 @@
-"""Gemessene OCR-Dauer je Seite, für Einstellungen und Startknopf.
+"""Measured OCR time per page, for Settings and the start button.
 
-Gespeichert wird die Dauer je Seite auf einem Kern (Laufzeit × gleichzeitige
-Seiten ÷ Seiten), gleitend gemittelt, getrennt nach Engine und Weg. Daraus
-ergibt sich die Schätzung für eine andere Zahl gleichzeitiger Seiten.
+Stored is the time per page on one core (run time × parallel pages ÷
+pages) as a moving average, separate by engine and route. The estimate for
+another number of parallel pages follows from it.
 """
 import json
 import threading
@@ -10,9 +10,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import OCR_TIMES_FILE
 from ..formatting import number
 
-DEFAULT_SECONDS = 5.0          # Tesseract, 300 dpi, je Seite und Kern (Windows-Prüfung 0.42.0)
+DEFAULT_SECONDS = 5.0          # Tesseract, 300 dpi, per page and core (measured on Windows with 0.42.0)
 WEIGHT = 0.3
 ROUTES = ('ocr', 'overlay', 'rebuild')
 _LOCK = threading.Lock()
@@ -24,14 +25,20 @@ class OcrTimingTexts(QObject):
 
 def path():
     from ..data_paths import data_root
-    return Path(data_root()) / 'ocr-dauer.json'
+    target = Path(data_root()) / 'ocr-times.json'
+    if not target.exists():
+        try:  # file of 0.47.0 and earlier
+            target.with_name(OCR_TIMES_FILE).rename(target)
+        except OSError:
+            pass
+    return target
 
 
 _CACHE = {}
 
 
 def _load(target):
-    """Gelesen nur bei geänderter Datei; die PDF-Prüfung fragt bei jeder Auswahl."""
+    """Read only when the file has changed; the PDF check asks on every selection."""
     try:
         stamp = target.stat().st_mtime_ns
     except OSError:
@@ -67,8 +74,8 @@ def record(engine, route, pages, seconds, workers, target=None):
             staging.replace(target)
         except OSError:
             return
-        # Unter Windows kann eine zweite Speicherung dieselbe Änderungszeit tragen;
-        # der Zwischenspeicher übernimmt die geschriebenen Werte deshalb direkt.
+        # On Windows a second save can carry the same modification time;
+        # the cache therefore takes the written values directly.
         try:
             _CACHE[str(target)] = (target.stat().st_mtime_ns, dict(values))
         except OSError:
@@ -76,7 +83,7 @@ def record(engine, route, pages, seconds, workers, target=None):
 
 
 def per_page(engine='', route='ocr', target=None):
-    """(Sekunden je Seite auf einem Kern, gemessen?)"""
+    """(Seconds per page on one core, measured?)"""
     values = _load(target or path())
     for key in (f'{engine}:{route}', route, 'ocr'):
         entry = values.get(key)
@@ -86,7 +93,7 @@ def per_page(engine='', route='ocr', target=None):
 
 
 def estimate(pages, workers, engine='', route='ocr', target=None):
-    """(Sekunden gesamt, gemessen?)"""
+    """(Seconds in total, measured?)"""
     seconds, measured = per_page(engine, route, target)
     if pages <= 0:
         return 0.0, measured

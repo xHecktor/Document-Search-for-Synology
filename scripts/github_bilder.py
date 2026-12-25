@@ -1,6 +1,6 @@
-"""Bilder für die GitHub-Seite aus erfundenen Beispieldaten (keine NAS, keine echten Dateien).
+"""Images for the GitHub page from invented example data (no NAS, no real files).
 
-Aufruf: QT_QPA_PLATFORM=offscreen python scripts/github_bilder.py <ausgabeordner>
+Usage: QT_QPA_PLATFORM=offscreen python scripts/github_bilder.py <output folder>
 """
 import io
 import sys
@@ -25,7 +25,7 @@ from document_search.ui.theme import apply_application_style
 
 WIDTH, HEIGHT = 1600, 900
 
-# Erfundene Dateien; Namen, Firmen und Orte sind ausgedacht.
+# Invented files; names, companies and places are made up.
 FILES = (
     ('Rechnung Elektro Sonnenschein 2026-0417.pdf', '/home/Drive/Haus/Rechnungen', 'pdf', 184_320, '2026-04-17'),
     ('Rechnung Fahrradwerkstatt Kettenblatt.pdf', '/home/Drive/Fahrrad', 'pdf', 96_256, '2026-06-02'),
@@ -170,7 +170,7 @@ def main(output):
         inner.setSizes([760, WIDTH - 250 - 760])
         window.table.setCurrentIndex(window.proxy.index(0, 0))
         settle(app, 1.5)
-        window.grab().save(str(output / 'hauptfenster.png'))
+        window.grab().save(str(output / 'main-window.png'))
         audit_window(app, Path(directory), output, window.config)
         settings_window(app, window, output)
         setup_window(app, window, output)
@@ -232,7 +232,7 @@ def audit_window(app, directory, output, config):
             total = sum(splitter.sizes())
             splitter.setSizes([total, 0])
     settle(app, 2.0)
-    show(app, dialog, (1440, 900), output / 'pdf-pruefung.png')
+    show(app, dialog, (1440, 900), output / 'pdf-check.png')
     dialog.close()
 
 
@@ -240,7 +240,7 @@ def settings_window(app, window, output):
     from document_search.ui.dialogs import SettingsDialog
     dialog = SettingsDialog(window.config, window)
     dialog.tabs.set_page('files')
-    show(app, dialog, (1200, 900), output / 'einstellungen-dateien.png')
+    show(app, dialog, (1200, 900), output / 'settings-files.png')
     dialog.close()
 
 
@@ -249,9 +249,9 @@ def setup_window(app, window, output):
     dialog = SetupAssistant(window, inspect_only=True)
     dialog.url.setText('https://nas.example:5001')
     dialog.username.setText('erika')
-    show(app, dialog, (1100, 520), output / 'einrichtungshilfe.png')
+    show(app, dialog, (1100, 520), output / 'setup-assistant.png')
     dialog.close()
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'github-bilder')
+    main(sys.argv[1] if len(sys.argv) > 1 else 'github-images')

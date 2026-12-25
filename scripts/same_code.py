@@ -3,7 +3,7 @@
 ``python scripts/same_code.py [--base origin/main] [--strings PREFIX ...]`` compares the syntax tree of every
 changed Python file with its version in ``--base``, without comments and docstrings. Any other difference, a new
 or a missing file is an error. For files below a ``--strings`` prefix the wording of string literals may differ
-too (for example translated messages of the Testlauf); everything else must still be the same.
+too (for example translated messages of the test run); everything else must still be the same.
 """
 
 import argparse

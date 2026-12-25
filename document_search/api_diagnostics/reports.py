@@ -16,7 +16,7 @@ from pathlib import Path
 from .. import __version__
 from ..errors import ConfigurationError
 from .privacy import clean, schema
-from .values import CONFIRMED, CONTRADICTORY, UNKNOWN_VERSION
+from .values import CONFIRMED, CONTRADICTORY, UNKNOWN_VERSION, current_values
 
 VERSION = 1
 MAX_BYTES = 2 * 1024 * 1024
@@ -386,7 +386,7 @@ def load_report(path):
             raw = stream.read(MAX_BYTES+1)
         if len(raw) > MAX_BYTES:
             raise ConfigurationError("Report larger than 2 MiB.")
-        return validate_report(json.loads(raw.decode("utf-8-sig")))
+        return validate_report(current_values(json.loads(raw.decode("utf-8-sig"))))
     except (ValueError, UnicodeError, TypeError, KeyError, RecursionError):
         raise ConfigurationError("Report damaged or invalid; no data imported.") from None
 

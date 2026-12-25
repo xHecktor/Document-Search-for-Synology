@@ -1,4 +1,4 @@
-"""Steps of the Testlauf that need the settings page "Connection", which is no longer the first one."""
+"""Steps of the test run that need the settings page "Connection", which is no longer the first one."""
 import os
 import unittest
 
@@ -27,7 +27,7 @@ class SettingsFirstPageTests(unittest.TestCase):
         from document_search import i18n
         from document_search.testlauf_0441 import nas_management_step
 
-        # As the Testlauf runs a plan without its own language.
+        # As the test run runs a plan without its own language.
         previous = getattr(self.app, "_sds_language", None) or "en"
         i18n.install_translations(self.app, "de")
         self.addCleanup(i18n.install_translations, self.app, previous)

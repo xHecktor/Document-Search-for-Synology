@@ -1,4 +1,4 @@
-"""Timers scoped to an individual result viewport paint in the Testlauf."""
+"""Timers scoped to an individual result viewport paint in the test run."""
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -52,14 +52,14 @@ def measure(key):
 
 
 def measured_view(cls, *, loading=False):
-    """Runde A: Zeichenzeit der Trefferliste über ``paintEvent`` der Ansicht (früher die ``notify``-Hülle).
+    """Drawing time of the result list through the view's ``paintEvent`` (earlier the ``notify`` wrapper).
 
-    Nur mit eingeschalteter Messung (Testlauf) entsteht eine Unterklasse; sonst bleibt ``cls`` unverändert.
-    Gemessen wird, solange ``TestlaufEventMetrics`` diese Ansicht beobachtet (``watch_window``)."""
+    Only with measuring switched on (test run) is a subclass created; otherwise ``cls`` stays unchanged.
+    Time is measured as long as ``TestlaufEventMetrics`` observes this view (``watch_window``)."""
     if not (_enabled or loading):
         return cls
 
-    @measure_load('zeichnen')
+    @measure_load('paint')
     def paintEvent(self, event):
         # The base view owns the viewport painter. Only time its native paint call.
         from PySide6.QtWidgets import QApplication
@@ -78,9 +78,9 @@ def measured_view(cls, *, loading=False):
             record_result_paint(sample, elapsed)
 
     methods = {
-        'doItemsLayout': 'ansicht_layout', 'updateGeometries': 'ansicht_geometrie',
+        'doItemsLayout': 'view_layout', 'updateGeometries': 'view_geometry',
         'sizeHintForColumn': 'size_hint_for_column', 'sizeHintForRow': 'size_hint_for_row',
-        'update_group_spans': 'abschnitt_spannen', 'add_group_spans': 'abschnitt_spannen',
+        'update_group_spans': 'section_spans', 'add_group_spans': 'section_spans',
     }
     overrides = {name: measure_load(part)(getattr(cls, name)) for name, part in methods.items()}
     return type(f'Measured{cls.__name__}', (cls,), dict(overrides, paintEvent=paintEvent, __module__=__name__))

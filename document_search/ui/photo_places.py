@@ -33,7 +33,7 @@ class PhotoPlaceChoices(QWidget):
         self._row_timer = QTimer(self)
         self._row_timer.setSingleShot(True)
         self._row_timer.timeout.connect(self.add_rows)
-        # Part L2: search field from more than eight places, as in FacetChoices.
+        # Search field from more than eight places, as in FacetChoices.
         self.search = TextField(placeholder=PhotoPlaceTexts.tr("Search places"))
         self.search.setClearButtonEnabled(True)
         self.search.setMaxLength(200)
@@ -45,7 +45,7 @@ class PhotoPlaceChoices(QWidget):
     def checked_values(self):
         return tuple(key for key in self._order if key in self.selected)
 
-    @measure_load('facetten_orte')
+    @measure_load('facets_places')
     def sync(self, counts, selected):
         selected = set(selected)
         keys = set(counts) | selected
@@ -97,7 +97,7 @@ class PhotoPlaceChoices(QWidget):
             if row.arrow.isHidden() == expandable:
                 row.set_expandable(expandable)
 
-    @measure_load('facetten_orte')
+    @measure_load('facets_places')
     def add_rows(self):
         # New CheckRows must be created in the GUI thread. Yield between batches
         # so a large result page cannot build the entire place tree in one turn.
@@ -156,7 +156,7 @@ class PhotoPlaceChoices(QWidget):
         term = self.search.text().strip().casefold() if searchable else ''
         shown = None
         if term:
-            # Treffer und ihre übergeordneten Orte, damit die Stufe erkennbar bleibt.
+            # Matches and their parent places, so the level stays recognizable.
             shown = set()
             for key in self.rows:
                 if term in key.rsplit(PLACE_SEPARATOR, 1)[-1].casefold():

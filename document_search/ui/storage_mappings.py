@@ -89,7 +89,7 @@ class StorageMappings:
         self.storage_empty=EmptyState(StorageMappingsTexts.tr("Reading storage locations …"),'',icon='folder');self.storage_empty.hide();layout.addWidget(self.storage_empty)
         layout.addWidget(self.mappings, 1)
         for kind, mappings in (
-            ("Lokal", config.local_mappings),
+            ("local", config.local_mappings),
             ("SMB", config.smb_mappings),
         ):
             for mapping in mappings:
@@ -116,7 +116,7 @@ class StorageMappings:
             button = Button(title)
             button.clicked.connect(callback)
             row.addWidget(button)
-        # Part M2: "Manage network shares …" sits in the "Windows sign-ins" block.
+        # "Manage network shares …" sits in the "Windows sign-ins" block.
         self.network_shares_button = Button(StorageMappingsTexts.tr("Set up network shares …"))
         self.network_shares_button.clicked.connect(self.setup_network_shares)
         row.addWidget(self.network_shares_button)
@@ -129,15 +129,15 @@ class StorageMappings:
         row._button_reason = reason
         layout.addWidget(actions)
         layout.addWidget(reason)
-        # Part M2: no hint line for disabled buttons; the reason is in the tooltip.
+        # No hint line for disabled buttons; the reason is in the tooltip.
         reason.setMaximumHeight(0)
         self.suggestions_status = QLabel(hint_text())
         self.suggestions_status.setWordWrap(True)
         layout.addWidget(self.suggestions_status)
 
     def edit_mapping(self, existing=False, *, prefill=None):
-        """Add or edit a storage location; ``prefill=(folder, path, kind)`` from "Assign as
-        storage location …" of the network shares (part M5)."""
+        """Add or edit a storage location; ``prefill=(folder, path, kind)`` from "Map as
+        storage location …" of the network shares."""
         from .mapping_dialog import MappingDialog
         row = self.mappings.currentRow() if existing else -1
         if existing and row < 0:
@@ -148,7 +148,7 @@ class StorageMappings:
             dialog = MappingDialog(self,
                 self.mappings.item(row, 0).text() if row >= 0 and self.mappings.item(row,0).data(Qt.ItemDataRole.UserRole)!='suggestion' else "",
                 self.mapping_root(row) if row >= 0 else "",
-                self.mapping_kind(row) if row >= 0 else "Lokal")
+                self.mapping_kind(row) if row >= 0 else "local")
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         prefix, root, kind = dialog.prefix.text().strip(), dialog.root.text().strip(), dialog.kind.currentData()
@@ -166,7 +166,7 @@ class StorageMappings:
             self.set_mapping_status(row, "target_checked" if getattr(dialog, "accepted_checked", False) else "not_checked_yet")
         self.mappings.setCurrentCell(self.mappings.rowCount()-1 if row<0 else row,0);self.test_mapping()
 
-    def add_mapping(self, prefix="/home/Drive", root="", kind="Lokal"):
+    def add_mapping(self, prefix="/home/Drive", root="", kind="local"):
         index = self.mappings.rowCount()
         self.mappings.insertRow(index)
         self.mappings.setItem(index, 0, QTableWidgetItem(prefix))
@@ -227,14 +227,14 @@ class StorageMappings:
         self.remove_mapping_row(index)
 
     def mark_inherited(self):
-        """Subfolders of an assignment show "via /home" (draft 0451d, mark 3)."""
+        """Subfolders of an assignment show "via /home"."""
         from .kit import tokens
         mapped=[(self.mappings.item(row,0).text().rstrip('/'),row) for row in range(self.mappings.rowCount())
-                if self.mappings.item(row,0) and self.mapping_kind(row) in ('Lokal','SMB') and self.mapping_root(row).strip()]
+                if self.mappings.item(row,0) and self.mapping_kind(row) in ('local','SMB') and self.mapping_root(row).strip()]
         with QSignalBlocker(self.mappings):
             for row in range(self.mappings.rowCount()):
                 item=self.mappings.item(row,2);prefix=self.mappings.item(row,0).text() if self.mappings.item(row,0) else ''
-                if item is None or self.mapping_kind(row) in ('Lokal','SMB'):continue
+                if item is None or self.mapping_kind(row) in ('local','SMB'):continue
                 parent=max((p for p,_ in mapped if prefix.startswith(p+'/')),key=len,default='')
                 #: %1 is the assigned parent NAS folder.
                 text=StorageMappingsTexts.tr("via %1").replace('%1',parent) if parent else ''
@@ -312,7 +312,7 @@ class StorageMappings:
                 self.set_mapping_status(row,"checking");self.mappings.item(row,3).setData(STATE_ROLE,"checking")
 
     def set_account_loading(self,name=''):
-        """Account switch (part M2): table greyed out with "read for <account> …" until the answer."""
+        """Account switch: table grayed out with "read for <account> …" until the answer."""
         self.mappings.setEnabled(not name)
         if name:
             #: %1 is an account name.
@@ -407,15 +407,15 @@ class StorageMappings:
         values={'local_mappings':[], 'smb_mappings':[]}
         for row in range(self.mappings.rowCount()):
             kind=self.mapping_kind(row);root=self.mapping_root(row).strip()
-            if kind not in ('Lokal','SMB') or not root:continue
-            values['local_mappings' if kind=='Lokal' else 'smb_mappings'].append(dict(share_prefix=self.mappings.item(row,0).text(),windows_root=root))
+            if kind not in ('local','SMB') or not root:continue
+            values['local_mappings' if kind=='local' else 'smb_mappings'].append(dict(share_prefix=self.mappings.item(row,0).text(),windows_root=root))
         values['network_shares']={'servers':list(getattr(self,'network_servers',self.config.network_servers)), 'not_this_nas':list(getattr(self,'network_not_this_nas',self.config.network_not_this_nas))}
         return values
 
 
 def kind_text(kind):
-    """Access type text of a mapping kind key (``Lokal``, ``SMB``; ``—`` is empty)."""
-    return {'Lokal':'Synology Drive','SMB':StorageMappingsTexts.tr("Network share")}.get(kind,'')
+    """Access type text of a mapping kind key (``local``, ``SMB``; ``—`` is empty)."""
+    return {'local':'Synology Drive','SMB':StorageMappingsTexts.tr("Network share")}.get(kind,'')
 
 
 def reading_text():

@@ -1,105 +1,166 @@
 {
- "document_search/api/client.py": [
-  "Für dieses Konto sichtbare FileStation-Freigabe",
-  "Für dieses Konto sichtbarer FileStation-Ordner",
-  "Indizierter NAS-Ordner (physischer Pfad)"
- ],
- "document_search/api/transport.py": [
-  "Seite",
-  "neu",
-  "neu_gesendet"
- ],
- "document_search/auth/manager.py": [
-  "unbekannt"
- ],
- "document_search/auth/states.py": [
+ "document_search/config/legacy_names.py": [
+  " · Datenstand ",
+  "([0-9.]+) MB von ([0-9.]+) MB",
+  "--ohne-startbild",
+  "--startbild",
+  "Abgebrochen",
   "Abgemeldet",
+  "Abnahme",
+  "Aktualisieren",
+  "Aktuell",
   "Anmeldung erforderlich",
+  "Auffällig, Abgleich konnte nicht abgeschlossen werden.",
+  "Auffällig, Abgleich nicht möglich (OCR-Sprachpakete fehlen)",
+  "Auffällig, Abgleich nicht möglich (Tesseract fehlt)",
+  "Aufgabe",
+  "Aus System kopiert",
+  "Ausgewählte Laufzeit entfernt, weitere erkannt",
+  "Autorisierte PDF-Vorbereitung fehlgeschlagen.",
+  "Bereit",
+  "Bestätigt",
   "DSM nicht erreichbar",
+  "Datei nicht erreichbar.",
+  "Datei verweist außerhalb des ausgewählten Ordners.",
+  "Datei wurde während der Prüfung verändert.",
+  "Dateizugriff fehlgeschlagen",
+  "Deinstallation abgebrochen",
+  "Deinstallation nicht bestätigt",
+  "Demomodus, nicht geprüft",
+  "Der Speichergrenzwert des Prüfprozesses konnte nicht gesetzt werden.",
+  "Die Dokumente dieser PDF-Mappe liegen als eingebettete Dateien vor.",
+  "Diese Woche",
+  "Dynamische Formulare werden erst beim Öffnen aufgebaut. Die PDF-Prüfung kann ihren Inhalt nicht erfassen.",
+  "Einrichten",
+  "Einrichtung",
+  "Einrichtung nicht abgeschlossen",
+  "Einrichtung nicht bestätigt",
+  "Einstellungen geändert, erneut prüfen",
+  "Entferne Sprachmodell",
+  "Erwarteter Wert fehlt",
+  "Fehler",
+  "Fehlerhafte Installation",
+  "Fehlt",
+  "Funktionsprüfung",
+  "Funktionsprüfung bestanden",
+  "Funktionsprüfung fehlgeschlagen",
+  "Heute",
+  "Installiere oder aktualisiere",
+  "Installieren",
+  "Installiert, Vorhanden",
+  "Installiert, Vorschauprüfung fehlgeschlagen",
+  "Isolierte Windows-CPU-Laufzeit",
+  "Isoliertes uv-Tool mit Versionspin",
+  "Keine Seiten oder mehr als 10.000 Seiten; nicht vollständig geprüft.",
+  "Keine gültige PDF-Datei oder Größenlimit überschritten.",
   "Kennwort abgelehnt",
+  "Lokales Programm",
+  "Manuell oder benutzerdefiniert",
+  "Miniaturen",
+  "Modell entfernt, Funktion erneut prüfen",
+  "Netzwerk- oder Dateizugriff fehlgeschlagen.",
+  "Netzwerkzugriff nicht aktiviert.",
+  "Nicht abgeschlossen",
+  "Nicht bestätigt",
+  "Nicht geprüft",
+  "Nicht gestartet",
+  "Nicht unterstützte Version",
+  "Nicht vollständig lokal verfügbar. Keine Bereitstellung.",
+  "Nicht überprüfbar",
+  "Online-Platzhalter; wird nicht heruntergeladen.",
+  "Optional, nicht installiert",
+  "PDF beschädigt, nicht erreichbar oder nicht sicher analysierbar.",
+  "PDF größer als 128 MiB; nicht vollständig geprüft.",
+  "PDF-Prüfprozess konnte die Datei nicht vollständig prüfen.",
+  "Passt nicht",
+  "Pin lösen und aktualisieren",
+  "Programme",
+  "Programmpfad geändert, erneut prüfen",
+  "Programmpfad nicht gefunden",
+  "Prüfe",
+  "Prüfung abgebrochen",
+  "Prüfung nicht möglich",
+  "Release prüfen",
+  "SDS-Abnahme",
+  "SDS_STARTBILD_KANAL",
+  "SDS_STARTBILD_PID",
+  "SMB-Zugriff nicht bestätigt.",
+  "Signatur",
   "Sitzung abgelaufen",
   "Sitzung wird geprüft",
+  "Sprachen ergänzen",
+  "Sprachmodelle funktionsgeprüft",
+  "Sprachübernahme bestätigen",
+  "Stand %d.%m.%Y",
+  "Suche",
+  "Textmenge einer Seite überschreitet das Prüf-Limit.",
+  "Unbekannt",
+  "Unerwarteter Fehler in der Oberfläche",
+  "Ungültiger Wert bei der Darstellung",
+  "Ungültiger Zellindex",
+  "Unpassender Datentyp bei der Darstellung",
+  "Update nicht prüfbar",
+  "Update verfügbar",
+  "Verbindung",
   "Verbindung wird geprüft",
   "Verbunden",
-  "Wiederanmeldung läuft"
- ],
- "document_search/data_migration.py": [
-  "Abnahme",
-  "SDS-Abnahme"
+  "Verknüpfung wird nicht automatisch verfolgt.",
+  "Voraussetzung oder Anfrage konnte nicht bestätigt werden.",
+  "Voraussetzung uv vorhanden",
+  "Vorhanden",
+  "Vorschau",
+  "Weitere Schritte gestoppt",
+  "Widersprüchlich",
+  "Wiederanmeldung läuft",
+  "WinGet-Zuordnung",
+  "Wörterbuch",
+  "Zeitlimit von 60 Sekunden überschritten.",
+  "Zertifikatsverschlüsselung",
+  "Zertifikatsverschlüsselung wird nicht unterstützt.",
+  "[begrenzt]",
+  "[entfernt]",
+  "bestätigt",
+  "einstellungen",
+  "eintrag.json",
+  "eintrag.json.tmp",
+  "fehler",
+  "fehlgeschlagen",
+  "fenster",
+  "fertig",
+  "grün",
+  "laden",
+  "lebt",
+  "nicht abgeschlossen",
+  "ocr-dauer.json",
+  "offen",
+  "ohne Laufwerk",
+  "preview/fundstelle_expanded",
+  "rechtschreibung",
+  "schritt",
+  "schritte",
+  "speicherstatus.json",
+  "startzeiten.json",
+  "uebernehmen",
+  "unbekannt",
+  "uv bereits vorhanden",
+  "uv installieren",
+  "verdächtig",
+  "widerlegt",
+  "wortlisten",
+  "zustand",
+  "Älter",
+  "Öffnungspasswort erforderlich oder Passwort nicht korrekt.",
+  "Über OCR-Einrichtung prüfen",
+  "Übersprungen: bereits durchsuchbar"
  ],
  "document_search/data_paths.py": [
   "Abnahme"
  ],
- "document_search/diagnostics.py": [
-  "Netzwerk- oder Dateizugriff fehlgeschlagen.",
-  "Voraussetzung oder Anfrage konnte nicht bestätigt werden.",
-  "anzahl",
-  "aufbau_ms",
-  "ergebnis",
-  "erstes_bild_ms",
-  "fehlgeschlagen",
-  "freigabe",
-  "geprueft",
-  "konto",
-  "nachladen_ms",
-  "nicht_verbunden",
-  "ohne_kennwort",
-  "quelle",
-  "startbild",
-  "verbindung",
-  "verbunden"
- ],
  "document_search/downloads.py": [
-  "Ablage",
-  "eintrag.json",
-  "eintrag.json.tmp"
- ],
- "document_search/drive/api.py": [
-  "Erstellt"
- ],
- "document_search/drive/paths.py": [
-  "freigabe_pruefen",
-  "laufwerk",
-  "laufwerkstyp",
-  "pfadpruefung"
- ],
- "document_search/drive/share_autoconnect.py": [
-  "anderer",
-  "angehakt",
-  "anmeldung",
-  "ende",
-  "ergebnis",
-  "erreichbarkeit",
-  "fehlgeschlagen",
-  "grund",
-  "kein_kennwort",
-  "nicht_verfuegbar",
-  "ohne Laufwerk",
-  "ohne_kennwort",
-  "verbunden",
-  "zeit",
-  "zugeordnet"
- ],
- "document_search/external.py": [
-  "datei",
-  "programm"
+  "Ablage"
  ],
  "document_search/external_tools.py": [
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" office:version=\"1.2\"><office:body><office:text><text:p>Synthetische Vorschauprüfung</text:p></office:text></office:body></office:document-content>"
- ],
- "document_search/ghostscript_release.py": [
-  "PowerShell-Ausgabe unlesbar",
-  "Programme"
- ],
- "document_search/ghostscript_tool.py": [
-  "Programme",
-  "bestätigt",
-  "fehlgeschlagen",
-  "gestartet"
- ],
- "document_search/language_session.py": [
-  "--ohne-startbild",
-  "--sprachneustart-probe"
  ],
  "document_search/ocr/abbyy.py": [
   "MRC (an|aus), JPEG (100|[1-9]?\\d)"
@@ -110,9 +171,6 @@
  ],
  "document_search/ocr/language_names.py": [
   "dar"
- ],
- "document_search/ocr/model_inventory.py": [
-  "Prüfung nicht möglich"
  ],
  "document_search/ocr/paddle_checks.py": [
   "1          OCR Test 4826            Bestanden",
@@ -129,9 +187,6 @@
   "Grüße 4826",
   "dar"
  ],
- "document_search/ocr/paddle_plugin.py": [
-  " lokal"
- ],
  "document_search/ocr/paddle_runtime.py": [
   "Grüße 4826",
   "grüsse 4826"
@@ -139,95 +194,17 @@
  "document_search/ocr/recognition.py": [
   "aeiouyäöü"
  ],
- "document_search/ocr/timing.py": [
-  "ocr-dauer.json"
- ],
  "document_search/pdf_audit/comparison.py": [
   "[aeiouyäöü]"
- ],
- "document_search/pdf_audit/keys.py": [
-  "Auffällig, Abgleich konnte nicht abgeschlossen werden.",
-  "Auffällig, Abgleich nicht möglich (OCR-Sprachpakete fehlen)",
-  "Auffällig, Abgleich nicht möglich (Tesseract fehlt)",
-  "Autorisierte PDF-Vorbereitung fehlgeschlagen.",
-  "Datei nicht erreichbar.",
-  "Datei verweist außerhalb des ausgewählten Ordners.",
-  "Datei wurde während der Prüfung verändert.",
-  "Der Speichergrenzwert des Prüfprozesses konnte nicht gesetzt werden.",
-  "Die Dokumente dieser PDF-Mappe liegen als eingebettete Dateien vor.",
-  "Dynamische Formulare werden erst beim Öffnen aufgebaut. Die PDF-Prüfung kann ihren Inhalt nicht erfassen.",
-  "Keine Seiten oder mehr als 10.000 Seiten; nicht vollständig geprüft.",
-  "Keine gültige PDF-Datei oder Größenlimit überschritten.",
-  "Netzwerkzugriff nicht aktiviert.",
-  "Nicht vollständig lokal verfügbar. Keine Bereitstellung.",
-  "Online-Platzhalter; wird nicht heruntergeladen.",
-  "PDF beschädigt, nicht erreichbar oder nicht sicher analysierbar.",
-  "PDF größer als 128 MiB; nicht vollständig geprüft.",
-  "PDF-Prüfprozess konnte die Datei nicht vollständig prüfen.",
-  "SMB-Zugriff nicht bestätigt.",
-  "Textmenge einer Seite überschreitet das Prüf-Limit.",
-  "Verknüpfung wird nicht automatisch verfolgt.",
-  "Zeitlimit von 60 Sekunden überschritten.",
-  "Zertifikatsverschlüsselung wird nicht unterstützt.",
-  "Öffnungspasswort erforderlich oder Passwort nicht korrekt."
  ],
  "document_search/photos/api.py": [
   "SYNO.Foto"
  ],
- "document_search/photos/metadata.py": [
-  "Blende",
-  "Brennweite",
-  "Kamera",
-  "Ort",
-  "Vermuteter Ort"
- ],
- "document_search/photos/search.py": [
-  "Aufgenommen",
-  "Aufgenommen (aus Name)",
-  "Blende",
-  "Brennweite",
-  "Keine passenden Fotos in den zugänglichen Bereichen.",
-  "Ort vermutet",
-  "Ort: ",
-  "Photos-Treffergrund",
-  "Thema",
-  "Thema: ",
-  "Treffergrenze erreicht.",
-  "unvollständig · ",
-  "vollständig"
- ],
- "document_search/powershell.py": [
-  "[Pfad]"
- ],
- "document_search/preview/office.py": [
-  "dienst",
-  "einzeln"
- ],
- "document_search/preview/pdf_metadata.py": [
-  "Programm",
-  "Stichwörter"
- ],
- "document_search/preview/tabular.py": [
-  "Spalte "
- ],
  "document_search/preview_probe.py": [
   "--ausgabe",
-  "--seite",
-  "vorschau-probe-"
- ],
- "document_search/runtime_identity.py": [
-  "Python-Quellcode",
-  "gepackt",
-  "herkunft",
-  "nicht geprüft"
+  "--seite"
  ],
  "document_search/search/content_spellings.py": [
-  " statt ",
-  "Umlaut anders gespeichert",
-  "getrennt",
-  "getrennt am Zeilenende",
-  "i statt l",
-  "l statt i",
   "ß",
   "ä",
   "äöü",
@@ -250,27 +227,6 @@
   "Wort",
   "\\[[^\\[\\]\\s]+\\]|…|(?:Wort|Word)\\d+"
  ],
- "document_search/search/facets.py": [
-  "Dokumente",
-  "Ordner",
-  "Präsentationen",
-  "Weitere Dateien"
- ],
- "document_search/search/filters.py": [
-  "Erstellt"
- ],
- "document_search/search/models.py": [
-  "Aufgenommen",
-  "Blende",
-  "Dauer (Sekunden)",
-  "Erstellt",
-  "Gruppen-ID",
-  "Höhe",
-  "Jahr",
-  "Kamera",
-  "Programm",
-  "Zuletzt verwendet"
- ],
  "document_search/search/name_spellings.py": [
   "asdfghjklöä",
   "qwertzuiopü",
@@ -279,19 +235,8 @@
   "ö",
   "ü"
  ],
- "document_search/search/operator_status.py": [
-  "Bestätigt",
-  "Widersprüchlich",
-  "bestätigt",
-  "offen",
-  "unbekannt",
-  "verdächtig",
-  "widerlegt"
- ],
  "document_search/search/related_terms.py": [
   "Konten",
-  "Stand ",
-  "Stand %d.%m.%Y",
   "Themen",
   "[aeiouyäöü]+",
   "[äöüß]",
@@ -314,63 +259,8 @@
   "ö",
   "ü"
  ],
- "document_search/search/result_filters.py": [
-  "Aufgenommen",
-  "Blende",
-  "Brennweite",
-  "Kamera",
-  "Orte",
-  "Themen"
- ],
- "document_search/search/search_load.py": [
-  "Begriff",
-  "Fundstelle",
-  "Seite",
-  "Zählung",
-  "_anzahl",
-  "_wartezeit_ms",
-  "abgebrochen",
-  "anzahl",
-  "begriff",
-  "fundstelle",
-  "gleichzeitig_hoechstens",
-  "nachtrag",
-  "seite",
-  "suchlast",
-  "wartezeit_ms",
-  "zaehlung",
-  "zaehlung_start_nach_erster_seite_ms"
- ],
- "document_search/search/service.py": [
-  "ablage",
-  "einordnung",
-  "smb_verifiziert"
- ],
- "document_search/search/spelling_correction.py": [
-  "abgebrochen",
-  "bekannt",
-  "bekanntheit",
-  "eigenes_wort",
-  "hunspell_vorschlaege",
-  "kein_vorschlag",
-  "keine_woerterbuecher",
-  "rangfolge",
-  "schreibweise",
-  "teile",
-  "ungeeignet",
-  "vorlaeufig",
-  "vorschlag",
-  "woerterbuecher",
-  "wortteile"
- ],
  "document_search/search/suggestions.py": [
-  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg",
-  "Rechtschreibung"
- ],
- "document_search/search/synology.py": [
-  "Eigene Ähnliche Begriffe, NAS-Wirkung getestet",
-  "Noch nicht verifiziert",
-  "Original-Synology-Syntax nachgewiesen"
+  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg"
  ],
  "document_search/search/synology_data.py": [
   "bzw",
@@ -380,211 +270,20 @@
   "ort",
   "wer"
  ],
- "document_search/search/wikdict.py": [
-  " · Datenstand "
- ],
- "document_search/search/wordlists.py": [
-  "FrequencyWords 2018 (Hermit Dave), {name}\nQuelle: {url}\nProjekt: {project}\nInhalt: Häufigkeitslisten aus OpenSubtitles2018 (http://opus.nlpl.eu/OpenSubtitles2018.php).\nLizenz des Inhalts: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),\n{license}\nDie Liste wird unverändert gespeichert; die App baut daraus lokal eine gefilterte\nVorschlagssuche (Hunspell-Filter, Häufigkeit je Milliarde) für die Rechtschreibprüfung.\nGeladen: {date}. Es werden keine Suchwörter übertragen.\n",
-  "aufbau",
-  "baut",
-  "bereit",
-  "fehler",
-  "fertig",
-  "keine_liste",
-  "laden",
-  "liste",
-  "pfad",
-  "schreiben",
-  "vorwä",
-  "vorwärmen",
-  "wartet",
-  "wortlisten",
-  "zustand"
- ],
  "document_search/self_test.py": [
-  "Bestätigt",
-  "Gleich",
-  "Informationen",
-  "Selbsttest, Zeile "
- ],
- "document_search/startbild.py": [
-  "\nschritt laden\n",
-  "--ohne-startbild",
-  "--startbild",
-  "SDS_STARTBILD_KANAL",
-  "SDS_STARTBILD_PID",
-  "einstellungen",
-  "fenster",
-  "fertig\n",
-  "laden",
-  "lebt\n",
-  "schritt ",
-  "schritte",
-  "startbild",
-  "startbild-dauerzeichen",
-  "startbild-lebenszeichen",
-  "startbild_stop",
-  "startzeiten.json",
-  "uebernehmen"
- ],
- "document_search/startup_clock.py": [
-  "startbild"
- ],
- "document_search/storage_diagnostics.py": [
-  "andere",
-  "grund",
-  "speicherstatus-",
-  "speicherstatus.json",
-  "unbestimmt",
-  "zuletzt geprüfter sichtbarer Teilblock"
- ],
- "document_search/storage_status.py": [
-  "unbestimmt"
- ],
- "document_search/thumbnails/cache.py": [
-  ".miniatur-",
-  "Miniaturen",
-  "cache_datentraeger",
-  "cache_speicher"
- ],
- "document_search/thumbnails/source.py": [
-  "miniatur_nicht_verfuegbar_404",
-  "windows_miniatur"
- ],
- "document_search/tool_states.py": [
-  "Abgebrochen",
-  "Aktualisieren",
-  "Aktuell",
-  "Aufgabe",
-  "Ausgewählte Laufzeit entfernt, weitere erkannt",
-  "Bereit",
-  "Deinstallation abgebrochen",
-  "Deinstallation nicht bestätigt",
-  "Demomodus, nicht geprüft",
-  "Einrichten",
-  "Einrichtung",
-  "Einrichtung nicht abgeschlossen",
-  "Einrichtung nicht bestätigt",
-  "Einstellungen geändert, erneut prüfen",
-  "Entferne Sprachmodell",
-  "Fehler",
-  "Fehlerhafte Installation",
-  "Fehlt",
-  "Funktionsprüfung",
-  "Funktionsprüfung bestanden",
-  "Funktionsprüfung fehlgeschlagen",
-  "Installiere oder aktualisiere",
-  "Installieren",
-  "Installiert, Vorhanden",
-  "Installiert, Vorschauprüfung fehlgeschlagen",
-  "Isolierte Windows-CPU-Laufzeit",
-  "Isoliertes uv-Tool mit Versionspin",
-  "Lokales Programm",
-  "Manuell oder benutzerdefiniert",
-  "Modell entfernt, Funktion erneut prüfen",
-  "Nicht abgeschlossen",
-  "Nicht geprüft",
-  "Nicht gestartet",
-  "Nicht unterstützte Version",
-  "Optional, nicht installiert",
-  "Passt nicht",
-  "Pin lösen und aktualisieren",
-  "Programmpfad geändert, erneut prüfen",
-  "Programmpfad nicht gefunden",
-  "Prüfe",
-  "Prüfung abgebrochen",
-  "Prüfung nicht möglich",
-  "Release prüfen",
-  "Sprachen ergänzen",
-  "Sprachmodelle funktionsgeprüft",
-  "Sprachübernahme bestätigen",
-  "Unbekannt",
-  "Update nicht prüfbar",
-  "Update verfügbar",
-  "Voraussetzung uv vorhanden",
-  "Vorhanden",
-  "Weitere Schritte gestoppt",
-  "WinGet-Zuordnung",
-  "fehler",
-  "fehlgeschlagen",
-  "nicht abgeschlossen",
-  "uv bereits vorhanden",
-  "uv installieren",
-  "Über OCR-Einrichtung prüfen"
- ],
- "document_search/ui/activity.py": [
-  "aufrufe"
+  "Informationen"
  ],
  "document_search/ui/add_account.py": [
   "fertig",
   "warnung"
  ],
- "document_search/ui/close_coordinator.py": [
-  "close-haenger.txt"
- ],
  "document_search/ui/component_table.py": [
-  "GitHub · MIT",
-  "baut",
-  "bereit",
-  "fehler",
-  "groesse",
-  "meldung",
-  "sprache",
-  "wartet",
-  "zustand"
- ],
- "document_search/ui/component_texts.py": [
-  "([0-9.]+) MB von ([0-9.]+) MB",
-  "Signatur",
-  "baut",
-  "bereit",
-  "fehler",
-  "groesse",
-  "keine_liste",
-  "prozent",
-  "wartet",
-  "zustand"
+  "GitHub · MIT"
  ],
  "document_search/ui/demo.py": [
   "\n\nRechnung für Büro Müller\n\nDiese Vorschau gehört zur Offline-Demo. Es wurden keine echten Dateien gelesen.\n\nFilter links eingrenzen, Ergebnisse sortieren und die Bereiche über die Trennlinien skalieren. F8 blendet die Vorschau aus; F6 wechselt zwischen den Bereichen.",
   "/home/Drive/Dokumente/Rechnung ",
   "Büro Müller – Rechnung "
- ],
- "document_search/ui/dialogs.py": [
-  "einstellungen"
- ],
- "document_search/ui/document_preview.py": [
-  "fehler",
-  "hinweis",
-  "laden"
- ],
- "document_search/ui/download_history.py": [
-  "ablage_entfernen",
-  "ablage_explorer",
-  "ablage_liste",
-  "ablage_oeffnen"
- ],
- "document_search/ui/drive_controller.py": [
-  "abgebrochen",
-  "begrenzt",
-  "fehler",
-  "fehlgeschlagen",
-  "laufend",
-  "nicht verfügbar",
-  "noch nicht angefragt",
-  "vollständig"
- ],
- "document_search/ui/exceptions.py": [
-  "Dateizugriff fehlgeschlagen",
-  "Erwarteter Wert fehlt",
-  "Unerwarteter Fehler in der Oberfläche",
-  "Ungültiger Wert bei der Darstellung",
-  "Ungültiger Zellindex",
-  "Unpassender Datentyp bei der Darstellung"
- ],
- "document_search/ui/file_actions.py": [
-  "fehler",
-  "laden"
  ],
  "document_search/ui/filter_picker.py": [
   "ß",
@@ -608,406 +307,24 @@
   "rechts_im_feld",
   "sichtbar"
  ],
- "document_search/ui/latency.py": [
-  "aufbau_ms",
-  "erstes_bild_ms",
-  "nachladen_ms"
- ],
- "document_search/ui/layout_items.py": [
-  "Feld ohne Formularzeile"
- ],
- "document_search/ui/main/auxiliary_windows.py": [
-  "aehnliche_begriffe"
- ],
- "document_search/ui/main/preview_control.py": [
-  "fehler",
-  "laden"
- ],
- "document_search/ui/main/query_bar.py": [
-  "Rechtschreibung"
- ],
- "document_search/ui/main/related_flow.py": [
-  "unbekannt"
- ],
- "document_search/ui/main/search_content_spellings.py": [
-  "Fundstelle",
-  "abgebrochen",
-  "abrufe",
-  "anfragen",
-  "angenommen_a",
-  "dauer_ms",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "fertig",
-  "inhalt",
-  "keine",
-  "läuft",
-  "neue_suche",
-  "schreibweisen",
-  "text_geaendert",
-  "treffer",
-  "wartet",
-  "woerterbuch"
- ],
  "document_search/ui/main/search_flow.py": [
   "netzwerkfehler",
   "nicht erreichbar",
   "verbindungsfehler"
  ],
- "document_search/ui/main/search_meant.py": [
-  "bereit",
-  "getippt",
-  "keine_liste",
-  "leer",
-  "vorlaeufig",
-  "zustand"
- ],
- "document_search/ui/main/search_name_spellings.py": [
-  "abgebrochen",
-  "anfragen",
-  "dauer_ms",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "fertig",
-  "gelieferte",
-  "keine",
-  "läuft",
-  "neue_suche",
-  "schreibweisen",
-  "text_geaendert",
-  "treffer",
-  "wartet"
- ],
- "document_search/ui/main/search_paging.py": [
-  "Seite",
-  "Zählung"
- ],
- "document_search/ui/main/search_typed.py": [
-  "abgebrochen",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "getippt",
-  "kein_angebot",
-  "liefert",
-  "neue_suche",
-  "probe_fehler",
-  "text_geaendert"
- ],
- "document_search/ui/main/settings_flow.py": [
-  "einstellungen",
-  "sprachen_geaendert"
- ],
- "document_search/ui/main/spelling_flow.py": [
-  "abgebrochen",
-  "lauf",
-  "rechtschreibung",
-  "suchstart",
-  "wort",
-  "wort_fertig"
- ],
- "document_search/ui/main/spelling_setup.py": [
-  "dauer_s",
-  "groesse",
-  "meldung",
-  "prozent",
-  "rechtschreibung",
-  "sprache",
-  "zustand"
- ],
- "document_search/ui/main/spelling_warmup.py": [
-  "rechtschreibung"
- ],
- "document_search/ui/main/tools.py": [
-  "pdf_pruefung"
- ],
- "document_search/ui/main_window.py": [
-  "ablage_aufraeumen"
- ],
- "document_search/ui/mapping_dialog.py": [
-  "Lokal",
-  "speicherort"
- ],
- "document_search/ui/meant_notice.py": [
-  "getippt",
-  "leer"
- ],
- "document_search/ui/metadata_form.py": [
-  "(^|, )(Tag|Person|Thema|Album|Ort): ",
-  "Aufgenommen",
-  "Aufgenommen (aus Name)",
-  "Benutzer-ID",
-  "Blende",
-  "Brennweite",
-  "Dauer (Sekunden)",
-  "Eigentümer-ID",
-  "Erstellt",
-  "Gruppen-ID",
-  "Höhe",
-  "Jahr",
-  "Kamera",
-  "NAS-Ordner",
-  "NAS-Pfad",
-  "Ort",
-  "Ort vermutet",
-  "Photos-Treffergrund",
-  "Programm",
-  "Stichwörter",
-  "Thema",
-  "Windows-Ordner",
-  "Windows-Pfad",
-  "Zuletzt verwendet"
- ],
- "document_search/ui/nas_check_dialog.py": [
-  "nas_pruefung"
- ],
- "document_search/ui/nas_folder_dialog.py": [
-  "Lokal"
- ],
- "document_search/ui/network_share_state.py": [
-  "anmeldung",
-  "erreichbarkeit"
- ],
- "document_search/ui/network_shares_dialog.py": [
-  "knopf",
-  "zuordnen"
- ],
- "document_search/ui/ocr_decision.py": [
-  "pdf_freigabe"
- ],
- "document_search/ui/ocr_models_dialog.py": [
-  "Aus System kopiert"
- ],
- "document_search/ui/pdf_audit_dialog.py": [
-  "pdf_pruefung"
- ],
  "document_search/ui/pdf_audit_exchange.py": [
   "SDS-Externe-OCR"
  ],
- "document_search/ui/pdf_audit_marks.py": [
-  "Beispieldatei.pdf",
-  "Dokumente"
- ],
- "document_search/ui/pdf_audit_preview.py": [
-  "laden"
- ],
- "document_search/ui/pdf_audit_run_results.py": [
-  "Zertifikatsverschlüsselung",
-  "Übersprungen: bereits durchsuchbar"
- ],
- "document_search/ui/photo_map.py": [
-  ", sichtbar=",
-  "fehlt"
- ],
- "document_search/ui/photo_places.py": [
-  "facetten_orte"
- ],
- "document_search/ui/preview/content.py": [
-  "geladen",
-  "hinweis",
-  "laden",
-  "leer"
- ],
- "document_search/ui/preview/details.py": [
-  "Aufgenommen",
-  "Erstellt",
-  "Höhe",
-  "Vermuteter Ort",
-  "Zuletzt verwendet",
-  "dokument",
-  "inhalt",
-  "preview/fundstelle_expanded"
- ],
- "document_search/ui/preview/pdf_view.py": [
-  "fehler",
-  "geladen"
- ],
- "document_search/ui/preview/toolbar.py": [
-  "laden"
- ],
- "document_search/ui/qml_loading.py": [
-  "Objekt nicht erzeugt"
- ],
- "document_search/ui/render_diagnostics.py": [
-  " Aufträge",
-  " Zielkacheln · ",
-  "andere Zoomstufe",
-  "fehlt",
-  "render-kachel-",
-  "render-vorschau.png",
-  "ziel",
-  "Übersicht"
- ],
- "document_search/ui/result_cell_formatting.py": [
-  "Aufgenommen",
-  "Blende",
-  "Dauer (Sekunden)",
-  "Erstellt",
-  "Gruppen-ID",
-  "Höhe",
-  "Jahr",
-  "Kamera",
-  "Programm",
-  "Zuletzt verwendet"
- ],
- "document_search/ui/result_columns.py": [
-  "kopf_mindestbreiten"
- ],
- "document_search/ui/result_facet_view.py": [
-  "trefferfilter_neu_aufgebaut"
- ],
- "document_search/ui/result_load_metrics.py": [
-  "abschnitt_spannen",
-  "abschnitte",
-  "facetten_orte",
-  "kopf_mindestbreiten",
-  "modell_einfuegen",
-  "modell_reset",
-  "proxy_einfuegen",
-  "proxy_sortieren",
-  "spalten_inhaltsbreite",
-  "spalten_layout",
-  "zeichnen"
- ],
- "document_search/ui/result_paint_metrics.py": [
-  "abschnitt_spannen",
-  "zeichnen"
- ],
- "document_search/ui/result_sections.py": [
-  "noch nicht angefragt",
-  "vollständig"
- ],
- "document_search/ui/results_filter_proxy.py": [
-  "inhalt",
-  "inhalt:"
- ],
- "document_search/ui/results_model.py": [
-  "Blende",
-  "Dauer (Sekunden)",
-  "Erstellt",
-  "Höhe",
-  "Jahr",
-  "Kamera",
-  "abschnitte",
-  "inhalt",
-  "modell_einfuegen",
-  "modell_reset",
-  "papierkorb",
-  "proxy_einfuegen",
-  "proxy_sortieren",
-  "schreibweisen",
-  "schreibweisen_inhalt"
- ],
  "document_search/ui/search_bar.py": [
-  "hinweis",
-  "suchleiste_neu_gemessen"
- ],
- "document_search/ui/searches_page.py": [
-  "Diese Woche",
-  "Heute",
-  "Älter"
- ],
- "document_search/ui/session_trial_dialog.py": [
-  "unbekannt"
- ],
- "document_search/ui/settings_diagnosis.py": [
-  "Dateizugriff fehlgeschlagen",
-  "Erwarteter Wert fehlt",
-  "Netzwerk- oder Dateizugriff fehlgeschlagen.",
-  "Programme",
-  "Suche",
-  "Unerwarteter Fehler in der Oberfläche",
-  "Ungültiger Wert bei der Darstellung",
-  "Ungültiger Zellindex",
-  "Unpassender Datentyp bei der Darstellung",
-  "Verbindung",
-  "Voraussetzung oder Anfrage konnte nicht bestätigt werden.",
-  "Vorschau",
-  "Wörterbuch"
- ],
- "document_search/ui/settings_navigation.py": [
-  "einstellungen/"
- ],
- "document_search/ui/settings_storage_accounts.py": [
-  "Lokal",
-  "ergebnis",
-  "fehlgeschlagen",
-  "knopf",
-  "konto",
-  "ohne_kennwort",
-  "verbunden"
+  "hinweis"
  ],
  "document_search/ui/setup_assistant.py": [
-  "ausgewaehlt",
-  "fehler",
   "fertig",
   "offen",
-  "programme",
-  "vorhanden",
   "warnung"
  ],
  "document_search/ui/setup_overview.py": [
   "fertig",
   "offen"
- ],
- "document_search/ui/share_autostart.py": [
-  "verbunden"
- ],
- "document_search/ui/spelling_filters.py": [
-  " statt ",
-  "inhalt",
-  "inhalt:"
- ],
- "document_search/ui/splitter_metrics.py": [
-  "SDS_QT_EREIGNISSE"
- ],
- "document_search/ui/startbild_fenster.py": [
-  "einstellungen",
-  "fenster",
-  "fertig",
-  "laden",
-  "lebt",
-  "schritt",
-  "startbild-kanal",
-  "uebernehmen",
-  "zustand"
- ],
- "document_search/ui/storage_controller.py": [
-  "Lokal"
- ],
- "document_search/ui/storage_mappings.py": [
-  "Lokal"
- ],
- "document_search/ui/terms_dialog.py": [
-  "begriffe-sprachen"
- ],
- "document_search/ui/tiles.py": [
-  "bild_vor_ersatz_geleert",
-  "kachel_anfrage",
-  "kachel_erstmals_sichtbar",
-  "lokale_kachel_anfrage"
- ],
- "document_search/ui/tooltip_policy.py": [
-  "ergebnisliste",
-  "ergebniszaehler",
-  "kacheln",
-  "spaltenkopf",
-  "suchhinweis",
-  "suchsatz",
-  "suchstatus",
-  "trefferkopf",
-  "vorschau"
- ],
- "document_search/ui/transfers.py": [
-  "ablage_oeffnen",
-  "uebertragungen"
- ],
- "document_search/verification.py": [
-  "Programm lokal anmelden, Einstellungen und Vergleichsfälle prüfen. Keine Anmeldedaten in den Bericht übernehmen."
- ],
- "document_search/windows_setup.py": [
-  "Programme"
  ]
 }

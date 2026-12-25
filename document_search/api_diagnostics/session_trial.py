@@ -4,6 +4,7 @@ import hashlib
 import threading
 import time
 from ..errors import SearchError, SessionExpired, TransportError, UserCancelled
+from .values import UNKNOWN_VERSION
 
 
 def trial(
@@ -117,7 +118,7 @@ def evidence(reports, scope, *, now=None):
                 and idle.get("process_id") == active.get("process_id")
                 and idle.get("auth_generation") != active.get("auth_generation")
                 and idle.get("dsm_version") == active.get("dsm_version")
-                and idle.get("dsm_version") not in (None, "unbekannt")
+                and idle.get("dsm_version") not in (None, UNKNOWN_VERSION)
                 and idle.get("configured_timeout_minutes")
                 == active.get("configured_timeout_minutes")
                 and idle.get("duration_minutes", 0) <= active.get("duration_minutes", 0)

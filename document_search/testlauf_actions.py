@@ -1,5 +1,5 @@
 """Read-only acceptance actions using production controls and measured events."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.latency import testlauf_work
 import time
 from PySide6.QtCore import QPoint, Qt
@@ -134,7 +134,7 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_44_o2 import action as operator_ui_step
             operator_ui_step(self, step)
         elif action in ('operatoren_namensliste', 'operatoren_kontextmenue', 'operatoren_umfang', 'begriffe_filter'):
-            # Auftrag 44 Nacharbeit (9): echter Weg mit Tasten, Messwerte aus dem Widget-Baum.
+            # Real way with keys, measured values from the widget tree.
             from .testlauf_44_v import action as rework_44_step
             rework_44_step(self, step)
         elif action in ('operatoren_begriffe', 'operatoren_begriffe_menue', 'echt_operatoren_begriffe'):
@@ -144,19 +144,19 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_echter_weg import network_step
             self.extra.update(network_step(self, step))
         elif action in WIE_GETIPPT_STEPS:
-            # Teil S-c (Plan 0481): „Wie getippt nehmen“; echt_* mit Proben an die NAS (nur lesend).
+            # "Use as typed" (plan 0481); echt_* with probes to the NAS (read-only).
             from . import testlauf_wie_getippt as wie_getippt
             self.extra.update(getattr(wie_getippt, WIE_GETIPPT_STEPS[action])(self, step))
         elif action in SCHREIBWEISEN_STEPS:
-            # Abnahme S-d (Plan 0490): Schreibweisen im Dateinamen; echt_* an die NAS (nur lesend).
+            # Spellings in filenames (plan 0490); echt_* on the NAS (read-only).
             from . import testlauf_schreibweisen as schreibweisen
             self.extra.update(getattr(schreibweisen, SCHREIBWEISEN_STEPS[action])(self, step))
         elif action in LADEN_STEPS:
-            # Abnahme L (Plan 0530): Laden und Speicher; echt_* an die NAS (nur lesend).
+            # Loading and memory (plan 0530); echt_* on the NAS (read-only).
             from . import testlauf_laden as laden
             self.extra.update(getattr(laden, LADEN_STEPS[action])(self, step))
         elif action in SCHREIBWEISEN_INHALT_STEPS:
-            # Abnahme S-e (Plan 0520): Schreibweisen im Inhalt; echt_* an die NAS (nur lesend).
+            # Spellings in the content (plan 0520); echt_* on the NAS (read-only).
             from . import testlauf_schreibweisen_inhalt as schreibweisen_inhalt
             self.extra.update(getattr(schreibweisen_inhalt, SCHREIBWEISEN_INHALT_STEPS[action])(self, step))
         elif action in ('fundstelle', 'echt_fundstelle'):
@@ -165,7 +165,7 @@ class InspectionActions(KitSurfaceSteps):
             measure = testlauf_fundstelle.fixture_step if action == 'fundstelle' else testlauf_fundstelle.real_step
             self.extra.update(measure(self, step))
         elif action in SUCHWOERTER_STEPS:
-            # Teil S-b (Plan 0480): erzeugtes Wörterbuch, gestellter Suchdienst, keine Spuren.
+            # Search words (plan 0480): generated dictionary, staged search service, no traces.
             from . import testlauf_suchwoerter as suchwoerter
             self.extra.update(getattr(suchwoerter, SUCHWOERTER_STEPS[action])(self, step))
         elif action == 'rechtschreibung_aufbau':
@@ -179,7 +179,7 @@ class InspectionActions(KitSurfaceSteps):
             self.extra.update(spelling_languages_step(self, step))
         elif action in ('wortzeile_leer', 'verlauf_beim_tippen', 'wortmenue_vor_suche', 'netzwerk_neustart',
                         'speicherorte_anmeldungen', 'netzwerk_programmstart', 'suchknopf_laufende_suche'):
-            # Runde nach 0460g, Punkte 1 bis 3 und 5.
+            # Search line, word menu, typing list and network sign-ins.
             from . import testlauf_runde_0460g as runde
             step_function = {'wortzeile_leer': runde.word_line_empty_step,
                              'verlauf_beim_tippen': runde.history_typing_step,
@@ -204,11 +204,11 @@ class InspectionActions(KitSurfaceSteps):
                        'netzlage': network_location_step}
             measure[action](self, step)
         elif action in ('startbild', 'echt_start'):
-            # Teil Q-c (Plan 0500c): Startbild und Startmessung über eigene Prozesse.
-            from .testlauf_startbild import echt_start_step, startbild_step
-            (startbild_step if action == 'startbild' else echt_start_step)(self, step)
+            # Splash screen and start measurement (plan 0500c) through separate processes.
+            from .testlauf_startbild import real_start_step, splash_step
+            (splash_step if action == 'startbild' else real_start_step)(self, step)
         elif action == 'diagnose_teilen':
-            from .testlauf_45_p import share_diagnosis_step  # Auftrag 45 P5
+            from .testlauf_45_p import share_diagnosis_step
             share_diagnosis_step(self)
         elif action == 'begriffe_unveraendert':
             from .testlauf_nachtrag_p import terms_unchanged_step
@@ -220,10 +220,10 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_nachtrag_p import connect_without_password_step
             self.extra.update(connect_without_password_step())
         elif action in ('k_abbruch_leer', 'k_dritter_klick', 'k_hinweis_zuordnung', 'k_leerer_abschnitt'):
-            from .testlauf_44_k import run_step  # Auftrag 44 K, Plan 0620
+            from .testlauf_44_k import run_step  # plan 0620
             self.extra.update(run_step(self, action))
         elif action in ('b_begriffe_gruppen', 'b_begriffe_echt'):
-            from .testlauf_44_b import run_step  # Auftrag 44 B, Plan 0610
+            from .testlauf_44_b import run_step  # plan 0610
             self.extra.update(run_step(self, action, step))
         elif action == 'photos_zwei_suchen':
             from .testlauf_nachtrag_n import photos_two_searches_step
@@ -362,7 +362,7 @@ class InspectionActions(KitSurfaceSteps):
             self.extra.update(wortformen=forms, dauer_ms=(time.perf_counter() - started) * 1000)
             for word, first in expected.items():
                 if next(iter(forms[word]), None) != first:
-                    raise AssertionError(f'Unerwartete Wortformen für {word}: {forms[word]}')
+                    raise AssertionError(f'Unexpected word forms for {word}: {forms[word]}')
         elif action=='trefferfilter':self.result_filter_step(step)
         elif action=='suche_abbrechen':self.cancel_search_step(step)
         elif action=='suchhilfe':
@@ -408,8 +408,8 @@ class InspectionActions(KitSurfaceSteps):
                         expected = [pane.preview_frame, pane.details] if tabbed else []
                         pages = [pane.tabs.widget(i) for i in range(pane.tabs.count())] if pane.tabs.isVisible() else []
                         if pages != expected:
-                            raise AssertionError('Unerwartete Reiter in der Vorschau.')
-                        if gap>8:raise AssertionError(f'Abstand über dem Vorschauinhalt: {gap} px, höchstens 8 px.')
+                            raise AssertionError('Unexpected tabs in the preview.')
+                        if gap>8:raise AssertionError(f'Margin above the preview content: {gap} px, at most 8 px.')
                 finally:
                     if 'breite' in step:pane.setMinimumWidth(old[0]);pane.setMaximumWidth(old[1])
                     if 'informationen' in step or 'reiter' in step:pane.set_information_mode(old[2],save=False)
@@ -435,18 +435,18 @@ class InspectionActions(KitSurfaceSteps):
             if not self.idle():return False
             if 'rows' not in state:
                 started=time.perf_counter()
-                if not w.search_button.isEnabled():raise ConfigurationError('Die Oberfläche erlaubt diesen Suchentwurf nicht.')
+                if not w.search_button.isEnabled():raise ConfigurationError('The interface does not allow this search draft.')
                 w.search_button.click();self.wire_tasks()
                 self.extra['knopf_laufend']=w.search_button.text()
-                if w.search_bar.search_button_mode() != 'cancel':raise AssertionError('Die Suchschaltfläche bietet keinen Abbruch an.')
+                if w.search_bar.search_button_mode() != 'cancel':raise AssertionError('The search button does not offer to cancel.')
                 w.search_button.click()
                 self.extra.update(abgebrochen=w.search_aborted,knopf_danach=w.search_button.text(),status=w.status.text(),
                     dauer_ms=round((time.perf_counter()-started)*1000,2))
-                if not w.search_aborted or w.search_bar.search_button_mode() == 'cancel':raise AssertionError('Suchabbruch wurde nicht übernommen.')
+                if not w.search_aborted or w.search_bar.search_button_mode() == 'cancel':raise AssertionError('Canceling the search had no effect.')
                 state['rows']=tuple(w.model.rows)
                 return False
             self.extra['verspaetete_treffer_verworfen']=tuple(w.model.rows)==state['rows']
-            if not self.extra['verspaetete_treffer_verworfen']:raise AssertionError('Abgebrochene Suche hat nachträglich Treffer ergänzt.')
+            if not self.extra['verspaetete_treffer_verworfen']:raise AssertionError('A canceled search added results afterwards.')
             return True
         self.wait_for(ready,step.get('timeout_s',60))
 
@@ -455,14 +455,14 @@ class InspectionActions(KitSurfaceSteps):
         if step.get('zuruecksetzen'):panel.reset_button.click()
         if area=='dateityp':
             allowed=set(panel.categories.checkboxes)|set(panel.extension_choices.checkboxes)
-            if set(values)-allowed:raise ConfigurationError('Unbekannter Dateityp in geladenen Treffern.')
+            if set(values)-allowed:raise ConfigurationError('Unknown file type in the loaded results.')
             from dataclasses import replace
             endings=set(v for v in values if v not in panel.categories.checkboxes)
             for value in values:
                 if value in panel.categories.checkboxes:endings.update(panel.group_members(value))
             panel.restore(replace(panel.values(),extensions=', '.join(sorted(endings)),categories=tuple(v for v in values if v in panel.categories.checkboxes and not panel.group_members(v))))
         elif area=='nas_ordner':
-            if any(v not in panel.shares.checkboxes and v not in panel.shares.folder_counts for v in values):raise ConfigurationError('Unbekannter NAS-Ordner in geladenen Treffern.')
+            if any(v not in panel.shares.checkboxes and v not in panel.shares.folder_counts for v in values):raise ConfigurationError('Unknown NAS folder in the loaded results.')
             panel.shares.selected_shares={v for v in values if v in panel.shares.checkboxes}
             panel.shares.selected_folders={v for v in values if v in panel.shares.folder_counts}
             panel.shares.excluded_folders.clear();panel.shares.update_states();panel.notify()
@@ -480,12 +480,12 @@ class InspectionActions(KitSurfaceSteps):
                 self.extra['eingegebene_endung'] = panel.extensions.text()
                 self.extra['wirksame_endungen'] = w.proxy.filters.extensions
                 if panel.extensions.text() != ending or w.proxy.filters.extensions != ending.casefold():
-                    raise AssertionError('Die eingegebene Endung wurde aufgeteilt oder nicht übernommen.')
+                    raise AssertionError('The entered extension was split or not taken over.')
             from .testlauf_surface import result_filter_geometry
             self.extra.update(result_filter_geometry(panel),sichtbare_treffer=w.proxy.visible_hits,
                 chips=[panel.chips.itemAt(i).widget().label.text() for i in range(panel.chips.count())],
                 satz=panel.scope.text(),bild=self.surface_picture(panel,'trefferfilter'))
-            if step.get('chips_leer') and self.extra['chips']:raise AssertionError('Trefferfilter enthält unerwartet aktive Chips.')
+            if step.get('chips_leer') and self.extra['chips']:raise AssertionError('The result filters unexpectedly contain active chips.')
             return True
         self.wait_for(ready)
 
@@ -497,8 +497,8 @@ class InspectionActions(KitSurfaceSteps):
         prefix=step.get('nas_ordner','')
         if name=='netzwerkfreigaben':dialog=NetworkSharesDialog(settings,prefix=prefix)
         elif name=='speicherort_bearbeiten':
-            rows=[(row,kind) for kind,mappings in (('Lokal',settings.config.local_mappings),('SMB',settings.config.smb_mappings)) for row in mappings if not prefix or row.share_prefix==prefix]
-            if not rows:settings.reject();raise ConfigurationError('Kein gespeicherter Speicherort zum Bearbeiten vorhanden.')
+            rows=[(row,kind) for kind,mappings in (('local',settings.config.local_mappings),('SMB',settings.config.smb_mappings)) for row in mappings if not prefix or row.share_prefix==prefix]
+            if not rows:settings.reject();raise ConfigurationError('There is no saved storage location to edit.')
             row,kind=rows[0];dialog=MappingDialog(settings,row.share_prefix,row.windows_root,kind)
         else:dialog=MappingDialog(settings,prefix)
         self.surface_dialogs.add(dialog);dialog.show()
@@ -519,7 +519,7 @@ class InspectionActions(KitSurfaceSteps):
     def drag_step(self,step):
         w=self.window;split={'liste_vorschau':w.right_splitter,'filter_liste':w.splitter,'vorschau_info':w.preview.splitter}[step['trennleiste']]
         handle=split.handle(1)
-        if not handle.isVisible():raise ConfigurationError('Die angeforderte Trennleiste ist nicht sichtbar.')
+        if not handle.isVisible():raise ConfigurationError('The requested splitter is not visible.')
         @testlauf_work()
         def image():return w.grab().toImage()
         origin=handle.mapToGlobal(handle.rect().center());before=image()

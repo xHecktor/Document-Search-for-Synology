@@ -1,11 +1,13 @@
-"""Abnahme S-e: Testlauf-Aktionen für Plan 0520 „Schreibweisen im Inhalt“ (Entwurf schreibweisen-inhalt-0520).
+"""Test-run actions for plan 0520 (spellings in the content).
 
-``schreibweisen_inhalt_varianten`` und ``schreibweisen_inhalt_annahme`` prüfen Grundformen, Varianten und
-Annahme ohne Fenster mit dem erzeugten Wörterbuch (``testlauf_vocabulary.fixture`` mit ``SE_WORDS``);
-Ausschnitte im Plan tragen «…» als Marken der NAS. ``schreibweisen_inhalt`` arbeitet wie Plan 0490
-(``testlauf_schreibweisen.spelling_session``) mit einem gestellten Suchdienst, der Anfragen A und B im
-Modus „nur Inhalt“ mit Ausschnitten beantwortet (keine Anfrage an die NAS, keine Spuren in den
-Einstellungen des Anwenders). ``echt_schreibweisen_inhalt`` sucht an der NAS (nur lesend).
+``schreibweisen_inhalt_varianten`` and ``schreibweisen_inhalt_annahme`` check base forms, variants and acceptance
+without a window using the generated dictionary (``testlauf_vocabulary.fixture`` with ``SE_WORDS``); excerpts in the
+plan carry «…» as marks of the NAS. ``schreibweisen_inhalt`` works like plan 0490
+(``testlauf_schreibweisen.spelling_session``) with a staged search service that answers requests A and B in the mode
+"content only" with excerpts (no request to the NAS, no traces in the user's settings). ``echt_schreibweisen_inhalt``
+searches on the NAS (read-only).
+
+In this module S-d stands for the spellings in filenames, S-e for the spellings in the content.
 """
 import re
 import threading
@@ -14,16 +16,21 @@ from time import perf_counter
 
 from .search import search_load
 from .testlauf_echter_weg import _picture, _wait
+from .testlauf_report_names import (OUTCOMES, REQUEST_KINDS, SEARCH_LOAD_PARTS, in_report, load_in_report,
+                                    spelling_kind_in_report, spelling_kind_of_plan)
 from .testlauf_schreibweisen import (SpellingSearch, after_actions, filter_counts, headers, planned_filter_counts,
                                      search_and_settle, set_checks, spelling_session)
 from .testlauf_suchwoerter import finish
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
 
+# Kind of request in plans and report → short name of its fields in the report.
+LOAD_FIELDS = {REQUEST_KINDS.get(kind, kind): SEARCH_LOAD_PARTS.get(short, short)
+               for kind, short in search_load.KINDS.items()}
 SECTION_TITLE = 'Schreibweisen im Inhalt'
-CONTENT_SECTION = 'schreibweisen_inhalt'
-# Deutsche Wörter des erzeugten Wörterbuchs (Plan 0520: „überweisung“ ist ein Wort, „steür“ nicht;
-# „ein“ und „Ladung“ sind Wörter, damit „ein ladung“ entfällt).
+CONTENT_SECTION = 'schreibweisen_inhalt'  # as ``headers`` names it
+# German words of the generated dictionary (plan 0520: "überweisung" is a word, "steür" is not; "ein" and "Ladung"
+# are words, so that "ein ladung" is dropped).
 SE_WORDS = {'Überweisung': ['(n)|Zahlung'], 'Steuer': ['(n)|Abgabe'], 'ein': ['(art)|einer'],
             'eine': ['(art)|einer'], 'Ladung': ['(n)|Fracht'], 'Leitung': ['(n)|Kabel'],
             'Einladung': ['(n)|Bitte'], 'Anleitung': ['(n)|Hilfe'], 'Begriffe': ['(n)|Wörter'],
@@ -35,23 +42,23 @@ CASES = ('abschnitt', 'anfragen', 'zwei_woerter', 'zwei_woerter_ohne_fund', 'zwe
          'fundstelle_nachholen', 'orig_keyword', 'fehler', 'last')
 TARGETS = ('zwirbelquast', 'kraftfahrzeughaftpflichtversicherung')
 STALL_MS = 100
-# Trennstelle der Fundstelle wie in den Annahme-Schritten des Plans („der neue «Zwirbel»-\n«quast» für“).
+# Split position of the match as in the acceptance steps of the plan ("der neue «Zwirbel»-\n«quast» für").
 SPLIT_AT = {'zwirbelquast': 7, 'kraftfahrzeughaftpflichtversicherung': 13}
 
 
-# Wörterbuch ----------------------------------------------------------------------------------------
+# Dictionary ---------------------------------------------------------------------------------------
 _KNOWN = {}
 
 
 def known_words(runner):
-    """``Wort → bool`` über das erzeugte deutsche Wörterbuch (einmal je Testlauf aufgebaut)."""
+    """``word → bool`` through the generated German dictionary (built once per test run)."""
     from .search import hunspell
     from .testlauf_vocabulary import MEANT_WORDS, fixture
     from .ui.latency import testlauf_work
     from .ui.main.search_content_spellings import german_known
 
     if hunspell.library() is None:
-        raise AssertionError('libhunspell fehlt; Schritte mit Wörterbuch nicht prüfbar.')
+        raise AssertionError('libhunspell is missing; steps with a dictionary cannot be checked.')
     root = runner.directory / 'synthetisches-woerterbuch-se' if runner is not None else None
     key = str(root)
     if key not in _KNOWN:
@@ -69,8 +76,8 @@ def known_words(runner):
 
 # schreibweisen_inhalt_varianten ----------------------------------------------------------------------
 def variants_step(runner, step):
-    """``schreibweisen_inhalt_varianten`` (Punkte 1 und 2): Wörter eines Suchtextes oder Grundformen und
-    Varianten eines Wortes, mit oder ohne Wörterbuch."""
+    """``schreibweisen_inhalt_varianten``: words of a search text, or base forms and variants of a word, with or
+    without a dictionary."""
     from .search.content_spellings import base_forms, content_variants, content_words
 
     problems, values = [], {}
@@ -78,7 +85,7 @@ def variants_step(runner, step):
         words = content_words(step['suche'])
         values.update(suche=step['suche'], woerter=words)
         if words != step['woerter']:
-            problems.append(f'Wörter {words} statt {step["woerter"]}')
+            problems.append(f'Words {words} instead of {step["woerter"]}')
     if 'wort' in step:
         known = None if step.get('ohne_woerterbuch') else known_words(runner)[1]
         bases = base_forms(step['wort'], known)
@@ -88,11 +95,11 @@ def variants_step(runner, step):
         values.update(wort=step['wort'], woerterbuch=known is not None, grundformen=bases, varianten=len(variants),
                       beispiele=variants[:12], fehlt=missing, falsch=wrong)
         if 'grundformen' in step and bases != step['grundformen']:
-            problems.append(f'Grundformen {bases} statt {step["grundformen"]}')
+            problems.append(f'Base forms {bases} instead of {step["grundformen"]}')
         if missing:
-            problems.append(f'Varianten fehlen: {missing}')
+            problems.append(f'Variants are missing: {missing}')
         if wrong:
-            problems.append(f'Unerwartete Varianten: {wrong}')
+            problems.append(f'Unexpected variants: {wrong}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -100,30 +107,30 @@ def variants_step(runner, step):
 
 # schreibweisen_inhalt_annahme ------------------------------------------------------------------------
 def accept_step(runner, step):
-    """``schreibweisen_inhalt_annahme`` (Punkt 4): Fundstelle aus dem Plan («…» = Marke der NAS)."""
+    """``schreibweisen_inhalt_annahme``: match from the plan («…» = mark of the NAS)."""
     from .search.content_spellings import accept, base_forms, content_variants, snippet_marks
 
     known = known_words(runner)[1]
     word = step['wort']
     finding = accept([snippet_marks(step['fundstelle'])], base_forms(word, known), content_variants(word, known))
     values = dict(wort=word, fundstelle=step['fundstelle'], angenommen=finding is not None,
-                  art=finding.art if finding else '', gefunden_als=finding.found if finding else '')
+                  art=spelling_kind_in_report(finding.kind) if finding else '', gefunden_als=finding.found if finding else '')
     problems = []
     if values['angenommen'] != step['angenommen']:
-        problems.append(f'angenommen {values["angenommen"]} statt {step["angenommen"]}')
+        problems.append(f'accepted {values["angenommen"]} instead of {step["angenommen"]}')
     if 'art' in step and values['art'] != step['art']:
-        problems.append(f'Art {values["art"]!r} statt {step["art"]!r}')
+        problems.append(f'Kind {values["art"]!r} instead of {step["art"]!r}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
 
 
-# Gestellter Dienst ------------------------------------------------------------------------------------
+# Staged service ---------------------------------------------------------------------------------------
 QUERY = re.compile(r'^\((?P<variants>.*)\)(?P<rest>.*?)(?P<nots>(?: NOT \S+)+)$', re.S)
 
 
 def parse_query(keyword):
-    """Anfrage A oder B: ``(Art, Grundformen, übrige Wörter)``; sonst ``None``."""
+    """Request A or B: ``(kind, base forms, other words)``; otherwise ``None``."""
     match = QUERY.match(keyword or '')
     if match is None:
         return None
@@ -133,7 +140,7 @@ def parse_query(keyword):
 
 
 def found_text(word, art):
-    """Ausschnitt mit Marken, der für ``word`` als ``art`` angenommen wird (Punkt 4)."""
+    """Excerpt with marks that is accepted for ``word`` as ``art``."""
     from .search.content_spellings import BASE_LETTER, I_FOR_L, L_FOR_I, LIGATURE, LIGATURES, SPELLED, STORED
     from .search.highlights import END, START
 
@@ -154,7 +161,7 @@ def found_text(word, art):
             if plain in word:
                 return f'die {mark(word.replace(plain, joined).capitalize())} hier'
     for umlaut in 'äöü':
-        if umlaut in word and art in (f'{SPELLED[umlaut]} statt {umlaut}', f'{BASE_LETTER[umlaut]} statt {umlaut}'):
+        if umlaut in word and art in (f'{SPELLED[umlaut]} instead of {umlaut}', f'{BASE_LETTER[umlaut]} instead of {umlaut}'):
             replacement = SPELLED[umlaut] if art.startswith(SPELLED[umlaut]) else BASE_LETTER[umlaut]
             return f'Die {mark(word.replace(umlaut, replacement, 1).capitalize())}-Lieferung'
     middle = SPLIT_AT.get(word, len(word) // 2)
@@ -162,12 +169,12 @@ def found_text(word, art):
 
 
 class ContentSearch(SpellingSearch):
-    """Gestellter Dienst für S-e: wie ``SpellingSearch`` (S-d), dazu Anfragen A und B im Modus „nur
-    Inhalt“. A liefert für das Zielwort je Art aus ``content`` so viele Dateien mit passendem Ausschnitt;
-    die ersten ``already`` sind Dateien der normalen Suche, die nächsten ``by_name`` Dateien von S-d.
-    ``total``/``accepted``: so viele Treffer, davon so viele mit passendem Ausschnitt. ``missing``: Dateien
-    ohne Ausschnitt, deren Fundstelle ``fragments`` liefert („Fehler 605“ = Fehler). B liefert die ersten
-    ``in_b`` Dateien von A (sonst alle), aufgefüllt auf ``b_total``."""
+    """Staged service for S-e: like ``SpellingSearch`` (S-d), plus requests A and B in the mode "content only". A
+    returns for the target word, per kind from ``content``, that many files with a matching excerpt; the first
+    ``already`` are files of the normal search, the next ``by_name`` files of S-d. ``total``/``accepted``: that
+    many results, of which that many have a matching excerpt. ``missing``: files without an excerpt whose match is
+    delivered by ``fragments`` ("Fehler 605" = error). B returns the first ``in_b`` files of A (otherwise all),
+    filled up to ``b_total``."""
 
     def __init__(self, real, *, content=None, target='', content_delay_ms=0, content_raises='', already=0,
                  by_name=0, total=0, accepted=None, missing=0, fragments=(), in_b=None, b_total=0, **options):
@@ -200,9 +207,9 @@ class ContentSearch(SpellingSearch):
             hits.append(SearchHit(name=name, share_path=path, nas_path=path, is_dir=False, extension='txt',
                                   doc_id=str(500000 + len(hits)), snippets=tuple(snippets)))
 
-        arts = [art for art, count in self.content.items() for _ in range(count)]
+        arts = [spelling_kind_of_plan(name) for name, count in self.content.items() for _ in range(count)]
         if self.total:
-            arts = ['getrennt'] * (self.accepted if self.accepted is not None else self.total)
+            arts = ['split'] * (self.accepted if self.accepted is not None else self.total)
             arts += [''] * (self.total - len(arts))
         for index, art in enumerate(arts):
             number = len(hits) + 1
@@ -214,7 +221,7 @@ class ContentSearch(SpellingSearch):
             else:
                 path = f'/erfunden/se/{word}-{index + 1}.txt'
             snippet = found_text(word, art) if art else 'Text ohne Marken'
-            add(path, [snippet], f'SE {word} {art or "abgelehnt"} {index + 1}.txt')
+            add(path, [snippet], f'SE {word} {spelling_kind_in_report(art) or "abgelehnt"} {index + 1}.txt')
         for index in range(self.missing):
             add(f'/erfunden/se/ohne-{index + 1}.txt', [], f'SE ohne Ausschnitt {index + 1}.txt')
         assert not any(START in name for name in (hit.name for hit in hits))
@@ -288,8 +295,9 @@ def target_word(text):
 
 @contextmanager
 def content_session(runner, step):
-    """Wie ``spelling_session`` (Plan 0490), mit gestelltem Dienst für S-e, S-e an (außer im Schritt aus),
-    Suchbereich nur Name oder nur Inhalt und erzeugtem Wörterbuch mit ``SE_WORDS``; danach alles zurück."""
+    """Like ``spelling_session`` (plan 0490), with a staged service for S-e, S-e on (unless off in the step), search
+    scope name only or content only and a generated dictionary with ``SE_WORDS``; everything is restored
+    afterwards."""
     from .search.account_search import AccountSearch
     from .testlauf_runde_0460g import _stage_search
     from .testlauf_schreibweisen import _account
@@ -338,7 +346,7 @@ def content_session(runner, step):
 
 
 def search_settle(session, text, *, wait=True):
-    """Text tippen, mit Enter suchen; warten, bis erste Seite, S-d, S-e und Zählung fertig sind."""
+    """Type text, search with Enter; wait until the first page, S-d, S-e and the count are finished."""
     related, flow = session['related'], session['flow']
     before = related.content_spelling_state()['runs']
     entry, started = search_and_settle(session, text, wait_spellings=wait)
@@ -346,10 +354,10 @@ def search_settle(session, text, *, wait=True):
         return None, started
     content = None
     if related.content_spelling_state()['words']:
-        _wait(lambda: related.content_spelling_state()['runs'] > before, 10, 'S-e startet nicht.')
+        _wait(lambda: related.content_spelling_state()['runs'] > before, 10, 'S-e does not start.')
         content = related.content_spelling_state()['log'][-1]
-        _wait(lambda: content['ergebnis'] is not None, 20, 'S-e endet nicht.')
-        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+        _wait(lambda: content['result'] is not None, 20, 'S-e does not end.')
+        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     return content, started
 
@@ -363,6 +371,8 @@ def section_title(window, key):
 
 
 def content_values(session, step):
+    from .ui.results_model import CONTENT_SPELLING_SECTION
+
     window, related = session['window'], session['related']
     proxy = window.proxy
     rows = window.model.rows
@@ -370,7 +380,7 @@ def content_values(session, step):
     hint = window.name_spelling_hint
     empty = window.connection_notice.empty
     presentation = window.count_presentation()
-    line = section_title(window, CONTENT_SECTION)
+    line = section_title(window, CONTENT_SPELLING_SECTION)
     title, _, number = line.partition('    ')
     requests = [item for service in session['services'] for item in service.content_requests]
     bar = window.search_bar
@@ -379,9 +389,9 @@ def content_values(session, step):
     spelling_scope = related.spellings_scope(query.text, query.mode, query.exact_terms)
     return dict(
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
-        inhalt=sum(hit.spelling_source == 'inhalt' for hit, _ in rows), abschnitte=heads,
+        inhalt=sum(hit.spelling_source == 'content' for hit, _ in rows), abschnitte=heads,
         abschnitt=CONTENT_SECTION in heads, abschnitt_titel=title, abschnitt_zahl_text=number,
-        abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SECTION, 0) if CONTENT_SECTION in heads else 0,
+        abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SPELLING_SECTION, 0) if CONTENT_SECTION in heads else 0,
         zeile=bar.word_scope_full, zeile_schreibweisen=spelling_scope, trefferfilter=filter_counts(window),
         abschnitt_titel_trefferfilter=window.filters.spelling_section.title_label.text(),
         unterzeilen=window.filters.spelling_filters.group_keys(), zaehlung=presentation.native_file,
@@ -391,7 +401,7 @@ def content_values(session, step):
         leerzustand=window.connection_notice.body_stack.currentWidget() is window.connection_notice.empty_scroll,
         leer_text=empty.text.text() if empty.text.isVisible() else '', angezeigt=proxy.visible_hits,
         anfragen_inhalt=len(requests), sortierung=proxy.inner.sortColumn(),
-        ergebnis=(related.content_spelling_state()['log'] or [{}])[-1].get('ergebnis'))
+        ergebnis=OUTCOMES.get((related.content_spelling_state()['log'] or [{}])[-1].get('result')))
 
 
 def compare(values, step, keys, problems):
@@ -399,41 +409,41 @@ def compare(values, step, keys, problems):
 
     for key in keys:
         if key == 'abschnitt_titel_trefferfilter' and key in step:
-            # Kennung statt Text: der Titel des Abschnitts ist der übersetzte Titel „Schreibweise“.
+            # Identifier instead of text: the title of the section is the translated title "Spelling".
             if values.get(key) != title() or step[key] != german_title():
-                problems.append(f'{key}: {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key}: {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key == 'abschnitt_zahl_text' and str(step.get(key, '')).startswith('mindestens '):
             from .ui.results_model import ResultsModelTexts
 
             number = step[key].removeprefix('mindestens ')
             if values.get(key) != ResultsModelTexts.tr("at least %1").replace('%1', number):
-                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key == 'unterzeilen' and key in step:
             if values.get(key) != group_keys_for_labels(step[key]):
-                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key == 'trefferfilter' and key in step:
             if values.get(key) != planned_filter_counts(step[key]):
-                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key in {"abschnitt_titel", "hinweis", "leer_text_waehrenddessen"} and key in step and isinstance(step[key], str):
             actual = values.get(key, "")
             if bool(actual) != bool(step[key]):
-                problems.append(f"{key}: {actual!r} statt {step[key]!r}")
+                problems.append(f"{key}: {actual!r} instead of {step[key]!r}")
             continue
         if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
             if not values.get('trefferfilter_wartet'):
-                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+                problems.append('The spelling section shows no running request.')
             continue
         if key in step and values.get(key) != step[key]:
-            problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
 
 
 def content_step(runner, step):
-    """``schreibweisen_inhalt`` (Abnahme S-e, Punkte 0 bis 13 und 15): je ``fall`` eine Suche mit gestelltem
-    Dienst; ``fundstelle_doc_id`` prüft den Abruf der Fundstelle mit gestelltem Transport."""
+    """``schreibweisen_inhalt``: one search with a staged service per ``fall``; ``fundstelle_doc_id`` checks fetching
+    the match with a staged transport."""
     case = step['fall']
     stall_ms = step.get('kein_haenger_ueber_ms', STALL_MS)
     if case == 'fundstelle_doc_id':
@@ -442,12 +452,12 @@ def content_step(runner, step):
         return finish(values, [], events, stall_ms=stall_ms)
     problems = []
     names = {'ui_stall', 'name_spellings', 'content_spellings', 'search_request', 'task_start', 'task_finish',
-             'nas_slot_wait', 'suchlast'}
+             'nas_slot_wait', 'search_load'}
     with _TimedEvents(names) as events, content_session(runner, step) as session:
         if case == 'suchlast_ereignis':
             from .search import search_load
 
-            search_load.begin()  # Bericht der Suchen davor (Aufbau des Schritts) abschließen
+            search_load.begin()  # finish the report of the earlier searches (setup of the step)
             wait_ms(50)
             del events.records[:]
         window, flow = session['window'], session['flow']
@@ -492,13 +502,13 @@ def content_step(runner, step):
             anfragen_je_wort=max(per_word.values(), default=0),
             anfragen_a=sum(item['art'] == 'A' for item in requests),
             zeichen_je_anfrage=max((len(item['suchtext']) for item in requests), default=0),
-            in_zweiter_anfrage=next((item.get('in_b') for item in entry.get('anfragen', ())
-                                     if item.get('wort') == target_word(step['tippen'])), None),
+            in_zweiter_anfrage=next((item.get('in_b') for item in entry.get('requests', ())
+                                     if item.get('word') == target_word(step['tippen'])), None),
             indicate_mit_feld=sum(count['mit_feld'] for count in staged.counts))
         b_requests = [item for item in requests if item['art'] == 'B']
         values['zweite_anfrage'] = b_requests[0]['suchtext'] if b_requests else ''
         if case in ('doppelt',):
-            values.update(schon_normal=entry.get('schon_normal'), schon_dateiname=entry.get('schon_dateiname'))
+            values.update(schon_normal=entry.get('already_normal'), schon_dateiname=entry.get('already_by_name'))
         if case == 'trefferfilter':
             set_checks(window, step['haken'])
             values['angezeigt'] = window.proxy.visible_hits
@@ -528,7 +538,7 @@ def content_step(runner, step):
             values['protokoll'] = any(record.get('event') == 'content_spellings' and record.get('state') == 'error'
                                       for record in events.records)
             if not values['protokoll']:
-                problems.append('Grund des Fehlers fehlt im Protokoll (content_spellings, state error)')
+                problems.append('The reason for the error is missing in the log (content_spellings, state error)')
         if case == 'suchlast_ereignis':
             values.update(load_event(events, step, problems))
         if case == 'last':
@@ -536,7 +546,7 @@ def content_step(runner, step):
             values['annahmen'] = len(threads)
         if step.get('bild'):
             values['bild'] = _picture(runner, window, f'schreibweisen-inhalt-{case}')
-        values['ergebnis_eintrag'] = entry.get('ergebnis')
+        values['ergebnis_eintrag'] = OUTCOMES.get(entry.get('result'))
     checks(values, step, case, problems)
     return finish(values, problems, events, stall_ms=stall_ms)
 
@@ -553,7 +563,7 @@ def checks(values, step, case, problems):
                            'annahme_im_arbeiter', 'indicate_mit_feld'), problems)
     if 'normal' in step and case not in ('kein_neues_suchen', 'last', 'suchlast_ereignis', 'orig_keyword') \
             and values['normal'] != step['normal']:
-        problems.append(f'normal {values["normal"]} statt {step["normal"]}')
+        problems.append(f'normal {values["normal"]} instead of {step["normal"]}')
     spellings = {
         "Schreibweisen im Dateinamen": "name",
         "Schreibweisen im Inhalt": "content",
@@ -561,50 +571,50 @@ def checks(values, step, case, problems):
     }
     wanted = spellings.get(step.get("zeile"))
     if wanted is not None and wanted != values["zeile_schreibweisen"]:
-        problems.append(f'Zeile ohne „{step["zeile"]}“: {values["zeile"]}')
+        problems.append(f'Line without “{step["zeile"]}”: {values["zeile"]}')
     if 'abschnitt' in step and values['abschnitt'] != step['abschnitt']:
-        problems.append(f'abschnitt {values["abschnitt"]} statt {step["abschnitt"]}')
+        problems.append(f'section {values["abschnitt"]} instead of {step["abschnitt"]}')
     if 'abschnitte' in step and bool(values.get('abschnitte_bei_sortierung', values['abschnitte'])) != step['abschnitte']:
-        problems.append(f'Abschnitte {values.get("abschnitte_bei_sortierung")} statt {step["abschnitte"]}')
+        problems.append(f'Sections {values.get("abschnitte_bei_sortierung")} instead of {step["abschnitte"]}')
     if 'trefferfilter_abschnitt' in step and (values['trefferfilter'] is not None) != step['trefferfilter_abschnitt']:
-        problems.append(f'Trefferfilter-Abschnitt {values["trefferfilter"]} statt {step["trefferfilter_abschnitt"]}')
+        problems.append(f'Result filter section {values["trefferfilter"]} instead of {step["trefferfilter_abschnitt"]}')
     if 'inhalt' in step and case not in ('doppelt', 'zwei_woerter', 'zwei_woerter_b_voll', 'einstellung_aus',
                                          'nur_name', 'text_geaendert', 'neue_suche_verwirft', 'fehler', 'keine'):
         expected = sum(step['inhalt'].values())
         if case != 'anfragen' and values['inhalt'] != expected:
-            problems.append(f'Treffer im Inhalt {values["inhalt"]} statt {expected}')
+            problems.append(f'Results in the content {values["inhalt"]} instead of {expected}')
     if 'anfragen_a_mindestens' in step and values['anfragen_a'] < step['anfragen_a_mindestens']:
-        problems.append(f'Anfragen A {values["anfragen_a"]} statt mindestens {step["anfragen_a_mindestens"]}')
+        problems.append(f'Requests A {values["anfragen_a"]} instead of at least {step["anfragen_a_mindestens"]}')
     if 'zeichen_je_anfrage_hoechstens' in step and values['zeichen_je_anfrage'] > step['zeichen_je_anfrage_hoechstens']:
-        problems.append(f'Anfrage mit {values["zeichen_je_anfrage"]} Zeichen')
+        problems.append(f'Request with {values["zeichen_je_anfrage"]} characters')
     if 'zweite_anfrage_enthaelt' in step and step['zweite_anfrage_enthaelt'] not in values['zweite_anfrage']:
-        problems.append(f'Anfrage B ohne „{step["zweite_anfrage_enthaelt"]}“: {values["zweite_anfrage"][-200:]!r}')
+        problems.append(f'Request B without “{step["zweite_anfrage_enthaelt"]}”: {values["zweite_anfrage"][-200:]!r}')
     values['zweite_anfrage'] = values['zweite_anfrage'][-200:]
     if step.get('fusszeile_mindestens') and not values['mindestzahl']:
-        problems.append(f'Fußzeile ohne „mindestens“: {values["fusszeile"]}')
+        problems.append(f'Footer without “at least”: {values["fusszeile"]}')
     if case == 'fundstelle_nachholen':
         if values['angenommen'] != step['angenommen']:
-            problems.append(f'angenommen {values["angenommen"]} statt {step["angenommen"]}')
+            problems.append(f'accepted {values["angenommen"]} instead of {step["angenommen"]}')
         if values['abrufe'] > step.get('abrufe_hoechstens', 10):
-            problems.append(f'{values["abrufe"]} Abrufe der Fundstelle')
+            problems.append(f'{values["abrufe"]} requests for the match')
     if case == 'orig_keyword':
         for kind in step.get('mit_orig_keyword', ()):
             if values['orig_keyword'].get(kind) is not True:
-                problems.append(f'{kind}: orig_keyword {values["orig_keyword"].get(kind)} statt gesendet')
+                problems.append(f'{kind}: orig_keyword {values["orig_keyword"].get(kind)} instead of the sent one')
         for kind in step.get('ohne_orig_keyword', ()):
             if values['orig_keyword'].get(kind) is not False:
-                problems.append(f'{kind}: orig_keyword {values["orig_keyword"].get(kind)} statt leer')
+                problems.append(f'{kind}: orig_keyword {values["orig_keyword"].get(kind)} instead of empty')
 
 
-# Fälle mit eigenem Ablauf ------------------------------------------------------------------------------
+# Cases with their own sequence ------------------------------------------------------------------------
 def running_view(session, step):
-    """``wird_gesucht``: während S-e läuft Trefferfilter eingeklappt mit „wird gesucht …“; Auswahl und
-    Lage im Bild bleiben, wenn der Abschnitt dazukommt."""
+    """``wird_gesucht``: while S-e is running, the result filters are collapsed with "searching …"; the selection and
+    its position on the screen stay when the section is added."""
     from PySide6.QtCore import QItemSelectionModel
 
     window, related = session['window'], session['related']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     panel = window.filters
     section = panel.spelling_section
     during = dict(trefferfilter_wartet=(section.isVisible() and not section.body.isVisible()),
@@ -618,7 +628,7 @@ def running_view(session, step):
     chosen = window.proxy.mapToSource(index).row()
     top = table.visualRect(index).top()
     entry = related.content_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e endet nicht.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
     current = table.currentIndex()
     same = current.isValid() and window.proxy.mapToSource(current).row() == chosen
@@ -631,16 +641,16 @@ def running_view(session, step):
 
 
 def empty_running_view(session, step):
-    """``leer_waehrend_suche``: normale Suche leer, S-d und S-e laufen: Leertext ohne „Meinten Sie“."""
+    """``leer_waehrend_suche``: normal search empty, S-d and S-e running: empty text without "Did you mean"."""
     window, related = session['window'], session['related']
     empty = window.connection_notice.empty
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     wait_ms(30)
     during = dict(leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
-                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))
+                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['empty']))
     entry = related.content_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e endet nicht.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
     return entry, during
 
@@ -650,20 +660,20 @@ def changed_text(session, step):
 
     window, related = session['window'], session['related']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     entry = related.content_spelling_state()['log'][-1]
     field = session['field']
     field.setCursorPosition(len(field.text()))
     QTest.keyClicks(field, step['waehrenddessen_tippen'])
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e endet nicht.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
-    return entry, dict(verworfen=entry['ergebnis'] == 'text_geaendert' and not any(
-        hit.spelling_source == 'inhalt' for hit, _ in window.model.rows))
+    return entry, dict(verworfen=entry['result'] == 'text_changed' and not any(
+        hit.spelling_source == 'content' for hit, _ in window.model.rows))
 
 
 def new_search(session, step):
-    """``neue_suche_verwirft``: während S-e läuft, nach ``nach_ms`` eine neue Suche; danach geht keine
-    Anfrage von S-d oder S-e mehr hinaus (auch keine, die auf einen Platz wartete)."""
+    """``neue_suche_verwirft``: while S-e is running, a new search after ``nach_ms``; after that no request of S-d or
+    S-e goes out any more (not even one that was waiting for a slot)."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -672,7 +682,7 @@ def new_search(session, step):
 
     related, staged, field = session['related'], session['staged'], session['field']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     entry = related.content_spelling_state()['log'][-1]
     wait_ms(step.get('nach_ms', 200))
     pages = len(staged.pages)
@@ -680,11 +690,11 @@ def new_search(session, step):
     field.setText(step['neue_suche'])
     started = perf_counter()
     QTest.keyClick(field, Qt.Key.Key_Return)
-    _wait(lambda: len(staged.pages) > pages, 10, 'Die neue Suche startet nicht.')
+    _wait(lambda: len(staged.pages) > pages, 10, 'The new search does not start.')
     first = min(page['beginn'] for page in staged.pages[pages:])
     wait_ms(max(400, step.get('inhalt_dauer_ms', 0) + 200))
-    _wait(lambda: not related.spellings_pending(), 10, 'S-d und S-e der neuen Suche enden nicht.')
-    # Nur Anfragen der alten Suche zählen (die neue Suche „anderes“ hat eigene S-d und S-e).
+    _wait(lambda: not related.spellings_pending(), 10, 'S-d and S-e of the new search do not end.')
+    # Count only requests of the old search (the new search "anderes" has its own S-d and S-e).
     old_words = {word.casefold() for word in content_words(step['tippen'])}
     old_variants = {variant for word in old_words for variant in spelling_variants(word)}
     since = min(first, started)
@@ -692,11 +702,11 @@ def new_search(session, step):
             if item['beginn'] >= since and old_words & {base.casefold() for base in item['grundformen']}]
     sent += [item for service in session['services'] for item in service.spelling_requests
              if item['beginn'] >= since and old_variants & set(item['wert'].strip('()').split(' OR '))]
-    return entry, dict(gesendet_nach_neuer_suche=len(sent), ergebnis_alt=entry['ergebnis'])
+    return entry, dict(gesendet_nach_neuer_suche=len(sent), ergebnis_alt=OUTCOMES.get(entry['result']))
 
 
 def load_case(session, step):
-    """``last``: 300 normale Treffer, 100 Treffer im Inhalt; Annahme im Arbeiter, kein Hänger."""
+    """``last``: 300 normal results, 100 results in the content; acceptance in the worker, no stall."""
     from .search import content_spellings
 
     threads = []
@@ -715,8 +725,8 @@ def load_case(session, step):
 
 
 def preview_values(session, step):
-    """``vorschau``: Treffer wählen; „Fundstellen im NAS-Index“ zeigt die markierte Stelle, darunter
-    „Gefunden als „…“ (Art).“"""
+    """``vorschau``: select a result; the matches from the NAS index show the marked place, below it the line "Found
+    as “…” (kind)" is shown."""
     window = session['window']
     proxy = window.proxy
     button = window.preview_button
@@ -729,7 +739,7 @@ def preview_values(session, step):
             window.table.setCurrentIndex(proxy.index(choice, 0))
             window.table.selectRow(choice)
         info = window.preview.info
-        _wait(lambda: not info.spelling_note.isHidden(), 5, 'Kein Satz „Gefunden als“ in der Vorschau.')
+        _wait(lambda: not info.spelling_note.isHidden(), 5, 'No sentence “Found as” in the preview.')
         wait_ms(100)
         html = info.snippet.toHtml()
         values = dict(fundstelle_markiert='font-weight:600' in html and 'background-color' in html,
@@ -741,10 +751,10 @@ def preview_values(session, step):
 
 
 def history_values(session, step):
-    """``orig_keyword`` (Punkt 0b): je Art der Anfrage, ob ``orig_keyword`` gesendet würde (Regel
-    ``service.sends_history`` mit den Werten, mit denen die App den Dienst aufruft). Weitere Seiten
-    werden geblättert; Arten, die der Schritt nicht auslöst, mit den Werten ihres Aufrufs: Proben S-c
-    (``search_typed.py``, ``probe_only=True``), ähnliche Begriffe (``related_pages`` unter ``without_history``)."""
+    """``orig_keyword``: per kind of request, whether ``orig_keyword`` would be sent (rule ``service.sends_history``
+    with the values the app calls the service with). Further pages are loaded by scrolling; kinds the step does
+    not trigger use the values of their call: probes S-c of "Use as typed" (``search_typed.py``,
+    ``probe_only=True``), similar terms (``related_pages`` under ``without_history``)."""
     from .search.service import sends_history
 
     after_actions(session, dict(danach=['blaettern']))
@@ -760,52 +770,53 @@ def history_values(session, step):
 
 
 def load_metrics(record):
+    """Values per kind of request from an entry with report names (``load_in_report``)."""
     return {'suchlast_wartezeit_je_art_ms': {
-        kind: record.get(f'{short}_wartezeit_ms') for kind, short in search_load.KINDS.items()},
-        search_load.COUNT_START: record.get(search_load.COUNT_START)}
+        kind: record.get(f'{short}_wartezeit_ms') for kind, short in LOAD_FIELDS.items()},
+        'zaehlung_start_nach_erster_seite_ms': record.get('zaehlung_start_nach_erster_seite_ms')}
 
 
 def load_event(events, step, problems):
-    """``suchlast_ereignis`` (Punkt 15): ein Eintrag je Suchstart, sobald alle Anfragen fertig sind; nur
-    Zahlen je Art, keine Suchwörter und Pfade."""
-    from .search.search_load import KINDS, QUIET_S
+    """``suchlast_ereignis``: one entry per search start as soon as all requests are finished; only numbers per kind,
+    no search words and paths."""
+    from .search.search_load import QUIET_S
 
     def records():
-        return [record for record in events.records if record.get('event') == 'suchlast'
-                and not record.get('nachtrag')]
+        return [record for record in events.records if record.get('event') == 'search_load'
+                and not record.get('addendum')]
 
     try:
-        _wait(lambda: records(), QUIET_S + 5, 'Kein Ereignis suchlast.')
+        _wait(lambda: records(), QUIET_S + 5, 'No event search_load.')
     except AssertionError as error:
         problems.append(str(error))
         return dict(suchlast=0)
     found = records()
-    record = found[-1]
-    arts = sorted(kind for kind, short in KINDS.items() if record.get(f'{short}_anzahl'))
+    record = load_in_report(found[-1])
+    arts = sorted(kind for kind, short in LOAD_FIELDS.items() if record.get(f'{short}_anzahl'))
     values = dict(suchlast=len(found), suchlast_arten=arts,
-                  suchlast_anzahl={kind: record.get(f'{short}_anzahl') for kind, short in KINDS.items()},
+                  suchlast_anzahl={kind: record.get(f'{short}_anzahl') for kind, short in LOAD_FIELDS.items()},
                   suchlast_gleichzeitig=record.get('gleichzeitig_hoechstens'),
                   suchlast_wartezeit_ms=record.get('wartezeit_ms'), suchlast_abgebrochen=record.get('abgebrochen'))
     values.update(load_metrics(record))
     if len(found) != 1:
-        problems.append(f'{len(found)} Einträge suchlast für einen Suchstart')
+        problems.append(f'{len(found)} entries search_load for one start of a search')
     missing = [kind for kind in step.get('arten', ()) if kind not in arts]
     if missing:
-        problems.append(f'suchlast ohne Arten {missing}: {arts}')
+        problems.append(f'search_load without kinds {missing}: {arts}')
     if any(values['suchlast_wartezeit_je_art_ms'][kind] is None for kind in arts):
-        problems.append('Wartezeit je Anfrageart fehlt')
+        problems.append('The waiting time per kind of request is missing')
     if 'Zählung' in arts and values['zaehlung_start_nach_erster_seite_ms'] is None:
-        problems.append('Startzeit der Zählung fehlt')
+        problems.append('The start time of the count is missing')
     if step.get('ohne_suchwoerter'):
         text = repr(record)
         leaked = [word for word in step['tippen'].split() if word in text]
         if leaked or '/erfunden/' in text:
-            problems.append(f'suchlast enthält Suchwörter oder Pfade: {leaked}')
+            problems.append(f'search_load contains search words or paths: {leaked}')
     return values
 
 
 def doc_id_case(step):
-    """``fundstelle_doc_id`` (Punkt 0): Abruf der Fundstelle mit gestelltem Transport (keine NAS)."""
+    """``fundstelle_doc_id``: fetching the match with a staged transport (no NAS)."""
     import json
 
     from .api.client import DsmClient, Session
@@ -830,16 +841,16 @@ def doc_id_case(step):
     values = dict(fall='fundstelle_doc_id', doc_id=step['doc_id'], gesendet=sent,
                   gesendet_als_zahl=type(sent) is int)
     if values['gesendet_als_zahl'] != step.get('gesendet_als_zahl', True):
-        raise AssertionError(f'doc_id gesendet als {type(sent).__name__}: {values}')
+        raise AssertionError(f'doc_id sent as {type(sent).__name__}: {values}')
     return values
 
 
 # echt_schreibweisen_inhalt ------------------------------------------------------------------------------
 def real_step(runner, step):
-    """``echt_schreibweisen_inhalt`` (echter Weg): Suche, S-d und S-e an der NAS (nur lesend). Dateien über
-    S-e, Satz über der Liste, kein Fehler 1600, Abschnitt höchstens ``hoechstens_ms_nach_erster_seite`` nach
-    der ersten Seite; bei ``hauptsuche_unveraendert`` Vergleich der ersten Seite ohne Schreibweisen und
-    Wartezeit je Seite des Nachladens auf einen Platz."""
+    """``echt_schreibweisen_inhalt``: search, S-d and S-e on the NAS (read-only). Files found through S-e, sentence
+    above the list, no error 1600, section at most ``hoechstens_ms_nach_erster_seite`` after the first page; with
+    ``hauptsuche_unveraendert`` comparison of the first page without spellings and the waiting time for a slot per
+    page loaded later."""
     from PySide6.QtCore import Qt
 
     window = runner.window
@@ -855,35 +866,35 @@ def real_step(runner, step):
 
     def run(spellings):
         related.name_spellings_enabled = spellings
-        _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+        _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
         field.clear()
         field.setText(step['tippen'])
         before = related.content_spelling_state()['runs']
         started = perf_counter()
         flow.start_search()
         state = related.typed_state()
-        _wait(lambda: state.get('first_page_at') is not None, 60, 'Die erste Seite kommt nicht.')
+        _wait(lambda: state.get('first_page_at') is not None, 60, 'The first page does not arrive.')
         first_page = state['first_page_at']
         load = search_load.current()
         _wait(lambda: flow.search_progress.first_visible_page_at is not None or not flow.search_running(), 60,
-              'Die erste Seite erscheint nicht in der Liste.')
+              'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]
                  if not hit.spelling]
         entry = None
         if spellings and related.content_spelling_state()['words']:
-            _wait(lambda: related.content_spelling_state()['runs'] > before, 30, 'S-e startet nicht.')
+            _wait(lambda: related.content_spelling_state()['runs'] > before, 30, 'S-e does not start.')
             entry = related.content_spelling_state()['log'][-1]
-            _wait(lambda: entry['ergebnis'] is not None, 90, 'S-e endet nicht.')
+            _wait(lambda: entry['result'] is not None, 90, 'S-e does not end.')
         if spellings:
-            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'Die Zählung endet nicht.')
+            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'The count does not end.')
         wait_ms(100)
         values = dict(erste_seite=first, eintrag=entry, erste_seite_at=first_page,
                       suche_beginn=started, suche_ende=perf_counter(),
                       zeilen=[(hit.name, hit.spelling_source, hit.spelling) for hit, _ in window.model.rows],
                       hinweis=window.name_spelling_hint.text() if window.name_spelling_hint.isVisible() else '',
                       abschnitte=headers(window), fusszeile=window.count_presentation().summary(),
-                      suchlast=load.report_values() if load is not None else {})
+                      suchlast=load_in_report(load.report_values()) if load is not None else {})
         if spellings and step.get('bild'):
             values['bild'] = _picture(runner, window, 'echt-schreibweisen-inhalt')
         flow.cancel_search()
@@ -895,7 +906,7 @@ def real_step(runner, step):
                 window.table.sortByColumn(-1, Qt.SortOrder.AscendingOrder)
             without = run(False) if step.get('hauptsuche_unveraendert') else None
             if without is not None:
-                _wait(lambda: not flow.search_running(), 60, 'Vergleichslauf endet nicht.')
+                _wait(lambda: not flow.search_running(), 60, 'The comparison run does not end.')
                 wait_ms(500)
             mark = len(events.records)
             found = run(True)
@@ -907,15 +918,15 @@ def real_step(runner, step):
     entry = found['eintrag'] or {}
     records = events.records[mark:]
     retries, _ = split_1600(events.records, mark)
-    after_ms = round((entry['ende'] - found['erste_seite_at']) * 1000) if entry.get('ende') else None
+    after_ms = round((entry['ended'] - found['erste_seite_at']) * 1000) if entry.get('ended') else None
     pages = page_slot_waits(records, found['suche_beginn'], found['suche_ende'])
     page_max = max((item['wartezeit_ms'] for item in pages), default=0)
-    content = [name for name, source, _ in found['zeilen'] if source == 'inhalt']
+    content = [name for name, source, _ in found['zeilen'] if source == 'content']
     stalls = [record.get('elapsed_ms') for record in records if record.get('event') == 'ui_stall'
               and float(record.get('elapsed_ms') or 0) > stall_ms]
     values = dict(tippen=step['tippen'], normal=sum(not spelling for _, _, spelling in found['zeilen']),
-                  inhalt=content[:20], anfragen=entry.get('anfragen', []), ergebnis=entry.get('ergebnis'),
-                  woerterbuch=entry.get('woerterbuch'), abschnitt_nach_ms=after_ms, hinweis=found['hinweis'],
+                  inhalt=content[:20], anfragen=in_report(entry.get('requests', [])), ergebnis=OUTCOMES.get(entry.get('result')),
+                  woerterbuch=entry.get('dictionary'), abschnitt_nach_ms=after_ms, hinweis=found['hinweis'],
                   abschnitte=found['abschnitte'], fusszeile=found['fusszeile'], fehler_1600=len(retries),
                   platz_wartezeit_seiten_ms=pages, platz_wartezeit_seite_hoechstens_ms=page_max,
                   ui_stall_ms=stalls, suchlast=[dict(found['suchlast'], event='suchlast')] if found['suchlast'] else [])
@@ -924,64 +935,64 @@ def real_step(runner, step):
         values['bild'] = found['bild']
     missing = [name for name in step.get('dateien', ()) if name not in content]
     if missing:
-        problems.append(f'Nicht über S-e gefunden: {missing}; gefunden {content[:10]}')
+        problems.append(f'Not found by S-e: {missing}; found {content[:10]}')
     if 'normal' in step and values['normal'] != step['normal']:
-        problems.append(f'normal {values["normal"]} statt {step["normal"]}')
+        problems.append(f'normal {values["normal"]} instead of {step["normal"]}')
     if step.get('hinweis') and not values['hinweis']:
-        problems.append('Satz über der Liste fehlt')
+        problems.append('The sentence above the list is missing')
     if step.get('fehler_1600') is False and retries:
-        problems.append(f'Fehler 1600: {len(retries)}')
+        problems.append(f'Error 1600: {len(retries)}')
     limit = step.get('hoechstens_ms_nach_erster_seite')
     if limit and (after_ms is None or after_ms > limit):
-        problems.append(f'Abschnitt {after_ms} ms nach der ersten Seite (höchstens {limit} ms)')
+        problems.append(f'Section {after_ms} ms after the first page (at most {limit} ms)')
     grenze = step.get('platz_wartezeit_seite_hoechstens_ms', PAGE_SLOT_WAIT_MS)
     if page_max > grenze:
-        problems.append(f'Seite des Nachladens wartet {page_max} ms auf einen Platz (höchstens {grenze} ms)')
+        problems.append(f'A page loaded later waits {page_max} ms for a slot (at most {grenze} ms)')
     if stalls:
-        problems.append(f'ui_stall über {stall_ms} ms: {stalls}')
+        problems.append(f'ui_stall above {stall_ms} ms: {stalls}')
     if without is not None:
         values['hauptsuche_gleich'] = sorted(without['erste_seite']) == sorted(found['erste_seite'])
         if not values['hauptsuche_gleich']:
-            problems.append('Normale Suche liefert mit Schreibweisen andere Treffer als ohne')
+            problems.append('The normal search returns other results with spellings than without')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
 
 
-# Prüfplan ------------------------------------------------------------------------------------------------
+# Test plan -----------------------------------------------------------------------------------------------
 HISTORY_KINDS = ('erste Seite', 'weitere Seiten', 'Probe S-c', 'S-d', 'S-e A', 'S-e B', 'Begriffe')
-LOAD_KINDS = tuple(search_load.KINDS)
+LOAD_KINDS = tuple(LOAD_FIELDS)
 
 
 def validate_step(step, require, text):
-    """Plan 0520: Schritte ``schreibweisen_inhalt_varianten``, ``…_annahme``, ``schreibweisen_inhalt`` und
+    """Plan 0520: steps ``schreibweisen_inhalt_varianten``, ``…_annahme``, ``schreibweisen_inhalt`` and
     ``echt_schreibweisen_inhalt``."""
     from .testlauf_schreibweisen import AFTER_ACTIONS, SORTINGS
 
     action = step['aktion']
 
     def flag(key):
-        require(key not in step or type(step[key]) is bool, f'{action}: {key} ist wahr oder falsch.')
+        require(key not in step or type(step[key]) is bool, f'{action}: {key} is true or false.')
 
     def number(key, maximum=100000):
         require(key not in step or (type(step[key]) is int and 0 <= step[key] <= maximum),
-                f'{action}: {key} ist eine ganze Zahl von 0 bis {maximum}.')
+                f'{action}: {key} is a whole number from 0 to {maximum}.')
 
     def words(key, allowed=None):
         value = step.get(key, [])
         require(isinstance(value, list) and len(value) <= 20 and all(
             isinstance(item, str) and item.strip() and len(item) <= 200 and (allowed is None or item in allowed)
-            for item in value), f'{action}: {key} ist eine Liste von Wörtern'
-                                + (f' aus {", ".join(allowed)}.' if allowed else '.'))
+            for item in value), f'{action}: {key} is a list of words'
+                                + (f' from {", ".join(allowed)}.' if allowed else '.'))
 
     def counts(key):
         value = step.get(key, {})
         require(isinstance(value, dict) and len(value) <= 20 and all(
             isinstance(name, str) and name.strip() and type(amount) is int and 0 <= amount <= 1000
-            for name, amount in value.items()), f'{action}: {key} ist {{Name: Zahl}}.')
+            for name, amount in value.items()), f'{action}: {key} is {{name: number}}.')
 
     if action == 'schreibweisen_inhalt_varianten':
-        require(('wort' in step) != ('suche' in step), f'{action} benötigt wort oder suche.')
+        require(('wort' in step) != ('suche' in step), f'{action} needs wort or suche.')
         if 'wort' in step:
             text('wort')
             for key in ('enthaelt', 'enthaelt_nicht', 'grundformen'):
@@ -989,26 +1000,27 @@ def validate_step(step, require, text):
             flag('ohne_woerterbuch')
         else:
             text('suche')
-            require(len(step['suche']) <= 200, f'{action}: suche ist zu lang.')
+            require(len(step['suche']) <= 200, f'{action}: suche is too long.')
             words('woerter')
         return
     if action == 'schreibweisen_inhalt_annahme':
         text('wort')
         require(isinstance(step.get('fundstelle'), str) and len(step['fundstelle']) <= 500,
-                f'{action}: fundstelle ist Text.')
-        require(type(step.get('angenommen')) is bool, f'{action} benötigt angenommen (wahr/falsch).')
+                f'{action}: fundstelle is text.')
+        require(type(step.get('angenommen')) is bool, f'{action} needs angenommen (true/false).')
         if 'art' in step:
             text('art')
         return
     number('kein_haenger_ueber_ms')
     if action == 'schreibweisen_inhalt' and step.get('fall') == 'fundstelle_doc_id':
-        require(isinstance(step.get('doc_id'), str) and step['doc_id'].isdigit(), f'{action}: doc_id aus Ziffern.')
+        require(isinstance(step.get('doc_id'), str) and step['doc_id'].isdigit(),
+                f'{action}: doc_id must consist of digits.')
         flag('gesendet_als_zahl')
         return
     text('tippen')
-    require(len(step['tippen']) <= 200, f'{action}: tippen ist zu lang.')
+    require(len(step['tippen']) <= 200, f'{action}: tippen is too long.')
     if 'sortierung' in step:
-        require(step['sortierung'] in SORTINGS, f'{action}: sortierung aus {", ".join(SORTINGS)}.')
+        require(step['sortierung'] in SORTINGS, f'{action}: sortierung must be one of {", ".join(SORTINGS)}.')
     for key in ('normal', 'abschnitt_zahl', 'zaehlung', 'anfragen_size', 'anfragen_je_wort', 'in_zweiter_anfrage',
                 'b_treffer', 'anfragen_a_mindestens', 'zeichen_je_anfrage_hoechstens', 'schon_normal',
                 'schon_dateiname', 'inhalt_treffer', 'inhalt_angenommen', 'inhalt_dauer_ms', 'angezeigt',
@@ -1033,9 +1045,9 @@ def validate_step(step, require, text):
     if action == 'echt_schreibweisen_inhalt':
         words('dateien')
         return
-    require(step.get('fall') in CASES, f'{action} benötigt fall aus {", ".join(CASES)}.')
-    require('hinweis' not in step or isinstance(step['hinweis'], str), f'{action}: hinweis ist ein Satz.')
-    require(step.get('suchbereich', 'name') in ('name', 'inhalt'), f'{action}: suchbereich ist name oder inhalt.')
+    require(step.get('fall') in CASES, f'{action} needs fall from {", ".join(CASES)}.')
+    require('hinweis' not in step or isinstance(step['hinweis'], str), f'{action}: hinweis is a sentence.')
+    require(step.get('suchbereich', 'name') in ('name', 'inhalt'), f'{action}: suchbereich is name or inhalt.')
     for key in ('inhalt', 'dateiname', 'trefferfilter'):
         counts(key)
     for key in ('haken', 'haken_danach', 'unterzeilen', 'fundstelle_liefert'):

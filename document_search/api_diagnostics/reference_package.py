@@ -16,6 +16,7 @@ from ..errors import ConfigurationError, SearchError, SessionExpired, UserCancel
 from ..search.criteria import FIELDS
 from ..search.query import literal
 from .reports import CONFIRMED_RESULT
+from .values import UNKNOWN_VERSION
 from .filter_validation import (
     FilterValidator,
     StopValidation,
@@ -422,7 +423,7 @@ class ReferenceValidator(FilterValidator):
         )
         self.reference_report["context_fingerprint"] = fingerprint
         versions_known = all(
-            self.runner.report[k] != "unbekannt"
+            self.runner.report[k] != UNKNOWN_VERSION
             for k in ("dsm_version", "package_version")
         )
         # Re-read every reference witness before considering previous evidence.

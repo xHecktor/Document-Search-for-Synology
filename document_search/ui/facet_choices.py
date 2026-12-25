@@ -21,11 +21,11 @@ def reserve_count_size(label):
 
 class FacetChoices(QWidget):
     changed = Signal()
-    # "Als Suchfilter übernehmen" (brief 0.12.0, 3.6a); only where the meaning is equal.
+    # "Use as search filter"; only where the meaning is equal.
     adopt_requested = Signal(str)
 
-    # Teil L2 (Entwurf seitenleiste-photos-0450b, Fall B): ab mehr als
-    # SEARCH_THRESHOLD Einträgen steht oben ein Suchfeld; es kürzt nur die Liste.
+    # With more than SEARCH_THRESHOLD entries a search field appears at the top;
+    # it only shortens the list.
     SEARCH_THRESHOLD = 8
     ROW_BATCH_SIZE = 6
 
@@ -33,7 +33,7 @@ class FacetChoices(QWidget):
         super().__init__(parent)
         self.show_toggles=show_toggles;self.numbers={}
         self.tristate = tristate
-        # Gruppenzeilen (Entwurf 0450): Name halbfett über CheckRow(group=True).
+        # Group rows: semi-bold name through CheckRow(group=True).
         self.group_rows = group_rows
         self.rows = {}
         self.adoptable = adoptable or (lambda key: False)
@@ -42,7 +42,7 @@ class FacetChoices(QWidget):
         self.layout.setSpacing(0)
         self.entries, self.checkboxes, self.bodies, self.toggles = {}, {}, {}, {}
         # Captions known when a row is built; an expandable row keeps its first caption in the
-        # tooltip and the expand button, so it must never start with the internal key (43 D1, 6e).
+        # tooltip and the expand button, so it must never start with the internal key.
         self.row_labels = {}
         # Rows start with their label instead of their key (and so show no key as tooltip).
         self.label_captions = label_captions
@@ -296,7 +296,7 @@ class FacetChoices(QWidget):
                 row.setVisible(show)
             if show:
                 visible += 1
-            # Entwurf 0450b: Suchtreffer im Namen der sichtbaren Einträge hervorheben.
+            # Highlight search matches in the names of the visible entries.
             self.rows[key].set_match(term if show else '')
         hidden = 0 if term else len(self.available) - visible
         #: Entries behind "Show more"; checks read this instead of the link caption.

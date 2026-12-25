@@ -48,7 +48,7 @@ class DriveController(QObject):
         self.enabled = False
         self.sections_override = None
         self.complete = False
-        self.outcome = "noch nicht angefragt"
+        self.outcome = "not_requested"
         self.label_dialog = None
         self.selection_snapshot = None
         window.table.clicked.connect(self.toggle_section)
@@ -96,7 +96,7 @@ class DriveController(QObject):
             self.status = DriveControllerTexts.tr("incomplete: canceled")
             self.incomplete = True
             self.complete = False
-            self.outcome = "abgebrochen"
+            self.outcome = "cancelled"
         self.running = False
         self.task = None
 
@@ -109,12 +109,12 @@ class DriveController(QObject):
         self.end_reason = ""
         self.end_message = ""
         self.complete = False
-        self.outcome = "noch nicht angefragt"
+        self.outcome = "not_requested"
         if not self.enabled:
             self.update_sections()
             return
         self.running = True
-        self.outcome = "laufend"
+        self.outcome = "running"
         self.available = getattr(self.window.service, "drive_available", None)
         self.status = DriveControllerTexts.tr("loading …")
         revision = self.revision
@@ -122,7 +122,7 @@ class DriveController(QObject):
         service = w.service
         account_search = getattr(getattr(w, '_runtime', None), 'account_search', None)
         directory = dict(w.nas_filters.directory)
-        # Abnahme L, Punkt 6: Drive prüft nach jeder Seite die gemeinsame Speichergrenze des Suchstarts.
+        # After every page Drive checks the shared memory limit of the search start.
         memory = getattr(getattr(w, '_search_progress', None), 'memory', None)
         stop = memory.drive_stop() if memory is not None else None
         from ..search.route_diagnostics import summarized_routes
@@ -176,7 +176,7 @@ class DriveController(QObject):
         self.running = False
         self.available, result, warnings, rows = value
         self.complete = bool(self.available and result.complete)
-        self.outcome = "vollständig" if self.complete else "begrenzt" if self.available else "nicht verfügbar"
+        self.outcome = "complete" if self.complete else "limited" if self.available else "unavailable"
         runtime = getattr(self.window, '_runtime', None)
         peer_catalog = {}
         if runtime is not None and runtime.account_search is not None:
@@ -212,19 +212,19 @@ class DriveController(QObject):
         self.status = DriveControllerTexts.tr("incomplete: %1").replace("%1", message)
         self.incomplete = True
         self.complete = False
-        self.outcome = "fehlgeschlagen"
+        self.outcome = "failed"
         self.update_sections()
         self.window.update_load_controls()
 
     def outcome_caption(self):
         return {
-            "noch nicht angefragt": DriveControllerTexts.tr("not requested"),
-            "nicht verfügbar": DriveControllerTexts.tr("not available"),
-            "vollständig": DriveControllerTexts.tr("complete"),
-            "begrenzt": DriveControllerTexts.tr("limited"),
-            "abgebrochen": DriveControllerTexts.tr("canceled"),
-            "fehlgeschlagen": DriveControllerTexts.tr("failed"),
-            "laufend": DriveControllerTexts.tr("in progress"),
+            "not_requested": DriveControllerTexts.tr("not requested"),
+            "unavailable": DriveControllerTexts.tr("not available"),
+            "complete": DriveControllerTexts.tr("complete"),
+            "limited": DriveControllerTexts.tr("limited"),
+            "cancelled": DriveControllerTexts.tr("canceled"),
+            "failed": DriveControllerTexts.tr("failed"),
+            "running": DriveControllerTexts.tr("in progress"),
         }.get(self.outcome, "")
 
     @property
@@ -257,7 +257,7 @@ class DriveController(QObject):
         universal = view.universal_state if view.universal_applicable else ''
         error = getattr(getattr(w, '_search_progress', None), 'universal_error', '')
         if universal and UNIVERSAL_1600 in str(error).casefold():
-            # Teil N4: vorübergehender Fehler der Universal Search, Wiederholen über „Erneut versuchen“.
+            # Temporary error of Universal Search; repeat it with "Try again".
             universal = DriveControllerTexts.tr("Universal Search reported error 1600")
         statuses = {'universal': universal,
                     'drive': self.outcome_caption() if self.enabled and self.available is not False else '',
@@ -337,7 +337,7 @@ class DriveController(QObject):
             w.action_id = None
         if kind in {"drive_preview", "file_preview", "file_prepare"} and w.preview_id == identifier:
             w.preview_id = None
-            w.preview.show_message(text,state="fehler")
+            w.preview.show_message(text,state="error")
             w.preview.set_online(True, reason=text)
         if expired:
             w.set_connection_status('expired')

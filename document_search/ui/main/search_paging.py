@@ -17,7 +17,7 @@ class SearchPagingTexts(QObject):
     pass
 
 
-PRESENT_MS = 100  # Runde S-b1: höchstens eine Darstellung der Liste je 100 ms beim Nachladen
+PRESENT_MS = 100  # update the list at most once per 100 ms while more results load
 COUNT_WAIT_MS = 10_000
 
 
@@ -156,8 +156,8 @@ class SearchPaging:
         self.tasks.request_id += 1
         self.search_progress.count_id = self.tasks.request_id
         query = self.search_progress.first_search_request['query']
-        # Abnahme S-e, Punkt 9: Indicate ohne Feldangabe; die Schreibweisen zählt die Fußzeile dazu.
-        operation = search_load.bound('Zählung', lambda event: service.indicate(query, event))
+        # Indicate without a field; the footer adds the spellings.
+        operation = search_load.bound('Count', lambda event: service.indicate(query, event))
         task = Task(self.search_progress.count_id, 'native_counts', operation)
         task.signals.completed.connect(self.tasks.completed.emit)
         task.signals.failed.connect(self.tasks.failed.emit)
@@ -181,7 +181,7 @@ class SearchPaging:
         self.search_progress.universal_error = ''
         self.search_progress.fetch_offset = offset
         filters,query_id,serial=request.query,request.query_id,request.serial
-        task = Task(identifier, 'fetch', search_load.bound('Seite', lambda event: service.search(keyword, mode, offset, event, size=request.size, filters=filters, query_id=query_id, query_serial=serial)))
+        task = Task(identifier, 'fetch', search_load.bound('Page', lambda event: service.search(keyword, mode, offset, event, size=request.size, filters=filters, query_id=query_id, query_serial=serial)))
         task.signals.completed.connect(self.tasks.completed.emit)
         task.signals.failed.connect(self.tasks.failed.emit)
         task.signals.finished.connect(self.tasks.finished.emit)
@@ -189,8 +189,8 @@ class SearchPaging:
         self.search_progress.loading = True
         set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
         self.update_load_controls()
-        # Entwurf 0453b (S-b, 7): keine eigene Zeile unter der Suchleiste mehr; der Stand des
-        # Nachladens steht nur in der Fußzeile („Weitere Treffer werden geladen …“).
+        # No line of its own below the search bar; the loading state is only in the footer
+        # ("Loading more results …").
         self.search_progress.load_halted = False
         self.tasks.pool.start(task)
 
@@ -237,8 +237,8 @@ class SearchPaging:
         self.tasks.request_id += 1
         self.search_progress.photos_id = self.tasks.request_id
         self.set_photos_outcome('running')
-        # Teil N1: Generation je Auftrag merken; ein Ergebnis der laufenden Suche
-        # wird auch übernommen, wenn die Auftragsnummer unterwegs verloren ging.
+        # Remember the generation per job; a result of the current search is
+        # accepted even if the job number was lost on the way.
         self.photos_generations[self.tasks.request_id] = self.search_progress.query_generation
         def search(event):
             from ...photos.search import photos_across_accounts
@@ -248,7 +248,7 @@ class SearchPaging:
         self.tasks.start_photos_task(task)
 
     def photos_current(self, identifier):
-        """Teil N1: gehört ein Photos-Ergebnis zur angezeigten Suche?"""
+        """Does a Photos result belong to the displayed search?"""
         generation = self.photos_generations.pop(identifier, None)
         if identifier == self.search_progress.photos_id:
             return True
@@ -257,7 +257,7 @@ class SearchPaging:
             generation is not None and generation == self.search_progress.query_generation)
 
     def settle_photos_status(self):
-        """Teil N1: „läuft“ nur, solange ein Photos-Auftrag der Suche läuft."""
+        """"In progress" only while a Photos job of the search is running."""
         progress = self.search_progress
         running = self.tasks.jobs.get(progress.photos_id) if progress.photos_id is not None else None
         if progress.photos_outcome == 'running' and (running is None or running.cancelled.is_set()):
@@ -326,7 +326,7 @@ class SearchPaging:
         QTimer.singleShot(0, self.controls.dialog_parent, lambda: self.entry_scheduled_fetch(generation, offset))
 
 
-    # Abnahme L, Punkt 4: kein Laden beim Scrollen mehr; weiter nur über „Nächste N“ oder „Alle laden“.
+    # Scrolling does not load anything; more results come only through "Next N" or "Load all".
 
 
     def show_results(self, results, *, update_controls=True):
@@ -339,14 +339,14 @@ class SearchPaging:
         if self.tasks.action_id is None:
             self.controls.status.setText(SearchPagingTexts.tr("Double-click to open a result. Sorting applies to loaded results within search groups."))
 
-    # Runde S-b1 (2): Seiten, die schnell nacheinander kommen, gebündelt zeigen ------------------
+    # Show pages that arrive in quick succession together ----------------------------------------
     def present_page(self, *, update_controls=True):
-        """Zähler und Liste höchstens einmal je ``PRESENT_MS`` aktualisieren.
+        """Update counter and list at most once per ``PRESENT_MS``.
 
-        Jede eingefügte Seite löst in Qt ``doItemsLayout`` aus, das den ganzen sichtbaren Bereich der
-        Liste neu zeichnet, auch wenn die neuen Zeilen unterhalb liegen; dazu zählen Trefferfilter und
-        Zähler alle geladenen Treffer. Kommt eine Seite innerhalb von ``PRESENT_MS`` nach der letzten
-        Darstellung, wartet die Liste (``setUpdatesEnabled(False)``) und alles wird einmal nachgeholt."""
+        In Qt every inserted page triggers ``doItemsLayout``, which repaints the whole visible area of the
+        list even if the new rows are below it; result filters and counter also count all loaded results.
+        If a page arrives within ``PRESENT_MS`` of the last update, the list waits
+        (``setUpdatesEnabled(False)``) and everything is caught up once."""
         from time import perf_counter
 
         since = (perf_counter() - getattr(self, '_presented_at', 0.0)) * 1000
@@ -418,7 +418,7 @@ class SearchPaging:
         if kind in {'related_single','dictionary_download'}:
             self.complete_related(identifier,kind,value);return True
         if kind == 'native_counts':
-            # Der Auftrag bleibt beim Abbruch von S-d/S-e gültig, auch wenn die Seitengeneration wechselt.
+            # The job stays valid when the spelling searches are canceled, even if the page generation changes.
             if identifier == self.search_progress.count_id:
                 self.search_progress.native_counts = value
                 self.search_progress.count_state = 'confirmed'
@@ -435,7 +435,7 @@ class SearchPaging:
             if self.search_progress.variant_index == 0 and value.page.offset == 0:
                 first_page_at = perf_counter()
                 if hasattr(self.related, 'first_page_arrived'):
-                    self.related.first_page_arrived()  # Teil S-c: Proben „Wie getippt nehmen“
+                    self.related.first_page_arrived()  # "Use as typed" probes
                 spelling_jobs = ()
                 if hasattr(self.related, 'name_spellings_first_page'):
                     spelling_jobs = self.related.name_spellings_first_page() or ()
@@ -473,7 +473,7 @@ class SearchPaging:
                 return True
             self.search_progress.empty_probe = None
             self.search_progress.end_state = 'not_observed'
-            self.search_progress.step_loaded += len(value.page.hits)  # Abnahme L, Punkt 1
+            self.search_progress.step_loaded += len(value.page.hits)
             prepared=self.related.prepare_page(value)
             if prepared.message:
                 self.search_progress.stalled_offset=value.page.offset;self.search_progress.paused=True
@@ -491,7 +491,7 @@ class SearchPaging:
             limited=self.related.limit_reached(value.page)
             memory = self.search_progress.memory
             if memory is not None and memory.reached:
-                # Abnahme L, Punkt 6: nach jeder Seite geprüft; das Laden hört auf, keine Knöpfe.
+                # Checked after each page; loading stops, no buttons.
                 self.search_progress.memory_full = True
                 diagnostics.event('result_memory_full', used_bytes=memory.used, limit_bytes=memory.limit_bytes,
                                   cache_count=self.controls.model.rowCount())
@@ -503,7 +503,7 @@ class SearchPaging:
                 self.entry_schedule_fetch(generation, value.page.next_offset)
                 set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
             elif value.page.next_offset is not None:
-                self.search_progress.step_done = True  # Abnahme L, Punkt 2: „Ladeschritt fertig“
+                self.search_progress.step_done = True  # "Loading step complete"
 
             self.update_load_controls()
             return True

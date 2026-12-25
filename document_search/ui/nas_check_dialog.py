@@ -1,4 +1,4 @@
-""""NAS prüfen …": one button for users, developer tools behind a setting (3.9)."""
+""""Check NAS …": one button for users, developer tools behind a setting."""
 from .kit import Button, ProgressBar, TextField
 from .kit import Form, Section, Hint, StatusLine, Banner, ButtonRow
 from .dialog_kit import dialog_layout
@@ -45,7 +45,7 @@ class NasCheckDialog(QDialog):
 
     from .latency import measured_open
 
-    @measured_open('nas_pruefung')
+    @measured_open('nas_check')
     def __init__(self, service, settings_path, config, parent=None, keyword=""):
         super().__init__(parent)
         self.service, self.settings_path, self.config = service, settings_path, config

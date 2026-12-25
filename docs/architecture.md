@@ -1,318 +1,315 @@
-# Architektur und API-Vertrag
+# Architecture and API contract
 
 ```mermaid
 flowchart LR
-    UI[Qt Hauptfenster und Dialoge] --> Worker[Qt Worker mit Abbruchkennung]
-    Worker --> Service[Such- und Anmeldedienst]
-    Service --> API[Gekapselter DSM API Client]
-    API --> TLS[Geprüfter HTTPS POST]
-    TLS --> NAS[Vorhandener Universal Search Index]
-    Service --> Vault[Windows Credential Manager: begrenzter SID]
-    Service --> Drive[Explizite Pfadzuordnungen]
-    Drive --> File[Existierende lokale Drive-Datei]
-    Drive --> SMB[Optionaler SMB-Fallback]
-    File --> Open[Windows Dateiöffnung]
+    UI[Qt main window and dialogs] --> Worker[Qt worker with cancellation ID]
+    Worker --> Service[Search and sign-in service]
+    Service --> API[Encapsulated DSM API client]
+    API --> TLS[Verified HTTPS POST]
+    TLS --> NAS[Existing Universal Search index]
+    Service --> Vault[Windows Credential Manager: scoped SID]
+    Service --> Drive[Explicit path mappings]
+    Drive --> File[Existing local Drive file]
+    Drive --> SMB[Optional SMB fallback]
+    File --> Open[Windows file opening]
     SMB --> Open
-    UI --> Config[Nicht geheime lokale Einstellungen]
+    UI --> Config[Non-secret local settings]
 ```
 
-| Modul | Verantwortung |
+| Module | Responsibility |
 | --- | --- |
-| `api/` | Form-/JSON-Kodierung, TLS, Antwortbegrenzung, Auth v6, Finder v1, API-Informationen |
-| `auth/` | SID-Modell, Windows Credential Manager, benannte Prozess-/Threadsperren |
-| `search/` | Suchtreffer/Seite, Sitzungshandhabung, begrenzter lesender Retry, lokale Öffnungsaktionen |
-| `drive/` | Mehrere Präfixzuordnungen, Existenz und real aufgelöste Ordnergrenzen |
-| `config/` | Validierte nicht geheime Werte, atomische UTF-8-Einstellungsspeicherung |
-| `ui/` | Qt-Widgets, Tabelle/Sortierproxy, Dialoge, Arbeiter und veraltete Antwortkennungen |
-| `preview/` | Begrenzter lesender Zugriff auf ausgewählte lokale PDF-/Text-/DOCX-/ODT-Dateien; keine Indizierung |
-| `tests/` | Simulierte API-/Sitzungs-/Pfadtests und echte Qt-Klick-/Arbeiter-Tests |
+| `api/` | Form/JSON encoding, TLS, response limits, Auth v6, Finder v1, API information |
+| `auth/` | SID model, Windows Credential Manager, named process/thread locks |
+| `search/` | Search results/page, session handling, limited read-only retry, local open actions |
+| `drive/` | Several prefix mappings, existence and actually resolved folder boundaries |
+| `config/` | Validated non-secret values, atomic UTF-8 storage of the settings |
+| `ui/` | Qt widgets, table/sort proxy, dialogs, workers and identifiers of outdated responses |
+| `preview/` | Limited read-only access to selected local PDF/text/DOCX/ODT files; no indexing |
+| `tests/` | Simulated API/session/path tests and real Qt click/worker tests |
 
-## Interaktiver NAS-Filtereditor
+## Interactive NAS filter editor
 
-`CriteriaDialog`, `ConditionRow` und `OrGroup` bleiben der einzige vollständige
-Editor. `search/criteria_structure.py` validiert ausschließlich die Positionen
-vorhandener Zeilen und einfacher ODER-Gruppen. Lokale Widget-Kennungen verlassen
-den Dialog nicht; das gespeicherte Kriterienformat und `criteria.encode()`
-bleiben unverändert. Weiterhin gelten 64 Bedingungen und 2–8 Alternativen pro
-Gruppe ohne Verschachtelung.
+`CriteriaDialog`, `ConditionRow` and `OrGroup` remain the only complete
+editor. `search/criteria_structure.py` validates only the positions of
+existing rows and simple OR groups. Local widget identifiers never leave
+the dialog; the stored criteria format and `criteria.encode()`
+stay unchanged. The limits are still 64 conditions and 2–8 alternatives per
+group without nesting.
 
-`ui/criteria_drag.py` erfasst Mausbewegungen nur nach einem Griff-Klick und
-prüft die mögliche Ablage vor dem Commit. `ui/criteria_interaction.py` hängt
-dieselben Editorwidgets um und hält maximal 32 Strukturänderungen für Undo/Redo.
-Werte und native Textfeld-Historien werden nicht in Strukturbefehle kopiert.
-Entfernte Zeilen bleiben nur so lange erhalten, wie sie die Historie benötigt.
-Der Dialog besitzt keinen Suchtransport; der Aufrufer übernimmt erst nach Apply.
-`ui/criteria_summary.py` stellt ausschließlich den vorhandenen Klartext aus
-`condition_sentence()` dar: zweizeilige Vorschau, Aufklappen und vollständiges
-Kopieren. Es enthält keine weitere Suchlogik. Gebogene Vektorpfeile folgen Palette,
-Skalierung und deaktiviertem Zustand; die Strukturhistorie bleibt unverändert.
-Details, Prüfumfang und offene manuelle Abnahme:
-Interaktiver Filtereditor.
+`ui/criteria_drag.py` captures mouse movements only after a click on a handle and
+checks the possible drop before the commit. `ui/criteria_interaction.py` moves
+the same editor widgets and keeps at most 32 structural changes for undo/redo.
+Values and the native histories of text fields are not copied into structural commands.
+Removed rows are kept only as long as the history needs them.
+The dialog has no search transport; the caller takes over only after Apply.
+`ui/criteria_summary.py` only shows the existing plain text from
+`condition_sentence()`: two-line preview, expanding and copying the complete
+text. It contains no further search logic. Curved vector arrows follow the palette,
+the scaling and the disabled state; the structural history stays unchanged.
+The interactive filter editor still needs a manual acceptance test.
 
 ## API
 
-Requests gehen per HTTPS-POST an die konfigurierte Basisadresse plus
-`/webapi/entry.cgi`. Login: `SYNO.API.Auth`, Version 6, `method=login`,
+Requests go by HTTPS POST to the configured base address plus
+`/webapi/entry.cgi`. Sign-in: `SYNO.API.Auth`, version 6, `method=login`,
 `session=FileStation`, `format=sid`, `account`, `passwd`, optional `otp_code`.
-Die Sitzung entspricht dem vom Auftraggeber erfolgreich ausgeführten
-Windows-PowerShell-Test. Die frühere Finder-Sitzung führte bei seiner
-App-Anmeldung zu DSM-Fehler 402; die Korrektur muss lokal bestätigt werden.
-Der Benutzer gibt den TOTP selbst ein; Seeds werden niemals gespeichert. Optional
-registriert Auth 6 nach ausdrücklicher Bestätigung mit `enable_device_token=yes`
-und eindeutigem `device_name` ein vertrauenswürdiges Gerät. `did` wird ausschließlich
-im Credential Manager gesichert; Folgeanmeldungen verwenden `device_name` und
-`device_id` mit Passwort. Abmeldung verwendet `method=logout` und SID. Siehe
-SessionManager und API-Diagnose für Quelle und Sicherheitsgrenzen.
+The session matches a Windows PowerShell test that succeeded against a real NAS.
+The earlier Finder session led to DSM error 402 when signing in to the
+app; the correction must be confirmed locally.
+The user enters the TOTP; seeds are never stored. Optionally,
+after explicit confirmation, Auth 6 registers a trusted device with `enable_device_token=yes`
+and a unique `device_name`. `did` is stored only
+in the Credential Manager; later sign-ins use `device_name` and
+`device_id` with the password. Signing out uses `method=logout` and the SID. See
+SessionManager and the API diagnosis for the source and the security limits.
 
-Die Finder-Suche verwendet Version 1, `method=search`, `from`/`size`, `keyword`,
-`orig_keyword`, leere `indice`, typisierte `criteria_list`, bekannte Suchgewichte und
-Referenzsortierung `relevance`/`asc`. Angeforderte Metadaten sind Pfade, Name,
-Verzeichnistyp, Erweiterung, Größe und Änderungsdatum. Fehlende optionale Werte
-werden nicht erfunden; `readable` und `additional.doc_id` werden berücksichtigt,
-wenn DSM sie liefert. Ein stabiler `query_id` und fortlaufender `query_serial`
-identifizieren alle Gruppen derselben Suche; `agent=sus` folgt dem nativen Client.
+The Finder search uses version 1, `method=search`, `from`/`size`, `keyword`,
+`orig_keyword`, empty `indice`, typed `criteria_list`, known search weights and
+the reference sorting `relevance`/`asc`. Requested metadata are paths, name,
+directory type, extension, size and modification date. Missing optional values
+are not invented; `readable` and `additional.doc_id` are respected
+when DSM returns them. A stable `query_id` and a consecutive `query_serial`
+identify all groups of the same search; `agent=sus` follows the native client.
 
-`requestFormat=JSON` wird gemäß untersuchtem Browser-/Referenzvertrag als
-JSON-kodierter Parameterwert im POST-Formular umgesetzt: Arrays, Strings, Zahlen,
-Booleans werden einmal JSON-kodiert. `api`, `method`, `version` und `_sid` sind
-unveränderte Routing-/Authentifizierungswerte. Der Body ist korrekt UTF-8-
-formularkodiert, kein pauschales `application/json`-Objekt. Die vollständige
-Übereinstimmung mit der konkreten DSM-Version steht für die Windows-Abnahme aus.
+Following the examined browser/reference contract, `requestFormat=JSON` is implemented as
+a JSON-encoded parameter value in the POST form: arrays, strings, numbers and
+booleans are JSON-encoded once. `api`, `method`, `version` and `_sid` are
+unchanged routing/authentication values. The body is correctly UTF-8
+form-encoded, not one `application/json` object. Whether it fully
+matches the specific DSM version is still open until the acceptance test on Windows.
 
-Suchgewichte: `name` nutzt `SYNOMDSearchFileName` (8,5; trailing wildcard),
-`content` nutzt `SYNOMDTextContent` (1), `all` ergänzt beide um `SYNOMDWildcard` (1).
-Diese Felder sind in Referenzquellen belegt; Inhaltstreffer auf dem tatsächlichen
-NAS sind zusätzlich lokal zu verifizieren. `search/query.py` übersetzt AND/OR/NOT
-mit Klammern/Phrasen in dokumentierte Finder-Operatoren (`&&`, `||`, `!`).
-`criteria_list` überträgt Inhaltsbedingungen und freigegebene Metadatenfelder mit
-escaped Textwerten bzw. inklusiven Zahlen-/UNIX-Zeitbereichen. Zusätzliche Bedingungen
-werden typisiert geprüft; keine beliebigen Feldnamen. Unveränderte einfache Suche
-bleibt möglich. Benannte Abfragen sichern Suchtext, Modus und alle Bedingungen lokal.
+Search weights: `name` uses `SYNOMDSearchFileName` (8.5; trailing wildcard),
+`content` uses `SYNOMDTextContent` (1), `all` adds `SYNOMDWildcard` (1) to both.
+These fields are documented in reference sources; content results on the actual
+NAS must also be verified locally. `search/query.py` translates AND/OR/NOT
+with parentheses/phrases into documented Finder operators (`&&`, `||`, `!`).
+`criteria_list` transfers content conditions and approved metadata fields with
+escaped text values or inclusive number/UNIX time ranges. Additional conditions
+are checked by type; no arbitrary field names. An unchanged simple search
+remains possible. Named queries store the search text, mode and all conditions locally.
 
-Die APIs `SYNO.Finder.FileIndexing.Highlight` und `SYNO.Finder.File.Thumbnail`, jeweils
-Version 1, sind im offiziellen Universal-Search-Paket 1.5.1 belegt. Vor dem Aufruf
-prüft der Client die API-Version und das Requestformat über API.Info. Highlights
-verwenden physische `SYNOMDPath` und `additional.doc_id`; Thumbnails verwenden
-logische `SYNOMDSharePath`. Suchantworten können `highlight.SYNOMDTextContent`
-enthalten; zusätzliche Fundstellen werden nur für die ausgewählte Datei abgerufen.
-Bekannte Markierungsgrenzen werden in escaped HTML umgewandelt; fremdes HTML,
-Links und Skripte gelangen nicht in die Darstellung. `additional.keyword` erhält
-das NAS-normalisierte Highlight-Keyword. Fehlende APIs lassen die übrige Suche weiterarbeiten.
-Die konkrete aktuelle DSM-Version wird erst lokal geprüft.
+The APIs `SYNO.Finder.FileIndexing.Highlight` and `SYNO.Finder.File.Thumbnail`, both
+version 1, are documented in the official Universal Search package 1.5.1. Before the call
+the client checks the API version and the request format through API.Info. Highlights
+use the physical `SYNOMDPath` and `additional.doc_id`; thumbnails use the
+logical `SYNOMDSharePath`. Search responses may contain
+`highlight.SYNOMDTextContent`; further matches are fetched only for the selected file.
+Known highlight markers are converted to escaped HTML; foreign HTML,
+links and scripts never reach the display. `additional.keyword` receives
+the highlight keyword normalized by the NAS. If APIs are missing, the rest of the search keeps working.
+The specific current DSM version is checked only locally.
 
-`success`, `hits` und `total` werden geprüft. Die nächste Position folgt der
-Anzahl gelieferter Treffer, auch bei kurzen Seiten. Qt zeigt die erste Gruppe
-sofort und lädt danach sequenziell Gruppen mit bis zu 100 Treffern. Eine optionale
-Ordner-Bevorzugung wird als `sorter_show_directory_first` an DSM übergeben.
-Ein `QAbstractTableModel` hält Treffer und aufgelöste Pfade nur im RAM und berechnet
-Zellen bei Bedarf. Tabellen-Sortierung betrifft alle bisher geladenen Treffer.
-Der Cache gilt für eine einzelne Suche; neue Suche, Einstellungswechsel und
-Abmeldung löschen ihn. Keine Persistenz von Suchtreffern und kein zusätzlicher Index.
-Ein einstellbares Limit (Standard 50.000, Maximum 100.000) begrenzt den Speicher.
-Die nächste Anfrage wird erst nach Übernahme der vorigen Gruppe im UI gestartet.
-Abbruch und Suchwechsel verwerfen verspätete Ergebnisse über Auftragskennung und
-Suchgeneration. Dateiöffnung läuft unabhängig vom Hintergrundabruf. Fehler
-erhalten den bisherigen Cache; Fortsetzen verwendet den letzten bestätigten Offset.
-Ein veränderter NAS-Index garantiert keine unveränderliche paginierte Ergebnismenge.
-Ein fehlerfreies leeres Ende bei `offset < total` erhält seit 0.6.0 die ursprüngliche
-DSM-Gesamtzahl. Die Oberfläche nennt tatsächlich gelieferte Treffer getrennt und
-kennzeichnet die Vollständigkeit ausdrücklich als unbestätigt. `search_total_mismatch`
-protokolliert ausschließlich Zähler. Geklärt (Browser-Audit und Admin-Gegenprobe, 16.10.2026): `Search.total` zählt alle
-passenden Indexeinträge ohne Berechtigungsprüfung, Indicate und die gelieferten Treffer
-nur die für den angemeldeten Benutzer sichtbaren (eingeschränkt ~1.200, Administrator 5.312).
-Mit gemeldeten Teilergebnissen bleibt stattdessen ein erneuter Abruf am gleichen
-Offset verfügbar.
-`has_error` und `unavail` werden als Flag/Anzahl übernommen, ohne Inhalte zu loggen.
+`success`, `hits` and `total` are checked. The next position follows the
+number of returned results, also for short pages. Qt shows the first group
+immediately and then loads groups of up to 100 results one after the other. An optional
+preference for folders is passed to DSM as `sorter_show_directory_first`.
+A `QAbstractTableModel` keeps results and resolved paths only in RAM and computes
+cells on demand. Sorting the table affects all results loaded so far.
+The cache is valid for a single search; a new search, a change of settings and
+signing out clear it. Search results are never persisted and there is no additional index.
+An adjustable limit (default 50,000, maximum 100,000) bounds the memory.
+The next request starts only after the interface has taken over the previous group.
+Cancellation and a change of search discard late results through the job identifier and
+the search generation. Opening files runs independently of background loading. Errors
+keep the existing cache; resuming uses the last confirmed offset.
+If the NAS index changes, the paginated result set is not guaranteed to stay the same.
+An empty end without errors at `offset < total` keeps the original
+DSM total since 0.6.0. The interface names the results actually returned separately and
+explicitly marks the completeness as unconfirmed. `search_total_mismatch`
+logs only counters. Settled by a browser audit and a counter-check as administrator: `Search.total` counts all
+matching index entries without a permission check, Indicate and the returned results
+only those visible to the signed-in user (restricted ~1,200, administrator 5,312).
+If partial results were reported, fetching again at the same
+offset remains available instead.
+`has_error` and `unavail` are taken over as flag/count without logging content.
 
-Zwei per Tastatur bedienbare `QSplitter` trennen Filter, Ergebnistabelle und Vorschau.
-`ResultsProxy` filtert ausschließlich Metadaten im RAM; keine Dateiinhalte werden
-zum Filtern gelesen. Der Vorschau-Worker prüft erneut Pfadzuordnung, Lesbarkeit,
-Root-Zugehörigkeit, lokale Verfügbarkeit und Dateigröße. Online-Platzhalter und
-SMB werden nicht automatisch gelesen. Unzugeordnete Bilder verwenden stattdessen
-authentifizierte NAS-Thumbnails (8 MiB, keine Originaldatei). Bilder werden im Worker
-als QImage mit EXIF-Orientierung, Pixel-/Speicherlimit und maximal 2048 Pixel Kantenlänge
-dekodiert. QPixmap wird erst im UI erstellt. Office-Dateien werden optional durch
-LibreOffice mit eigenem temporären Profil, deaktivierten Makros/aktiven Inhalten
-und Link-Updates als PDF konvertiert. Der Prozess ist abbrechbar und auf 60 Sekunden
-begrenzt; keine Originaldatei wird geschrieben. Ohne LibreOffice werden DOCX/ODT
-nur als Text gelesen. Dabei werden Archive nicht extrahiert;
-XML mit DTD/Entities wird abgewiesen. Text wird als Plaintext dargestellt.
-Die Qt-PDF-Ansicht erhält einen begrenzten In-Memory-Puffer; QPdfSearchModel markiert
-den aktiven Suchbegriff und erlaubt Fundstellen-Navigation. Text erhält höchstens
-200 markierte Bereiche positiver Suchbegriffe; NOT-Ausdrücke werden ausgeschlossen.
-Dateiinformationen und NAS-Snippets bleiben auch ohne lokale Dokumentvorschau sichtbar.
-Auswahlschritte werden
-entprellt, vorherige Aufträge abgebrochen und verspätete Vorschauen verworfen.
+Two `QSplitter`s that can be operated by keyboard separate filters, result table and preview.
+`ResultsProxy` filters only metadata in RAM; no file contents are
+read for filtering. The preview worker checks the path mapping, readability,
+root membership, local availability and file size again. Online placeholders and
+SMB are not read automatically. Images without a mapping use
+authenticated NAS thumbnails instead (8 MiB, no original file). Images are decoded in the worker
+as QImage with EXIF orientation, a pixel/memory limit and an edge length of at most 2048
+pixels. QPixmap is created only in the interface. Office files are optionally converted to PDF by
+LibreOffice with its own temporary profile and with macros, active content
+and link updates disabled. The process can be canceled and is limited to 60 seconds;
+no original file is written. Without LibreOffice, DOCX/ODT are
+read only as text. Archives are not extracted for this;
+XML with DTD/entities is rejected. Text is shown as plain text.
+The Qt PDF view receives a limited in-memory buffer; QPdfSearchModel highlights
+the active search term and allows navigating between matches. Text gets at most
+200 highlighted ranges of positive search terms; NOT expressions are excluded.
+File information and NAS snippets stay visible even without a local document preview.
+Selection steps are
+debounced, previous jobs canceled and late previews discarded.
 
-Rotierende lokale Diagnoseprotokolle verwenden eine Feld-Allowlist. Protokolliert
-werden Version, Ablaufkennungen, Zahlen, Fehlercodes und Codepositionen; niemals
-Abfrage-/Antwortpayloads, Exception-Texte, Kontodaten oder Dokumentinhalte.
+Rotating local diagnostic logs use a field allowlist. They record
+version, run identifiers, numbers, error codes and code positions; never
+query/response payloads, exception texts, account data or document contents.
 
-## Nebenläufigkeit und Sicherheit
+## Concurrency and security
 
-Der Qt-Hauptthread führt keine NAS-Requests oder Dateiöffnungen aus. Jeder Auftrag
-bekommt eine Kennung und ein Abbruchereignis. Alte/abgebrochene Ergebnisse verändern
-die Oberfläche nicht; ausstehende HTTP-Verbindungen enden spätestens nach Timeout.
-Fensterschließen wartet asynchron auf ihre Beendigung, damit kein Qt-Arbeiter
-während eines laufenden Requests zerstört wird.
+The Qt main thread runs no NAS requests and opens no files. Every job
+gets an identifier and a cancellation event. Old/canceled results do not change
+the interface; pending HTTP connections end at the latest after the timeout.
+Closing the window waits asynchronously for them to end, so that no Qt worker
+is destroyed during a running request.
 
-Standardmäßig erfordert Wiederanmeldung frisches Passwort und gegebenenfalls
-TOTP. Nach ausdrücklicher Zustimmung dürfen Gerätekennung und zusätzlich das
-Passwort ausschließlich im Credential Manager liegen. Der SessionManager akzeptiert
-servergültige SIDs ohne lokale TTL-Entscheidung und begrenzt Wiederanmeldungen. Auth-Sperren
-koordinieren mehrere Prozesse; kurze State-Sperren schützen SID-Vergleich und
-Entfernung. Ein später fehlgeschlagener Request mit altem SID kann einen neuen
-Login nicht aus dem Cache entfernen. Ein abgebrochener Login speichert keinen SID.
+By default, signing in again needs a fresh password and, if applicable, a
+TOTP. After explicit consent, the device identifier and additionally the
+password may be stored, only in the Credential Manager. The SessionManager accepts
+SIDs that are valid on the server without deciding on a local TTL and limits repeated sign-ins. Auth locks
+coordinate several processes; short state locks protect comparing and
+removing the SID. A request with an old SID that fails later cannot remove a new
+sign-in from the cache. A canceled sign-in stores no SID.
 
-Pfade werden zunächst lexikalisch und unter Windows zusätzlich nach Auflösung von
-Junctions/Symlinks geprüft. Vor Dateiöffnung werden Existenz und Zugehörigkeit zur
-vorgesehenen Wurzel erneut geprüft. Ein Datei-/Junction-Austausch zwischen Prüfung
-und Windows-Shellöffnung lässt sich mit `os.startfile` nicht atomar verhindern;
-konfigurierte Ordner müssen dem lokalen Benutzer vertrauen. Kein lokaler Index,
-keine Änderung der Originaldateien und keine versteckten Downloads. Nur die
-bewusst gestartete PDF-Prüfung durchläuft die ausgewählten Ordner; sie erzeugt
-keinen Volltextindex.
+Paths are checked lexically first and, on Windows, additionally after resolving
+junctions/symlinks. Before a file is opened, its existence and its place inside the
+intended root are checked again. With `os.startfile`, swapping a file/junction between the check
+and the opening by the Windows shell cannot be prevented atomically;
+the local user must be able to trust the configured folders. No local index,
+no change to original files and no hidden downloads. Only the
+PDF check, which is started deliberately, walks through the selected folders; it creates
+no full-text index.
 
 
-## Erweiterung 0.4.0
+## Extension 0.4.0
 
-Vorschau rechts/unten benutzt einen umschaltbaren Splitter mit getrennt gespeicherten
-Zuständen und Zoommodi. Das ausgelagerte Vorschaufenster verwendet dieselbe Pane;
-Schließen dockt sie wieder an. Qt speichert Geometrie und Tabellenkopfzustand.
-TypedConditionValue erzeugt Kalender, numerische Bereiche, Größenumrechnung und
-Namenslisten. Finder.UserGrp liefert Namen/IDs; fehlende API-Rechte verhindern keine
-manuelle Pfadzuordnung. Filterfacetten werden ausschließlich aus geladenen Metadaten
-gezählt. Alle serverseitigen Bedingungen werden vor dem ersten Suchabruf aufgebaut.
+The preview on the right/at the bottom uses a switchable splitter with separately stored
+states and zoom modes. The detached preview window uses the same pane;
+closing it docks the pane again. Qt stores the geometry and the state of the table header.
+TypedConditionValue creates calendars, numeric ranges, size conversion and
+name lists. Finder.UserGrp returns names/IDs; missing API permissions do not prevent a
+manual path mapping. Filter facets are counted only from loaded metadata.
+All server-side conditions are built before the first search request.
 
-Die PDF-Prüfung ist vom Suchindex getrennt: ein QThread plant sequenzielle Dateien,
-ein begrenzter Kindprozess analysiert jede PDF mit pypdf. Text verlässt den Parser
-nicht. SQLite speichert nur Identität, Größen-/Zeitfingerprint und Prüfstatus mit
-Seitennummern; maximal 25.000 Einträge und ungefähr 64 MiB. Fortsetzen ist erneutes
-Durchlaufen mit Wiederverwendung unveränderter Resultate. Netzwerkorte brauchen
-explizite Zustimmung; Placeholder/Junction-Prüfungen erfolgen vor Parserstart.
+The PDF check is separate from the search index: a QThread schedules files one after the other,
+a limited child process analyzes each PDF with pypdf. Text never leaves the
+parser. SQLite stores only identity, size/time fingerprint and check status with
+page numbers; at most 25,000 entries and about 64 MiB. Resuming means
+walking through again and reusing unchanged results. Network locations need
+explicit consent; placeholder/junction checks take place before the parser starts.
 
-Windows-/NAS-Pfadvorschläge zeigen ihre Herkunft. Windows SyncRootManager wird nur
-für registrierte Synology-Provider des aktuellen Benutzers gelesen; SMB wird über
-Win32_LogicalDisk vorgeschlagen. Finder.Folder liefert die benutzerdefinierte Gruppe,
-FileStation.List die zugänglichen Freigaben. Interne Volume-Pfade bleiben Hinweise
-und werden nie automatisch in einen SYNOMDSharePath umgewandelt.
+Windows/NAS path suggestions show where they come from. The Windows SyncRootManager is read only
+for registered Synology providers of the current user; SMB is suggested through
+Win32_LogicalDisk. Finder.Folder returns the user-defined group,
+FileStation.List the accessible shares. Internal volume paths remain hints
+and are never converted into a SYNOMDSharePath automatically.
 
-PyInstaller erzeugt ein dynamisch gebündeltes Windows-x64-Verzeichnis; Inno Setup
-installiert es pro Benutzer. Der gefrorene Programmeinstieg verzweigt für den
-PDF-Worker vor GUI-Importen. Native Smoke-Tests benutzen synthetische Dateien und
-einen eigenen kurzlebigen Credential-Manager-Eintrag. Installer-Updates lesen
-GitHub-Releases, prüfen die Asset-Prüfsumme und starten erst nach Bestätigung.
-Ein optionaler GitHub-Lesetoken wird separat vom DSM-SID geschützt gespeichert;
-bei Downloadweiterleitung werden Auth-Header entfernt. Kein NAS-Zugriff im Build.
+PyInstaller creates a dynamically bundled Windows x64 directory; Inno Setup
+installs it per user. The frozen program entry branches to the
+PDF worker before any GUI imports. Native smoke tests use synthetic files and
+their own short-lived Credential Manager entry. Installer updates read
+GitHub releases, verify the checksum of the asset and start only after confirmation.
+An optional GitHub read token is stored protected and separate from the DSM SID;
+auth headers are removed when a download is redirected. The build has no NAS access.
 
-## Erweiterung 0.12.0: Suche, Hilfe und Filter
+## Extension 0.12.0: search, help and filters
 
-| Modul | Verantwortung |
+| Module | Responsibility |
 | --- | --- |
-| `search/interpretation.py` | Klartext-Lesart des Suchtexts (Operatoren, Datumsumschreibung, Warnungen, blockierende Fehler); reine Anzeige |
-| `search/condition_text.py` | Klartext je NAS-Bedingung; Quelle für Chips und `NasQuery.summary_items()` |
-| `search/criteria.py` | zusätzlich `PRESENTED_OPERATORS`, `FIELD_GROUPS`, `relative_days` |
-| `search/operator_status.py` | Prüfstatus je Feld und Operator (Stand 16.10.2026) und Prüfstand je NAS |
-| `search/local_match.py` | lokale Nachbildung der NAS-Filtersemantik; gemeinsam für Filtervalidierung und Schnellweg |
-| `api_diagnostics/nas_check.py` | „NAS prüfen“: Reihenfolge bestehender Prüfungen, Ampeln, Prüfstand |
-| `ui/search_bar.py`, `ui/search_help.py` | Suchfeld, Modusmenü, Interpretationszeile, Hinweiszeile, Hilfe |
-| `ui/chip_bar.py`, `ui/nas_filters.py` | NAS-Filter als Chips und deren Entwurfszustand |
+| `search/interpretation.py` | Plain-text reading of the search text (operators, date description, warnings, blocking errors); display only |
+| `search/condition_text.py` | Plain text per NAS condition; source for chips and `NasQuery.summary_items()` |
+| `search/criteria.py` | additionally `PRESENTED_OPERATORS`, `FIELD_GROUPS`, `relative_days` |
+| `search/operator_status.py` | Verification status per field and operator and check state per NAS |
+| `search/local_match.py` | local replica of the NAS filter semantics; shared by filter validation and fast path |
+| `api_diagnostics/nas_check.py` | "Check NAS": order of existing checks, traffic lights, check state |
+| `ui/search_bar.py`, `ui/search_help.py` | Search field, mode menu, interpretation line, hint line, help |
+| `ui/chip_bar.py`, `ui/nas_filters.py` | NAS filters as chips and their draft state |
 
-Gesendet wird unverändert, was `native_request()` aus dem Suchtext erzeugt. Die
-Interpretation liest denselben Text nur. Der Schnellweg wendet einen enger
-werdenden Filter auf die vollständig geladene Treffermenge im RAM an und startet
-die NAS-Suche zur Bestätigung im Hintergrund; bei Abweichung ersetzt das
-NAS-Ergebnis die Ansicht, protokolliert werden nur Zähler.
+What `native_request()` creates from the search text is sent unchanged. The
+interpretation only reads the same text. The fast path applies a narrowing
+filter to the completely loaded results in RAM and starts
+the NAS search in the background as confirmation; if they differ, the
+NAS result replaces the view, and only counters are logged.
 
-## Erweiterung 0.13.0: Synology Drive bei Bedarf (in 0.14.1 veröffentlicht)
+## Extension 0.13.0: Synology Drive on demand (released in 0.14.1)
 
-`drive/paths.py` trennt `LOCAL`, `ONLINE`, `UNAVAILABLE` und ungeprüfte SMB-Pfade
-(`REMOTE`). `is_local` bezeichnet die Drive-Zuordnung; `content_available`
-bezeichnet tatsächlich lokal verfügbaren Inhalt. Lokale Verfügbarkeitsfilter
-nutzen den Inhaltstatus, die Tabelle kennzeichnet Online-Dateien ausdrücklich.
-Windows-Kanonisierung in `drive/metadata.py` nutzt Reparse-Metadaten statt eines
-Inhaltszugriffs und prüft Root-Zugehörigkeit weiterhin vor jeder Öffnung.
+`drive/paths.py` separates `LOCAL`, `ONLINE`, `UNAVAILABLE` and unchecked SMB paths
+(`REMOTE`). `is_local` stands for the Drive mapping; `content_available`
+stands for content that is actually available locally. Local availability filters
+use the content status, the table marks online files explicitly.
+The Windows canonicalization in `drive/metadata.py` uses reparse metadata instead of
+accessing the content and still checks the root membership before every opening.
 
-Die automatische Vorschau darf nur lokale Inhalte oder begrenzte NAS-Bildminiaturen
-lesen. Ein Online-Ergebnis trägt lediglich einen Online-Hinweis. Der Klick auf
-„Vollständige Vorschau laden“ startet `DocumentService.prepare_full_preview` in
-einem Worker. Erst nach Metadaten-/Größenprüfung folgt die Bestätigung im UI.
-Auswahl- und Auftragskennungen verhindern eine Freigabe für inzwischen andere Treffer.
+The automatic preview may read only local content or limited NAS image thumbnails.
+An online result only carries an online hint. A click on
+"Load full preview" starts `DocumentService.prepare_full_preview` in
+a worker. The confirmation in the interface follows only after the metadata/size check.
+Selection and job identifiers prevent an approval from applying to another result selected since then.
 
-`preview/access.py` hält einen Metadaten-Snapshot und die auf einen Leseauftrag
-beschränkte Freigabe. `preview/on_demand.py` startet `main.py --preview-worker`
-beziehungsweise den gefrorenen Programmeinstieg vor GUI-Importen. Nur dieser
-bestätigte Auftrag darf die Online-Sperre in `preview/reader.py` passieren.
-Dateizugriff `rb`, Prüfung von Größe/Identität vor und nach dem Lesen, höchstens
-Limit plus ein Erkennungsbyte; kein HTTP-Originaldownload. Anschließend arbeiten
-die bestehenden Viewer auf einer begrenzten privaten temporären Kopie, die wieder
-entfernt wird. Der eigene Leseprozess hat 60 Sekunden Zeitlimit und wird bei
-Abbruch beendet; eine vom Provider begonnene Hydrierung kann weiterlaufen.
+`preview/access.py` holds a metadata snapshot and the approval, which is limited to one read
+job. `preview/on_demand.py` starts `main.py --preview-worker`
+or the frozen program entry before any GUI imports. Only this
+confirmed job may pass the online lock in `preview/reader.py`.
+File access `rb`, check of size/identity before and after reading, at most the
+limit plus one detection byte; no HTTP download of the original. Afterwards
+the existing viewers work on a limited private temporary copy, which is
+removed again. The separate read process has a time limit of 60 seconds and is ended on
+cancellation; a hydration started by the provider may continue.
 
-Suchprotokoll, Index, Trefferzählung und gespeicherte Suchen bleiben unverändert.
-PDF-Miniaturen der NAS und Windows-Cache-only-Miniaturen sind ohne Live-Nachweis
-nicht automatisch aktiv. Nachweise und Windows-Abnahme.
+Search protocol, index, result counting and saved searches stay unchanged.
+NAS PDF thumbnails and Windows cache-only thumbnails are not
+enabled automatically without proof on a live system and the acceptance test on Windows.
 
-## Erweiterung 0.14.0: bestätigte Dateilisten
+## Extension 0.14.0: confirmed file lists
 
-`preview/batch.py` erzeugt im Hintergrund unveränderliche Auftragslisten aus
-bewusst markierten Treffern oder der vollständig geladenen, aktuell gefilterten
-Ergebnisliste. Die Vorbereitung liest ausschließlich Metadaten, dedupliziert
-Windows-Ziele und hält pro Online-Datei einen `PreviewRequest`. Die UI bestätigt
-Dateianzahl und Gesamtgröße vor jedem Inhaltszugriff oder gemeinsamen Shellaufruf.
-`ui/batch_actions.py` startet anschließend nacheinander einen Task pro Eintrag.
-Die bestehenden Einzelfreigaben, Limits und isolierten Leseprozesse gelten
-unverändert für jeden Eintrag. Ergebnisse aktualisieren die Pfadmetadaten im
-RAM-Modell; nur ein aktuell ausgewähltes Dokument wird im Viewer angezeigt.
-Dateilisten werden bei Abschluss/Abbruch freigegeben. Es gibt keine globale
-Online-Leseerlaubnis und keinen persistenten zusätzlichen Vorschaucache.
+`preview/batch.py` creates immutable job lists in the background from
+deliberately marked results or from the completely loaded, currently filtered
+result list. The preparation reads only metadata, deduplicates
+Windows targets and keeps one `PreviewRequest` per online file. The interface has the
+number of files and the total size confirmed before any content access or joint shell call.
+`ui/batch_actions.py` then starts one task per entry, one after the other.
+The existing individual approvals, limits and isolated read processes apply
+unchanged to every entry. Results update the path metadata in the
+RAM model; only a currently selected document is shown in the viewer.
+File lists are released on completion/cancellation. There is no global
+permission to read online files and no persistent additional preview cache.
 
 
-## Entwicklerwerkzeuge (seit 0.16.0 integriert)
+## Developer tools (integrated since 0.16.0)
 
-Einziger UI-Einstieg: obere Menüleiste → Werkzeuge → Entwicklerwerkzeuge.
-`ui/developer_center.py` enthält `DeveloperToolsDialog(QDialog)` und erzeugt nur
-Prüfungen, optional nachgeladenes Browser-Audit und gemeinsamen Verlauf.
-Der alte Diagnose-Dialog und seine Vererbung sind entfernt.
-`ui/diagnostic_jobs.py` steuert ohne konkrete Widgetabhängigkeit genau einen
-kooperativen QThread: Fortschritt wird im GUI-Thread zugestellt, Abschluss erst
-nach `QThread.finished`; Epochennummern verwerfen alte Signale nach Invalidierung.
-Schließen/Escape und Programmende warten asynchron auf das tatsächliche Ende.
-Auch `NasCheckDialog` verwendet diesen Controller.
+The only entry in the interface: menu bar at the top → Tools → Developer tools.
+`ui/developer_center.py` contains `DeveloperToolsDialog(QDialog)` and creates only
+checks, an optional browser audit loaded later and the shared history.
+The old diagnosis dialog and its inheritance are removed.
+`ui/diagnostic_jobs.py` controls exactly one cooperative QThread without depending on
+concrete widgets: progress is delivered in the GUI thread, completion only
+after `QThread.finished`; epoch numbers discard old signals after invalidation.
+Closing/Escape and the end of the program wait asynchronously for the actual end.
+`NasCheckDialog` uses this controller as well.
 
-`ui/diagnostic_specials.py` baut die sichtbare Prüftabelle und den vorhandenen
-`ApiCatalogPanel` auf und meldet Auswahlaktionen über Signale. Der eigene
-`SessionTrialDialog` sammelt ausdrücklich bestätigte Messparameter; die Operation
-verwendet weiterhin `session_trial.trial/evidence`. Der Guard `trial_active` gilt
-schon während der Vorbereitung und wird im Worker-finally freigegeben.
-`native_reference_import.py` liefert explizite Importergebnisse, statt eine fremde
-Dialogmethode mit zufällig passenden Attributen aufzurufen.
+`ui/diagnostic_specials.py` builds the visible check table and the existing
+`ApiCatalogPanel` and reports selection actions through signals. The separate
+`SessionTrialDialog` collects explicitly confirmed measuring parameters; the operation
+still uses `session_trial.trial/evidence`. The guard `trial_active` applies
+already during the preparation and is released in the worker's finally.
+`native_reference_import.py` returns explicit import results instead of calling a
+method of another dialog whose attributes happen to match.
 
-`api_diagnostics/probe_catalog.py` ist ein GUI-freier Aufrufer desselben
-`DiagnosticRunner`/`FilterValidator`. JSON kann nur bestehende typisierte
-Metadaten-Positiv-/Gegenproben beschreiben. Die doppelte Sicherheit bleibt erhalten:
-Katalogvalidierung vor Start und Positivliste/Budget im tatsächlichen Transport.
-Es gibt keine URL-/API-/Methoden-/Import- oder Python-Erweiterung im Katalog.
+`api_diagnostics/probe_catalog.py` is a GUI-free caller of the same
+`DiagnosticRunner`/`FilterValidator`. JSON can only describe existing typed
+metadata positive/counter probes. The double safety remains:
+catalog validation before the start and the allowlist/budget in the actual transport.
+The catalog has no URL, API, method, import or Python extension.
 
-`api_diagnostics/reports.py` bietet das versionierte öffentliche Berichtsschema,
-eine sichere Projektion vorhandener Berichte, Importvalidierung und Export.
-`DiagnosticStore` behält unveränderte Tabellen und detaillierte Altberichte.
-Externe Zusammenfassungen ersetzen keinen bestehenden lokalen Bericht.
-Vergleiche verlangen passende Anwendung, Prüfart und bestätigten lokalen Kontext.
-Zweimal unbekannt ist nicht kompatibel. Import verwirft behauptete Kontexthashes;
-Export enthält keinen dauerhaften NAS-/Kontohash. Reine Laufzeit-
-Änderungen werden nicht als veränderter Filterwirkungsnachweis gewertet.
+`api_diagnostics/reports.py` offers the versioned public report schema,
+a safe projection of existing reports, import validation and export.
+`DiagnosticStore` keeps unchanged tables and detailed old reports.
+External summaries do not replace an existing local report.
+Comparisons need a matching application, check type and confirmed local context.
+Unknown twice is not compatible. The import discards claimed context hashes;
+the export contains no permanent NAS/account hash. Changes of the run time
+alone do not count as a changed proof that a filter works.
 
-Die eigenständigen Python-Einstiege in `scripts/spyder/` verwenden die generierte,
-prüfsummengesicherte bestehende Engine. Kein Qt-Start und keine installierte App
-für JSON-Prüfungen; der Browserweg benötigt separat Playwright/Edge.
-`browser_observation.py` stellt nur kontrollierte Beobachtungsinfrastruktur bereit.
-Semantik neuer Anwendungen wird ausschließlich durch belegte Freigaben im separaten
-Untersuchungsprogramm eingeführt. Die Hauptanwendung lädt solche Programme nicht.
-Keine leeren Adapter, kein Marketplace und kein neuer lokaler Suchindex.
+The standalone Python entries in `scripts/spyder/` use the generated,
+checksum-protected existing engine. JSON checks need no Qt start and no installed
+app; the browser route additionally needs Playwright/Edge.
+`browser_observation.py` provides only controlled observation infrastructure.
+The semantics of new applications are introduced only through documented approvals in the separate
+investigation program. The main application does not load such programs.
+No empty adapters, no marketplace and no new local search index.
 
-Die bestehende Universal-Search-Ticketprüfung in `browser_audit_qt.py` ist unverändert.
-Die fachlichen Regeln von Keep-alive, Login und Gerätevertrauen bleiben unverändert.
-Die Sitzungsmessungs-Oberfläche und ihre Steuerung sind vollständig entkoppelt.
-Bestandsaufnahme, Prüffälle,
-Abschlussarchitektur, neue Anwendungen.
+The existing Universal Search ticket check in `browser_audit_qt.py` is unchanged.
+The rules for keep-alive, sign-in and device trust stay unchanged.
+The interface of the session measurement and its control are completely decoupled.

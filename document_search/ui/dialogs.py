@@ -80,7 +80,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
 
     from .latency import measured_open
 
-    @measured_open('einstellungen')
+    @measured_open('settings')
     def __init__(self, config, parent=None, *, defer_build=False):
         super().__init__(parent)
         self._defer_build=defer_build
@@ -209,7 +209,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         storage=self.__dict__.get('storage_accounts') if 'storage' in self._built_pages else None
         unsaved=storage.unsaved() if storage is not None and dirty else []
         if unsaved:
-            # Teil M3 (Entwurf 0451d, Marke 4): ungespeicherte Zuordnungen je Konto.
+            # Unsaved assignments per account.
             #: %1 is the account name, %n counts its unsaved assignments.
             parts=[DialogTexts.tr("%1 (%n assignment(s))",'',count).replace('%1',name) for name,count in unsaved]
             self.changed_notice.setText(DialogTexts.tr("Unsaved: %1").replace('%1',', '.join(parts)))

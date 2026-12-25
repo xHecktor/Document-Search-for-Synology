@@ -35,7 +35,7 @@ class PdfAuditTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic worker errors must not count as surface errors in a Testlauf step."""
+        """Synthetic worker errors must not count as surface errors in a test run step."""
         real = diagnostics.failure
         events = []
         recent = len(diagnostics.RECENT_ERRORS)

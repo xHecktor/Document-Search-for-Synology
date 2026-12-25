@@ -74,10 +74,11 @@ class StartupTyping(QObject):
 def check_startup_typing(runner):
     measurement = getattr(runner, 'startup_typing', None)
     if measurement is None or measurement.result is None:
-        raise AssertionError('Die Tippmessung am Programmstart fehlt.')
+        raise AssertionError('The typing measurement at the start of the program is missing.')
     runner.extra.update(measurement.result, start_diagnose=runner.startup_short_stalls,
                         gui_pausen=measurement.late_intervals, qt_ereignisse=runner.startup_qt)
     if measurement.result['erstes_bild_bis_eingabebereit_ms'] > INPUT_READY_LIMIT_MS:
-        raise AssertionError('Vom ersten Bild bis zur Eingabebereitschaft vergingen mehr als 250 ms.')
+        raise AssertionError('More than 250 ms passed from the first picture until input was possible.')
     if measurement.result['eingabe'] != 'rechnung' or measurement.result['haenger_ueber_100_ms']:
-        raise AssertionError('Beim Programmstart fehlten Zeichen oder der GUI-Takt stockte länger als 100 ms.')
+        raise AssertionError('At the start of the program characters were missing or the GUI tick stalled for more'
+                             ' than 100 ms.')

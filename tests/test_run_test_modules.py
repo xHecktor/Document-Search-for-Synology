@@ -109,14 +109,14 @@ class TestModuleRunner(unittest.TestCase):
         self.module("test_c_pass.py", tests=2)
         result = self.run_fixture(github=True)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FEHLER test_b_fail.py\n", result.stdout)
+        self.assertIn("FAILED test_b_fail.py\n", result.stdout)
         for text in ("synthetic stdout: test_b_fail.py", "synthetic stderr: test_b_fail.py",
                      "Traceback (most recent call last)", "AssertionError: Synthetischer Modulfehler"):
             self.assertIn(text, result.stdout)
         self.assertNotIn("synthetic stdout: test_a_pass.py", result.stdout)
         self.assertNotIn("synthetic stderr: test_c_pass.py", result.stdout)
         self.assertRegex(result.stdout, r"ok    test_c_pass\.py  \(\d+\.\d s, 2 Tests\)")
-        self.assertIn("::error title=Testmodul fehlgeschlagen::test_b_fail.py: 1", result.stdout)
+        self.assertIn("::error title=Test module failed::test_b_fail.py: 1", result.stdout)
         self.assertTrue(result.stdout.endswith("Modules: 3; failed: [('test_b_fail.py', 1)]\n"))
 
     def test_ci_retries_failed_module_once_and_warns(self):
@@ -131,7 +131,7 @@ class TestModuleRunner(unittest.TestCase):
             "            self.fail('Synthetisch wackelig')\n", encoding="utf-8")
         result = self.run_fixture(github=True)
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("::warning title=Wackeliger Test::test_flaky.py", result.stdout)
+        self.assertIn("::warning title=Unstable test::test_flaky.py", result.stdout)
         self.assertTrue(result.stdout.endswith("Modules: 1; failed: []\n"))
         marker.unlink()
         local = self.run_fixture()
@@ -172,12 +172,12 @@ class TestModuleRunner(unittest.TestCase):
                     code = runner.main([])
                 self.assertEqual(code, 1)
                 text = output.getvalue()
-                self.assertIn("FEHLER test_timeout.py\npartial stdout\npartial stderr\n", text)
-                self.assertIn("Zeitüberschreitung nach 300 s", text)
-                self.assertIn("::error title=Testmodul fehlgeschlagen::test_timeout.py: timeout", text)
+                self.assertIn("FAILED test_timeout.py\npartial stdout\npartial stderr\n", text)
+                self.assertIn("Timed out after 300 s", text)
+                self.assertIn("::error title=Test module failed::test_timeout.py: timeout", text)
                 self.assertTrue(text.endswith("Modules: 1; failed: [('test_timeout.py', 'timeout')]\n"))
 
-    # Teil O: Auswahl, parallele Ausführung, serielle Liste, langsamste Module.
+    # Selection, parallel run, serial list, slowest modules.
     def test_selection_by_name_path_and_pattern(self):
         for name in ("test_ui_kit_a.py", "test_ui_kit_b.py", "test_other.py"):
             self.module(name)
@@ -194,7 +194,7 @@ class TestModuleRunner(unittest.TestCase):
         self.module("test_pass.py")
         result = self.run_fixture("test_pass.py", "test_fehlt.py")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("Unbekannte Testmodule: test_fehlt.py", result.stderr)
+        self.assertIn("Unknown test modules: test_fehlt.py", result.stderr)
         self.assertNotIn("ok    test_pass.py", result.stdout)
 
     def test_parallel_jobs_run_at_the_same_time_and_report_failures(self):
@@ -216,9 +216,9 @@ class TestModuleRunner(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertRegex(result.stdout, r"ok    test_a\.py")
         self.assertRegex(result.stdout, r"ok    test_b\.py")
-        self.assertIn("FEHLER test_c_fail.py\n", result.stdout)
+        self.assertIn("FAILED test_c_fail.py\n", result.stdout)
         self.assertIn("AssertionError: Synthetischer Modulfehler", result.stdout)
-        self.assertRegex(result.stdout, r"Langsamste Module \(2\):\n +\d+\.\d s  test_")
+        self.assertRegex(result.stdout, r"Slowest modules \(2\):\n +\d+\.\d s  test_")
         self.assertTrue(result.stdout.endswith("Modules: 3; failed: [('test_c_fail.py', 1)]\n"))
 
     def test_serial_list_runs_after_the_parallel_block(self):
@@ -251,7 +251,7 @@ class TestModuleRunner(unittest.TestCase):
                 patch.object(runner.subprocess, "run", side_effect=run), redirect_stdout(output):
             code = runner.main(["--jobs", "2"])
         self.assertEqual(code, 1)
-        self.assertIn("Zeitüberschreitung nach 300 s", output.getvalue())
+        self.assertIn("Timed out after 300 s", output.getvalue())
         self.assertTrue(output.getvalue().endswith("Modules: 2; failed: [('test_b.py', 'timeout')]\n"))
 
     def test_jobs_auto_uses_cores_up_to_four(self):
@@ -263,7 +263,7 @@ class TestModuleRunner(unittest.TestCase):
     def test_repository_serial_list_names_existing_modules(self):
         root = Path(runner.__file__).resolve().parents[1]
         names = runner.serial_names(root)
-        self.assertIn("test_nacharbeit_0421.py", names)
+        self.assertIn("test_rework_0421.py", names)
         self.assertLessEqual(names, {path.name for path in (root / "tests").glob("test*.py")})
 
 

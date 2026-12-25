@@ -1,10 +1,9 @@
-"""Abnahme S-d: Testlauf-Aktionen für Plan 0490 „Schreibweisen im Dateinamen“ (Entwurf suchwoerter-0452f).
+"""Test-run actions for plan 0490 (spellings in filenames).
 
-``wiederholung_1600`` ruft ``DocumentService.search`` mit einem gestellten Client (keine NAS),
-``schreibweisen_varianten`` prüft Wörter und Varianten ohne Fenster, ``schreibweisen`` arbeitet wie
-Plan 0480 mit erzeugtem Wörterbuch und einem gestellten Suchdienst, der je Bedingung auf
-``SYNOMDSearchFileName`` Treffer liefert (keine Anfrage an die NAS, keine Spuren in den
-Einstellungen des Anwenders). ``echt_schreibweisen`` sucht an der NAS (nur lesend).
+``wiederholung_1600`` calls ``DocumentService.search`` with a staged client (no NAS), ``schreibweisen_varianten``
+checks words and variants without a window, ``schreibweisen`` works like plan 0480 with a generated dictionary and a
+staged search service that returns results per condition on ``SYNOMDSearchFileName`` (no request to the NAS, no
+traces in the user's settings). ``echt_schreibweisen`` searches on the NAS (read-only).
 """
 import threading
 from contextlib import contextmanager
@@ -12,6 +11,8 @@ from dataclasses import replace
 from time import perf_counter
 
 from .testlauf_echter_weg import _picture, _wait
+from .testlauf_report import SECTION_NAMES
+from .testlauf_report_names import OUTCOMES, in_report
 from .testlauf_suchwoerter import PagedSearch, finish, meant_session
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
@@ -30,7 +31,7 @@ SORTINGS = {'relevanz': 5, 'datum': 4, 'name': 0, 'groesse': 3, 'typ': 1}
 
 # wiederholung_1600 -----------------------------------------------------------------
 class _NoWait(threading.Event):
-    """Wartezeiten der Wiederholung sofort vorbei (festgehalten in ``delays``)."""
+    """Waiting times of the retry pass at once (recorded in ``delays``)."""
 
     def __init__(self):
         super().__init__()
@@ -42,7 +43,7 @@ class _NoWait(threading.Event):
 
 
 class _RepeatClient:
-    """Gestellter Client: die ersten ``failures`` Anfragen scheitern (Zeitüberschreitung oder 1600)."""
+    """Staged client: the first ``failures`` requests fail (timeout or 1600)."""
 
     def __init__(self, case, failures):
         from types import SimpleNamespace
@@ -67,9 +68,9 @@ class _RepeatClient:
 
 
 def repeat_step(runner, step):
-    """``wiederholung_1600`` (Abnahme S-d, Punkt 1): nach Zeitüberschreitung oder 1600 sendet jede
-    Wiederholung ``query_serial`` + 1 bei gleicher ``query_id``. ``DocumentService.search`` mit gestelltem
-    Client und Sitzung, ohne Wartezeit; keine Anfrage an die NAS."""
+    """``wiederholung_1600``: after a timeout or 1600 every retry sends ``query_serial`` + 1 with the same
+    ``query_id``. ``DocumentService.search`` with a staged client and session, without waiting time; no request to
+    the NAS."""
     from types import SimpleNamespace
 
     from .search.service import DocumentService
@@ -95,7 +96,7 @@ def repeat_step(runner, step):
                   wartezeiten_s=event.delays)
     for key in ('serials_steigen', 'query_id_gleich', 'erfolg_nach_versuch'):
         if key in step and values[key] != step[key]:
-            problems.append(f'{key} {values[key]} statt {step[key]}')
+            problems.append(f'{key} {values[key]} instead of {step[key]}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -103,8 +104,7 @@ def repeat_step(runner, step):
 
 # schreibweisen_varianten ----------------------------------------------------------------
 def variants_step(runner, step):
-    """``schreibweisen_varianten`` (Abnahme S-d, Punkte 2 und 3): Wörter eines Suchtextes oder
-    Varianten eines Wortes (ohne Fenster, ohne NAS)."""
+    """``schreibweisen_varianten``: words of a search text or variants of a word (without a window, without the NAS)."""
     from .search.name_spellings import spelling_variants, spelling_words
 
     problems = []
@@ -113,16 +113,16 @@ def variants_step(runner, step):
         words = spelling_words(step['suche'])
         values.update(suche=step['suche'], woerter=words)
         if words != step['woerter']:
-            problems.append(f'Wörter {words} statt {step["woerter"]}')
+            problems.append(f'Words {words} instead of {step["woerter"]}')
     if 'wort' in step:
         variants = spelling_variants(step['wort'])
         missing = [value for value in step.get('enthaelt', []) if value not in variants]
         wrong = [value for value in step.get('enthaelt_nicht', []) if value in variants]
         values.update(wort=step['wort'], varianten=len(variants), fehlt=missing, falsch=wrong)
         if missing:
-            problems.append(f'Varianten fehlen: {missing}')
+            problems.append(f'Variants are missing: {missing}')
         if wrong:
-            problems.append(f'Unerwartete Varianten: {wrong}')
+            problems.append(f'Unexpected variants: {wrong}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -130,11 +130,10 @@ def variants_step(runner, step):
 
 # schreibweisen ------------------------------------------------------------------------------
 class SpellingSearch(PagedSearch):
-    """Gestellter Dienst für S-d: die normale Suche liefert ``normal`` Treffer; eine Suche mit
-    Bedingung auf ``SYNOMDSearchFileName`` liefert je Variante aus ``variants`` (``{Variante: Zahl}``)
-    so viele Dateien, deren Name die Variante enthält; die ersten ``already`` davon sind Dateien der
-    normalen Suche. ``Indicate`` mit Feldangabe zählt beides ohne Doppelte. ``release`` kann auch
-    die erste Seite anhalten."""
+    """Staged service for filename spellings: the normal search returns ``normal`` results; a search with a condition
+    on ``SYNOMDSearchFileName`` returns per variant from ``variants`` (``{variant: number}``) that many files
+    whose name contains the variant; the first ``already`` of them are files of the normal search. ``Indicate``
+    with a field counts both without duplicates. ``release`` can also stop the first page."""
 
     def __init__(self, real, *, normal, variants, already=0, delay_ms=0, raises='', count_raises='', name=''):
         super().__init__(real, hits=normal)
@@ -166,7 +165,7 @@ class SpellingSearch(PagedSearch):
             for index in range(count):
                 number = len(hits) + 1
                 if number <= self.already:
-                    path = f'/erfunden/{number}.pdf'  # dieselbe Datei wie Treffer ``number`` der normalen Suche
+                    path = f'/erfunden/{number}.pdf'  # same file as result ``number`` of the normal search
                 else:
                     path = f'/erfunden/sd/{variant}-{index + 1}.txt'
                 hits.append(SearchHit(name=f'{variant.capitalize()} Beispiel {index + 1}.txt', share_path=path,
@@ -230,9 +229,9 @@ def _account(identifier, name):
 
 @contextmanager
 def spelling_session(runner, step):
-    """Wie ``meant_session`` (Plan 0480), dazu der gestellte Dienst für die Variantensuche, die
-    Einstellung aus dem Schritt (nur im Speicher), Sortierung und Suchbereich; danach alles zurück.
-    Fall ``anfragen`` sucht über zwei gestellte Konten (``je_konto``)."""
+    """Like ``meant_session`` (plan 0480), plus the staged service for the variant search, the setting from the step
+    (only in memory), sorting and search scope; everything is restored afterwards. Case ``anfragen`` searches
+    through two staged accounts (``je_konto``)."""
     from PySide6.QtCore import Qt
 
     from .search.account_search import AccountSearch
@@ -255,7 +254,8 @@ def spelling_session(runner, step):
             accounts = AccountSearch(((_account('sd-1', 'Konto 1'), staged), (_account('sd-2', 'Konto 2'), second)))
             runtime.account_search = accounts
             runtime.prepare_account_search = lambda **_: setattr(runtime, 'account_search', accounts)
-        # Plan 0490 prüft S-d allein; S-e (Plan 0520) nur, wenn der Schritt es verlangt.
+        # Plan 0490 checks the filename spellings alone; the content spellings (plan 0520) only if the step asks for
+        # them.
         runtime.config = replace(runtime.config, name_spellings=step.get('einstellung', True),
                                  content_spellings=step.get('inhalt_einstellung', False))
         table = window.table
@@ -281,8 +281,8 @@ def spelling_session(runner, step):
 
 
 def search_and_settle(session, text, *, wait_spellings=True):
-    """Text tippen, mit Enter suchen; warten, bis die erste Seite da ist, die Suche steht, die
-    Variantensuche fertig ist und die Zählung nicht mehr läuft."""
+    """Type text, search with Enter; wait until the first page is there, the search has settled, the variant search
+    is finished and the count is no longer running."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -294,27 +294,28 @@ def search_and_settle(session, text, *, wait_spellings=True):
     started = perf_counter()
     QTest.keyClick(field, Qt.Key.Key_Return)
     if not wait_spellings:
-        _wait(lambda: len(staged.pages) > pages and related.name_spelling_state()['status'] != 'wartet', 10,
-              'Die erste Seite der gestellten Suche kommt nicht.')
+        _wait(lambda: len(staged.pages) > pages and related.name_spelling_state()['status'] != 'waiting', 10,
+              'The first page of the staged search does not arrive.')
         return None, started
-    _wait(lambda: len(staged.pages) > pages and not flow.search_running(), 10, 'Die gestellte Suche endet nicht.')
+    _wait(lambda: len(staged.pages) > pages and not flow.search_running(), 10, 'The staged search does not end.')
     entry = None
     if related.name_spelling_state()['plan']:
-        _wait(lambda: related.name_spelling_state()['runs'] > before, 10, 'Die Variantensuche startet nicht.')
+        _wait(lambda: related.name_spelling_state()['runs'] > before, 10, 'The variant search does not start.')
         entry = related.name_spelling_state()['log'][-1]
-        _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+        _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
+        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     return entry, started
 
 
 def headers(window):
+    """Section rows in the list, with the names of the report."""
     proxy = window.proxy
-    return [proxy.entries[row] for row in proxy.header_positions]
+    return [SECTION_NAMES.get(proxy.entries[row], proxy.entries[row]) for row in proxy.header_positions]
 
 
 def filter_counts(window):
-    """Trefferfilter „Schreibweise“: ``{Schlüssel: Zahl}`` (ohne Gruppenzeilen) oder ``None`` (kein Abschnitt)."""
+    """Result filter "Spelling": ``{key: number}`` (without group rows) or ``None`` (no section)."""
     panel = window.filters
     if panel.spelling_section.isHidden():
         return None
@@ -322,7 +323,7 @@ def filter_counts(window):
 
 
 def planned_filter_counts(counts):
-    """``trefferfilter`` eines Plans (deutsche Zeilennamen) als ``{Schlüssel: Zahl}``."""
+    """``trefferfilter`` of a plan (German row names) as ``{key: number}``."""
     from .ui.spelling_filters import keys_for_labels
 
     if counts is None:
@@ -331,7 +332,7 @@ def planned_filter_counts(counts):
 
 
 def set_checks(window, labels):
-    """Haken genau bei diesen Zeilen (deutsche Namen wie im Plan, z. B. „wie gesucht“, „getrennt“)."""
+    """Check exactly these rows (German names as in the plan, e.g. "wie gesucht", "getrennt")."""
     from .ui.spelling_filters import keys_for_labels
 
     window.filters.spelling_filters.set_checked_keys(keys_for_labels(labels))
@@ -339,7 +340,9 @@ def set_checks(window, labels):
 
 
 def state_values(session, step):
-    """Gemeinsame Werte nach der Suche."""
+    """Shared values after the search."""
+    from .ui.results_model import SPELLING_SECTION
+
     window, related = session['window'], session['related']
     proxy = window.proxy
     rows = window.model.rows
@@ -359,8 +362,8 @@ def state_values(session, step):
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
         schreibweisen=sum(bool(hit.spelling) for hit, _ in rows), abschnitte=heads,
         abschnitt='schreibweisen' in heads, abschnitt_erst=bool(heads) and heads[0] == 'schreibweisen',
-        abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get('schreibweisen', 0) if heads else 0,
-        # Auftrag 44 Runde 2 (5): Schreibweisen stehen im vollen Umfang (Tooltip), nicht mehr in der Zeile.
+        abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get(SPELLING_SECTION, 0) if heads else 0,
+        # Spellings are in the full scope (tooltip), no longer in the line.
         zeile=bar.word_scope_full, zeile_mit=spelling_scope in {"name", "both"},
         zeile_schreibweisen=spelling_scope,
         trefferfilter=filter_counts(window), zaehlung=presentation.native_file,
@@ -383,31 +386,31 @@ def compare(values, step, keys, problems):
     for key in keys:
         if key in states and step.get(key) == states[key][0]:
             if not values.get(states[key][1]):
-                problems.append(f"{key}: {values.get(key)!r} statt {step[key]!r}")
+                problems.append(f"{key}: {values.get(key)!r} instead of {step[key]!r}")
             continue
         if key == "leer_text" and step.get(key) == "Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.":
             if values["leer_grund"] != "no_results" or not values["leer_text"]:
-                problems.append(f"Leerzustand ohne Treffer: {values['leer_text']!r}")
+                problems.append(f"Empty state without results: {values['leer_text']!r}")
             continue
         if key in {"abschnitt_titel", "hinweis"} and key in step and isinstance(step[key], str):
             actual = values.get(key, "")
             if bool(actual) != bool(step[key]):
-                problems.append(f"{key}: {actual!r} statt {step[key]!r}")
+                problems.append(f"{key}: {actual!r} instead of {step[key]!r}")
             continue
         if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
             if not values.get('trefferfilter_wartet'):
-                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+                problems.append('The spelling section shows no running request.')
             continue
         if key == 'trefferfilter' and key in step:
             if values.get(key) != planned_filter_counts(step[key]):
-                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key in step and values.get(key) != step[key]:
-            problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
 
 
 def spellings_step(runner, step):
-    """``schreibweisen`` (Abnahme S-d, Punkte 4 bis 10): je ``fall`` eine Suche mit gestelltem Dienst."""
+    """``schreibweisen``: one search with a staged service per ``fall``."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -423,18 +426,18 @@ def spellings_step(runner, step):
             entry, extra = empty_running_view(session, step)
         elif case == 'text_geaendert':
             entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-            _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+            _wait(lambda: related.name_spelling_state()['status'] == 'running', 5, 'The variant search is not running.')
             entry = related.name_spelling_state()['log'][-1]
             session['field'].setCursorPosition(len(session['field'].text()))
             QTest.keyClicks(session['field'], step['waehrenddessen_tippen'])
-            _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
+            _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
             wait_ms(80)
-            extra['verworfen'] = entry['ergebnis'] == 'text_geaendert' and not any(
+            extra['verworfen'] = entry['result'] == 'text_changed' and not any(
                 hit.spelling for hit, _ in window.model.rows)
         else:
             entry, _ = search_and_settle(session, step['tippen'])
         values = state_values(session, step)
-        values.update(extra, fall=case, ergebnis=(entry or {}).get('ergebnis'))
+        values.update(extra, fall=case, ergebnis=OUTCOMES.get((entry or {}).get('result')))
         requests = [item for service in session['services'] for item in service.spelling_requests]
         normal_ids = {page['query_id'] for page in staged.pages}
         first_page_end = min((page['ende'] for page in staged.pages if page['offset'] == 0), default=None)
@@ -452,7 +455,7 @@ def spellings_step(runner, step):
             je_konto=len({item['konto'] for item in requests}) == len(session['services']) if requests else False,
             zaehlung_mit_feld=[count['mit_feld'] for count in staged.counts])
         if case == 'doppelt':
-            values['schon_normal'] = (entry or {}).get('schon_normal')
+            values['schon_normal'] = (entry or {}).get('already_normal')
         if case == 'trefferfilter':
             set_checks(window, step['haken'])
             values['angezeigt'] = window.proxy.visible_hits
@@ -468,18 +471,18 @@ def spellings_step(runner, step):
         if case == 'kein_neues_suchen':
             values['weitere_variantensuchen'] = after_actions(session, step)
         if case == 'zaehlung_zeitlimit':
-            # Abnahme S-e, Punkt 9: keine Zählung mit Feldangabe mehr; Indicate normal plus neue Dateien,
-            # „mindestens“ nur, wenn eine Variantensuche 100 Treffer geliefert hat (Plan 0490 anpassen).
+            # No count with a field any more; Indicate of the normal search plus new files, "at least" only if a
+            # variant search returned 100 results.
             values['zaehlung_normal'] = staged.normal
             values['mindestens'] = values['mindestzahl']
             if any(values['zaehlung_mit_feld']):
-                problems.append(f'Zählung mit Feldangabe gesendet: {values["zaehlung_mit_feld"]}')
+                problems.append(f'A count with a field was sent: {values["zaehlung_mit_feld"]}')
         if case == 'fehler':
             values['meldung'] = bool(flow.search_progress.universal_error)
             values['protokoll'] = any(record.get('event') == 'name_spellings' and record.get('state') == 'error'
                                       for record in events.records)
             if not values['protokoll']:
-                problems.append('Grund des Fehlers fehlt im Protokoll (name_spellings, state error)')
+                problems.append('The reason for the error is missing in the log (name_spellings, state error)')
         if step.get('bild'):
             values['bild'] = _picture(runner, window, f'schreibweisen-{case}')
     checks(values, step, case, problems)
@@ -487,7 +490,7 @@ def spellings_step(runner, step):
 
 
 def checks(values, step, case, problems):
-    """Planwerte gegen die gemessenen Werte."""
+    """Plan values against the measured values."""
     compare(values, step, ('abschnitt_erst', 'abschnitt_titel', 'abschnitt_zahl', 'trefferfilter', 'zaehlung',
                            'anfragen_size', 'bedingung_feld', 'suchwort_der_variantensuche', 'eigene_query_id',
                            'start_nach_erster_seite', 'je_konto', 'schon_normal', 'hinweis', 'meinten_sie',
@@ -497,11 +500,11 @@ def checks(values, step, case, problems):
                            'leer_titel_waehrenddessen', 'leer_text_waehrenddessen', 'meinten_sie_waehrenddessen',
                            'leer_text'), problems)
     if case in EMPTY_CASES and not values['leer_laed_vor_erster_seite']:
-        problems.append(f'Vor der ersten Seite: {values["leer_text_vor_erster_seite"]!r}'
-                        ' statt „Ergebnisse werden geladen …“')
+        problems.append(f'Before the first page: {values["leer_text_vor_erster_seite"]!r} instead of “Loading results'
+                        ' …”')
     expected_normal = step.get('normal', 0) if case != 'kein_neues_suchen' else None
     if expected_normal is not None and values['normal'] != expected_normal:
-        problems.append(f'normal {values["normal"]} statt {expected_normal}')
+        problems.append(f'normal {values["normal"]} instead of {expected_normal}')
     spellings = {
         "Schreibweisen im Dateinamen": "name",
         "Schreibweisen im Inhalt": "content",
@@ -509,25 +512,25 @@ def checks(values, step, case, problems):
     }
     wanted = spellings.get(step.get("zeile"))
     if wanted is not None and wanted != values["zeile_schreibweisen"]:
-        problems.append(f'Zeile ohne „{step["zeile"]}“: {values["zeile"]}')
+        problems.append(f'Line without “{step["zeile"]}”: {values["zeile"]}')
     if step.get('zeile_ohne') and values['zeile_mit']:
-        problems.append(f'Zeile nennt die Schreibweisen: {values["zeile"]}')
+        problems.append(f'The line names the spellings: {values["zeile"]}')
     if 'abschnitt' in step and values['abschnitt'] != step['abschnitt']:
-        problems.append(f'abschnitt {values["abschnitt"]} statt {step["abschnitt"]}')
+        problems.append(f'section {values["abschnitt"]} instead of {step["abschnitt"]}')
     if 'abschnitte' in step and bool(values['abschnitte']) != step['abschnitte']:
-        problems.append(f'Abschnitte {values["abschnitte"]} statt {step["abschnitte"]}')
+        problems.append(f'Sections {values["abschnitte"]} instead of {step["abschnitte"]}')
     if 'trefferfilter_abschnitt' in step and (values['trefferfilter'] is not None) != step['trefferfilter_abschnitt']:
-        problems.append(f'Trefferfilter-Abschnitt {values["trefferfilter"]} statt {step["trefferfilter_abschnitt"]}')
+        problems.append(f'Result filter section {values["trefferfilter"]} instead of {step["trefferfilter_abschnitt"]}')
 
 
 def running_view(session, step):
-    """Fall ``wird_gesucht``: während die Variantensuche läuft Trefferfilter und Fußzeile; Auswahl
-    vorher wählen; danach Auswahl und Lage im Bild vergleichen (Legende 5)."""
+    """Case ``wird_gesucht``: result filters and footer while the variant search is running; select something before;
+    afterwards compare the selection and its position on the screen."""
     from PySide6.QtCore import QItemSelectionModel
 
     window, related = session['window'], session['related']
     entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-    _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+    _wait(lambda: related.name_spelling_state()['status'] == 'running', 5, 'The variant search is not running.')
     panel = window.filters
     presentation = window.count_presentation()
     summary = presentation.summary()
@@ -544,14 +547,14 @@ def running_view(session, step):
     chosen = window.proxy.mapToSource(index).row() if hasattr(window.proxy, 'mapToSource') else None
     top = table.visualRect(index).top()
     entry = related.name_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-    _wait(lambda: window.search_flow_part.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+    _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: window.search_flow_part.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     current = table.currentIndex()
     same = current.isValid() and window.proxy.mapToSource(current).row() == chosen
     after = table.visualRect(current).top() if current.isValid() else None
     bar = table.verticalScrollBar()
-    # Passt die Liste ganz ins Bild, kann sie nicht weiter blättern: dann gilt „so weit wie möglich“.
+    # If the whole list fits on the screen it cannot scroll further: then "as far as possible" applies.
     limited = after is not None and after > top and bar.value() == bar.maximum()
     place = not table.isVisible() or (after is not None and (abs(after - top) <= 1 or limited))
     during['auswahl_bleibt'] = bool(same and place)
@@ -561,14 +564,14 @@ def running_view(session, step):
 
 
 def empty_running_view(session, step):
-    """Den leeren Bereich vor der ersten Seite und während der Variantensuche prüfen."""
+    """Check the empty area before the first page and during the variant search."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
     from .search.name_spellings import spelling_words
 
     window, flow, related = session['window'], session['flow'], session['related']
-    # Ein gestellter, mehrdeutiger Wortbefund macht das Folgeangebot prüfbar.
+    # A staged, ambiguous word result makes the follow-up offer checkable.
     word = next(iter(spelling_words(step['tippen'])), None)
     if word is not None:
         related.word_results()[related.word_key(word)] = dict(candidates=(word + 'e', word + 'en'), unique=False)
@@ -581,29 +584,29 @@ def empty_running_view(session, step):
         field.setText(step['tippen'])
         QTest.keyClick(field, Qt.Key.Key_Return)
         _wait(lambda: flow.search_progress.loading and flow.search_progress.last_results is None, 5,
-              'Die erste Seite wird nicht abgerufen.')
+              'The first page is not requested.')
         before = empty.text.text() if empty.text.isVisible() else ''
         loading_before = bool(before) and empty.text.property("emptyReason") == "loading"
     finally:
         for service in services:
             service.release.set()
     state = related.name_spelling_state()
-    _wait(lambda: state['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+    _wait(lambda: state['status'] == 'running', 5, 'The variant search is not running.')
     during = dict(leer_text_vor_erster_seite=before,
                   leer_laed_vor_erster_seite=loading_before,
                   leer_sucht_waehrenddessen=empty.text.isVisible() and empty.title.isVisible()
                   and empty.text.property("emptyReason") == "spellings",
                   leer_titel_waehrenddessen=empty.title.text() if empty.title.isVisible() else '',
                   leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
-                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))
+                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['empty']))
     entry = state['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-    _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+    _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     return entry, during
 
 
 def after_actions(session, step):
-    """Fall ``kein_neues_suchen``: Blättern, Sortieren, Trefferfilter lösen keine Variantensuche aus."""
+    """Case ``kein_neues_suchen``: scrolling, sorting and result filters start no variant search."""
     from PySide6.QtCore import Qt
 
     window, flow = session['window'], session['flow']
@@ -612,7 +615,7 @@ def after_actions(session, step):
         if action == 'blaettern':
             if window.more_button.isEnabled():
                 window.more_button.click()
-            _wait(lambda: not flow.search_running(), 10, 'Das Nachladen endet nicht.')
+            _wait(lambda: not flow.search_running(), 10, 'Loading more does not end.')
         elif action == 'sortieren':
             window.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
             wait_ms(50)
@@ -626,14 +629,13 @@ def after_actions(session, step):
 
 
 # echt_schreibweisen -----------------------------------------------------------------------
-COMPARISON_WAIT_S = 60  # Runde S-d1: höchstens so lange auf das Ende des Vergleichslaufs warten
-HOLDER_REPORT_MS = 100  # Runde S-d1: ab dieser Wartezeit einer Seite die Halter der Plätze nennen
+COMPARISON_WAIT_S = 60  # wait at most this long for the end of the comparison run
+HOLDER_REPORT_MS = 100  # from this waiting time of a page on, name the holders of the slots
 
 
 class SlotHolders:
-    """Runde S-d1: hält fest, welche Anfrage (``REQUEST`` des Auftrags) wann einen der Plätze je NAS
-    hält. Ändert die App nicht: ``HttpsTransport.request_slot`` wird nur für die Dauer des Schritts
-    umhüllt und danach zurückgesetzt."""
+    """Records which request (``REQUEST`` of the task) holds one of the slots per NAS at which time. Does not change
+    the app: ``HttpsTransport.request_slot`` is wrapped only for the duration of the step and reset afterwards."""
 
     def __init__(self):
         self.holds = []
@@ -672,9 +674,9 @@ def _task_kinds(records):
 
 
 def comparison_open(records, mark, holds, until):
-    """Anfragen des Vergleichslaufs, die noch laufen: Aufträge mit ``task_start`` vor ``mark`` ohne
-    ``task_finish``, dazu Plätze, die vor ``until`` (Ende des Vergleichslaufs) belegt und noch nicht
-    frei sind. Je Anfrage Nummer und Art."""
+    """Requests of the comparison run that are still running: tasks with ``task_start`` before ``mark`` without
+    ``task_finish``, plus slots taken before ``until`` (end of the comparison run) and not yet free. Number and
+    kind per request."""
     records = list(records)
     started = _task_kinds(records[:mark])
     kinds = _task_kinds(records)
@@ -687,8 +689,8 @@ def comparison_open(records, mark, holds, until):
 
 
 def wait_for_comparison(records, mark, holds, until, seconds=COMPARISON_WAIT_S):
-    """Runde S-d1 (1): wartet, bis alle Anfragen des Vergleichslaufs beendet sind, höchstens
-    ``seconds``. Ergebnis: Wartezeit in ms, noch offene Anfragen und Grund (leer, wenn alle beendet)."""
+    """Waits until all requests of the comparison run have ended, at most ``seconds``. Result: waiting time in ms,
+    requests still open and the reason (empty if all have ended)."""
     started = perf_counter()
     while True:
         running = comparison_open(records, mark, holds, until)
@@ -699,14 +701,13 @@ def wait_for_comparison(records, mark, holds, until, seconds=COMPARISON_WAIT_S):
     reason = ''
     if running:
         names = ', '.join(f'{item["nummer"]} ({item["art"]})' for item in running)
-        reason = f'Nach {seconds} s liefen noch Anfragen des Vergleichslaufs: {names}.'
+        reason = f'After {seconds} s requests of the comparison run were still running: {names}.'
     return elapsed, running, reason
 
 
 def slot_holders(records, holds, pages, comparison=(), threshold=HOLDER_REPORT_MS):
-    """Runde S-d1 (2): je Seite des Nachladens, die länger als ``threshold`` ms auf einen Platz
-    wartete, die Anfragen, die in dieser Zeit Plätze hielten (Nummer, Art; aus dem Vergleichslauf
-    oder nicht)."""
+    """For each page loaded later that waited longer than ``threshold`` ms for a slot: the requests that held slots
+    during this time (number, kind; from the comparison run or not)."""
     records = list(records)
     kinds = _task_kinds(records)
     comparison = set(comparison)
@@ -730,19 +731,18 @@ def slot_holders(records, holds, pages, comparison=(), threshold=HOLDER_REPORT_M
 
 
 def _holder_text(item):
-    return ', '.join(f'{holder["nummer"]} ({holder["art"]}{", Vergleichslauf" if holder["vergleichslauf"] else ""})'
-                     for holder in item['halter']) or 'keine erfasst'
+    return ', '.join(f'{holder["nummer"]} ({holder["art"]}{", comparison run" if holder["vergleichslauf"] else ""})'
+                     for holder in item['halter']) or 'none recorded'
 
 
 def real_step(runner, step):
-    """``echt_schreibweisen`` (Abnahme S-d, echter Weg): Suche und Variantensuchen an der NAS (nur
-    lesend). Datei über die Schreibweise, Satz über der Liste, kein Fehler 1600, erster Abschnitt
-    höchstens ``hoechstens_ms_nach_erster_seite`` nach der ersten Seite; bei ``hauptsuche_unveraendert``
-    Vergleich der ersten Seite ohne Variantensuche, Zählung mit Feldangabe, Wartezeit je Seite.
-    Runde S-d1: vor dem gemessenen Lauf warten, bis alle Anfragen des Vergleichslaufs beendet sind
-    (höchstens ``COMPARISON_WAIT_S``, sonst Grund im Bericht); wartet eine Seite des Nachladens länger
-    als ``HOLDER_REPORT_MS`` auf einen Platz, nennt der Bericht die Anfragen, die die Plätze hielten.
-    Runde S-d3: Die Zählung mit Feldangabe muss die geladenen Dateien der Hauptsuche abdecken."""
+    """``echt_schreibweisen``: search and variant searches on the NAS (read-only). File found through the spelling,
+    sentence above the list, no error 1600, first section at most ``hoechstens_ms_nach_erster_seite`` after the
+    first page; with ``hauptsuche_unveraendert`` comparison of the first page without the variant search, count
+    with a field, waiting time per page. Before the measured run, wait until all requests of the comparison run
+    have ended (at most ``COMPARISON_WAIT_S``, otherwise the reason in the report); if a page loaded later waits
+    longer than ``HOLDER_REPORT_MS`` for a slot, the report names the requests that held the slots. The count with
+    a field must cover the loaded files of the main search."""
     from PySide6.QtCore import Qt
 
     from .ui.result_merging import projected_photo_rows
@@ -760,25 +760,25 @@ def real_step(runner, step):
 
     def run(spellings):
         related.name_spellings_enabled = spellings
-        _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+        _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
         field.clear()
         field.setText(step['tippen'])
         before = related.name_spelling_state()['runs']
         flow.start_search()
         state = related.typed_state()
-        _wait(lambda: state.get('first_page_at') is not None, 60, 'Die erste Seite kommt nicht.')
+        _wait(lambda: state.get('first_page_at') is not None, 60, 'The first page does not arrive.')
         first_page = state['first_page_at']
         _wait(lambda: flow.search_progress.first_visible_page_at is not None or not flow.search_running(), 60,
-              'Die erste Seite erscheint nicht in der Liste.')
+              'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]
                  if not hit.spelling]
         entry = None
         if spellings and related.name_spelling_state()['plan']:
-            _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'Die Variantensuche startet nicht.')
+            _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'The variant search does not start.')
             entry = related.name_spelling_state()['log'][-1]
-            _wait(lambda: entry['ergebnis'] is not None, 60, 'Die Variantensuche endet nicht.')
-            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'Die Zählung endet nicht.')
+            _wait(lambda: entry['result'] is not None, 60, 'The variant search does not end.')
+            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'The count does not end.')
         wait_ms(100)
         presentation = window.count_presentation()
         loaded_files = sum(hit.source == 'universal' and not hit.is_dir and not hit.spelling
@@ -814,13 +814,13 @@ def real_step(runner, step):
     entry = found['eintrag'] or {}
     records = events.records[mark:]
     retries, retries_comparison = split_1600(events.records, mark)
-    after_ms = round((entry['ende'] - found['erste_seite_at']) * 1000) if entry.get('ende') else None
-    pages = page_slot_waits(records, entry['beginn'], entry['ende']) if entry.get('ende') else []
+    after_ms = round((entry['ended'] - found['erste_seite_at']) * 1000) if entry.get('ended') else None
+    pages = page_slot_waits(records, entry['started'], entry['ended']) if entry.get('ended') else []
     page_max = max((item['wartezeit_ms'] for item in pages), default=0)
     holders = slot_holders(events.records, slots.holds, pages, comparison['anfragen'])
     spelled = [name for name, spelling in found['zeilen'] if spelling]
     values = dict(tippen=step['tippen'], plan=found['plan'], normal=sum(not spelling for _, spelling in found['zeilen']),
-                  schreibweisen=spelled[:20], anfragen=entry.get('anfragen', []), ergebnis=entry.get('ergebnis'),
+                  schreibweisen=spelled[:20], anfragen=in_report(entry.get('requests', [])), ergebnis=OUTCOMES.get(entry.get('result')),
                   abschnitt_nach_ms=after_ms, hinweis=found['hinweis'], abschnitte=found['abschnitte'],
                   zaehlung=found['zaehlung'], fusszeile=found['fusszeile'], mindestens=found['mindestens'],
                   geladene_dateien_hauptsuche=found['geladene_dateien_hauptsuche'],
@@ -835,32 +835,32 @@ def real_step(runner, step):
     if found.get('bild'):
         values['bild'] = found['bild']
     if 'datei' in step and step['datei'] not in spelled:
-        problems.append(f'„{step["datei"]}“ nicht über die Schreibweise gefunden: {spelled[:10]}')
+        problems.append(f'“{step["datei"]}” not found by the spelling: {spelled[:10]}')
     if 'normal' in step and values['normal'] != step['normal']:
-        problems.append(f'normal {values["normal"]} statt {step["normal"]}')
+        problems.append(f'normal {values["normal"]} instead of {step["normal"]}')
     if step.get('hinweis') and not values['hinweis']:
-        problems.append('Satz über der Liste fehlt')
+        problems.append('The sentence above the list is missing')
     if step.get('fehler_1600') is False and retries:
-        problems.append(f'Fehler 1600: {len(retries)}')
+        problems.append(f'Error 1600: {len(retries)}')
     limit = step.get('hoechstens_ms_nach_erster_seite')
     if limit and spelled and (after_ms is None or after_ms > limit):
-        problems.append(f'Abschnitt {after_ms} ms nach der ersten Seite (höchstens {limit} ms)')
+        problems.append(f'Section {after_ms} ms after the first page (at most {limit} ms)')
     if page_max > values['platz_wartezeit_grenze_ms']:
         slow = max(holders, key=lambda item: item['wartezeit_ms'], default=None)
-        problems.append(f'Seite des Nachladens wartet {page_max} ms auf einen Platz'
-                        + (f'; Plätze hielten: {_holder_text(slow)}' if slow else '')
+        problems.append(f'A page loaded later waits {page_max} ms for a slot'
+                        + (f'; slots were held by: {_holder_text(slow)}' if slow else '')
                         + (f' ({comparison["grund"]})' if comparison['grund'] else ''))
     if step.get('zaehlung_mit_feld'):
-        # Abnahme S-e, Punkt 9: die Zählung mit Feldangabe entfällt (Labor ``suchlast.py``); geprüft wird
-        # die Zählung ohne Feldangabe plus neue Dateien gegen die geladenen Dateien (Plan 0490 anpassen).
+        # The count with a field no longer exists; the count without a field plus new files is checked against the
+        # loaded files.
         count, loaded = values['zaehlung'], values['geladene_dateien_hauptsuche']
         if count is None:
-            problems.append('Zählung fehlt')
+            problems.append('The count is missing')
         if count is not None and count < loaded:
-            problems.append(f'Zählung kleiner als geladen ({count} < {loaded})')
+            problems.append(f'The count is smaller than the loaded results ({count} < {loaded})')
     if without is not None:
         values['hauptsuche_gleich'] = sorted(without['erste_seite']) == sorted(found['erste_seite'])
         values['ohne_variantensuche'] = dict(query_id=without['query_id'], treffer_erste_seite=len(without['erste_seite']))
         if not values['hauptsuche_gleich']:
-            problems.append('Normale Suche liefert mit Variantensuche andere Treffer als ohne')
+            problems.append('The normal search returns other results with the variant search than without')
     return finish(values, problems, events)

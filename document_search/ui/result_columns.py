@@ -23,7 +23,7 @@ class ResultColumns(QObject):
         header.sectionCountChanged.connect(table.model().clear_splitter_cache)
         self.columns._timer.timeout.connect(self.ensure_headings)
         self.ensure_headings();self.columns.schedule()
-    @measure_load('kopf_mindestbreiten')
+    @measure_load('header_minimum_widths')
     def ensure_headings(self):
         if self._enforcing:return
         from shiboken6 import isValid

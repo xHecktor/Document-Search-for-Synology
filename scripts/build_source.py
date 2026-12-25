@@ -49,7 +49,7 @@ def build(output_directory=None):
         'README.md','settings.json','search-history.json','saved-searches.json',
         'v040/saved-searches.json','v071/saved-searches.json','pdf-audit.sqlite',
         'SDS-Labor/labor.ini','SDS-Labor/protokoll.txt'))
-    # Werkstattdatei: im öffentlichen Repo nicht vorhanden.
+    # Workshop file: does not exist in the public repository.
     files.extend(path for path in (ROOT / "docs/native-reference-template.json",) if path.is_file())
     files.extend((ROOT / "docs/screenshots").glob("*.png"))
     files.extend((ROOT / "scripts").glob("*.pyw"))

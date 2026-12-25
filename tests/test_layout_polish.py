@@ -163,7 +163,7 @@ class SharedOcrLayoutTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
     setUp = fixtures.PdfUsabilityTests.setUp
     tearDown = fixtures.PdfUsabilityTests.tearDown
-    wait = fixtures.PdfUsabilityTests.wait  # tearDown wartet seit Auftrag 44 S auf den Prüfthread
+    wait = fixtures.PdfUsabilityTests.wait  # tearDown waits for the checking thread
 
     def populate(self):
         d = self.dialog

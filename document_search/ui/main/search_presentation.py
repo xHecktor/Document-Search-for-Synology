@@ -25,7 +25,7 @@ def of_results(count):
     return SearchPresentationTexts.tr("%Ln result(s)", "after of", count)
 
 
-RELEVANCE_COLUMN = 5  # Spalte „Relevanz“ (``sort_menu.py``)
+RELEVANCE_COLUMN = 5  # "Relevance" column (``sort_menu.py``)
 
 
 @dataclass
@@ -130,9 +130,9 @@ class SearchPresentation:
             lower_bound = sum(hit.source == 'universal' and not hit.is_dir and hit.variant_index == 0
                               for hit, _ in logical_rows)
         if native_files is not None and hasattr(self.related, 'spelling_extra_files'):
-            # Abnahme S-e, Punkt 9: Indicate normal plus die neuen Dateien aus S-d und S-e; „mindestens“,
-            # wenn eine Variantensuche 100 Treffer geliefert hat. Solange S-d oder S-e läuft, steht die
-            # Zahl noch nicht fest („wird gezählt …“, wie bisher mit der Zählung mit Feldangabe).
+            # Normal Indicate plus the new files from the filename and content spellings; "at least" if a
+            # variant search delivered 100 results. While these searches are running, the number is not final
+            # yet ("counting …").
             if self.related.spellings_pending():
                 native_files, count_state = None, 'pending'
             else:
@@ -206,9 +206,9 @@ class SearchPresentation:
         return (SearchPresentationTexts.tr("Availability: %1. %Ln loaded entries hidden by active result filters.", "", hidden)
                 .replace("%1", availability_text(selection)))
 
-    # Abnahme L, Punkt 2, 3, 6, 7 und 9 (Entwurf laden-speicher-0530 A, B, D) ---------------------------
+    # Loading state and buttons in the footer -----------------------------------------------------------
     def end_text(self):
-        """Ende durch Speicher oder NAS; dann keine Knöpfe."""
+        """End caused by memory or the NAS; then there are no buttons."""
 
         progress = self.search_progress
         if progress.memory_full:
@@ -219,20 +219,20 @@ class SearchPresentation:
         return drive.end_message if drive else ""
 
     def retry_needed(self):
-        """Vorübergehender Fehler oder Abbruch der NAS mitten in der Liste: „Erneut versuchen“."""
+        """Temporary error, or the NAS stopped in the middle of the list: "Retry"."""
         progress = self.search_progress
         return bool(progress.universal_error) or progress.stalled_offset is not None or progress.server_warning
 
     def load_state_text(self, more, counting):
-        """(Zustand für Details und Fußzeile, sichtbarer Zustand rechts in der Fußzeile)."""
+        """(State for details and footer, visible state on the right of the footer, its key)."""
         progress = self.search_progress
         running = progress.loading or progress.prefetch_pending or progress.photos_id is not None
         ended = self.end_text()
         visible = ''
         visible_key = ''
         if running:
-            # Entwurf 0453b B: ab der ersten Seite lädt der Rest im Hintergrund (nur die Fußzeile sagt es).
-            # Runde S-b3 (4): Vorrang vor der Zählung; die zeigt die Zusammenfassung („wird gezählt …“).
+            # From the first page on, the rest loads in the background (only the footer says so).
+            # This takes priority over the count, which the summary shows ("counting …").
             state = SearchPresentationTexts.tr("Loading more results …") if self.controls.model.rows else SearchPresentationTexts.tr("loading …")
         elif ended:
             state = visible = ended
@@ -243,10 +243,10 @@ class SearchPresentation:
             state = SearchPresentationTexts.tr("Loading incomplete. Retry from the same position.")
         elif more and getattr(progress, 'load_halted', False):
             visible_key = "stopped"
-            state = visible = SearchPresentationTexts.tr("Loading stopped")  # Entwurf 0453b C, laden-speicher-0530 B
+            state = visible = SearchPresentationTexts.tr("Loading stopped")
         elif more and progress.step_done:
             visible_key = "step_complete"
-            state = visible = SearchPresentationTexts.tr("Loading step complete")  # Entwurf laden-speicher-0530 A
+            state = visible = SearchPresentationTexts.tr("Loading step complete")
         elif more:
             state = SearchPresentationTexts.tr("Loading paused")
         elif progress.end_state == 'observed':
@@ -276,7 +276,7 @@ class SearchPresentation:
         next_button.setProperty("loadCommand", "next")
         next_button.setVisible(bool(offer and not retry and step))
         more_button = self.controls.more_button
-        # Teil N4: nach einem vorübergehenden Fehler setzt derselbe Knopf an derselben Stelle wieder an.
+        # After a temporary error the same button continues at the same position.
         caption = SearchPresentationTexts.tr("Retry") if retry else SearchPresentationTexts.tr("Load all")
         if more_button.text() != caption:
             more_button.setText(caption)
@@ -290,7 +290,7 @@ class SearchPresentation:
         self.controls.search_bar.set_searching(self.search_running())
         related = getattr(self, 'related', None)
         if related is not None and hasattr(related, 'update_meant_notice'):
-            related.update_meant_notice()  # Teil S-b: „Meinten Sie“ (Entwurf 0452e F, G)
+            related.update_meant_notice()  # "Did you mean" in the empty area
         if self.search_running():
             set_enabled(self.controls.search_button, True, SearchPresentationTexts.tr("Enter a search term or filter."))
         more = self.search_progress.stalled_offset is not None or (self.search_progress.last_results is not None and (self.search_progress.last_results.page.next_offset is not None or self.search_progress.expansion_waiting))
@@ -329,9 +329,9 @@ class SearchPresentation:
         defaults=ResultFilters().to_dict()
         active_filters=any(value != defaults.get(key, '') for key, value in self.controls.proxy.filters.to_dict(save=False).items()) or bool(self.search_progress.excluded_variants)
         overall=presentation.native_file if presentation.native_file is not None else self.search_progress.original_total
-        # Abnahme L, Punkt 5 (Entwurf laden-speicher-0530 C): nach Datum, Name, Größe oder Typ sortiert die
-        # App nur die geladenen Treffer und sagt das am selben Platz wie der Hinweis zum Trefferfilter.
-        # Umsortieren lädt nichts nach; bei Relevanz kein Hinweis.
+        # When sorting by date, name, size or type, the app sorts only the loaded results and says so in the
+        # same place as the notice about the result filters. Changing the sorting loads nothing more; no
+        # notice for relevance.
         sorted_partial = self.controls.proxy.inner.sortColumn() not in (-1, RELEVANCE_COLUMN)
         can_load = not (self.search_progress.memory_full or self.search_progress.nas_end is not None)
         link = SearchPresentationTexts.tr(" <a href=\"all\">Load all</a>") if can_load else ''
@@ -364,10 +364,10 @@ class SearchPresentation:
                    and not presentation.loaded and not self.search_progress.loading)
         if spelling_wait:
             empty_reason = "spellings"
-            empty_text = self.related.spelling_wait_text()  # Abnahme S-e, Punkt 10
+            empty_text = self.related.spelling_wait_text()
         elif aborted:
             empty_reason = "aborted"
-            empty_text = aborted_text()  # Auftrag 44 K1
+            empty_text = aborted_text()
         elif presentation.loaded and not self.controls.proxy.visible_hits:
             empty_reason = "filtered"
             empty_text = SearchPresentationTexts.tr("No results match the current result filters. Reset the result filters.")

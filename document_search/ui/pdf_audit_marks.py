@@ -180,8 +180,8 @@ class AuditColumns(QObject):
         header = self.table.horizontalHeader()
         metrics = header.fontMetrics()
         self.readable_columns = {
-            FILE_COLUMN: metrics.horizontalAdvance('Beispieldatei.pdf') + tokens.SPACE_M * 2,
-            FOLDER_COLUMN: metrics.horizontalAdvance('Dokumente') + tokens.SPACE_M * 2,
+            FILE_COLUMN: metrics.horizontalAdvance('Example files.pdf') + tokens.SPACE_M * 2,
+            FOLDER_COLUMN: metrics.horizontalAdvance('Documents') + tokens.SPACE_M * 2,
         }
         self.table._kit_columns=ColumnLayout(self.table, FILE_COLUMN, key='pdf-audit',
             settings=dialog.settings, widths={MARK_COLUMN: header.mark_width(), **self.readable_columns},

@@ -213,8 +213,8 @@ def language_name(code, *, detail=False):
 
 @dataclass(frozen=True)
 class SpellingDictionary:
-    """Hunspell-Wörterbuch aus LibreOffice. Geprüft wird mit echtem Hunspell (``hunspell.py``,
-    Teil S1); hier bleibt nur das Nachschlagen im Index für Wortformen (``derives_suffix``)."""
+    """Hunspell dictionary from LibreOffice. Checked with the real Hunspell (``hunspell.py``);
+    only the lookup in the index for word forms (``derives_suffix``) stays here."""
     language: str
     dictionary: Path
     affix: Path

@@ -23,7 +23,7 @@ from ..search.synology import evidence as syntax_evidence, ORIGINAL
 from ..search.synology_data import CHOICES, SOURCE_SHA256, SELECTORS
 from .native import decode, has_redacted
 
-# Shared with the UI's local fast path (brief 0.12.0, 3.6).
+# Shared with the UI's local fast path.
 from ..search.local_match import metadata, matches
 
 # Historical validator: new equality complements have independent Spyder
@@ -57,7 +57,7 @@ REASONS = {
     "session_expired": "Session expired; no automatic sign-in",
     "no_existing_session": "No existing DSM session",
     "baseline_unavailable": "Base search not readable",
-    "baseline_timeout": "Ausgangssuche ohne Antwort im Zeitlimit",
+    "baseline_timeout": "Base search without an answer within the time limit",
     "baseline_partial": "Base search incomplete",
     "catalog_unavailable": "API catalog not readable",
     "not_executed": "Not run",
@@ -82,7 +82,7 @@ REASONS = {
     "no_category_anchor": "No file of this category with a known extension",
 }
 
-# Candidate encodings for "enthält nicht" (1.2.0). A field clause holding only
+# Candidate encodings for "does not contain" (1.2.0). A field clause holding only
 # a negation returned no hits live; Lucene answers pure negative queries empty.
 # These variants add a positive part. Only measured, never used by the app yet.
 NOT_VARIANTS = (
@@ -92,7 +92,7 @@ NOT_VARIANTS = (
     ("required_wildcard_minus", "+* -{value}"),
 )
 
-# Field pairs for the OR group check (brief 0.12.0, phase 0): text/text,
+# Field pairs for the OR group check: text/text,
 # date/text and size/extension. Each side uses a live-confirmed own operator.
 OR_GROUP_TYPES = (
     (
@@ -119,7 +119,7 @@ OR_GROUP_ANCHOR_LIMIT = 40
 PHOTO_FIELDS = ("SYNOMDAperture", "SYNOMDExposureTimeString")
 PHOTO_ORDER_OPERATORS = ("synology_less", "synology_greater")
 PHOTO_ORDER_BOUNDS = 3
-# Encodings for "enthält" on the exposure time; "/" may start a regex in Lucene.
+# Encodings for "contains" on the exposure time; "/" may start a regex in Lucene.
 EXPOSURE_CONTAINS_VARIANTS = (
     ("token", "{token}"),
     ("fraction_raw", "{fraction}"),
@@ -651,8 +651,8 @@ class FilterValidator:
                 passed, reason = None, "missing_metadata_or_partial_response"
             elif positive:
                 # A complete answer without the known matching file is a
-                # counterexample, not a page limit (live 17.10.2026: "enthält
-                # nicht" returned 0 hits although matching files exist).
+                # counterexample, not a page limit (measured live: "does not
+                # contain" returned 0 hits although matching files exist).
                 passed, reason = (
                     (True, "matching_anchor_returned")
                     if anchor_seen
@@ -842,7 +842,7 @@ class FilterValidator:
         return row
 
     def not_variants(self, anchors):
-        """Which encoding of "enthält nicht" returns a matching file (1.2.0)."""
+        """Which encoding of "does not contain" returns a matching file (1.2.0)."""
         from ..search.query import literal
 
         rows = self.runner.report.setdefault("not_variants", [])
@@ -925,7 +925,7 @@ class FilterValidator:
         return returned, complete, request_index
 
     def photo_order(self, anchors):
-        """Do "kleiner"/"größer" separate by number or by text? (1.3.0)"""
+        """Do "less than"/"greater than" separate by number or by text? (1.3.0)"""
         from fractions import Fraction
 
         def number(text):
@@ -1113,7 +1113,7 @@ class FilterValidator:
         return rows
 
     def category_checks(self, anchors):
-        """Each Synology category as value of "Dateityp" (round 2, 3.5 and 6).
+        """Each Synology category as value of "File type".
 
         Until 0.12.0 the filter test sent only one ending (type:pdf) for the
         Synology operator. Here every category gets a positive file (ending in

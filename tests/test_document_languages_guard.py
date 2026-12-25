@@ -1,4 +1,4 @@
-"""Task 43 C: German is one document language among others, not built into the code.
+"""German is one document language among others, not built into the code.
 
 Counts by AST every place in ``document_search/search/`` and in the UI modules of the language features that
 compares with ``'de'`` or falls back to it, also through a constant with that value. New places ask

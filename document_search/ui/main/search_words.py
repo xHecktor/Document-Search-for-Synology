@@ -1,13 +1,13 @@
-"""Zeile „Gesucht wird:“ mit einem Menü je Wort (Teil M2, R7; seit S-b Entwurf suchwoerter-0452e).
+"""The "Searching for:" line with one menu per word.
 
-Je Wort ein ``ChoiceLink``; das Menü (``search_meant.MeantWords``) hat „Gemeint“ (runde Knöpfe:
-bis zu drei Korrekturen und „wie getippt“) und darunter die ähnlichen Begriffe des gewählten
-Wortes. Gesucht wird das Wort als ODER aller Haken.
+One ``ChoiceLink`` per word; its menu (``search_meant.MeantWords``) has "Did you mean" (radio buttons:
+up to three corrections and "as typed") and below it the similar terms of the chosen word. The word
+is searched as an OR of all checked terms.
 
-Zustand am ``SearchBar``:
-``word_terms = (Text, ((Wort im Feld, (Begriffe …)), …))`` – angehakte Begriffe;
-``word_info = (Text, {wort.casefold(): (getippt, Vorschläge)})`` – Herkunft
-korrigierter Wörter, damit ihr Menü zurückdrehen kann.
+State on ``SearchBar``:
+``word_terms = (text, ((word in the field, (terms …)), …))``: checked terms;
+``word_info = (text, {word.casefold(): (typed, suggestions)})``: origin of corrected words, so that
+their menu can go back.
 """
 import re
 
@@ -17,14 +17,14 @@ from PySide6.QtWidgets import QWidget
 from ...search.condition_text import reading_words
 from ...search.interpretation import has_operators, word_operator
 
-# Teil R7: Wörter wie kit.SearchField (Phrasen in Anführungszeichen als ein Wort, Klammern trennen).
+# Words as in kit.SearchField (quoted phrases count as one word, parentheses separate).
 
 class SearchWordsTexts(QObject):
     pass
 
 
 TOKEN = re.compile(r'"[^"]*"|[^\s()]+')
-# Auftrag 44 O2: Wörter der Formel kommen aus dem Ausdrucksbaum (``ODER(a;b)``: ``a`` und ``b``).
+# Words of the formula come from the expression tree (``ODER(a;b)``: ``a`` and ``b``).
 SPAN = re.compile(r'.+', re.DOTALL)
 
 
@@ -37,12 +37,12 @@ def _menu_labels(menu, kind):
 
 
 def menu_captions(menu):
-    """Texte der Unterüberschriften (``CheckMenu.add_caption``) in Menüreihenfolge."""
+    """Texts of the captions (``CheckMenu.add_caption``) in menu order."""
     return _menu_labels(menu, 'menu-caption')
 
 
 def menu_sections(menu):
-    """Texte der Abschnitte (``CheckMenu.addSection``, sichtbare Überschrift) in Menüreihenfolge."""
+    """Texts of the sections (``CheckMenu.addSection``, visible heading) in menu order."""
     return _menu_labels(menu, 'menu-heading')
 
 
@@ -57,13 +57,13 @@ def menu_section_ids(menu):
 
 
 def word_links(bar):
-    """Teil R7: Wörter der Zeile „Gesucht wird:“ (``kit.WordLine``), je mit Menü (``ChoiceLink``)."""
+    """Words of the "Searching for:" line (``kit.WordLine``), each with a menu (``ChoiceLink``)."""
     line = getattr(bar, 'word_line', None)
     return line.links() if line is not None else []
 
 
 def eligible(word):
-    """Wörter unter vier Buchstaben, mit Ziffern, Operatoren oder in Anführungszeichen bleiben Text."""
+    """Words under four letters, with digits, operators or in quotation marks stay plain text."""
     return (not word.startswith('"') and not has_operators(word)
             and not any(char.isdigit() for char in word)
             and not re.search(r'[:<>=\\-]', word)
@@ -84,24 +84,24 @@ def set_state(bar, text, terms, info):
 
 
 class SearchWords:
-    """Mixin für ``RelatedFlow``: baut die Zeile und wendet die Menüs an."""
+    """Mixin for ``RelatedFlow``: builds the line and applies the menus."""
 
-    # Daten -------------------------------------------------------------------
+    # Data --------------------------------------------------------------------
     def word_corrections(self, text):
-        """Korrekturen je Wort aus dem Zwischenspeicher der Wortprüfung (Teil R7: live, vor dem Suchen)."""
+        """Corrections per word from the cache of the word check (live, before searching)."""
         result = {}
         if hasattr(self, 'corrections_for'):
             result.update(((start, end), tuple(candidates)) for start, end, candidates in self.corrections_for(text))
         if self.spelling_result is not None and self.spelling_result[0] == text:
             result.update(((start, end), tuple(candidates)) for start, end, candidates in self.spelling_result[1])
-        # Teil R7: als richtig gemerkte Wörter (eigene Wörter) werden nicht markiert.
+        # Words remembered as correct (own words) are not marked.
         related = getattr(self.runtime, 'related', None)
         own = {word.casefold() for word in (related.own_words if related is not None else ())}
         return {span: values for span, values in result.items() if text[span[0]:span[1]].casefold() not in own}
 
     def auto_terms(self, text):
-        """Teil S-b (0452e A): ersetzte Wörter suchen das Getippte mit („auch ‚…‘ mitsuchen“, an),
-        solange im Menü nichts anderes gewählt ist."""
+        """Replaced words also search for the typed word ("also search for …" is on) as long as nothing else
+        is chosen in the menu."""
         if not hasattr(self, 'replaced_map'):
             return {}
         terms, _ = state_for(self.controls.search_bar, text)
@@ -115,18 +115,17 @@ class SearchWords:
         return result
 
     def planned_spelling(self, base):
-        """Schreibweise, in der ``base`` geplant wurde (Handprüfung e8358ec, Punkt 2: Wörterbuch)."""
+        """Spelling in which ``base`` was planned (that of the dictionary)."""
         _, variants = getattr(self, 'word_variants', ('', ()))
         return next((variant.source_word for variant in variants[1:]
                      if variant.source_word and variant.source_word.casefold() == base.casefold()), base)
 
     def related_groups(self, base):
-        """Ähnliche Begriffe zu ``base``: ``[(Überschrift, [Begriffe], Art)]`` oder ``None`` (noch nicht geplant).
+        """Similar terms for ``base``: ``[(heading, [terms], kind)]`` or ``None`` (not planned yet).
 
-        Auftrag 44 B/O3 (4): Gruppen aus ``search/term_groups.py`` wie Fenster und Planer, eigene Begriffe
-        zuerst; Übersetzungen ohne Bedeutungsangabe stehen nicht im Menü. Art ist ``synonym``,
-        ``translation`` oder ``''`` (eigene und mitgelieferte Begriffe). Wortformen stehen weiter nicht
-        unter „Ähnliche Begriffe“ (Handprüfung e8358ec, 4)."""
+        The groups come from ``search/term_groups.py``, as in the window and the planner, own terms first;
+        translations without a meaning are not in the menu. The kind is ``synonym``, ``translation`` or
+        ``''`` (own and supplied terms). Word forms are not listed under the similar terms."""
         from ...search.term_groups import MENU_KINDS, term_groups
 
         text, variants = getattr(self, 'word_variants', ('', ()))
@@ -142,12 +141,12 @@ class SearchWords:
             result.append((group.title, list(group.terms), category))
         return result
 
-    # Zeile -------------------------------------------------------------------
+    # Line --------------------------------------------------------------------
     def word_state(self, text, match, corrections, terms, info, auto):
-        """Darstellung eines Wortes (Entwurf 0452e): ``(gezeigt, Art, Zusatz, angehakt, Vorschläge, getippt, offen)``.
+        """Presentation of a word: ``(shown, kind, extra, checked, suggestions, typed, open)``.
 
-        Das Feld zeigt, was gemeint ist (ersetzte Wörter gepunktet); wellig (``typo``) bleibt nur ein
-        unklares Wort, für das noch nichts entschieden ist (Legende 2)."""
+        The field shows what is meant (replaced words are dotted); only an unclear word for which nothing
+        has been decided keeps a wavy line (``typo``)."""
         word = match[0]
         key = word.casefold()
         replaced = self.replaced_map().get((match.start(), match.end())) if hasattr(self, 'replaced_map') else None
@@ -165,10 +164,10 @@ class SearchWords:
         return word, 'choice' if extra else 'plain', f'+{extra}' if extra else '', checked, candidates, typed, False
 
     def line_items(self, text):
-        """Einträge der Zeile „Gesucht wird:“ (kit.WordLine) für ``text``.
+        """Items of the "Searching for:" line (kit.WordLine) for ``text``.
 
-        Auftrag 44 O2: gültige Ausdrücke als Formel (``search_formula``); ohne Baum (leer oder
-        blockierender Fehler) die Wörter wie getippt."""
+        Valid expressions are shown as a formula (``search_formula``); without a tree (empty or a blocking
+        error) the words are shown as typed."""
         from ...search.expression import parse_expression
         from ..search_formula import formula_items, side_by_side, typed_words
 
@@ -195,11 +194,11 @@ class SearchWords:
         return side_by_side(items)
 
     def word_item(self, text, match, corrections, terms, info, auto, dates):
-        """Ein Wort der Zeile mit Schlüssel ``w:Anfang:Ende`` (Stelle im getrimmten Text)."""
+        """One word of the line with the key ``w:start:end`` (position in the trimmed text)."""
         key = f'w:{match.start()}:{match.end()}'
         date = dates.get((match.start(), match.end()))
         if date is not None:
-            # Datum: Klick zeigt die Erklärung (wie früher der Verweis „→ Datumsfilter“).
+            # Date: a click shows the explanation (as the link "→ date filter" did before).
             return dict(text=match[0], key=date[0], kind='plain', tooltip=SearchWordsTexts.tr("%1 → date filter: %2").replace("%2", str(date[1])).replace("%1", str(match[0])))
         if not eligible(match[0]):
             return dict(text=match[0], key=key, kind='plain', tooltip=match[0])
@@ -207,14 +206,14 @@ class SearchWords:
         tooltip = SearchWordsTexts.tr(" or ").join(checked)
         offer = self.typed_offer(typed) if kind == 'choice' and hasattr(self, 'typed_offer') else None
         if offer is not None:
-            # Teil S-c (4): ersetztes Wort mit Angebot „Wie getippt nehmen“ in Warnfarbe, Wellenlinie,
-            # Marke „+n“ bleibt; das Feld bleibt gepunktet (``word_state`` unverändert ``choice``).
+            # Replaced word with a "Use as typed" offer: warning color and wavy line, the "+n" mark stays;
+            # the field stays dotted (``word_state`` still returns ``choice``).
             kind, tooltip = 'typo', offer['sentence']
         return dict(text=shown, key=key, kind=kind, extra=extra, tooltip=tooltip)
 
     def show_spelling(self):
         bar = self.controls.search_bar
-        if not hasattr(bar, 'word_line'):  # Suchleiste ohne Zeile (z. B. reduzierte Steuerung)
+        if not hasattr(bar, 'word_line'):  # search bar without the line (for example reduced controls)
             return
         bar.words_provider = self.line_items
         bar.words_rendered = self.words_rendered
@@ -232,7 +231,7 @@ class SearchWords:
             self.update_meant_notice()
 
     def words_rendered(self, text):
-        """Nach jedem Aufbau der Zeile: Menüs je Wort und Unterstreichung im Feld (Teil R7)."""
+        """After each build of the line: a menu per word and the underlines in the field."""
         self.bind_word_menus(text)
         self.update_field_marks(text)
 
@@ -240,7 +239,7 @@ class SearchWords:
         from ...search.expression import parse_expression
 
         matches = {(match.start(), match.end()): match for match in TOKEN.finditer(text)}
-        # Auftrag 44 O2: Wörter in Funktionen (``ODER(a;b)``) stehen im Baum, nicht als ``TOKEN``.
+        # Words in functions (``ODER(a;b)``) are in the tree, not found as ``TOKEN``.
         for node, _ in parse_expression(text, dates=True).terms():
             span = node.span.start, node.span.end
             if span not in matches:
@@ -248,8 +247,8 @@ class SearchWords:
         return matches
 
     def bind_word_menus(self, text):
-        """N Punkt 6 (Hänger S-b, Testlauf 0550): je Wort nur Name und Kennzeichen, keine eigene Verbindung.
-        Eine Verbindung an ``WordLine.menu_requested(key)`` baut das Menü erst beim Öffnen."""
+        """Set only a name and a marker per word, no connection of its own (that caused a stall, test plan 0550).
+        One connection to ``WordLine.menu_requested(key)`` builds the menu only when it opens."""
         bar = self.controls.search_bar
         line = bar.word_line
         if getattr(self, '_word_menu_line', None) is not line:
@@ -262,7 +261,7 @@ class SearchWords:
                 _, start, end = link.key.split(':')[:3]
                 match = matches.get((int(start), int(end)))
             if match is None or not eligible(match[0]):
-                # Runde A (7b): ``set_words`` verwendet Wörter wieder; ein früheres Menü gilt nicht mehr.
+                # ``set_words`` reuses words; an earlier menu is no longer valid.
                 if getattr(link, '_word_menu', None) is not None:
                     link._word_menu = None
                     link.setProperty('wordMenu', None)
@@ -271,9 +270,9 @@ class SearchWords:
             self.attach_word_menu(link, text, match)
 
     def word_menu_requested(self, key):
-        """Wort der Zeile geöffnet: Menü jetzt bauen (vorher kommt ``ChoiceLink.menu_requested``).
-        Baut die Zeile beim Klick neu auf (Fokuswechsel des Felds), gilt das angeklickte, noch nicht
-        gelöschte Wort mit seinem Text von damals."""
+        """A word of the line was opened: build the menu now (``ChoiceLink.menu_requested`` comes first).
+        If the click rebuilds the line (the field changes focus), the clicked word that is not deleted yet
+        counts, with its text from that moment."""
         line = self.controls.search_bar.word_line
         link = line.link(key)
         if getattr(link, '_word_menu', None) is None:
@@ -286,10 +285,10 @@ class SearchWords:
         self.open_word_menu(link, text, match)
 
     def attach_word_menu(self, owner, text, match, *, link=True):
-        """Menü des Wortes. Für Wörter der Zeile entsteht es erst beim Öffnen (0460e, Punkt 5; N Punkt 6:
-        über ``word_menu_requested``, ohne Verbindung je Wort); im Feld beim Rechtsklick. Teil S-b: das
-        Menü hängt an der Suchleiste, nicht am Wort, weil eine Wahl unter „Gemeint“ die Zeile bei offenem
-        Menü neu aufbaut."""
+        """Menu of the word. For words of the line it is created only on opening (through
+        ``word_menu_requested``, without a connection per word); in the field on a right-click. The menu
+        belongs to the search bar, not to the word, because a choice under "Did you mean" rebuilds the line
+        while the menu is open."""
         if link:
             extra = getattr(owner, '_extra', '')
             owner.setAccessibleName(SearchWordsTexts.tr("%1%2: search term menu").replace("%2", str(" " + extra if extra else "")).replace("%1", str(owner.text_value())))
@@ -302,7 +301,7 @@ class SearchWords:
 
     @staticmethod
     def drop_word_menu(link):
-        """Menü eines Worts ohne Menü mehr freigeben (offen: nach dem Schließen)."""
+        """Release the menu of a word that no longer has one (if open: after it closes)."""
         from shiboken6 import isValid
 
         menu, link.menu = link.menu, None
@@ -324,7 +323,7 @@ class SearchWords:
         owner.set_menu(self.build_meant_menu(self.controls.search_bar, text, match))
 
     def field_word_menu(self, start, end):
-        """Rechtsklick im Suchfeld (kit.SearchField.word_menu_provider): Menü des Wortes."""
+        """Right-click in the search field (kit.SearchField.word_menu_provider): menu of the word."""
         field = self.controls.search_input
         raw = field.text()
         lead = len(raw) - len(raw.lstrip())
@@ -335,14 +334,14 @@ class SearchWords:
         return self.attach_word_menu(field, text, match, link=False)
 
     def update_field_marks(self, text):
-        """Im Suchfeld wellig unklare Wörter; ersetzte Wörter sind gepunktet
-        (``SearchField.set_changed_marks``, Teil S-b)."""
+        """Wavy lines for unclear words in the search field; replaced words are dotted
+        (``SearchField.set_changed_marks``)."""
         field = self.controls.search_input
         if not hasattr(field, 'set_marks'):
             return
         field.word_menu_provider = self.field_word_menu
-        # Auftrag 44 O2 (3): Syntaxfehler stehen als ``error`` (``SearchBar.set_syntax_errors``); die
-        # Wellenlinie hier gilt nur Tippfehlern.
+        # Syntax errors are shown as ``error`` (``SearchBar.set_syntax_errors``); the wavy line here is
+        # only for typos.
         raw = field.text()
         lead = len(raw) - len(raw.lstrip())
         terms, info = state_for(self.controls.search_bar, text)
@@ -372,12 +371,12 @@ class SearchWords:
         terms[word.casefold()] = (*current, value)
         self.commit_words(text, terms, info)
 
-    # Anwenden ----------------------------------------------------------------
+    # Applying ----------------------------------------------------------------
     def searched_with(self, text):
-        """Runde nach 0460g (3): Läuft oder lief eine Suche mit genau diesem Text?
+        """Is a search with exactly this text running, or has one run?
 
-        Vorher ändern Menü und eindeutige Korrektur nur Zeile und Satz; gesucht wird erst mit Enter
-        oder „Suchen“. Danach gilt weiter „beim Schließen neu suchen“.
+        Before that, the menu and a unique correction change only line and sentence; the search starts only
+        with Enter or "Search". Afterwards, closing the menu searches again.
         """
         active = getattr(self.controls.search_state, 'active', None)
         query = getattr(active, 'query', None)

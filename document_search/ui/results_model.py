@@ -24,8 +24,8 @@ from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROL
 
 
 SECTION_ROLE = PATH_ROLE + 1
-SPELLING_SECTION = 'schreibweisen'
-CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'  # Abnahme S-e, Punkt 6
+SPELLING_SECTION = 'spellings_in_names'
+CONTENT_SPELLING_SECTION = 'spellings_in_content'
 
 class ResultsModelTexts(QObject):
     pass
@@ -52,11 +52,11 @@ class ResultsProxy(QAbstractProxyModel):
         super().__init__(parent)
         self.inner = FilteredResultsProxy(self)
         self.sections = False
-        # Abnahme S-d, Punkt 6: Schreibweisen im Dateinamen als erster Abschnitt, nur nach Relevanz.
+        # Spellings in filenames as the first section, only when sorted by relevance.
         self.spellings = False
-        self.section_minimum = set()  # Abnahme S-e, Punkt 9: Abschnitte mit „mindestens“ vor der Zahl
+        self.section_minimum = set()  # sections with "at least" in front of the number
         self.section_titles = {SPELLING_SECTION: ResultsModelTexts.tr("Spellings in filenames"), CONTENT_SPELLING_SECTION: ResultsModelTexts.tr("Spellings in content"), "universal": ResultsModelTexts.tr("Your files"), "drive": ResultsModelTexts.tr("Shared with me"),
-                               "photos": ResultsModelTexts.tr("Photos"), "papierkorb": ResultsModelTexts.tr("Recycle bin")}
+                               "photos": ResultsModelTexts.tr("Photos"), "recycle_bin": ResultsModelTexts.tr("Recycle bin")}
         self.section_status = {}
         self.open_sections = None
         self.collapsed = set()
@@ -68,7 +68,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.header_positions = ()
         self._source_inserting = False
         self._inserted_source_rows = []
-        self._splitter_data_cache = None  # S-b1: fehlt es, ist getattr am QObject langsam (proxy_ms)
+        self._splitter_data_cache = None  # when missing, getattr on the QObject is slow (proxy_ms)
         self._changing_filter = False
         self.inner.modelReset.connect(self.inner_rebuild)
         self.inner.rowsInserted.connect(self.inserted)
@@ -157,7 +157,7 @@ class ResultsProxy(QAbstractProxyModel):
             model.photoPairsChanged.connect(self.project_photo_pairs)
         self.rebuild()
 
-    @measure_load('proxy_sortieren')
+    @measure_load('proxy_sort')
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
         if column < 0:
             if self.inner.sortColumn() < 0:
@@ -195,7 +195,7 @@ class ResultsProxy(QAbstractProxyModel):
         if not getattr(self.sourceModel(), 'merging_rows', False):
             self.rebuild()
 
-    @measure_load('proxy_projektion')
+    @measure_load('proxy_projection')
     def rebuild(self, *args):
         if self._source_inserting or self._changing_filter:
             return
@@ -226,7 +226,7 @@ class ResultsProxy(QAbstractProxyModel):
 
     @property
     def spelling_grouped(self):
-        """S-d, Punkt 6: eigener Abschnitt nur bei Sortierung nach Relevanz; sonst gemeinsame Liste."""
+        """Section of its own only when sorted by relevance; otherwise one common list."""
         return self.spellings and self.inner.sortColumn() in RELEVANCE_COLUMNS
 
     @property
@@ -235,22 +235,22 @@ class ResultsProxy(QAbstractProxyModel):
 
     def section_for(self, hit):
         if is_recycle(hit):
-            return "papierkorb"
+            return "recycle_bin"
         if hit.from_photos:
             return "photos"
         if hit.spelling and self.spelling_grouped:
-            return CONTENT_SPELLING_SECTION if hit.spelling_source == 'inhalt' else SPELLING_SECTION
+            return CONTENT_SPELLING_SECTION if hit.spelling_source == 'content' else SPELLING_SECTION
         return hit.source
 
     def set_section_minimum(self, sections):
-        if set(sections) != self.section_minimum:  # Abnahme S-e, Punkt 9
+        if set(sections) != self.section_minimum:
             self.section_minimum = set(sections)
             for row in self.header_positions:
                 self.dataChanged.emit(self.index(row, 0), self.index(row, 0))
 
     def set_spellings(self, present):
-        """Treffer aus der Variantensuche da (``True``) oder nicht. Kommen die Abschnitte erst damit,
-        fügt der Proxy nur Kopfzeilen ein (Auswahl und Bildlage bleiben, Legende 5)."""
+        """Results from the spelling variants search present (``True``) or not. When the sections appear
+        only then, the proxy just inserts header rows (selection and scroll position stay)."""
         present = bool(present)
         if present == self.spellings:
             return
@@ -293,7 +293,7 @@ class ResultsProxy(QAbstractProxyModel):
         else:
             self.insert_projected_rows(rows)
 
-    @measure_load('proxy_einfuegen')
+    @measure_load('proxy_insert')
     def insert_projected_rows(self, rows):
         if not rows:
             return
@@ -375,7 +375,7 @@ class ResultsProxy(QAbstractProxyModel):
             return section_visible(count, self.section_status.get(key))
         return bool(count) or key in self.open_sections
 
-    @measure_load('abschnitte')
+    @measure_load('sections')
     def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
@@ -537,12 +537,12 @@ class ResultsProxy(QAbstractProxyModel):
             return source
         if role == Qt.ItemDataRole.DisplayRole and column == 0:
             title = self.section_titles[source]
-            if source in (SPELLING_SECTION, CONTENT_SPELLING_SECTION):  # S-d/S-e, Punkt 6: Abschnittszeile mit Zahl
+            if source in (SPELLING_SECTION, CONTENT_SPELLING_SECTION):  # section row with a number
                 return title + "    " + (ResultsModelTexts.tr("at least %1") if source in self.section_minimum else '%1').replace('%1', str(self.filtered_counts.get(source, 0)))
             if source in self.collapsed:title += f" ({self.filtered_counts.get(source, 0)})"
             return title + "    " + self.section_status.get(source, "")
         if role == Qt.ItemDataRole.DecorationRole and column == 0:
-            # Runde S-a1 (3): Pfeil als Symbol der Zelle statt „▸“/„▾“ (Ersatzschrift unter Windows).
+            # Arrow as an icon of the cell instead of "▸"/"▾" (fallback font on Windows).
             return section_icon('chevron-right' if source in self.collapsed else 'chevron-down')
         if role == Qt.ItemDataRole.FontRole:
             font = QFont()
@@ -556,19 +556,19 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     photoPairsChanged = Signal()
     BASE_COLUMNS = ('filename', 'type', 'location', 'size', 'modified', 'relevance', 'route', 'source', 'created', 'owner', 'author')
     EXTRA_FIELDS = tuple(field for field, key in META_FIELDS.items()
-                         if key not in {"Erstellt", "Besitzer", "Autor"})
+                         if key not in {"Created", "Owner", "Author"})
     COLUMNS = BASE_COLUMNS + EXTRA_FIELDS + ("variant", "account")
     VARIANT_COLUMN = COLUMNS.index("variant")
     ACCOUNT_COLUMN = COLUMNS.index("account")
     related_enabled = False
     variant_names = {}
-    NUMERIC = {"Jahr", "Dauer (Sekunden)", "ISO", "Blende", "Belichtungszeit",
-                   "Breite", "Höhe", "Audio-Abtastrate",
-                   "Bewertung", "Audiobitrate", "Videobitrate"}
-    PHOTO = {"Kamera", "Kameramodell", "ISO", "Blende", "Belichtungszeit",
-                 "Breite", "Höhe"}
-    MEDIA = {"Album", "Jahr", "Genre", "Dauer (Sekunden)", "Komponist",
-                 "Audio-Abtastrate", "Audiobitrate", "Videobitrate", "Codec"}
+    NUMERIC = {"Year", "Duration (seconds)", "ISO", "Aperture", "Exposure time",
+                   "Width", "Height", "Audio sample rate",
+                   "Rating", "Audio bitrate", "Video bitrate"}
+    PHOTO = {"Camera", "Camera model", "ISO", "Aperture", "Exposure time",
+                 "Width", "Height"}
+    MEDIA = {"Album", "Year", "Genre", "Duration (seconds)", "Composer",
+                 "Audio sample rate", "Audio bitrate", "Video bitrate", "Codec"}
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -618,7 +618,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
                 else section + 1
             )
 
-    @measure_load('modell_reset')
+    @measure_load('model_reset')
     def clear(self):
         self.beginResetModel()
         self.rows.clear()
@@ -642,14 +642,14 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         from .result_merging import update_photo_pairs
         update_photo_pairs(self)
 
-    @measure_load('modell_einfuegen')
+    @measure_load('model_insert')
     def insert_rows(self, rows):
         if not rows:
             return
         start = len(self.rows)
         memory = getattr(self, 'memory', None)
         if memory is not None:
-            memory.add_rows(rows)  # Abnahme L, Punkt 6: geschätzter Speicher aller Quellen
+            memory.add_rows(rows)  # estimated memory of all sources
         self.beginInsertRows(QModelIndex(), start, start + len(rows) - 1)
         self.rows.extend(rows)
         changed_names = set()

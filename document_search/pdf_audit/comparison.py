@@ -23,8 +23,8 @@ VOWEL = re.compile(r'[aeiouyäöü]', re.IGNORECASE)
 
 
 def custom_encoding(resources, depth=0, seen=None):
-    """Schrift ohne ``/ToUnicode`` mit eigener Kodierung, auch in Formularobjekten
-    (``/XObject /Form``), wie sie mPDF/FPDI für eingebundene Seiten erzeugen."""
+    """Font without ``/ToUnicode`` and with its own encoding, also in form objects
+    (``/XObject /Form``) as mPDF/FPDI create them for embedded pages."""
     if not resources or depth > 8:
         return False
     seen = set() if seen is None else seen

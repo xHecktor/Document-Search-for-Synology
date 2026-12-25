@@ -28,11 +28,15 @@ def main(argv=None):
             result = console_process.run([sys.executable, str(ROOT / "scripts/bootstrap.py"), *remaining],purpose="desktop_bootstrap",
                                     cwd=ROOT, stdout=output, stderr=output, **options)
         if result.returncode:
-            raise RuntimeError("Start fehlgeschlagen. Bitte start.cmd ausführen, um die Fehlermeldung zu sehen.")
+            raise RuntimeError("The start failed. Please run start.cmd to see the error message.\n\n"
+                               "Start fehlgeschlagen. Bitte start.cmd ausführen, um die Fehlermeldung zu sehen.")
         log.unlink(missing_ok=True)
         return 0
     except (OSError, RuntimeError) as exc:
-        message = str(exc) if isinstance(exc, RuntimeError) else "Das Programm konnte nicht gestartet werden. Bitte start.cmd ausführen."
+        # Shown before the interface exists, so without a translation: English, below it German.
+        message = str(exc) if isinstance(exc, RuntimeError) else (
+            "The program could not be started. Please run start.cmd.\n\n"
+            "Das Programm konnte nicht gestartet werden. Bitte start.cmd ausführen.")
         if os.name == "nt":
             import ctypes
             ctypes.windll.user32.MessageBoxW(None, message, "Synology Document Search", 0x10)

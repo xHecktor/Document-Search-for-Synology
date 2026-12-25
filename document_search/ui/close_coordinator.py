@@ -6,7 +6,7 @@ from PySide6.QtCore import QObject,Signal
 from .. import diagnostics
 from .windows_shutdown_timer import WindowsExitTimer, process_api
 
-READ_GRACE_S = 1.0  # Point 8a: how long reading tasks wait after their connection was closed
+READ_GRACE_S = 1.0  # how long reading tasks wait after their connection was closed
 
 
 class CloseTexts(QObject):
@@ -79,7 +79,7 @@ class CloseCoordinator(QObject):
         self.exit_timer = None
         self.watchdog=threading.Timer(8,lambda:exit_process('total'));self.watchdog.daemon=True;self.watchdog.start()
         if log_directory is not None:
-            self.arm_native_watchdog(log_directory / 'close-haenger.txt')
+            self.arm_native_watchdog(log_directory / 'close-hang.txt')
             if os.name == 'nt':
                 try:
                     self.exit_timer = WindowsExitTimer()
@@ -136,10 +136,10 @@ class CloseCoordinator(QObject):
         if office.is_alive():diagnostics.event('close_timeout',step='office_service');flush()
         diagnostics.event('close_step',step='office_service',elapsed_ms=round((time.monotonic()-started)*1000,2))
         def wait_pools():
-            # Abnahme L, Punkt 8a: alle Abbruchsignale sind gesetzt (``cancel_close_tasks``); offene
-            # Lesezugriffe schließen ihre Verbindung sofort. Gewartet wird nur noch auf schreibende Vorgänge
-            # (Downloads, Einstellungen, Office); kein hartes Beenden mehr wegen offener Lesezugriffe.
-            # Die Wächter (8 s, 12 s, Windows 14 s) bleiben unverändert.
+            # All cancel signals are set (``cancel_close_tasks``); open read accesses close their
+            # connection at once. Only writing operations are still waited for (downloads, settings,
+            # Office); open read accesses no longer cause a forced exit.
+            # The watchdogs (8 s, 12 s, Windows 14 s) stay unchanged.
             from ..api.transport import abort_reads
             deadline=time.monotonic()+3
             aborted=abort_reads()
@@ -170,7 +170,7 @@ class CloseCoordinator(QObject):
                     if logout:
                         services.extend(runtime.service_for_account(account.id) for account in config.accounts
                                         if account.id != config.account_id and account.id not in runtime.account_services)
-                for current in {id(current): current for current in services}.values():  # gleich = derselbe
+                for current in {id(current): current for current in services}.values():  # equal means the same object
                     try:
                         if logout:
                             current.logout()
@@ -179,7 +179,7 @@ class CloseCoordinator(QObject):
                     finally:
                         if hasattr(current, 'close'):
                             current.close()
-                # Auftrag 44 N, Punkt 3: nach dem Abmelden alle gehaltenen Verbindungen schließen.
+                # After signing out, close all connections that were kept open.
                 from ..api.transport import close_connections
                 diagnostics.event('close_step', step='connections', count=close_connections())
             cleanup=threading.Thread(target=lambda:step('session',close_session),name='session-shutdown',daemon=True)

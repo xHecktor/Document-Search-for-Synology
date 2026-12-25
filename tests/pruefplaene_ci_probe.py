@@ -1,9 +1,9 @@
-"""One Testlauf plan without NAS at one display scale, in a process of its own.
+"""One test plan without NAS at one display scale, in a process of its own.
 
 Run as ``python -m tests.pruefplaene_ci_probe <plan.json> <report folder> <scale>`` by
 ``tests/test_pruefplaene_ci.py`` and ``tests/test_testlauf_inprocess.py``. Qt reads
 ``QT_SCALE_FACTOR`` once per process, so every scale needs its own process. The exit
-code is the one of the Testlauf.
+code is the one of the test run.
 """
 
 from pathlib import Path

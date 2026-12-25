@@ -101,7 +101,7 @@ class DriveOpenTests(unittest.TestCase):
             transport, response = self.stream(b'abc')
             response.status = status
             response.headers['Content-Range'] = header
-            response.read = Mock(side_effect=AssertionError('Keine Vollantwort lesen'))
+            response.read = Mock(side_effect=AssertionError('do not read a full response'))
             self.assertIsNone(transport.read_prefix({}, max_bytes=3, cancelled=event))
             response.read.assert_not_called()
             self.assertTrue(response.closed)

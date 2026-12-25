@@ -1,4 +1,4 @@
-"""Index of German texts in the app outside the translation calls (task 43).
+"""Index of German texts in the app outside the translation calls.
 
 Every string literal that holds a German word and is not an argument of ``tr`` must be listed in
 ``german_index.json``: keys of saved data, texts of earlier releases that are still read, word lists and log

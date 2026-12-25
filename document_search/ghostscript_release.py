@@ -29,7 +29,7 @@ def latest_release(event):
   from . import diagnostics
   details=network_details(error)
   if not isinstance(error,OSError):details['reason']=note('release_no_asset')
-  diagnostics.event('ghostscript_install',kind='Programme',state='release',**details)
+  diagnostics.event('ghostscript_install',kind='programs',state='release',**details)
   failure=refusal(details['reason'])
   for key,value in details.items():setattr(failure,key,value)
   raise failure from None
@@ -68,13 +68,13 @@ def verify_signature(path,event,runner=None,*,native_verifier=None):
  else:
   try:result=json_result(text)
   except (ValueError,TypeError):
-   diagnostics.event('ghostscript_install',kind='Programme',state='signature',reason='PowerShell-Ausgabe unlesbar',code=code)
+   diagnostics.event('ghostscript_install',kind='programs',state='signature',reason='PowerShell output unreadable',code=code)
    raise ToolError('signature_unreadable') from None
   if isinstance(result,dict) and result.get('Status')=='Unavailable':
    from .authenticode import verify
    result=(native_verifier or verify)(path);code=0
  if not isinstance(result,dict):raise ToolError('signature_unreadable')
- diagnostics.event('ghostscript_install',kind='Programme',state='signature',reason=str(result.get('Status',''))[:80],source=redact_error(result.get('Subject',''))[:512],code=code)
+ diagnostics.event('ghostscript_install',kind='programs',state='signature',reason=str(result.get('Status',''))[:80],source=redact_error(result.get('Subject',''))[:512],code=code)
  if code or result.get('Status')!='Valid' or not artifex_subject(result.get('Subject','')):raise ToolError('signature_invalid')
  return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 

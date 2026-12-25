@@ -126,7 +126,8 @@ def validate_groups(groups):
     return tuple(result)
 
 
-# Stufen des Planers (Kategorie der Variante); ``UNVERIFIED`` nur angehakt (``term_groups.checked_unverified``).
+# Stages of the planner (category of the variant); ``UNVERIFIED`` only when checked
+# (``term_groups.checked_unverified``).
 STAGES = ("", "", "synonym", "translation", "translation")
 UNVERIFIED = 4
 
@@ -154,8 +155,8 @@ class SearchVariant:
     is_word_form: bool = False
     meaning: SuggestionMeaning | None = None
     fixed: bool = False
-    # Auftrag 44 O3 (3): nur an Variante 0 – Begriffe ``(Wort, Begriff)``, die die Grenze von 1024 Zeichen
-    # nicht mehr zuließ; Wörter des Nutzers entfallen nie.
+    # Only on variant 0: terms ``(word, term)`` that the limit of 1024 characters
+    # no longer allowed; the user's own words are never dropped.
     omitted: tuple = ()
 
 
@@ -167,23 +168,23 @@ def expansion_words(query):
     if query.syntax == 'boolean' or any(item.blocking for item in expression.diagnostics):
         return ()
     exact = {word.casefold() for word in query.exact_terms}
-    # Auftrag 44 O3 (1): auch Wörter in Funktionen, nie Wörter unter NICHT.
+    # Also words inside functions, never words under NOT.
     return tuple(dict.fromkeys(node.value for node, excluded in expression.terms()
                                if isinstance(node, Word) and not excluded and node.raw == node.value
                                and valid_word(node.value) and node.value.casefold() not in exact))
 
 
 def term_text(term):
-    """Begriff, wie er in den Suchtext eingesetzt wird: Wörter wie geschrieben, sonst als Literal."""
+    """Term as inserted into the search text: words as written, otherwise as a literal."""
     return term if re.fullmatch(r'\w[\w-]*', term) else literal(term, phrase=' ' in term)
 
 
 def expansion_slots(text):
-    """Stellen für ähnliche Begriffe: ``[(Stelle, Wort)]`` und ``render(Stelle, Begriff) -> (Text, Wörter)``.
+    """Positions for similar terms: ``[(position, word)]`` and ``render(position, term) -> (text, words)``.
 
-    Ohne Operatoren alle Wörter, mit Operatoren die Wörter des Baums außerhalb von ``NICHT`` (Auftrag 44
-    O3, 1). Die Variante ist der getippte Text, in dem nur dieses Wort ersetzt ist (O3, Nacharbeit 1):
-    die Grenze von 1024 Zeichen gilt so für die Schreibweise des Nutzers. ``None`` bei blockierendem Fehler."""
+    Without operators all words, with operators the words of the tree outside ``NOT``. The variant is
+    the typed text in which only this word is replaced, so the limit of 1024 characters
+    applies to what the user wrote. ``None`` on a blocking error."""
     if not has_operators(text):
         matches = [match for match in re.finditer(r'"(?:\\.|[^"\\])*"|\S+', text)
                    if not is_placeholder(match[0])]
@@ -254,8 +255,8 @@ class PlanningTerms:
 
 
 def dictionary_spellings(query, dictionary):
-    """Handprüfung e8358ec (2): jedes Wort in der Schreibweise des Wörterbuchs planen, damit
-    „rechnung“, „Rechnung“ und der Weg über „rechung“ dieselben ähnlichen Begriffe ergeben."""
+    """Plan each word in the spelling of the dictionary, so that "rechnung", "Rechnung" and
+    the way through the typo "rechung" give the same similar terms."""
     spell = getattr(dictionary, 'dictionary_spelling', None)
     if spell is None or not query.expand:
         return query
@@ -263,7 +264,7 @@ def dictionary_spellings(query, dictionary):
         text = re.sub(r'"(?:\\.|[^"\\])*"|\S+',
                       lambda match: match[0] if match[0].startswith('"') else spell(match[0]), query.text)
         return query if text == query.text else replace(query, text=text)
-    # Auftrag 44 O3: in Ausdrücken nur die Wörter, nie Funktionsnamen, Trenner oder Phrasen.
+    # In expressions only the words, never function names, separators or phrases.
     text = query.text
     for token in reversed(parse_expression(text).tokens):
         if token.kind == 'WORD' and token.raw == token.value:
@@ -287,10 +288,10 @@ class SearchExpansionPlanner:
         return self.stages_and_groups(word, mode, data=data)[0]
 
     def stages_and_groups(self, word, mode, *, data=None):
-        """Stufen (eigene, Wortformen, Bedeutungen, Übersetzungen) und die Gruppen des Wortes.
+        """Stages (own, word forms, meanings, translations) and the groups of the word.
 
-        Auftrag 44 B: Bedeutungen und Übersetzungen werden in der festen Gruppenfolge des Fensters
-        ausgewählt (``search/term_groups.py``), ohne alle Vorschläge die ersten vier je Stufe."""
+        Meanings and translations are chosen in the fixed group order of the window
+        (``search/term_groups.py``); without all suggestions the first four per stage."""
         entry=self.store.entry(word) if self.store else {'added':self.custom.get(word.casefold(),()),'excluded':()}
         from .document_languages import DocumentLanguages
         languages = DocumentLanguages.of(self.dictionary)
@@ -313,7 +314,7 @@ class SearchExpansionPlanner:
         limit = None if self.all_suggestions else 4
         synonyms = tuple(term for group in groups if group.kind == 'meaning' for term in group.terms)[:limit]
         translations = tuple(term for group in groups if group.kind == 'translation' for term in group.terms)[:limit]
-        # Auftrag 44 B/O3 (4): angehakte Übersetzungen ohne Bedeutungsangabe als Stufe nach den Übersetzungen.
+        # Checked translations without meaning information, as a stage after the translations.
         unverified = tuple(checked_unverified(groups, word, self.store))
         return (added, inflections, (*synonyms, *default_suggestions), translations, unverified), groups
 
@@ -365,8 +366,8 @@ class SearchExpansionPlanner:
         variants = [SearchVariant(query, (query.text,), 0, None)]
         if not query.expand or not query.text.strip():
             return tuple(variants)
-        # Auftrag 44 O3 (1): Varianten ersetzen ein Wort im getippten Text durch einen Begriff; zusammen wirken
-        # sie wie ``ODER(Wort; Begriff …)``. Phrasen, Platzhalter und Wörter unter NICHT nie.
+        # Variants replace one word in the typed text with a term; together they work like
+        # ``ODER(word; term …)``. Never phrases, wildcards or words under NOT.
         if query.syntax == "boolean":
             return tuple(variants)
         slots, render = expansion_slots(query.text)
@@ -393,7 +394,7 @@ class SearchExpansionPlanner:
                         continue
                     expression, words = render(position, term)
                     if len(expression) > MAX_TEXT:
-                        # Auftrag 44 O3 (3): Begriffe entfallen nach Rang, „Gesucht wird“ nennt sie.
+                        # Terms are dropped by rank; "Searching for" names them.
                         omitted.append((piece, term))
                         continue
                     key = expression.lower()
@@ -404,7 +405,7 @@ class SearchExpansionPlanner:
                         item.casefold() for item in self.store.entry(piece)['excluded']
                     })
                     if priority == UNVERIFIED:
-                        pass  # Auftrag 44 B/O3 (4): nur angehakte Übersetzungen ohne Bedeutungsangabe
+                        pass  # only checked translations without meaning information
                     elif self.management and priority >= 2:
                         excluded |= not self.dictionary.initially_checked(
                             piece, term, self.store, translation=priority == 3, data=data)
@@ -432,8 +433,8 @@ class SearchExpansionPlanner:
                             fixed=fixed,
                         )
                     )
-        # Auftrag 44 B: feste Gruppenfolge (Wortformen, Bedeutungen, Übersetzungen, eigene Begriffe), in der
-        # Gruppe der gespeicherte Rang; so entscheidet die Kappung auf acht, was gesucht wird.
+        # Fixed group order (``term_groups.KINDS``), inside a group the saved rank; so the cut to
+        # eight decides what is searched.
         def group_position(variant):
             found = planned_words[variant.source_word][3].get(variant.related_word.casefold())
             return found if found is not None else (len(KINDS), 0)

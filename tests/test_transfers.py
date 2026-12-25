@@ -74,7 +74,7 @@ class TransferTests(unittest.TestCase):
                 try:
                     self.release.wait(3)
                     if index == 4:
-                        raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                        raise ConfigurationError('The file exceeds the download limit.')
                     # Several MiB observed without retaining a huge payload in memory.
                     report('downloading', 3 * 1024**2, None if index == 2 else 4 * 1024**2)
                     if index == 2:
@@ -93,7 +93,7 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(sorted(started[:2]), [0, 1])
         self.assertEqual(sorted(started[2:]), [2, 3, 4])
         self.assertEqual([r.state for r in self.manager.snapshots()], ['completed']*4+['failed'])
-        self.assertIn('Limit', self.manager.snapshots()[-1].error)
+        self.assertIn('limit', self.manager.snapshots()[-1].error)
 
     def test_targeted_cancel_waiting_and_whole_group_preserve_completed(self):
         def blocked(event):

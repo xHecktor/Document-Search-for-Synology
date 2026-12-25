@@ -1,4 +1,4 @@
-"""Function signatures for the argument at the search field's cursor (Auftrag 44 O2, Nacharbeit 1 und 2)."""
+"""Function signatures for the argument at the search field's cursor."""
 
 from html import escape
 
@@ -27,7 +27,7 @@ def operator_hint_at(tokens, cursor):
     if current is None:
         return '', None
     name, argument = current
-    # Auftrag 44 O2 (6): dieselben Platzhalter erkennt das Suchfeld (``expression.PLACEHOLDER``).
+    # The search field recognizes the same placeholders (``expression.PLACEHOLDER``).
     language = interface_operators()
     arguments = [f'{language.hint_word}1']
     if name.value != 'NOT':
@@ -48,12 +48,12 @@ def function_names():
 
 
 def completion_at(text, cursor, tokens):
-    """Nacharbeit 2: ``(names, start, end)`` for the word being typed at ``cursor``.
+    """``(names, start, end)`` for the word being typed at ``cursor``.
 
     Only a started name (uppercase letters outside quotation marks) gets a list; a complete name
     or a word already followed by ``(`` gets none. Lowercase words never.
     """
-    # Runde 2 (2): Cursor nie hinter dem Text (Absturz 0480/2, Text und Cursor aus verschiedenen Ständen).
+    # Never a cursor behind the text (crash in 0480/2, text and cursor from different states).
     cursor = max(0, min(cursor, len(text)))
     start = cursor
     while start and text[start - 1].isalpha():
@@ -69,7 +69,7 @@ def completion_at(text, cursor, tokens):
     if any(token.kind == 'PHRASE' and token.span.start < cursor and (cursor < token.span.end or not token.closed)
            for token in tokens):
         return (), start, end
-    # Runde 2 (3): ein schon vollständiger Name bekommt keine Liste; Enter sucht dann.
+    # A name that is already complete gets no list; Enter then searches.
     names = function_names()
     if word in names:
         return (), start, end

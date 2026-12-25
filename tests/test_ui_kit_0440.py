@@ -1,4 +1,4 @@
-"""Baukasten: Rating, Chip(tone), ChipDelegate mit Hinweis-Pillen (Vorarbeit Auftrag 42, Teil F)."""
+"""Kit: Rating, Chip(tone), ChipDelegate with hint pills."""
 import os
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')

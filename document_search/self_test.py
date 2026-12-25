@@ -126,7 +126,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
                     for row in comparison["parameters"]
                     if row["parameter"] == "criteria_list"
                 )["state"]
-                == "Gleich"
+                == "Same"
             )
             results["unified_editor_settings_native_comparison"] = True
             from types import SimpleNamespace
@@ -194,7 +194,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             validation = DiagnosticRunner(
                 synthetic_service, threading.Event(), request_budget=100, seconds=600
             ).validate_filters(fields=("SYNOMDExtension",))
-            assert validation["filter_validation"]["summary"]["Bestätigt"] == len(
+            assert validation["filter_validation"]["summary"]["confirmed"] == len(
                 TEST_MATRIX["SYNOMDExtension"]
             )
             assert len(validation["filter_validation"]["rows"]) == sum(
@@ -244,7 +244,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
                 fields=("SYNOMDExtension",),
             ).run()
             assert reference["reference_package"]["identified_files"] == 1, "Synthetic reference must be identified across a stable-total page sequence"
-            assert reference["filter_validation"]["summary"]["Bestätigt"] == 2, "Both synthetic reference operators require paired evidence"
+            assert reference["filter_validation"]["summary"]["confirmed"] == 2, "Both synthetic reference operators require paired evidence"
             results["reference_package_validation"] = True
             results["native_indicate_counts"] = True
             from .search_benchmark import benchmark
@@ -375,7 +375,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             )
     except Exception as error:
         results["failure_type"] = type(error).__name__
-        results["reason"] = (str(error) or f'Selbsttest, Zeile {error.__traceback__.tb_lineno}')[:300]
+        results["reason"] = (str(error) or f'Self-test, line {error.__traceback__.tb_lineno}')[:300]
     finally:
         if window:
             for task in window.jobs.values():

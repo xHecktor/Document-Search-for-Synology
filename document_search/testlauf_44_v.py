@@ -1,7 +1,7 @@
-"""Auftrag 44, Nacharbeit nach der Sichtprüfung (Teil App, Zweig V): Testlauf-Aktionen.
+"""Test-run actions for the search line with operators and for the filter of the terms window.
 
-Echter Weg mit Tasten (``type_text``, Pfeiltasten, Enter, Tab, Rechtsklick), Messwerte aus dem Widget-Baum.
-Gemeinsam genutzt von ``testlauf_44_o2`` (``operatoren_argument``, ``operatoren_fehler``).
+Real way with keys (``type_text``, arrow keys, Enter, Tab, right-click), measured values from the widget tree. Shared
+with ``testlauf_44_o2`` (``operatoren_argument``, ``operatoren_fehler``).
 """
 
 from contextlib import contextmanager
@@ -33,35 +33,36 @@ def _ranges(value, text):
 def validate(step, require):
     action = step['aktion']
     if action == 'begriffe_filter':
-        require(_text(step.get('suchwort'), 80), 'begriffe_filter benötigt ein Suchwort.')
-        require(type(step.get('rang', 1)) is int and step.get('rang', 1) >= 1, 'begriffe_filter: rang ab 1.')
+        require(_text(step.get('suchwort'), 80), 'begriffe_filter needs a search word.')
+        require(type(step.get('rang', 1)) is int and step.get('rang', 1) >= 1, 'begriffe_filter: rang from 1.')
         for key in ('je_taste_hoechstens_ms', 'oeffnen_hoechstens_ms'):
             require(type(step.get(key, 1)) in (int, float) and step.get(key, 1) > 0, f'begriffe_filter: {key} > 0.')
         return
     text = step.get('suchtext')
-    require(_text(text), f'{action} benötigt einen Suchtext.')
+    require(_text(text), f'{action} needs a search text.')
     if action == 'operatoren_namensliste':
         names = step.get('liste')
         require(isinstance(names, list) and all(_text(name, 40) for name in names),
-                'operatoren_namensliste benötigt die erwartete Liste (leer, wenn keine erscheint).')
-        require(step.get('waehlen', '') in CHOICES, 'operatoren_namensliste: waehlen ist "", "enter" oder "tab".')
+                'operatoren_namensliste needs the expected list (empty if none appears).')
+        require(step.get('waehlen', '') in CHOICES, 'operatoren_namensliste: waehlen is "", "enter" or "tab".')
         require('danach' not in step or (step.get('waehlen') and isinstance(step['danach'], str)),
-                'operatoren_namensliste: danach nur mit waehlen.')
-        require(not step.get('waehlen') or bool(names), 'operatoren_namensliste: waehlen braucht eine Liste.')
+                'operatoren_namensliste: danach only with waehlen.')
+        require(not step.get('waehlen') or bool(names), 'operatoren_namensliste: waehlen needs a list.')
     elif action == 'operatoren_kontextmenue':
         cursor = step.get('cursor')
-        require(type(cursor) is int and 0 <= cursor <= len(text), 'operatoren_kontextmenue benötigt einen Cursor.')
-        require(step.get('eintrag') in ENTRIES, 'operatoren_kontextmenue: eintrag ist alternative oder ausschliessen.')
-        require('text' not in step or isinstance(step['text'], str), 'operatoren_kontextmenue: text ist der Feldtext.')
+        require(type(cursor) is int and 0 <= cursor <= len(text), 'operatoren_kontextmenue needs a cursor.')
+        require(step.get('eintrag') in ENTRIES, 'operatoren_kontextmenue: eintrag is alternative or ausschliessen.')
+        require('text' not in step or isinstance(step['text'], str), 'operatoren_kontextmenue: text is the text of'
+                                                                     ' the field.')
         require('gesucht' not in step or isinstance(step['gesucht'], str),
-                'operatoren_kontextmenue: gesucht ist der gesuchte Text.')
+                'operatoren_kontextmenue: gesucht is the text searched for.')
         require('platzhalter' not in step or _ranges(step['platzhalter'], step.get('text', '')),
-                'operatoren_kontextmenue: platzhalter sind Zeichenbereiche im Feldtext (text).')
+                'operatoren_kontextmenue: platzhalter are character ranges in the text of the field (text).')
     elif action == 'operatoren_umfang':
-        require(step.get('modus', 'all') in MODES, 'operatoren_umfang: modus ist all, name oder content.')
-        require(type(step.get('sichtbar')) is bool, 'operatoren_umfang benötigt sichtbar (true oder false).')
+        require(step.get('modus', 'all') in MODES, 'operatoren_umfang: modus is all, name or content.')
+        require(type(step.get('sichtbar')) is bool, 'operatoren_umfang needs sichtbar (true or false).')
         for key in ('angezeigt', 'tooltip'):
-            require(key not in step or _text(step[key]), f'operatoren_umfang: {key} ist ein Textstück.')
+            require(key not in step or _text(step[key]), f'operatoren_umfang: {key} is a piece of text.')
 
 
 def action(runner, step):
@@ -70,9 +71,9 @@ def action(runner, step):
     steps[step['aktion']](runner, step)
 
 
-# Gemeinsame Hilfen ----------------------------------------------------------------------------------
+# Shared helpers -------------------------------------------------------------------------------------
 def geometry(window):
-    """Lage und Höhe der Suchleiste und der Filterzeile im Fenster."""
+    """Position and height of the search bar and the filter row in the window."""
     from PySide6.QtCore import QPoint
 
     values = {}
@@ -93,11 +94,11 @@ def front(window):
     from .testlauf_44_o2 import bring_to_front
 
     if not bring_to_front(window):
-        raise AssertionError('App-Fenster nicht im Vordergrund.')
+        raise AssertionError('The app window is not in the foreground.')
 
 
 def type_into(window, text, cursor=None):
-    """Feld mit Strg+A und Entf leeren, Text Taste für Taste tippen, Cursor mit ← an ``cursor`` setzen."""
+    """Clear the field with Ctrl+A and Del, type the text key by key, move the cursor to ``cursor`` with ←."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -118,7 +119,7 @@ def type_into(window, text, cursor=None):
 
 
 def typing_pause(window, timeout_ms=3000):
-    """Warten wie nach einer Tipp-Pause: bis der Zeitgeber der Suchleiste abgelaufen ist."""
+    """Wait as after a pause in typing: until the timer of the search bar has run out."""
     from .testlauf_wait import wait_ms
 
     bar = window.search_bar
@@ -130,7 +131,7 @@ def typing_pause(window, timeout_ms=3000):
 
 @contextmanager
 def kept_field(window):
-    """Feldtext, Cursor und Fokus nach der Aktion wie vorher."""
+    """Field text, cursor and focus after the action are the same as before."""
     from PySide6.QtWidgets import QApplication
 
     field = window.search_input
@@ -178,9 +179,9 @@ def names_step(runner, step):
                       geometrie_vorher=before, geometrie_mit_liste=geometry(window))
         problems = []
         if state['liste'] != step['liste']:
-            problems.append(f'Liste {state["liste"]} statt {step["liste"]}')
+            problems.append(f'List {state["liste"]} instead of {step["liste"]}')
         if moved(before, values['geometrie_mit_liste']):
-            problems.append('Suchleiste oder Filterzeile verschiebt sich mit der Liste')
+            problems.append('The search bar or the filter row moves with the list')
         choice = step.get('waehlen', '')
         if choice and state['liste']:
             QTest.keyClick(field, Qt.Key.Key_Return if choice == 'enter' else Qt.Key.Key_Tab)
@@ -190,13 +191,13 @@ def names_step(runner, step):
                           fokus_im_feld=QApplication.focusWidget() is field, suche_gestartet=bool(window.search_flow_part.search_running()),
                           geometrie_danach=geometry(window))
             if 'danach' in step and field.text() != step['danach']:
-                problems.append(f'Feld nach der Wahl {field.text()!r} statt {step["danach"]!r}')
+                problems.append(f'Field after the choice {field.text()!r} instead of {step["danach"]!r}')
             if not values['fokus_im_feld']:
-                problems.append('Fokus verlässt das Suchfeld')
+                problems.append('The focus leaves the search field')
             if values['suche_gestartet']:
-                problems.append('Enter in der Liste startet eine Suche')
+                problems.append('Enter in the list starts a search')
             if moved(before, values['geometrie_danach']):
-                problems.append('Suchleiste oder Filterzeile verschiebt sich mit dem Hinweis')
+                problems.append('The search bar or the filter row moves with the hint')
         _finish(runner, values, problems, 'operatoren_namensliste')
 
 
@@ -208,8 +209,8 @@ def _menu_label(entry):
 
 
 def choose_from_context_menu(field, label, timeout_ms=2000):
-    """Rechtsklick an der Cursorstelle, Eintrag im offenen Menü markieren und mit Enter wählen.
-    Gibt die Beschriftungen des Menüs zurück (leer, wenn kein Menü erschien)."""
+    """Right-click at the cursor position, highlight the entry in the open menu and choose it with Enter. Returns the
+    captions of the menu (empty if no menu appeared)."""
     from PySide6.QtCore import QTimer, Qt
     from PySide6.QtGui import QContextMenuEvent
     from PySide6.QtTest import QTest
@@ -266,28 +267,28 @@ def menu_step(runner, step):
                       gesucht=searched, gesucht_woerter=measure(dict(suchtext=searched))['woerter'] if searched else [])
         problems = []
         if label not in entries:
-            problems.append(f'Eintrag {label!r} fehlt im Menü: {entries}')
+            problems.append(f'Entry {label!r} is missing in the menu: {entries}')
         if any('(OR)' in entry or '(NOT)' in entry for entry in entries):
-            problems.append('Beschriftung mit „(OR)“ oder „(NOT)“')
+            problems.append('Label with “(OR)” or “(NOT)”')
         if 'text' in step and values['text'] != step['text']:
-            problems.append(f'Feld {values["text"]!r} statt {step["text"]!r}')
+            problems.append(f'Field {values["text"]!r} instead of {step["text"]!r}')
         if 'platzhalter' in step and values['platzhalter'] != step['platzhalter']:
-            problems.append(f'Platzhalter {values["platzhalter"]} statt {step["platzhalter"]}')
+            problems.append(f'Placeholder {values["platzhalter"]} instead of {step["platzhalter"]}')
         if not all(span in values['markiert'] for span in values['platzhalter']):
-            problems.append('Platzhalter nicht markiert')
+            problems.append('Placeholder not marked')
         if values['platzhalter'] and values['auswahl'] != field.text()[slice(*values['platzhalter'][0])]:
-            problems.append('Platzhalter nach dem Einfügen nicht ausgewählt')
+            problems.append('Placeholder not selected after the insertion')
         if 'gesucht' in step and searched != step['gesucht']:
-            problems.append(f'gesucht {searched!r} statt {step["gesucht"]!r}')
+            problems.append(f'searched for {searched!r} instead of {step["gesucht"]!r}')
         placeholders = {values['text'][start:end] for start, end in values['platzhalter']}
         if placeholders & set(values['gesucht_woerter']):
-            problems.append('Platzhalter wird mitgesucht')
+            problems.append('The placeholder is included in the search')
         _finish(runner, values, problems, 'operatoren_kontextmenue')
 
 
 # operatoren_umfang -------------------------------------------------------------------------------------
 def shown_tooltip(widget):
-    """Tooltip-Ereignis wie beim Verweilen mit der Maus; angezeigter Text (leer, wenn keiner erscheint)."""
+    """Tooltip event as when the mouse rests; displayed text (empty if none appears)."""
     from PySide6.QtCore import QEvent, QPoint
     from PySide6.QtGui import QHelpEvent
     from PySide6.QtWidgets import QApplication, QToolTip
@@ -319,16 +320,16 @@ def scope_step(runner, step):
                           modus=mode.currentData(), voreinstellung=bar.default_mode)
             problems = []
             if state['sichtbar'] != step['sichtbar']:
-                problems.append(f'Umfang sichtbar {state["sichtbar"]} statt {step["sichtbar"]} ({state["text"]!r})')
+                problems.append(f'Scope visible {state["sichtbar"]} instead of {step["sichtbar"]} ({state["text"]!r})')
             if 'angezeigt' in step and step['angezeigt'] not in state['text']:
-                problems.append(f'Umfang {state["text"]!r} ohne {step["angezeigt"]!r}')
+                problems.append(f'Scope {state["text"]!r} without {step["angezeigt"]!r}')
             if 'Schreibweisen im' in state['text']:
-                # Runde 2 (5): Schreibweisen nur im Tooltip, in der Zeile höchstens „ohne Schreibweisen“.
-                problems.append(f'Schreibweisen in der Zeile: {state["text"]!r}')
+                # Spellings only in the tooltip, in the line at most "without spellings".
+                problems.append(f'Spellings in the line: {state["text"]!r}')
             if not values['tooltip_angezeigt']:
-                problems.append('Kein Tooltip über „Gesucht wird:“')
+                problems.append('No tooltip over “Searching for:”')
             if 'tooltip' in step and step['tooltip'] not in values['tooltip_angezeigt']:
-                problems.append(f'Tooltip ohne {step["tooltip"]!r}: {values["tooltip_angezeigt"]!r}')
+                problems.append(f'Tooltip without {step["tooltip"]!r}: {values["tooltip_angezeigt"]!r}')
             _finish(runner, values, problems, 'operatoren_umfang')
     finally:
         if mode.currentIndex() != old_mode:
@@ -337,9 +338,9 @@ def scope_step(runner, step):
 
 # begriffe_filter ---------------------------------------------------------------------------------------
 def terms_step(runner, step):
-    """Fenster „Ähnliche Begriffe verwalten“ öffnen (Hänger: größte Lücke eines 5-ms-Herzschlags vom Öffnen
-    bis die Wortliste steht), Suchwort Taste für Taste tippen (je Taste: Tastendruck und der gebündelte
-    Filterlauf danach), Rang des genau gleichen Wortes."""
+    """Open the window "Manage similar terms" (stall: largest gap of a 5 ms heartbeat from opening until the word
+    list is there), type the search word key by key (per key: the key press and the bundled filter run after it),
+    rank of the exactly equal word."""
     from PySide6.QtCore import QTimer
 
     from .testlauf_44_b import _window
@@ -360,12 +361,12 @@ def terms_step(runner, step):
         heart.stop()
         beats.append(perf_counter())
         stall = round(max(later - earlier for earlier, later in zip(beats, beats[1:])) * 1000, 1)
-        words = len(dialog.model.rows)  # Runde 2 (6): die Liste zeigt Zeilen schubweise
+        words = len(dialog.model.rows)  # the list shows rows in batches
         dialog.raise_()
         dialog.activateWindow()
         dialog.search.setFocus()
         per_key, filters = [], []
-        # Runde 3 (3): Sammelläufe der Speicherbereinigung (Generation 2) während des Tippens, in ms.
+        # Garbage collection runs (generation 2) while typing, in ms.
         import gc
         collections, started_gc = [], []
 
@@ -388,7 +389,7 @@ def terms_step(runner, step):
                 filtered = dialog.filter_times[-1] if len(dialog.filter_times) > count else 0.0
                 filters.append(filtered)
                 per_key.append(round(pressed + filtered, 1))
-            # Das Wort rechts lädt nach der Tipp-Pause (``select_timer``), getrennt gemessen.
+            # The word on the right loads after the pause in typing (``select_timer``), measured separately.
             selected = len(getattr(dialog, 'select_times', ()))
             limit = perf_counter()
             while getattr(dialog, 'select_timer', None) is not None and dialog.select_timer.isActive() \
@@ -405,12 +406,13 @@ def terms_step(runner, step):
                       treffer=len(rows), feld=dialog.search.text(), gewaehlt=dialog.current_word)
     problems = []
     if stall > step.get('oeffnen_hoechstens_ms', OPEN_MS):
-        problems.append(f'Hänger beim Öffnen {stall} ms')
+        problems.append(f'Stall when opening {stall} ms')
     if per_key and max(per_key) > step.get('je_taste_hoechstens_ms', KEY_MS):
-        problems.append(f'Taste bis Filter {max(per_key)} ms')
+        problems.append(f'Key press to filter {max(per_key)} ms')
     if values['feld'] != step['suchwort']:
-        # Runde 3 (1): das Feld verlor beim Tippen Zeichen (fremde Wörter kamen dazu).
-        problems.append(f'Filterfeld {values["feld"]!r} statt {step["suchwort"]!r}')
+        # The field lost characters while typing (foreign words were added).
+        problems.append(f'Filter field {values["feld"]!r} instead of {step["suchwort"]!r}')
     if rank != step.get('rang', 1):
-        problems.append(f'„{step["suchwort"]}“ auf Rang {rank} statt {step.get("rang", 1)} (erste: {values["erste"]})')
+        problems.append(f'“{step["suchwort"]}” at rank {rank} instead of {step.get("rang", 1)} (first: '
+                        f'{values["erste"]})')
     _finish(runner, values, problems, 'begriffe_filter')

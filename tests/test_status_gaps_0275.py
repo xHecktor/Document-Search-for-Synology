@@ -124,8 +124,8 @@ class PreviewIdentityTests(unittest.TestCase):
                 self.assertLessEqual(len(calls)-before,32)
         self.assertEqual(len(set(calls)),65)
         self.assertTrue(writers);self.assertTrue(all(n!=threading.get_ident() for n in writers))
-        report=w.settings_store.path.parent/'logs'/'speicherstatus.json'
-        self.assertTrue(report.is_file());self.assertLessEqual(len(json.loads(report.read_text(encoding='utf-8'))['proben']),32)
+        report=w.settings_store.path.parent/'logs'/'storage-status.json'
+        self.assertTrue(report.is_file());self.assertLessEqual(len(json.loads(report.read_text(encoding='utf-8'))['samples']),32)
 
     def test_disabled_diagnostics_keep_refresh_without_writing_snapshot(self):
         from unittest.mock import Mock
@@ -151,19 +151,19 @@ class StorageSnapshotTests(unittest.TestCase):
         value=storage_snapshot([(hit,route)])
         text=json.dumps(value)
         for private in (hit.name,hit.share_path,hit.doc_id,route.path):self.assertNotIn(private,text)
-        self.assertEqual(value['ursachen'],{'native_metadata_timeout':1})
-        self.assertEqual(value['unbestimmt'],1)
-        self.assertIsNone(value['proben'][0]['placeholder_mode_restored'])
-        self.assertIsNone(value['proben'][0]['syncroot_ok'])
+        self.assertEqual(value['causes'],{'native_metadata_timeout':1})
+        self.assertEqual(value['undetermined'],1)
+        self.assertIsNone(value['samples'][0]['placeholder_mode_restored'])
+        self.assertIsNone(value['samples'][0]['syncroot_ok'])
 
     def test_snapshot_is_bounded_and_writer_handles_local_failure(self):
         from document_search.storage_diagnostics import storage_snapshot,write_storage_snapshot
         hit=SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False)
         value=storage_snapshot([(hit,None)]*80)
-        self.assertEqual(len(value['proben']),32)
+        self.assertEqual(len(value['samples']),32)
         with tempfile.TemporaryDirectory() as directory:
             self.assertTrue(write_storage_snapshot(Path(directory),value))
-            self.assertTrue((Path(directory)/'speicherstatus.json').is_file())
+            self.assertTrue((Path(directory)/'storage-status.json').is_file())
             self.assertFalse(list(Path(directory).glob('*.tmp')))
         with patch('pathlib.Path.mkdir',side_effect=OSError('synthetic unavailable')):
             self.assertFalse(write_storage_snapshot(Path('Synthetisch'),value))

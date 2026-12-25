@@ -61,7 +61,7 @@ class SettingsAccountTextTests(unittest.TestCase):
         self.assertEqual(share_autoconnect.NO_DRIVE, "no_drive")
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic errors must not count as surface errors in a Testlauf step."""
+        """Synthetic errors must not count as surface errors in a test run step."""
         real = diagnostics.failure, diagnostics.event
         events = []
         recent = len(diagnostics.RECENT_ERRORS)

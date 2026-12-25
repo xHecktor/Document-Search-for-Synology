@@ -46,7 +46,7 @@ class SettingsFirstFrame(QObject):
         if self.painted_at is None or time.monotonic()-self.painted_at<1:return None
         current=settings_sections(self.dialog)
         if [row['titel'] for row in current]!=[row['titel'] for row in self.sections]:
-            raise AssertionError('Einstellungsabschnitte haben sich nach dem ersten Bild geändert.')
+            raise AssertionError('Settings sections changed after the first picture.')
         movement=max((abs(row[key]-after[key]) for row,after in zip(self.sections,current) for key in ('x','y')),default=0)
         return dict(verschiebung=movement,inhalt_links=current[0]['x'] if current else None,
                     abschnitte_erstes_bild=self.sections,abschnitte_nach_1s=current)
@@ -91,6 +91,6 @@ def window_metrics(dialog, *expected):
 
 
 def assert_window_metrics(dialog, data):
-    if data['fremde_fenster']: raise AssertionError('Fremde Fenster: '+str(data['fremde_fenster']))
+    if data['fremde_fenster']: raise AssertionError('Foreign windows: '+str(data['fremde_fenster']))
     if (dialog.isMaximized() or dialog.width()>=1200 and dialog.height()>=800) and data.get('oberer_leerraum',0)>24:
-        raise AssertionError(f'Einstellungen: oberer Leerraum {data["oberer_leerraum"]} px, höchstens 24 px.')
+        raise AssertionError(f'Settings: empty space at the top {data["oberer_leerraum"]} px, at most 24 px.')

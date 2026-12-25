@@ -125,10 +125,10 @@ try {
     Verify-UserData
     $result=@{passed=$true;installed=$true;clean_install=$true;app_start=$true;python_on_path=$false;update_from_version=$data.version;update_to_version=$targetVersion;update_preserves_settings=$true;storage_mappings_preserved=$true;saved_searches_preserved=$true;diagnostic_history_preserved=$true;credential_manager_preserved=$true;legacy_webengine_removed=$true;shortcuts=$true;uninstalled=$true;nas_access=$false}
     $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $taskRoot 'installer-smoke.json') -Encoding UTF8
-    Write-Output ('::notice title=Installer-Abnahme::'+($result | ConvertTo-Json -Compress))
+    Write-Output ('::notice title=Installer acceptance::'+($result | ConvertTo-Json -Compress))
     Write-Output 'Windows installer smoke passed: install, offline app/PDF worker, update preserves settings, uninstall.'
 } catch {
     $safe=$_.Exception.Message.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
-    Write-Output ('::error title=Installer-Abnahme::'+$safe)
+    Write-Output ('::error title=Installer acceptance::'+$safe)
     throw
 } finally { $env:PATH=$oldPath }

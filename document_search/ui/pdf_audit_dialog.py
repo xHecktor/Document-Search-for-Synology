@@ -67,7 +67,7 @@ class OcrStack(QStackedWidget):
 class PdfAuditDialog(WorkspaceDialog):
     from .latency import measured_open
 
-    @measured_open('pdf_pruefung')
+    @measured_open('pdf_audit')
     def __init__(self,cache_path,settings,parent=None,*,config=None,defer_build=False):
         super().__init__(parent)
         from .pdf_audit_state import AuditState

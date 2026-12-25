@@ -1,4 +1,4 @@
-"""Historical measurement helpers; E5 removed the unreachable trial windows.
+"""Historical measurement helpers; the unreachable trial windows were removed.
 
 The measurement and connection-scope rules remain available for stored evidence
 and diagnostics. No application entry point opens the former consent/run dialogs.
@@ -6,6 +6,7 @@ and diagnostics. No application entry point opens the former consent/run dialogs
 import hashlib
 from ..api_diagnostics.runner import DiagnosticRunner
 from ..api_diagnostics.session_trial import trial
+from ..api_diagnostics.values import UNKNOWN_VERSION
 
 def measurement_operation(service,store,options):
     """Guard all preparation as well as the trial; cleanup also on exceptions."""
@@ -21,9 +22,9 @@ def measurement_operation(service,store,options):
         result["browser_observation"],result["scenario"] = options["browser_observation"],options["scenario"]
         version = options["dsm_version"]
         if result["scenario"]:result["uncontaminated"] = False
-        detected = report.get("dsm_version","unbekannt")
+        detected = report.get("dsm_version",UNKNOWN_VERSION)
         result["version_source"] = "api" if detected==version else "operator"
-        if detected not in ("unbekannt",version):result["uncontaminated"] = False
+        if detected not in (UNKNOWN_VERSION,version):result["uncontaminated"] = False
         report["session_trial"],report["dsm_version"] = result,version
         store.save(report)
         return report

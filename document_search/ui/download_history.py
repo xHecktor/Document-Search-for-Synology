@@ -120,7 +120,7 @@ class DownloadHistory(WorkspaceDialog):
                 self.files.update_path(hit, route)
             self.present(rows, usage, maximum, now)
 
-        self.action('ablage_liste', read, ready)
+        self.action('downloads_list', read, ready)
 
     def present(self, rows, used, maximum, now):
         self.rows, self.used, self.now = rows, used, now
@@ -200,7 +200,7 @@ class DownloadHistory(WorkspaceDialog):
                 external.open_file(path, service.startfile)
                 service.storage().touch(entry['source'], entry['identity'], path)
 
-        self.action('ablage_oeffnen', run, lambda _: self.refresh() if not self.closed else None)
+        self.action('downloads_open', run, lambda _: self.refresh() if not self.closed else None)
 
     def reveal(self):
         rows = self.selected()
@@ -213,7 +213,7 @@ class DownloadHistory(WorkspaceDialog):
             if not event.is_set() and self.runtime.service is service:
                 external.reveal(paths, service.reveal_files)
 
-        self.action('ablage_explorer', run, lambda _: None)
+        self.action('downloads_explorer', run, lambda _: None)
 
     def remove(self, rows=None, days=None, all_rows=False):
         rows = self.selected() if rows is None else rows
@@ -259,4 +259,4 @@ class DownloadHistory(WorkspaceDialog):
             self.notice.setVisible(bool(failed))
             self.refresh()
 
-        self.action('ablage_entfernen', run, ready)
+        self.action('downloads_remove', run, ready)

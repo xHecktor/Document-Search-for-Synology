@@ -37,7 +37,7 @@ truststore==0.10.5 \
     --hash=sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd
 
 
-# Teil S2: Vorschlagssuche (MIT); editdistpy (MIT) ist die schnelle Abstandsberechnung ab Python 3.11.
+# Search for spelling suggestions (MIT); editdistpy (MIT) is the fast distance calculation from Python 3.11 on.
 symspellpy==6.10.2 \
     --hash=sha256:5a7cee286ef16e9ee25913ea5b9fb42ebc51ced60ce2b85c4d4be30ac3e81a51 \
     --hash=sha256:9f456c6fe374ec2a8bd5476ce7a81e6ab00d7e26ecbfb754dbf42c9d42db182e

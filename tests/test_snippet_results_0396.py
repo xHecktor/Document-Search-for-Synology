@@ -1,4 +1,4 @@
-"""N1: test the exact marked parts painted by the existing result delegate."""
+"""Test the exact marked parts painted by the existing result delegate."""
 import unittest
 from PySide6.QtGui import QFont,QFontMetrics
 from PySide6.QtWidgets import QApplication

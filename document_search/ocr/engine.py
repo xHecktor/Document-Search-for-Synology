@@ -58,7 +58,7 @@ class OcrTimeout(ConfigurationError):
 
 
 def ocr_workers(config):
-    """Gleichzeitige Seiten laut Einstellung, gebremst bei wenig freiem Speicher."""
+    """Parallel pages according to the setting, reduced when little memory is free."""
     from .capacity import for_run
     workers, wanted = for_run(config)
     from .. import diagnostics
@@ -484,10 +484,10 @@ def pdf_flow(
                 missing |= chosen & set(checked.graphics)
             regular = (chosen if mode == "redo" else missing) - unreadable - scant_scan
             large = set(checked.large_pages)
-            # Darüberlegen braucht Tesseract mit reiner Textebene. Ist eine andere
-            # Engine gewählt (PaddleOCR), legt Tesseract nur die Textebene,
-            # wenn es bereit ist. Neu aufgebaute Seiten erkennt die gewählte
-            # Engine (24.11.2026).
+            # An overlay needs Tesseract with a pure text layer. If another engine is
+            # chosen (PaddleOCR), Tesseract only adds the text layer, provided it is
+            # ready. Rebuilt pages are recognized by the chosen
+            # engine.
             text_tools = tools if tools.engine == 'tesseract' else None
             needs_layer = scant_scan or regular & large or (unreadable and unreadable_action != 'force')
             if text_tools is None and needs_layer:
@@ -623,7 +623,7 @@ def pdf_flow(
                 from .text_overlay import DPI, render_document, render_page
                 settings = {'tessdata': config.ocr_tessdata} if config.ocr_tessdata else {}
                 if workers > 1:
-                    # Mehrere Seiten gleichzeitig: Tesseract selbst einfädig.
+                    # Several pages at once: Tesseract itself single-threaded.
                     settings['engine_environment'] = (('OMP_THREAD_LIMIT', '1'),)
                 pending = sorted(overlay)
                 layers, samples = {}, {}
@@ -822,7 +822,7 @@ def unreadable_skipped():
 
 
 def run_batch(runner, jobs):
-    """Seiten gleichzeitig erkennen; erster Fehler bricht ab und wird gemeldet."""
+    """Recognize pages in parallel; the first error aborts and is reported."""
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = [pool.submit(runner, job['command'], job['root'], job['tesseract'], job['cancelled'],

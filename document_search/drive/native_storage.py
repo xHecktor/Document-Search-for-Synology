@@ -175,7 +175,7 @@ class _MetadataWorkers:
         with self.lock:
             if not self.started:
                 self.started=True
-                for _ in range(2):threading.Thread(target=self.work,daemon=True,name='SDS-Metadaten').start()
+                for _ in range(2):threading.Thread(target=self.work,daemon=True,name='SDS-Metadata').start()
         self.queue.put_nowait((owner,key,path,future,generation))
         return True
 

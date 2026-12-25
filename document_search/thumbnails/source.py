@@ -19,7 +19,7 @@ def local_thumbnail(service,hit,path,cancelled):
     if path.availability==Availability.UNKNOWN:return None
     if path.availability!=Availability.CACHED:
         path,_=service.resolver.validated(hit.share_path)
-    count('windows_miniatur')
+    count('windows_thumbnail')
     image=shell_thumbnail(path.path,cache_only=True) if path.availability==Availability.ONLINE else shell_thumbnail(path.path)
     if image is not None:
         return image
@@ -73,7 +73,7 @@ def load_thumbnail(service,hit,path,stage,cancelled):
             except TransportError as error:
                 if error.status!=404:raise
                 from .. import diagnostics
-                count('miniatur_nicht_verfuegbar_404')
+                count('thumbnail_unavailable_404')
                 diagnostics.event('thumbnail_unavailable',api='SYNO.Finder.File.Thumbnail',method='get',http_status=404,outcome='placeholder')
                 return None
             except SessionExpired:

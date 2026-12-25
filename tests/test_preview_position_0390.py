@@ -110,7 +110,7 @@ class PositionPreviewTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    table=MetadataForm(settings=QSettings(str(Path(folder)/'metadata.ini'),QSettings.Format.IniFormat));table.resize(450,500);table.show();self.addCleanup(table.close)
    table.setRowCount(3)
-   for row,(label,value) in enumerate((('NAS-Pfad','/synthetisch/'+('sehr/langer/pfad/'*14)),('Name','synthetic.pdf'),('Speichernachweis','bestätigt '+('lange Werte '*20)))):
+   for row,(label,value) in enumerate((('NAS path','/synthetisch/'+('sehr/langer/pfad/'*14)),('Name','synthetic.pdf'),('Storage evidence','bestätigt '+('lange Werte '*20)))):
     table.setItem(row,0,QTableWidgetItem(label));table.setItem(row,1,QTableWidgetItem(value))
    self.app.processEvents();self.assertGreater(table.labels['NAS path'].height(),table.fontMetrics().lineSpacing()*2)
    path=table.labels['NAS path'];path.setSelection(0,14);table.copy_selection();self.assertTrue(self.app.clipboard().text().startswith('/synthetisch/'))
@@ -149,6 +149,6 @@ class NaturalButtonGuardTests(unittest.TestCase):
   from scripts.layout_capture_guard import layout_errors
   host=QWidget();self.addCleanup(host.close);button=QPushButton('Anmelden',host);layout=QVBoxLayout(host);layout.setContentsMargins(0,0,0,0);layout.addWidget(button)
   host.resize(button.sizeHint().width(),button.sizeHint().height());host.show();self.app.processEvents()
-  self.assertFalse(any('Knopf ' in error for error in layout_errors(host)))
+  self.assertFalse(any('Button ' in error for error in layout_errors(host)))
   host.resize(600,button.sizeHint().height());self.app.processEvents()
-  self.assertTrue(any('Knopf ' in error for error in layout_errors(host)))
+  self.assertTrue(any('Button ' in error for error in layout_errors(host)))

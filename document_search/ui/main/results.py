@@ -133,7 +133,7 @@ class ResultsController(QObject):
         return (source.data(Qt.ItemDataRole.UserRole), source.data(int(Qt.ItemDataRole.UserRole) + 2))
 
     def selected_rows(self):
-        # Teil W8: Beim Zurücksetzen der Liste kann eine gewählte Zeile schon keinen Treffer mehr tragen.
+        # While the list is being reset, a selected row may no longer hold a result.
         rows = ((index.data(Qt.ItemDataRole.UserRole), index.data(int(Qt.ItemDataRole.UserRole) + 2))
                 for index in sorted(self.controls.table.selectionModel().selectedRows(), key=lambda item: item.row()))
         return tuple(row for row in rows if row[0] is not None)

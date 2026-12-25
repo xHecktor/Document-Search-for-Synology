@@ -1,4 +1,4 @@
-"""Auftrag 42, Runde nach 0461 (c, d): Wächter ohne native Ausgabe, Stapel aller Threads bei Hängern."""
+"""Watchdog without native output, stacks of all threads during stalls."""
 import json
 import os
 import subprocess
@@ -15,8 +15,8 @@ from document_search.ui.latency import StallWatchdog
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Künstlicher Hänger über 8 s im Hauptthread, während ein anderer Thread arbeitet; ein Aufruf von
-# faulthandler.dump_traceback_later wird nur gezählt.
+# Artificial stall of more than 8 s in the main thread while another thread works; a call of
+# faulthandler.dump_traceback_later is only counted.
 HANG = r'''
 import faulthandler, json, sys, threading, time
 sys.path.insert(0, sys.argv[1])
@@ -63,7 +63,7 @@ class WatchdogTests(unittest.TestCase):
         self.assertGreaterEqual(values['ms'], 8000)
         self.assertEqual(values['ongoing'], 1)
         self.assertTrue(values['busy'] and values['busy_ongoing'], values)
-        self.assertNotIn('Thread 0x', result.stderr)  # keine faulthandler-Ausgabe
+        self.assertNotIn('Thread 0x', result.stderr)  # no faulthandler output
 
     def test_stall_from_one_second_lists_other_threads(self):
         watch = StallWatchdog(self.app)
@@ -81,7 +81,7 @@ class WatchdogTests(unittest.TestCase):
             watch.beat()
             with watch.lock:
                 watch.last = time.monotonic() - 1.3
-            # Ohne Ereignisschleife warten: der Qt-Takt (beat) beendete sonst den Hänger.
+            # Wait without an event loop: otherwise the Qt timer (beat) would end the stall.
             deadline = time.monotonic() + 2
             while watch.other_threads is None and time.monotonic() < deadline:
                 time.sleep(.02)
@@ -95,7 +95,7 @@ class WatchdogTests(unittest.TestCase):
         stacks = dict(line.split(': ', 1) for line in stall['thread_frames'].splitlines())
         self.assertIn(f'{worker.ident:x}', stacks)
         self.assertIn('synthetic_background_worker', stacks[f'{worker.ident:x}'])
-        self.assertNotIn(f'{watch.thread.ident:x}', stacks)  # der Wächter selbst nicht
+        self.assertNotIn(f'{watch.thread.ident:x}', stacks)  # not the watchdog itself
         self.assertTrue(all(len(stack.split(';')) <= 3 and all(len(frame.split(':')) == 3 for frame in stack.split(';'))
                             for stack in stacks.values()))
 

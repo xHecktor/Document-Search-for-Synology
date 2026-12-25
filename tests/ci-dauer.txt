@@ -9,10 +9,10 @@ test_snapshot_isolation_2.py 178.4
 test_search_condition_texts.py 140.3
 test_settings_account_texts.py 135.1
 test_ui.py 128.5
-test_wie_getippt_sc.py 121.4
-test_laden_0530.py 111.2
-test_nachtrag_42_r.py 93.6
+test_as_typed.py 121.4
+test_loading_0530.py 111.2
+test_user_way_steps.py 93.6
 test_pdf_audit_texts.py 86.8
 test_network_dialog_texts.py 71.5
-test_fundstelle_0550.py 71.3
+test_match_preview_0550.py 71.3
 test_setup_tool_texts.py 69.7

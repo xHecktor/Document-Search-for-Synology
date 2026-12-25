@@ -11,7 +11,7 @@ def configure_application(app):
 
 
 def configure_status_window(window):
-    # Same configuration as the unmodified Auftrag-14 regression test.
+    # Same configuration as the unmodified regression test of the result status.
     font=window.font();font.setPointSize(LARGE_POINTS);window.setFont(font)
     for widget in (window.result_status.summary,window.result_status.details_button,
                    window.connection_button,window.transfers.button,window.results_heading):

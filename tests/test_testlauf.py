@@ -90,13 +90,13 @@ class WaitComparisonTests(unittest.TestCase):
         values = self.compare((2851, 2853, True, False), (2861, 2365, False, False), finished=(True, False))
         self.assertEqual(values['vergleich_massstab'], 'nas_dateien')
         self.assertEqual((values['nas_dateien_basis'], values['nas_dateien']), (2851, 2861))
-        self.compare((3, 1, False, False), (0, 5, False, False), error='laut Universal Search')
+        self.compare((3, 1, False, False), (0, 5, False, False), error='According to Universal Search')
 
     def test_complete_loads_fall_back_to_visible_rows(self):
         base = (None, 5, True, False)
         values = self.compare(base, (8, 6, True, False), finished=(True, True))
         self.assertEqual(values['vergleich_massstab'], 'sichtbare_treffer')
-        self.compare(base, (8, 4, True, False), finished=(True, True), error='weniger sichtbare Treffer')
+        self.compare(base, (8, 4, True, False), finished=(True, True), error='fewer visible results')
 
     def test_incomplete_loads_are_reported_without_verdict(self):
         # Idle after an interruption is different from a complete load.
@@ -125,7 +125,7 @@ class UiScenarioTests(unittest.TestCase):
         local_copy.write_text('Lokale synthetische Vorschau',encoding='utf-8')
         original_remote=self.service.remote_file
         self.service.remote_file=lambda hit,event,**options: local_copy if hit.source=='universal' else original_remote(hit,event,**options)
-        # Testdurchläufe verwenden eine synthetische NAS und keine gemerkten Windows-Freigaben.
+        # Test runs use a synthetic NAS and no remembered Windows shares.
         with patch('document_search.ui.share_autostart.schedule'):
             self.window=MainWindow(self.config,SettingsStore(self.root/'settings.json'),service=self.service)
             self.window.show()
@@ -206,14 +206,14 @@ class UiScenarioTests(unittest.TestCase):
     def test_label_name_missing_fails_clearly(self):
         code, report = self.run_steps([dict(aktion='kennzeichnung', namen=['Fehlt'])])
         self.assertEqual(code, 1)
-        self.assertEqual(report['schritte'][0]['fehler']['meldung'], 'Kennzeichnung ‚Fehlt‘ nicht gefunden')
+        self.assertEqual(report['schritte'][0]['fehler']['meldung'], 'Label “Fehlt” not found')
 
     def test_label_name_ambiguous_fails_without_changing_query(self):
         rows = [dict(label_id=key, name=name, color='#123456') for key, name in [('a','Beispiel'),('b','BEISPIEL')]]
         with patch.object(self.service, 'drive_labels', return_value=rows):
             code, report = self.run_steps([dict(aktion='kennzeichnung', namen=['Beispiel'])])
         self.assertEqual(code, 1)
-        self.assertEqual(report['schritte'][0]['fehler']['meldung'], 'Kennzeichnung ‚Beispiel‘ ist mehrdeutig')
+        self.assertEqual(report['schritte'][0]['fehler']['meldung'], 'Label “Beispiel” is ambiguous')
         self.assertFalse(self.window.prepared_query().labels)
 
     def test_expiry_report_explicit_relogin_without_login_dialog(self):
@@ -221,8 +221,8 @@ class UiScenarioTests(unittest.TestCase):
         self.backend.failure = SessionExpired(119)
         code, report = self.run_steps([dict(aktion='suchwort',wert='Beispiel'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3)])
         self.assertEqual(code, 1)
-        self.assertEqual(report['sitzungsfehler'], 'Sitzung abgelaufen, neu anmelden')
-        self.assertTrue(any(error['meldung'] == 'Sitzung abgelaufen, neu anmelden' for error in report['oberflaechenfehler']))
+        self.assertEqual(report['sitzungsfehler'], 'Session expired, sign in again')
+        self.assertTrue(any(error['meldung'] == 'Session expired, sign in again' for error in report['oberflaechenfehler']))
         self.assertNotIn('PRIVATE-SID', json.dumps(report))
 
     def test_every_step_type_and_real_widgets_with_fake_requests(self):
@@ -249,7 +249,7 @@ class UiScenarioTests(unittest.TestCase):
         self.assertFalse(any('Auth' in c['api'] for c in self.backend.calls))
 
     def test_label_step_search_and_remote_preview_read_no_external_open(self):
-        self.service.startfile=Mock(side_effect=AssertionError('Externes Öffnen verboten'))
+        self.service.startfile=Mock(side_effect=AssertionError('opening externally is forbidden'))
         code,report=self.run_steps([dict(aktion='kennzeichnung',ids=['lab-a']),dict(aktion='suchen'),
             dict(aktion='warten_bis',timeout_s=3),dict(aktion='pruefe',abschnitte={'drive':1,'universal':0}),
             dict(aktion='markiere_treffer',name='Freigegeben.txt',quelle='drive'),dict(aktion='vorschau_laden')])
@@ -258,7 +258,7 @@ class UiScenarioTests(unittest.TestCase):
         self.assertTrue(any(c['methode']=='download' for c in report['nas_aufrufe']))
         self.service.startfile.assert_not_called()
 
-    @unittest.skipUnless('label_match' in __import__('document_search.search.nas_query',fromlist=['NasQuery']).NasQuery.__dataclass_fields__, 'UND-Kennzeichnungen benötigen die getrennte Drive-Nacharbeit')
+    @unittest.skipUnless('label_match' in __import__('document_search.search.nas_query',fromlist=['NasQuery']).NasQuery.__dataclass_fields__, 'labels with AND need the separate Drive follow-up')
     def test_and_label_step_uses_two_real_requests_after_drive_integration(self):
         code,report=self.run_steps([dict(aktion='kennzeichnung',ids=['lab-a','lab-b'],verknuepfung='und'),
             dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3),dict(aktion='pruefe',abschnitte={'drive':1,'universal':0})])
@@ -281,7 +281,7 @@ class UiScenarioTests(unittest.TestCase):
 
     def test_expired_session_never_opens_login(self):
         self.backend.post=lambda values:dict(success=False,error=dict(code=119))
-        with patch.object(self.window,'login',side_effect=AssertionError('Kein automatischer Login')) as login:
+        with patch.object(self.window,'login',side_effect=AssertionError('no automatic sign-in')) as login:
             code,report=self.run_steps([dict(aktion='suchwort',wert='Reise'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3)])
             login.assert_not_called()
         self.assertTrue(any(c['dsm_code']==119 for c in report['nas_aufrufe']))
@@ -309,7 +309,7 @@ class UiScenarioTests(unittest.TestCase):
         code,report=self.run_steps([dict(aktion='suchwort',wert='Reise'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3),
             dict(aktion='markiere_treffer',name='Beispiel.pdf'),dict(aktion='vorschau_laden')])
         self.assertEqual(code,1)
-        self.assertIn('keine Dokumentvorschau',report['schritte'][-1]['fehler']['meldung'])
+        self.assertIn('No document preview',report['schritte'][-1]['fehler']['meldung'])
 
     def test_cancel_stops_wait_and_writes_final_report(self):
         self.runner=Runner(self.window,[dict(aktion='warten_bis',treffer_mindestens=999,timeout_s=100)],self.root/'report',report=self.report)
@@ -342,11 +342,11 @@ class UiScenarioTests(unittest.TestCase):
 
         def poll():
             current.update(states[min(len(ticks), len(states) - 1)])
-            spelling.engines = {code: object() for code, state in current.items() if state == 'bereit'}
+            spelling.engines = {code: object() for code, state in current.items() if state == 'ready'}
             ticks.append(current.copy())
 
         def sources():
-            return dict(sprachen={code: {'zustand': state} for code, state in current.items()})
+            return dict(languages={code: {'state': state} for code, state in current.items()})
 
         submit = deferred.submit
 
@@ -366,9 +366,9 @@ class UiScenarioTests(unittest.TestCase):
 
     def test_installed_vocabulary_waits_for_delayed_wordlists_and_reports_wait(self):
         code, step, ticks, measured = self.run_installed_vocabulary_with([
-            {'de': 'wartet', 'en': 'wartet'},
-            {'de': 'bereit', 'en': 'baut'},
-            {'de': 'bereit', 'en': 'bereit'},
+            {'de': 'waiting', 'en': 'waiting'},
+            {'de': 'ready', 'en': 'building'},
+            {'de': 'ready', 'en': 'ready'},
         ])
         self.assertEqual(code, 0, step.get('fehler'))
         self.assertTrue(step['ok'])
@@ -381,9 +381,9 @@ class UiScenarioTests(unittest.TestCase):
                          {'de': 'fertig', 'en': 'fertig'})
 
     def test_installed_vocabulary_names_the_missing_language(self):
-        code, step, _, measured = self.run_installed_vocabulary_with([{'de': 'bereit', 'en': 'fehler'}])
+        code, step, _, measured = self.run_installed_vocabulary_with([{'de': 'ready', 'en': 'error'}])
         self.assertEqual(code, 1)
-        self.assertIn('fehlen: en', step['fehler']['meldung'])
+        self.assertIn('are missing: en', step['fehler']['meldung'])
         self.assertEqual(measured, [])
         self.assertEqual(step['messwerte']['wortlisten']['sprachen']['en']['zustand'], 'fehlt')
 
@@ -517,7 +517,7 @@ class UiScenarioTests(unittest.TestCase):
             code=run_cli(self.app,replace(self.config,testlauf_enabled=True),self.window.settings_store,source,self.root/'no-session')
         self.assertEqual(code,1)
         report=json.loads((self.root/'no-session/bericht.json').read_text(encoding='utf-8'))
-        self.assertIn('Keine gespeicherte DSM-Sitzung',report['fehler']['meldung'])
+        self.assertIn('No saved DSM session',report['fehler']['meldung'])
         self.assertFalse(self.backend.calls)
 
 

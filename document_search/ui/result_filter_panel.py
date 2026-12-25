@@ -56,7 +56,7 @@ def facet_equivalent(dimension, key):
 class ResultFilterPanel(QWidget, ResultFacetView):
     changed = Signal(object)
     nas_requested = Signal(object)
-    spelling_choice_changed = Signal(object)  # Abnahme S-d/S-e, Punkt 7: Haken unter „Schreibweise“
+    spelling_choice_changed = Signal(object)  # checkboxes under "Spelling"
 
     def __init__(self, store, parent=None, *, layout_settings=None):
         super().__init__(parent)
@@ -76,9 +76,9 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.search_divider = Section(flat=True)
         self.search_divider.add(content)
         outer.addWidget(self.search_divider)
-        # Teil M2 (Entwurf suchwoerter-0452): Der Abschnitt „Ähnliche Begriffe“ entfällt;
-        # seine Begriffe stehen im Menü des Wortes in der Zeile „Suchwörter“.
-        # hidden-adapter: Verwaltung (eigene Begriffe, Wörterbuch-Hinweise) bleibt erreichbar.
+        # There is no "Similar terms" section; its terms are in the menu of the word in the
+        # "Searching for" line.
+        # hidden-adapter: Management (own terms, dictionary notes) stays reachable.
         self.related_holder = QWidget(self)
         self.related_holder.hide()
         related = Section(ResultFilterTexts.tr('Related terms'), flat=True, parent=self.related_holder)
@@ -125,7 +125,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         types_section = Section(ResultFilterTexts.tr("File types"), flat=True, collapsible=True)
         layout.addWidget(types_section)
         self.types_section = types_section
-        # Gruppenzeilen halbfett wie unter „Photos“ (Entwurf 0450); Untertypen normal.
+        # Group rows semi-bold as under "Photos"; subtypes normal.
         self.categories = FacetChoices(
             expandable=True, show_toggles=True, append_rows=True,
             adoptable=lambda key: facet_equivalent("category", key), group_rows=True
@@ -190,7 +190,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
             (ResultFilterTexts.tr("Folders"), "directories"),
         ):
             self.kind.addItem(label, key)
-        # hidden-adapter: Saved legacy filters remain readable; Dateitypen is the visible type selector.
+        # hidden-adapter: Saved legacy filters remain readable; "File types" is the visible type selector.
         self.kind.setParent(self);self.kind.hide()
         self.share_prefix = TextField()
         self.share_prefix.setPlaceholderText(ResultFilterTexts.tr("Folder not in the list"))
@@ -209,9 +209,8 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         source_section.add(self.match_source)
         self.source_section = source_section
         layout.addWidget(source_section)
-        # Abnahme S-d, Punkt 7 und S-e, Punkt 7 (Entwurf 0520 A, B): ein Abschnitt „Schreibweise“ mit
-        # „wie gesucht“ und den Gruppen „im Dateinamen“ und „im Inhalt“; während der Suche eingeklappt
-        # mit „wird gesucht …“; sonst kein Abschnitt.
+        # One "Spelling" section with "as searched" and the groups "in filenames" and "in content";
+        # collapsed with "searching …" while the search runs; otherwise no section.
         from .spelling_filters import SpellingFilters
         self.spelling_filters = SpellingFilters(self)
         self.spelling_filters.changed.connect(self.spelling_choice_changed.emit)
@@ -444,8 +443,8 @@ class ResultFilterPanel(QWidget, ResultFacetView):
                 box.setIcon(account_dot(self.accounts[key].color, box))
 
     def show_spellings(self, summary, counts):
-        """``summary`` ``None``: kein Abschnitt; Text: eingeklappt mit Text; leer: Zahlen je Zeile
-        (``counts`` wie ``SpellingFilters.show``)."""
+        """``summary`` ``None``: no section; text: collapsed with the text; empty: numbers per row
+        (``counts`` as in ``SpellingFilters.show``)."""
         self.spelling_filters.show(summary, counts)
 
     def set_match_sources(self, selection):
@@ -495,7 +494,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         )
 
     def photo_facet_values(self):
-        """Runde A (7a): Vor dem ersten Aufklappen von „Photos“ gibt es keine Kästchen; dann gilt ``current``."""
+        """Before "Photos" is first expanded there are no checkboxes; then ``current`` applies."""
         if self.photo_groups is None:
             from .photo_filters import photo_fields
             return {key: getattr(self.current, key) for key in photo_fields()}

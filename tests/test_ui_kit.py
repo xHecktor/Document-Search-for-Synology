@@ -1,4 +1,4 @@
-"""Bausteine des UI-Baukastens (offscreen, PySide6)."""
+"""Components of the UI kit (offscreen, PySide6)."""
 
 import os
 import re
@@ -188,7 +188,7 @@ class PathTests(unittest.TestCase):
             self.assertIn(line[-1], '\\/_ -' if metrics.horizontalAdvance(line) > 0 else '')
 
     def test_wrap_keeps_words_and_copy_keeps_spaces(self):
-        # Sichtung 0.39.6: lange Wörter wurden mitten im Wort geteilt.
+        # Seen in 0.39.6: long words were split in the middle.
         path = '/home/Drive/Bilder/Beispielartikel zur Gartenhausumbauplanung mit MusterPlan und langem Titel ändern _ beispielblog.pdf'
         label = kit.PathLabel(path, wrap=True)
         lines = wrap_path(path, label.fontMetrics(), 220)
@@ -310,7 +310,7 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(splitter.sizes(), [100, 300])
 
     def test_splitter_applies_saved_sizes_once_final_size_is_known(self):
-        # Sichtung 0.39.6: Trennfläche sprang erst nach dem Anklicken an ihren Platz.
+        # Seen in 0.39.6: the splitter jumped to its place only after a click.
         settings = memory_settings('splitter-late')
         settings.setValue('splitters/late', [300, 100])
         host = QWidget()
@@ -332,7 +332,7 @@ class LayoutTests(unittest.TestCase):
         self.assertNotAlmostEqual(splitter.sizes()[0] / sum(splitter.sizes()), 0.75, delta=0.03)
 
     def test_splitter_defaults_before_show_keep_fixed_pane(self):
-        # Sichtung 0.39.6: Seitenleiste 240 px, Mehrplatz nur an den dehnbaren Bereich.
+        # Seen in 0.39.6: sidebar 240 px, extra space only for the stretching area.
         host = QWidget()
         column = QVBoxLayout(host)
         splitter = kit.Splitter(Qt.Orientation.Horizontal, key='defaults', settings=memory_settings('splitter-defaults'))
@@ -500,7 +500,7 @@ class TableTests(unittest.TestCase):
         settings = memory_settings('persist')
         view = self.table(key='probe', settings=settings)
         start = self.widths(view)
-        view.column_layout()._dragging = True  # Ziehen mit der Maus nachstellen
+        view.column_layout()._dragging = True  # reproduce dragging with the mouse
         view.horizontalHeader().resizeSection(1, start[1] + 50)
         view.column_layout()._dragging = False
         self.assertEqual(settings.value('tables/probe')[1], str(start[1] + 50) if isinstance(settings.value('tables/probe')[1], str) else start[1] + 50)
@@ -523,7 +523,7 @@ class TableTests(unittest.TestCase):
         widget = kit.TableWidget(2, 3, fill=1, settings=memory_settings('group-widget'))
         widget.set_group_row(0, 'Zusatzprogramme')
         self.assertEqual(widget.columnSpan(0, 0), 3)
-        # Auftrag 44 B: gedämpfter Zusatz hinter dem Titel, eigene Rolle, ganzer Text im Tooltip.
+        # Muted addition behind the title, a role of its own, whole text in the tooltip.
         item = widget.set_group_row(1, 'Bedeutung', '3 · Bedeutung 1')
         self.assertEqual((item.text(), item.data(kit.GROUP_DETAIL_ROLE)), ('Bedeutung', '3 · Bedeutung 1'))
         self.assertEqual(item.toolTip(), 'Bedeutung   3 · Bedeutung 1')
@@ -543,7 +543,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(with_dot - delegate.content_width(data.index(0, 2)), tokens.DOT_SIZE + tokens.SPACE_S)
 
     def test_state_word_uses_state_colour_selected_and_without_foreground(self):
-        # Sichtung 0.39.6: „Bereit“ erschien je nach Zeile grün oder dunkel.
+        # Seen in 0.39.6: “Ready” appeared green or dark depending on the row.
         from collections import Counter
         view = self.table()
         data = view.model()
@@ -568,7 +568,7 @@ class TableTests(unittest.TestCase):
         for row in range(2):
             dominant = text_colours(row).most_common(1)[0][0]
             from PySide6.QtGui import QColor
-            # Kantenglättung hellt die Schrift je nach Schriftbild auf; der Farbton bleibt.
+            # Antialiasing brightens the text depending on the typeface; the hue stays.
             self.assertLess(abs(QColor(*dominant).hslHue() - expected.hslHue()), 20, (row, dominant))
 
     def test_legacy_theme_does_not_override_column_rule(self):
@@ -618,7 +618,7 @@ class TableTests(unittest.TestCase):
 
 
 class AdditionTests(unittest.TestCase):
-    """Ergänzungen 06.11.2026 aus den Rückmeldungen zu 21c/21d."""
+    """Colors, sizes and column widths of components."""
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -665,9 +665,9 @@ class AdditionTests(unittest.TestCase):
         self.assertTrue(field.property('kitGrouped'))
         self.assertIn('border:0', field.styleSheet())
         dividers = [w for w in group.findChildren(QWidget) if w.property('toolDivider')]
-        self.assertEqual(len(dividers), 2)  # kein Strich vor der Beschriftung
+        self.assertEqual(len(dividers), 2)  # no line before the label
         for part in group.items:
-            # Inhalt bleibt innerhalb des 1-px-Rahmens oben und unten.
+            # The content stays inside the 1 px border at the top and bottom.
             self.assertGreaterEqual(part.geometry().top(), 1)
             self.assertLessEqual(part.geometry().bottom(), group.height() - 2)
 
@@ -693,7 +693,7 @@ class AdditionTests(unittest.TestCase):
             self.assertFalse(widget.grab().isNull())
 
     def test_number_fields_show_their_value(self):
-        # Regression: Stylesheet nach fester Größe ließ die Eingabezeile 1 px breit.
+        # Regression: a stylesheet after a fixed size left the input line 1 px wide.
         holder = QWidget()
         row = QVBoxLayout(holder)
         fields = [kit.NumberField(1, 600, 30, suffix=' s'), kit.DecimalField(width=120), kit.DateField(),
@@ -733,8 +733,8 @@ class AdditionTests(unittest.TestCase):
         self.assertEqual(swatch.color().name(), '#ff0000')
 
     def test_removed_form_divider_is_hidden_immediately(self):
-        # Sichtung 0.39.6: verschobene Zeilen ließen in exec()-Dialogen kurze
-        # graue Striche stehen, weil deleteLater dort erst nach dem Schließen greift.
+        # Seen in 0.39.6: moved rows left short gray lines in exec() dialogs, because deleteLater takes effect there
+        # only after closing.
         source, target = kit.Form(), kit.Form()
         source.add_row('A', kit.TextField())
         moved = source.add_row('B', kit.TextField())
@@ -774,7 +774,7 @@ class AdditionTests(unittest.TestCase):
         self.assertEqual(header.sectionSize(2), 110)
 
     def test_fill_minimum_scrolls_instead_of_shrinking_others(self):
-        # Sichtung 0.39.7: keine Spalte gibt Platz ab, auch gekappte nicht.
+        # Seen in 0.39.7: no column gives up space, not even a capped one.
         rows = [('Datei.pdf', 'c' * 60, 'd' * 60, 'e' * 60)]
         view = kit.Table(fill=0, fill_min=220, settings=memory_settings('fillmin'))
         view.setModel(model(rows, ('Name', 'Ort', 'Quelle', 'Pfad')))
@@ -801,7 +801,7 @@ class AdditionTests(unittest.TestCase):
         view.setModel(model(rows, ('Name', 'Ort', 'Typ')))
         view.resize(900, 200); view.show(); settle()
         header = view.horizontalHeader()
-        view.column_layout()._dragging = True  # wie Ziehen mit der Maus
+        view.column_layout()._dragging = True  # like dragging with the mouse
         header.resizeSection(0, 420); settle()
         view.column_layout()._dragging = False
         view.resize(500, 200); settle()
@@ -829,7 +829,7 @@ class AdditionTests(unittest.TestCase):
                 self.assertGreater(sum(image.pixelColor(x, y).alpha() > 0 for x in range(0, 40, 2) for y in range(0, 40, 2)), 40, kind)
 
     def test_scroll_pane_and_flat_section_are_white(self):
-        # Sichtung 0.39.6: Seitenleiste grau statt weiß, Gruppen als Kasten im Kasten.
+        # Seen in 0.39.6: sidebar gray instead of white, groups as a box inside a box.
         body = QWidget()
         column = QVBoxLayout(body)
         group = kit.Section('Dateitypen', flat=True)
@@ -863,7 +863,7 @@ class AdditionTests(unittest.TestCase):
         self.assertEqual(view.columnSpan(3, 0), 3)
 
     def test_fill_column_keeps_content_width_without_user_width(self):
-        # Sichtung 0.39.7: Vorschau breiter ziehen machte „Dateiname“ schmaler.
+        # Seen in 0.39.7: dragging the preview wider made the filename column narrower.
         rows = [('Ein recht langer Dateiname für die Ergebnisliste.pdf', 'PDF', '01.01.2024')]
         view = kit.Table(fill=0, fill_min=120, settings=memory_settings('fillcontent'))
         view.setModel(model(rows, ('Dateiname', 'Typ', 'Geändert')))
@@ -1011,16 +1011,15 @@ class AdditionTests(unittest.TestCase):
         self.assertFalse(tree.grab().isNull())
 
 
-class Sichtung0398Tests(unittest.TestCase):
-    """Befunde der Windows-Sichtung 0.39.8 (09.11.2026)."""
+class Review0398Tests(unittest.TestCase):
+    """Found on Windows in 0.39.8."""
 
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_saved_wide_fill_column_does_not_force_scrollbar(self):
-        # „Weitere gespeicherte Anmeldungen“: einmal im breiten Fenster
-        # gespeicherte Füllspalte erzwang dauerhaft eine lange Bildlaufleiste.
+        # “Other saved sign-ins”: a fill column saved once in a wide window forced a long scrollbar permanently.
         settings = memory_settings('wide-fill')
         settings.setValue('tables/wide', [1500, 60, 80, 120])
         view = kit.Table(fill=0, key='wide', settings=settings)
@@ -1043,8 +1042,8 @@ class Sichtung0398Tests(unittest.TestCase):
         self.assertEqual(view.horizontalScrollBar().maximum(), 0)
 
     def test_resizing_does_not_measure_fill_content_again(self):
-        # Trennleiste der Vorschau ruckelte: jede Größenänderung maß bis zu
-        # 200 Zeilen der Füllspalte über den Delegate.
+        # The splitter of the preview jerked: every change of size measured up to 200 rows of the fill column through
+        # the delegate.
         rows = [(f'Datei {i}.pdf', 'PDF') for i in range(300)]
         view = kit.Table(fill=0, settings=memory_settings('measure'))
         data = model(rows, ('Dateiname', 'Typ'))
@@ -1079,8 +1078,8 @@ class Sichtung0398Tests(unittest.TestCase):
         self.assertFalse(has_line(min(last_edge, header.width() - 2)))
 
     def test_layout_settings_default_can_be_set_by_app(self):
-        # Breiten ohne eigenes settings= lagen in der Registrierung und kamen nach
-        # einer Neuinstallation zurück; die App gibt jetzt ihre layout.ini vor.
+        # Widths without their own settings= were in the registry and came back after a reinstallation; the app now
+        # provides its layout.ini.
         from document_search.ui.kit import style
         store = memory_settings('app-layout')
         kit.set_layout_settings(store)
@@ -1097,8 +1096,7 @@ class Sichtung0398Tests(unittest.TestCase):
         self.assertIsNot(style.layout_settings(), store)
 
     def test_size_field_round_trip_is_lossless_until_edited(self):
-        # Meldung Codex 0.39.9: alte KiB-Werte (z. B. 1023 KiB) gingen beim
-        # Wiederherstellen über die Anzeige mit zwei Nachkommastellen verloren.
+        # Found in 0.39.9: old KiB values (e.g. 1023 KiB) got lost when restored through the display with two decimals.
         field = kit.SizeField()
         seen = []
         field.changed.connect(lambda: seen.append(field.bytes()))
@@ -1112,8 +1110,8 @@ class Sichtung0398Tests(unittest.TestCase):
         self.assertEqual(len(seen), 1)
 
     def test_reparenting_does_not_restyle_without_theme_change(self):
-        # Sichtung 0.39.9: Einstellungen öffneten langsam, weil jedes Umhängen
-        # beim Aufbau Stylesheets und Symbole neu berechnete.
+        # Seen in 0.39.9: the settings opened slowly because every reparenting during the build computed stylesheets and
+        # icons again.
         from document_search.ui.kit import style
         button = kit.Button('Speichern', icon='delete')
         calls = []
@@ -1128,7 +1126,7 @@ class Sichtung0398Tests(unittest.TestCase):
         button.setParent(dark_host)
         self.assertEqual(len(calls), 1)
         self.assertIn(tokens.DARK.text, button.styleSheet())
-        style.refresh(button)                     # ausdrücklicher Aufruf wirkt immer
+        style.refresh(button)  # an explicit call always takes effect
         self.assertEqual(len(calls), 2)
 
     def test_drag_frame_inactive_is_invisible_and_active_adds_grip(self):
@@ -1164,11 +1162,11 @@ class Sichtung0398Tests(unittest.TestCase):
         count = len(seen)
         field.unit.setCurrentIndex(field.unit.findText('MB'))
         count = len(seen)
-        field.set_bytes(2_500_000)       # 2,5 MB bleibt in MB
+        field.set_bytes(2_500_000)  # 2.5 MB stays in MB
         self.assertEqual((field.unit.currentText(), field.bytes()), ('MB', 2_500_000))
-        field.set_bytes(62_000)          # 0,062 MB wäre mit zwei Stellen ungenau
+        field.set_bytes(62_000)  # 0.062 MB would be inexact with two decimals
         self.assertEqual((field.unit.currentText(), field.bytes()), ('KB', 62_000))
-        field.set_bytes(102_400)         # 100 KiB aus alten Suchen
+        field.set_bytes(102_400)  # 100 KiB from old searches
         self.assertEqual(field.bytes(), 102_400)
         self.assertEqual(len(seen), count)
         field.set_bytes(0)
@@ -1208,8 +1206,8 @@ class GalleryTests(unittest.TestCase):
                 self.assertGreater(path.stat().st_size, 10000)
 
 
-class Sichtung0399Tests(unittest.TestCase):
-    """Bausteine für Auftrag 21j (Vorlagen 0400/0401)."""
+class Review0399Tests(unittest.TestCase):
+    """Components for the main window and settings of 0.40."""
 
     @classmethod
     def setUpClass(cls):
@@ -1376,7 +1374,7 @@ class Sichtung0399Tests(unittest.TestCase):
 
 
 class HelpListHeightForWidthTests(unittest.TestCase):
-    """Befund 0.39.12-1: Höhe vor dem Zeigen für die Zielbreite messen."""
+    """Found in 0.39.12: measure the height for the target width before showing."""
 
     @classmethod
     def setUpClass(cls):
@@ -1411,7 +1409,7 @@ class HelpListHeightForWidthTests(unittest.TestCase):
 
 
 class StepOneBuildingBlockTests(unittest.TestCase):
-    """Baukasten Schritt 1: Fortschritt, Reiter, Listen, Textflächen, Auswahlpunkte."""
+    """Progress, tabs, lists, text areas, radio buttons."""
 
     @classmethod
     def setUpClass(cls):
@@ -1612,7 +1610,7 @@ class StepOneBuildingBlockTests(unittest.TestCase):
         self.assertEqual(pane.horizontalScrollBarPolicy(), Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         card = kit.ScrollPane(QLabel('Inhalt'))
         self.assertIn(f'background:{tokens.palette(card).card}', card.styleSheet())
-        # Nie abschneiden: auch ohne ``horizontal`` Bildlauf bei Bedarf (Prüfung 0.40.0).
+        # Never cut off: scrolls when needed even without ``horizontal`` (checked in 0.40.0).
         self.assertEqual(card.horizontalScrollBarPolicy(), Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.assertFalse(kit.ScrollPane(resizable=False).widgetResizable())
         with self.assertRaises(ValueError):
@@ -1649,7 +1647,7 @@ def contrast(first, second):
 
 
 class StepOneBBuildingBlockTests(unittest.TestCase):
-    """Baukasten Schritt 1b: Hervorhebung, Rahmen, Einfügelinie, Hinweis mit Ton."""
+    """Highlight, border, insertion line, hint with a tone."""
 
     @classmethod
     def setUpClass(cls):
@@ -1757,7 +1755,7 @@ class StepOneBBuildingBlockTests(unittest.TestCase):
                 hint.set_tone(tone)
                 self.assertIn(f'color:{getattr(p, tone)};', hint.styleSheet(), (mode, tone))
         self.assertEqual(kit.Hint('a', tone='warning').tone, 'warning')
-        self.assertEqual(kit.Hint('a', tone='ready').tone, 'ready')  # Auftrag 44 Nacharbeit
+        self.assertEqual(kit.Hint('a', tone='ready').tone, 'ready')
         with self.assertRaises(ValueError):
             kit.Hint('a', tone='bereit')
         self.assertEqual(hint.font().pixelSize(), tokens.FONT_SMALL)
@@ -1777,7 +1775,7 @@ class StepOneBBuildingBlockTests(unittest.TestCase):
 
 
 class ColumnWidthPersistenceTests(unittest.TestCase):
-    """Prüfung 0.39.15: Qt-Vorgaben wurden als Nutzerbreiten gespeichert."""
+    """Found in 0.39.15: Qt defaults were saved as widths of the user."""
 
     @classmethod
     def setUpClass(cls):
@@ -1822,7 +1820,7 @@ class ColumnWidthPersistenceTests(unittest.TestCase):
 
 
 class CheckedButtonTests(unittest.TestCase):
-    """Prüfung 0.40.0: eingerasteter Knopf muss sich abheben."""
+    """Found in 0.40.0: a checked button must stand out."""
 
     @classmethod
     def setUpClass(cls):
@@ -1847,7 +1845,7 @@ class CheckedButtonTests(unittest.TestCase):
 
 
 class NarrowFormTests(unittest.TestCase):
-    """Prüfung 0.40.0: schmale Fenster schneiden nichts ab."""
+    """Found in 0.40.0: narrow windows cut nothing off."""
 
     @classmethod
     def setUpClass(cls):
@@ -1894,7 +1892,7 @@ class NarrowFormTests(unittest.TestCase):
 
 
 class ElidedStatusTests(unittest.TestCase):
-    """Prüfung 0.40.0: Zusatzangabe der Statuszeile endet mit „…“."""
+    """Found in 0.40.0: the additional text of the status line ends with “…”."""
 
     @classmethod
     def setUpClass(cls):
@@ -1913,8 +1911,8 @@ class ElidedStatusTests(unittest.TestCase):
 
 
 class LightRefreshTests(unittest.TestCase):
-    """Ohne erzwungenes Thema kein Beobachter je Baustein; Systemwechsel
-    hell/dunkel kommt über ``paletteChanged`` (Ladezeiten 0.40.0)."""
+    """Without a forced theme no observer per component; a change of the system between light and dark arrives through
+    ``paletteChanged`` (loading times of 0.40.0)."""
 
     @classmethod
     def setUpClass(cls):
@@ -2077,7 +2075,7 @@ class FormColumnWidthTest(unittest.TestCase):
 
 
 class FormulaWordLineTests(unittest.TestCase):
-    """Auftrag 44 O2: Formel mit eigenen Trennzeichen und Grenze auf zwei Zeilen."""
+    """Formula with its own separators and a limit of two lines."""
 
     @classmethod
     def setUpClass(cls):
@@ -2123,9 +2121,9 @@ class FormulaWordLineTests(unittest.TestCase):
         line.link('w:rechnung').open_menu()
         self.assertEqual(keys, ['w:rechnung'])
         opening, first = line._syntax[0], line.links()[0]
-        self.assertEqual(first.x(), opening.x() + opening.width(), 'Nach „ODER(“ folgt das Wort ohne Abstand.')
+        self.assertEqual(first.x(), opening.x() + opening.width(), 'After "ODER(" the word follows without a gap.')
         comma = line._syntax[1]
-        self.assertEqual(comma.x(), first.x() + first.width(), 'Das Komma steht ohne Abstand am Wort.')
+        self.assertEqual(comma.x(), first.x() + first.width(), 'The comma stands at the word without a gap.')
 
     def test_semicolon_separator_without_gap(self):
         line = self.line(separator=None)
@@ -2133,8 +2131,8 @@ class FormulaWordLineTests(unittest.TestCase):
                         self.word('quittung'), self.syntax(')'), self.syntax('·'), self.word('beleg')])
         settle()
         first, semicolon = line.links()[0], line._syntax[1]
-        self.assertEqual(semicolon.x(), first.x() + first.width(), 'Das „;“ steht ohne Abstand am Wort.')
-        self.assertGreater(line.links()[1].x(), semicolon.x() + semicolon.width(), 'Nach „;“ folgt ein Abstand.')
+        self.assertEqual(semicolon.x(), first.x() + first.width(), 'The ";" stands at the word without a gap.')
+        self.assertGreater(line.links()[1].x(), semicolon.x() + semicolon.width(), 'A gap follows after ";".')
         self.assertEqual(line.full_text(), 'ODER(rechnung; quittung) · beleg')
 
     def test_no_automatic_dot_next_to_syntax(self):
@@ -2154,7 +2152,7 @@ class FormulaWordLineTests(unittest.TestCase):
         self.assertTrue(line.elided())
         self.assertTrue(line.more.isVisible())
         self.assertEqual(line.heightForWidth(line.width()), 2 * line._line)
-        self.assertEqual(line.more.y() // line._line, 1, '„…“ steht auf der zweiten Zeile.')
+        self.assertEqual(line.more.y() // line._line, 1, '"…" stands on the second line.')
         full = line.full_text()
         self.assertIn('beleg13', full)
         self.assertEqual(line.more.toolTip(), full)
@@ -2177,7 +2175,7 @@ class FormulaWordLineTests(unittest.TestCase):
 
 
 class SearchFieldHighlightTests(unittest.TestCase):
-    """Auftrag 44 O2: Markierungsarten neben der Rechtschreibung."""
+    """Kinds of marks next to the spelling check."""
 
     @classmethod
     def setUpClass(cls):

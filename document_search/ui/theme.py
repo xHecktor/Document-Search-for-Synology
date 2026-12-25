@@ -150,7 +150,7 @@ class ThemeTexts(QObject):
 def language_state(model):
     if getattr(model,'error',''):
         # Older inventories marked an impossible check only by its German text.
-        from ..tool_states import LEGACY_STATUS
+        from ..config.legacy_names import LEGACY_STATUS
         if getattr(model,'unchecked',False) or model.error.startswith(LEGACY_STATUS['check_impossible']):
             return 'warning',ThemeTexts.tr("Check not possible")
         return 'error',ThemeTexts.tr("Error")
@@ -346,7 +346,7 @@ def apply_theme(window):
     palette.setColor(QPalette.ColorRole.LinkVisited,color(window,'selection_line'))
     window.setPalette(palette)
     from .kit.style import refresh_tree
-    refresh_tree(window)  # Bausteine beobachten Palettenwechsel nicht mehr einzeln
+    refresh_tree(window)  # components no longer watch palette changes one by one
     p=token_palette(window)
     background,card,border,text,muted=(getattr(p,role) for role in ('background','card','border','text','muted'))
     # Keep Qt's inherited native font. Converting a pixel font back to CSS

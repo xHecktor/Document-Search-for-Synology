@@ -1,4 +1,4 @@
-"""German texts of the UI kit stay unchanged when the kit moves to English source texts (task 43 B1).
+"""German texts of the UI kit stay unchanged when the kit moves to English source texts.
 
 ``kit_texts()`` builds each kit element offscreen and collects its user-visible texts: window titles,
 labels, tooltips, accessible names and menu entries. ``GERMAN`` was recorded on ``main`` before the

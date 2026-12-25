@@ -1,4 +1,4 @@
-"""Task 43 C: languages of the documents as a separate setting (``document_languages``)."""
+"""Languages of the documents as a separate setting (``document_languages``)."""
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -29,7 +29,7 @@ class DictionaryCase(unittest.TestCase):
 class NotSetTests(DictionaryCase):
     def test_every_word_as_before_the_setting(self):
         """The reference was recorded with the code before the setting existed."""
-        expected = fixture.REFERENCE.read_text(encoding='utf-8').splitlines()
+        expected = fixture.reference_lines()
         actual = fixture.reference_text(fixture.snapshot(self.root)).splitlines()
         different = [(json.loads(old), json.loads(new)) for old, new in zip(expected, actual) if old != new]
         self.assertEqual(different[:5], [])
@@ -152,7 +152,7 @@ class ChosenTests(DictionaryCase):
         for word in ('Rechnung', 'Haus', 'Urlaub', 'Impfung', 'Team', 'Gift', 'Baum'):
             self.assertEqual(words[word], reference[word], word)
         self.assertEqual((checks['dictionaries'], checks['engines']), (['de-de'], ['de']))
-        self.assertEqual(checks['kontoauszgu'][1:3], ('teile', ('kontoauszug',)))
+        self.assertEqual(checks['kontoauszgu'][1:3], ('parts', ('kontoauszug',)))
         self.assertEqual(checks['invoce'][2], ())
         self.assertEqual(words['maison']['language'], '')
 
@@ -318,7 +318,7 @@ class WindowTests(DictionaryCase):
     """Settings page, saving and switching while the app runs."""
 
     def window(self, *chosen, disabled=()):
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         window = window_runner(self).window
         runtime = window._runtime
@@ -441,8 +441,8 @@ class WindowTests(DictionaryCase):
         self.assertIn('de', related.spelling_inputs()[2].engines)
         content = related.content_spelling_state()
         cancelled = Event()
-        content.update(status='läuft', task=(SimpleNamespace(cancelled=cancelled),
-                                             dict(ergebnis=None, beginn=0.0, ende=None)))
+        content.update(status='running', task=(SimpleNamespace(cancelled=cancelled),
+                                             dict(result=None, started=0.0, ended=None)))
         dialog = self.settings(window)
         dialog.thesaurus_languages['de'].setChecked(False)
         self.save(window, dialog)
@@ -476,7 +476,7 @@ class WindowTests(DictionaryCase):
 
         window.search_input.setText('rechung')
         with patch.object(spelling_correction, 'word_check', side_effect=slow):
-            related.check_words('rechung', ['rechung'], trigger='suchstart')
+            related.check_words('rechung', ['rechung'], trigger='search_start')
             self.assertTrue(started.wait(10))
             window._runtime.dictionary.document_languages = ('en',)
             release.set()

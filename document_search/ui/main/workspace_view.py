@@ -42,8 +42,8 @@ class ConnectionNotice(QWidget):
         for signal in (table.model().modelReset,table.model().rowsInserted,table.model().rowsRemoved,table.model().layoutChanged):signal.connect(self.refresh)
         source=table.model().sourceModel()
         if source is not None:
-            # Teil L9: Die Seite folgt auch dem Quellmodell, damit die Ladeseite
-            # nach dem ersten Paket sicher der Liste oder Karte weicht.
+            # The page also follows the source model, so that the loading page
+            # reliably gives way to the list or map after the first batch.
             for signal in (source.modelReset,source.rowsInserted,source.rowsRemoved):signal.connect(self.refresh)
         self.refresh()
 
@@ -62,7 +62,7 @@ class ConnectionNotice(QWidget):
         self.empty_message=text;self.initial=initial;self.loading=loading;self.aborted=aborted;self.refresh()
 
     def keeps_result_widget(self):
-        """Teil P8: die Kartenansicht bleibt bei null Treffern sichtbar (Hinweis in Liste und Karte)."""
+        """The map view stays visible with no results (notice in list and map)."""
         current=getattr(self.result_widget,'currentWidget',lambda:None)()
         return bool(getattr(current,'keeps_empty_results',False))
 
@@ -91,8 +91,8 @@ class ConnectionNotice(QWidget):
         elif self.initial and not rows:
             self.start_panel.show();self.select_page(self.start_scroll)
         else:
-            # Auftrag 44 K1: abgebrochen vor der ersten Seite ist kein Ergebnis; kein „Keine Treffer“.
-            # Eine noch wartende Zählung (keep_waiting_count) gilt dabei nicht als laufende Suche.
+            # Canceled before the first page is not an outcome, so no "No results".
+            # A count that is still waiting (keep_waiting_count) does not count as a running search here.
             if rows:title=WorkspaceViewTexts.tr("No results match the result filters")
             elif self.aborted:title=aborted_title()
             elif self.loading:title=WorkspaceViewTexts.tr("Searching")
@@ -186,7 +186,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     from ..flow_layout import FlowLayout
     table_head = QHBoxLayout()
     set_margins(table_head, 'flat')
-    # hidden-adapter: Qt-Zustandsadapter für Ansichtsmenü und Tastenkürzel; kein zweiter sichtbarer Filterknopf.
+    # hidden-adapter: Qt state adapter for the view menu and shortcuts; no second visible filter button.
     view.filter_button.setParent(parent)
     view.filter_button.hide()
     from ..header_labels import elide_header
@@ -208,7 +208,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.filter_scope_notice.setSizePolicy(scope_policy)
     view.filter_scope_notice.hide()
     results_layout.addWidget(view.filter_scope_notice)
-    # Abnahme S-d, Punkt 10 (Entwurf 0452f C, Legende 7): nur über eine Schreibweise gefunden.
+    # Hint: found only through a different spelling.
     from ..kit import Hint
     parent.name_spelling_hint = Hint('')
     parent.name_spelling_hint.hide()
@@ -223,7 +223,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
         view.results_heading,view.start_panel,view.filter_scope_notice,view.spelling_notice)
     view.empty_notice=view.connection_notice.label
     results_layout.addWidget(view.connection_notice)
-    # Teil S-b: „Meinten Sie“ nur im leeren Bereich (Entwurf 0452g G).
+    # "Did you mean" only in the empty area.
     from ..meant_notice import MeantNotice
     parent.meant_notice=MeantNotice(view.connection_notice.empty)
     results_layout.addWidget(view.connection_notice.body_stack,1)

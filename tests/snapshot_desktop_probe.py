@@ -1,15 +1,15 @@
-"""Text snapshots in a used application, as the Testlauf step measures them on a desktop.
+"""Text snapshots in a used application, as the test run step measures them on a desktop.
 
 Run as its own process (``python -m tests.snapshot_desktop_probe <report.json>``) by
 ``tests/test_snapshot_desktop.py``. Before the snapshots the process builds what a
-running application has when the Testlauf reaches the window steps: an open main
+running application has when the test run reaches the window steps: an open main
 window with a search and invented results, a search filter (extension pdf), ticked
 check boxes in the result filters, the region of a German Windows computer and a
-stand-in of the Testlauf runner that observes every task like ``Testlauf`` does.
+stand-in of the test run runner that observes every task like ``Testlauf`` does.
 Then it captures the German snapshots ("textvergleich") and measures the pseudo
 language ("sprachpruefung") of the named windows and writes one JSON report:
 differences from the reference, pseudo defects with their text geometry, and the
-task errors the runner stand-in received. Like the Testlauf step, every snapshot
+task errors the runner stand-in received. Like the test run step, every snapshot
 runs in a slot of a running event loop. Every value is invented.
 """
 
@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 from PySide6.QtCore import QEventLoop, QLocale, QObject, QRect, QSettings, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-# Windows of the Testlauf step: module, capture function, pseudo measurement.
+# Windows of the test run step: module, capture function, pseudo measurement.
 SNAPSHOTS = {
     "hauptfenster": ("testlauf_main_window_texts", "main_window_texts", "measured_main_window"),
     "filterleiste": ("testlauf_filter_bar_texts", "filter_bar_texts", "measured_filter_bar"),
@@ -63,7 +63,7 @@ def bind_runner_slots():
 
 
 def in_running_loop(function, *args, **kwargs):
-    """Call ``function`` from a slot of a running event loop, as the Testlauf runs its steps.
+    """Call ``function`` from a slot of a running event loop, as the test run runs its steps.
 
     Objects released with ``deleteLater()`` inside that slot are only deleted when the slot returns;
     the wait loops of a snapshot do not delete them (Qt deletes at the loop level of the call).

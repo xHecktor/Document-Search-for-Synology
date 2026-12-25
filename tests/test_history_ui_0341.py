@@ -59,8 +59,8 @@ class HistoryUiTests(unittest.TestCase):
         from document_search.search.models import SearchHit
         w.model.append_rows([(SearchHit('Synthetisch.txt','/Beispiele/Synthetisch.txt','/Beispiele/Synthetisch.txt',False),None)])
         w.table.setCurrentIndex(w.proxy.index(0,0));w.preview_button.setChecked(True)
-        # Auftrag 44 S: wartende Vorschau, die das Wiederherstellen anhalten muss. Mit 180 ms lief der Takt in der
-        # Windows-CI unter Last ab, bevor der Verlauf offen war (Vorschau einmal aufgerufen).
+        # A waiting preview that restoring has to stop. With 180 ms the timer ran out under load in the Windows CI
+        # before the history was open (preview called once).
         w.preview_timer.start(5000)
         with patch.object(w.service,'search') as search,patch.object(w.service,'drive_search') as drive,patch.object(w.service,'preview') as preview,patch.object(w.service,'directory') as directory,patch.object(w,'start_highlight') as highlight:
             QTest.keyClick(w.search_input,Qt.Key.Key_Down,Qt.KeyboardModifier.AltModifier);self.app.processEvents()
@@ -136,7 +136,7 @@ class HistoryUiTests(unittest.TestCase):
             w.accept_suggestion(w.completer.completionModel().index(0,0));search.assert_not_called()
             w.start_search();self.wait(lambda:not w.jobs and not w.loading)
             self.assertTrue(search.called);drive.assert_not_called()
-        # Teil R7: ohne sichtbaren Knopf sucht auch eine Suche aus dem Verlauf mit ähnlichen Begriffen.
+        # Without a visible button a search from the history uses similar terms too.
         import dataclasses
         self.assertEqual(w.search_state.active.query,dataclasses.replace(query,expand=True))
         self.assertEqual(w.proxy.filters,filters)

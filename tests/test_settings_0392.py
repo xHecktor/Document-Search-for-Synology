@@ -17,7 +17,7 @@ class SettingsTests(unittest.TestCase):
   with patch('document_search.diagnostics.recent_errors',return_value=()):
    dialog=SettingsDialog(window.config,window);self.addCleanup(dialog.close);dialog.tabs.set_page('diagnosis');dialog.show();apply_theme(dialog);self.app.processEvents();dialog.refresh_diagnosis()
    self.assertTrue(dialog.errors_table.isHidden());self.assertEqual(dialog.errors_empty.text(),'No errors in the last 7 days.')
-   # Auftrag 45 P5: „Diagnose teilen“ teilt auch den Zustand und bleibt ohne Fehler bedienbar.
+   # “Share diagnosis” also shares the state and stays usable without errors.
    share=dialog.findChild(QPushButton,'diagnosisShareButton')
    self.assertIsNotNone(share);self.assertTrue(share.isEnabled());self.assertFalse(dialog.diagnosis_share_full.isChecked())
    dialog.tabs.set_page('processing');tasks=dialog.processing_tasks

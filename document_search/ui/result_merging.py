@@ -13,15 +13,15 @@ def merge_rows(previous_row, current_row):
     snippets = tuple(dict.fromkeys((*previous.snippets, *hit.snippets)))[:10]
     accounts = tuple(dict.fromkeys((*previous.visible_accounts, *hit.visible_accounts)))
     universal = tuple(dict.fromkeys((*previous.universal_accounts, *hit.universal_accounts)))
-    # 0460b: Kommen beide Zeilen aus Photos, gewinnt die mit echtem Ort; sonst gingen
-    # Koordinaten der späteren Zeile verloren und das Foto zählte „ohne Ort“.
+    # When both rows come from Photos, the one with a real place wins; otherwise the
+    # coordinates of the later row were lost and the photo counted as "without place".
     candidates = [item for item in (previous, hit) if item.from_photos] or [hit]
     photos = next((item for item in candidates if item.photo_coordinates and not item.photo_place_inferred),
                   next((item for item in candidates if item.photo_coordinates), candidates[0]))
     from ..search.result_filters import PHOTO_FACETS
     metadata = tuple(dict.fromkeys((*preferred.metadata, *photos.metadata))) if photos.from_photos else preferred.metadata
-    # Abnahme S-d, Punkt 5: findet die normale Suche die Datei auch, gehört sie zu ihr.
-    # Abnahme S-e: zwei Zeilen aus Schreibweisen behalten Art und Herkunft der ersten.
+    # When the normal search finds the file too, it belongs to that search.
+    # Two rows from spellings keep the kind and origin of the first one.
     both = bool(previous.spelling and hit.spelling)
     spelling = dict(spelling=previous.spelling if both else '', spelling_source=previous.spelling_source if both else '',
                     spelling_found=previous.spelling_found if both else '',
@@ -54,7 +54,7 @@ def append_merged_rows(model, rows, *, merge_variants=False):
         merge = merge_variants or hit.merged_identity
         index = model.row_positions.get(key)
         if index is not None and not (merge or model.rows[index][0].spelling):
-            index = None  # S-d: eine Zeile aus der Variantensuche wird nicht doppelt gezeigt
+            index = None  # a row from the spelling variants search is not shown twice
         photo_key = photo_file_key(hit)
         if index is None and photo_key is not None:
             candidate = model.photo_file_positions.get(photo_key)

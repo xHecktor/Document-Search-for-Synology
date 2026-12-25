@@ -1,4 +1,4 @@
-"""Round 2, section 4: fast path with OR groups never raises (R2)."""
+"""The fast path with OR groups never raises."""
 
 import unittest
 

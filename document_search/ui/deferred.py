@@ -32,9 +32,9 @@ class Reply(QObject):
 
 
 def lane(widget, name):
-    """Eigene Spur mit genau einem Thread: Aufträge laufen nacheinander (Runde S-b2: Prüfungen je Wort).
+    """A lane of its own with exactly one thread: jobs run one after another (checks per word).
 
-    Der Pool hängt am Fenster, damit das Beenden (``findChildren(QThreadPool)``) auf ihn wartet."""
+    The pool is attached to the window, so shutdown (``findChildren(QThreadPool)``) waits for it."""
     window = widget.window() if widget is not None and isValid(widget) else None
     key = f'lane-{name}'
     pool = window.findChild(QThreadPool, key) if window is not None else _lanes.get(key)

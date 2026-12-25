@@ -1,8 +1,8 @@
 # Vorschau und Öffnen
 
-[English](../manual/vorschau-und-oeffnen.md)
+[English](../manual/preview-and-opening.md)
 
-![Hauptfenster mit Trefferliste und Vorschau](../bilder/hauptfenster.png)
+![Hauptfenster mit Trefferliste und Vorschau](../images/main-window.png)
 
 ## Vorschau
 

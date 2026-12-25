@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 AUTH_DOC = "https://global.download.synology.com/download/Document/Software/DeveloperGuide/Os/DSM/All/enu/DSM_Login_Web_API_Guide_enu.pdf"
 FS_DOC = "https://global.download.synology.com/download/Document/Software/DeveloperGuide/Package/FileStation/All/enu/Synology_File_Station_API_Guide.pdf"
-PROJECT = "Projektaufrufe / Universal Search 1.5.1 Webressourcen; docs/architecture.md"
+PROJECT = "Project calls / web resources of Universal Search 1.5.1; docs/architecture.md"
 CORE_SOURCE = "https://github.com/N4S4/synology-api/blob/master/synology_api/"
 
 

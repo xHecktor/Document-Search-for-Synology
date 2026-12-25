@@ -231,7 +231,7 @@ class AuditPreview(QWidget):
         if result.status=='uncheckable':
             from ..pdf_audit.labels import reason_text
             self.preview.show_message(reason_text(result.reason));return
-        self.preview.show_message(AuditPreviewTexts.tr("Loading the preview. Online files are not downloaded."), state='laden')
+        self.preview.show_message(AuditPreviewTexts.tr("Loading the preview. Online files are not downloaded."), state='loading')
         def read(cancelled):
             from ..pdf_audit.engine import PLACEHOLDER,network_path
             from ..preview.reader import read_document_bytes

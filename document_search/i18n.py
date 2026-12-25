@@ -43,8 +43,8 @@ def date_display_format(*, with_time=False):
 
     Order and separators come from the short date format of ``QLocale()``, which is
     ``QLocale.system()`` (the Windows region) unless a test sets a default; the interface
-    language does not change them (docs/ui-regeln.md). Day and month get two digits and the
-    year four, so empty fields and entered dates read the same way (task 43 D1, 6d).
+    language does not change them (docs/ui-rules.md). Day and month get two digits and the
+    year four, so empty fields and entered dates read the same way.
     """
     text = _numeric_date_format(date_region())
     return text + " HH:mm:ss" if with_time else text
@@ -166,8 +166,8 @@ def german_catalog():
 def in_german(function, *text_classes):
     """``function()`` with the ``tr`` of ``text_classes`` answering from the German catalog.
 
-    For search words that should also match in German, whatever the interface language is
-    (task 43 D1, 6b). Only for the GUI thread: the classes are patched while ``function`` runs.
+    For search words that should also match in German, whatever the interface language is.
+    Only for the GUI thread: the classes are patched while ``function`` runs.
     """
     translator = german_catalog()
     saved = {}
@@ -211,7 +211,7 @@ def compile_catalog(source, target):
 
 
 def install_translations(app, language):
-    """Install the selected language. Testlauf can supply its own selection."""
+    """Install the selected language. The test run can supply its own selection."""
     for translator in getattr(app, "_sds_translators", ()):
         app.removeTranslator(translator)
         translator.deleteLater()

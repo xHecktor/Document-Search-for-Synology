@@ -1,20 +1,18 @@
-"""Teil S-c (Entwurf suchwoerter-0452e H, Legende 1 und 7): „Wie getippt nehmen“.
+"""The "Use as typed" offer.
 
-Wurde ein Wort in dieser Suche von selbst ersetzt (Regel C) und steht es beim Suchstart noch
-ersetzt im Feld, prüfen zwei Suchen mit ``size=1``, ob das Getippte etwas liefert und die
-Korrektur nicht. Nur dann gibt es ein Angebot, das Getippte zu nehmen (Abnahme S-c, Punkte 1
-bis 3): keine Zahl, kein ``total``, kein ``Indicate``, kein ``suggest``; nur Universal Search, je
-Konto über ``account_search.parallel``; jede Probe mit eigener ``query_id`` (die gleiche
-``query_id`` wie die normale Suche bricht diese ab, Fehler 1600).
+If a word was replaced automatically in this search (unique correction) and is still replaced in the field
+when the search starts, two searches with ``size=1`` check whether the typed word finds something and the
+correction does not. Only then is there an offer to use the typed word: no number, no ``total``, no
+``Indicate``, no ``suggest``; only Universal Search, per account through ``account_search.parallel``; each probe
+has its own ``query_id`` (the ``query_id`` of the normal search would cancel that search, error 1600).
 
-Die Proben starten erst mit der ersten Seite der normalen Suche, laufen in einer eigenen Spur
-(höchstens zwei Anfragen gleichzeitig, die normale Suche behält ihre Plätze je Verbindung) und
-erreichen die Oberfläche nur über ``submit`` im GUI-Thread. Ergebnisse einer früheren Suche
-oder eines geänderten Textes werden verworfen.
+The probes start only after the first page of the normal search, run in a lane of their own (at most
+two requests at a time, the normal search keeps its slots per connection) and reach the interface only
+through ``submit`` in the GUI thread. Results of an earlier search or of a changed text are discarded.
 
-Anzeige (Entscheidung 02.12.): kein Band über der Liste. In „Gesucht wird“ wechselt
-das Wort zu ``typo`` mit dem Satz als Tooltip; im Menü am Wort stehen Satz, Notizen unter
-„Gemeint“ und die Aktion „Wie getippt nehmen“; ohne Treffer bietet der leere Bereich dasselbe an.
+Display: no banner above the list. In "Searching for" the word changes to ``typo`` with the sentence as its
+tooltip; the word menu has the sentence, notes under "Did you mean" and the action "Use as typed";
+without results the empty area offers the same.
 """
 from time import perf_counter
 
@@ -26,7 +24,7 @@ class SearchTypedTexts(QObject):
 
 
 MAX_WORDS = 3
-PROBE_REQUESTS = 2  # gleichzeitige Anfragen aller Proben (von 4 Plätzen je NAS, api/transport.py)
+PROBE_REQUESTS = 2  # concurrent requests of all probes (of 4 slots per NAS, api/transport.py)
 def offer_action():
     return SearchTypedTexts.tr("Use as typed")
 
@@ -43,8 +41,8 @@ def offer_sentence(typed, fix):
 
 
 def probe_queries(query, start, end, typed, word):
-    """``(Getipptes, Korrektur)`` als ``NasQuery``: das Wort an seiner Stelle ohne ähnliche Begriffe
-    und ohne „mitsuchen“; übrige Wörter samt Begriffen, Suchbereich und Suchfilter unverändert."""
+    """``(typed, correction)`` as ``NasQuery``: the word at its position without similar terms and without the
+    additional typed word; other words with their terms, search scope and search filters unchanged."""
     from dataclasses import replace
 
     keys = {word.casefold(), typed.casefold()}
@@ -56,9 +54,9 @@ def probe_queries(query, start, end, typed, word):
 
 
 def run_probe(service, query, cancelled, gate=None):
-    """Eine Probe: Suche mit ``size=1`` und eigener ``query_id``. ``liefert`` heißt: mindestens ein
-    gelieferter Treffer in einem Konto. Fehlt ein Konto und liefert keines, ist das Ergebnis unklar
-    (Fehler). ``gate`` begrenzt die gleichzeitigen Anfragen aller Proben."""
+    """One probe: a search with ``size=1`` and its own ``query_id``. ``delivers`` means: at least one result
+    delivered in one account. If an account is missing and none delivers, the outcome is unclear (error).
+    ``gate`` limits the concurrent requests of all probes."""
     import secrets
     from contextlib import nullcontext
 
@@ -83,11 +81,11 @@ def run_probe(service, query, cancelled, gate=None):
             raise SearchError(lambda: SearchTypedTexts.tr("Probe failed for at least one account."))
     else:
         delivered = bool(one(None, service).page.hits)
-    return dict(query_id=query_id, liefert=delivered, dauer_ms=round((perf_counter() - started) * 1000, 1))
+    return dict(query_id=query_id, delivers=delivered, duration_ms=round((perf_counter() - started) * 1000, 1))
 
 
 def run_probes(service, plans, cancelled):
-    """Je Wort zwei Proben gleichzeitig (Getipptes, Korrektur), Wörter nacheinander."""
+    """Two concurrent probes per word (typed, correction), the words one after another."""
     import threading
     from concurrent.futures import ThreadPoolExecutor
     from contextvars import copy_context
@@ -100,14 +98,14 @@ def run_probes(service, plans, cancelled):
         outcome = {}
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = {kind: pool.submit(copy_context().run, run_probe, service, plan[kind], cancelled, gate)
-                       for kind in ('getippt', 'korrektur')}
+                       for kind in ('as_typed', 'correction')}
             for kind, future in futures.items():
                 try:
                     outcome[kind] = future.result()
                 except UserCancelled:
                     raise
-                except Exception as error:  # Probe: jeder Fehler heißt „kein Angebot“, nie eine Meldung
-                    outcome[kind] = dict(fehler=type(error).__name__)
+                except Exception as error:  # probe: any error means "no offer", never a message
+                    outcome[kind] = dict(error=type(error).__name__)
         results.append(outcome)
         if cancelled.is_set():
             raise UserCancelled()
@@ -115,9 +113,9 @@ def run_probes(service, plans, cancelled):
 
 
 class TypedOffers:
-    """Mixin für ``RelatedFlow`` (nach ``MeantWords``): Proben, Angebot, „Wie getippt nehmen“."""
+    """Mixin for ``RelatedFlow`` (after ``MeantWords``): probes, offer, "Use as typed"."""
 
-    typed_probes_enabled = True  # Testlauf ``echt_wie_getippt``: Vergleichssuche ohne Proben
+    typed_probes_enabled = True  # test run ``echt_wie_getippt``: comparison search without probes
 
     def typed_state(self):
         state = self.__dict__.get('_typed_state')
@@ -126,17 +124,17 @@ class TypedOffers:
         return state
 
     def typed_probe_runs(self):
-        """Zahl der gestarteten Probenläufe (das Protokoll behält nur die letzten 50)."""
+        """Number of probe runs started (the log keeps only the last 50)."""
         return self.typed_state()['runs']
 
     def typed_probe_log(self):
-        """Je Suchstart mit Proben: Wörter, Proben (``query_id``, Dauer), Ergebnis (nur im Speicher)."""
+        """Per search start with probes: words, probes (``query_id``, duration), outcome (only in memory)."""
         return self.typed_state()['log']
 
-    # Suchstart und erste Seite -------------------------------------------------
+    # Search start and first page -----------------------------------------------
     def typed_candidates(self, text):
-        """Von selbst ersetzte Wörter (Regel C), die noch ersetzt im Feld stehen: höchstens drei,
-        in der Reihenfolge des Feldes ``[(Anfang, Ende, getippt, Wort)]``."""
+        """Automatically replaced words that are still replaced in the field: at most three, in the order of
+        the field ``[(start, end, typed, word)]``."""
         state = self.meant_state()
         result = []
         for (start, end), typed in sorted(self.replaced_map().items()):
@@ -149,9 +147,9 @@ class TypedOffers:
         return result[:MAX_WORDS]
 
     def prepare_typed_offers(self, query):
-        """Neue Suche: Angebot und laufende Proben verwerfen, Wörter für die Proben merken."""
+        """New search: discard the offer and running probes, remember the words for the probes."""
         state = self.typed_state()
-        self.cancel_typed_probes('neue_suche')
+        self.cancel_typed_probes('new_search')
         state['offers'] = None
         state['first_page_at'] = None
         text = self.controls.search_input.text().strip()
@@ -163,7 +161,7 @@ class TypedOffers:
         state['pending'] = dict(query=query, text=text, words=words) if words else None
 
     def first_page_arrived(self):
-        """Erste Seite der normalen Suche ist da: Proben einmal je Suchstart starten."""
+        """The first page of the normal search has arrived: start the probes once per search start."""
         from ... import diagnostics
         from ...search.search_load import bound
         from ..deferred import lane, submit
@@ -180,80 +178,80 @@ class TypedOffers:
             try:
                 typed_query, fix_query = probe_queries(pending['query'], start, end, typed, word)
             except Exception:
-                continue  # Text passt nicht (mehr) zur Anfrage: dieses Wort nicht prüfen
-            plans.append(dict(getippt=typed_query, korrektur=fix_query, typed=typed, word=word))
+                continue  # the text does not match the request (any more): do not check this word
+            plans.append(dict(as_typed=typed_query, correction=fix_query, typed=typed, word=word))
         if not plans:
             return
         service = getattr(self.runtime, 'search_service', self.runtime.service)
-        entry = dict(text=pending['text'], woerter=[(plan['typed'], plan['word']) for plan in plans],
-                     beginn=perf_counter(), ende=None, ergebnis=None, proben=[])
+        entry = dict(text=pending['text'], words=[(plan['typed'], plan['word']) for plan in plans],
+                     started=perf_counter(), ended=None, result=None, probes=[])
         state['log'].append(entry)
         state['runs'] += 1
         del state['log'][:-50]
         diagnostics.event('typed_probe', state='start', count=len(plans) * 2)
-        probes = [dict(getippt=plan['getippt'], korrektur=plan['korrektur']) for plan in plans]
+        probes = [dict(as_typed=plan['as_typed'], correction=plan['correction']) for plan in plans]
 
         def publish(results, entry=entry, plans=plans):
             self.typed_probes_done(entry, plans, results)
 
         def failed(_text, entry=entry):
-            self.typed_probe_finished(entry, 'probe_fehler')
+            self.typed_probe_finished(entry, 'probe_error')
 
         operation = bound(None, lambda event: run_probes(service, probes, event))
         task = submit(self.controls.panel, 'typed_probe', operation, publish,
-                      failed, pool=lane(self.controls.panel, 'proben'))
+                      failed, pool=lane(self.controls.panel, 'probes'))
         state['task'] = (task, entry)
 
-    def cancel_typed_probes(self, reason='abgebrochen'):
+    def cancel_typed_probes(self, reason='canceled'):
         state = self.typed_state()
         running = state.get('task')
         state['task'] = None
         if running is not None:
             task, entry = running
             task.cancelled.set()
-            if entry['ergebnis'] is None:
+            if entry['result'] is None:
                 self.typed_probe_finished(entry, reason)
 
     def typed_probe_finished(self, entry, outcome):
         from ... import diagnostics
 
-        if entry['ergebnis'] is None:
-            entry.update(ergebnis=outcome, ende=perf_counter())
+        if entry['result'] is None:
+            entry.update(result=outcome, ended=perf_counter())
             diagnostics.event('typed_probe', state='end', reason=outcome,
-                              elapsed_ms=round((entry['ende'] - entry['beginn']) * 1000, 1))
+                              elapsed_ms=round((entry['ended'] - entry['started']) * 1000, 1))
         running = self.typed_state().get('task')
         if running is not None and running[1] is entry:
             self.typed_state()['task'] = None
 
     def typed_probes_done(self, entry, plans, results):
-        """Im GUI-Thread (``submit``): Angebot nur, wenn das Getippte liefert und die Korrektur nicht."""
+        """In the GUI thread (``submit``): offer only if the typed word delivers and the correction does not."""
         state = self.typed_state()
-        entry['proben'] = [dict(getippt=result.get('getippt', {}), korrektur=result.get('korrektur', {}))
+        entry['probes'] = [dict(as_typed=result.get('as_typed', {}), correction=result.get('correction', {}))
                            for result in results]
-        if entry['ergebnis'] is not None:
-            return  # schon verworfen (neue Suche) oder abgebrochen
+        if entry['result'] is not None:
+            return  # already discarded (new search) or canceled
         if self.controls.search_input.text().strip() != entry['text'] or not self.searched_with(entry['text']):
-            self.typed_probe_finished(entry, 'text_geaendert')
+            self.typed_probe_finished(entry, 'text_changed')
             return
         offers = {}
         errors = False
         for plan, result in zip(plans, results):
-            typed_result, fix_result = result.get('getippt', {}), result.get('korrektur', {})
-            if 'fehler' in typed_result or 'fehler' in fix_result:
+            typed_result, fix_result = result.get('as_typed', {}), result.get('correction', {})
+            if 'error' in typed_result or 'error' in fix_result:
                 errors = True
                 continue
-            if typed_result.get('liefert') and not fix_result.get('liefert'):
+            if typed_result.get('delivers') and not fix_result.get('delivers'):
                 offers[plan['typed'].casefold()] = dict(typed=plan['typed'], fix=plan['word'],
                                                         sentence=offer_sentence(plan['typed'], plan['word']))
         state['offers'] = dict(text=entry['text'], words=offers) if offers else None
-        self.typed_probe_finished(entry, 'angebot' if offers else 'probe_fehler' if errors else 'kein_angebot')
+        self.typed_probe_finished(entry, 'offer' if offers else 'probe_error' if errors else 'no_offer')
         if offers:
             self.show_spelling()
 
-    # Anzeige -----------------------------------------------------------------
+    # Display -----------------------------------------------------------------
     def typed_offer(self, typed):
-        """Angebot für das getippte Wort (``{typed, fix, sentence}``) oder ``None``. Gilt nur, solange
-        der Text der Suche im Feld steht (neue Suche oder geänderter Text: weg)."""
+        """Offer for the typed word (``{typed, fix, sentence}``) or ``None``. Valid only while the text of the
+        search is in the field (gone after a new search or changed text)."""
         offers = self.typed_state().get('offers')
         if not offers or not typed:
             return None
@@ -262,13 +260,13 @@ class TypedOffers:
         offer = offers['words'].get(typed.casefold())
         if offer is None:
             return None
-        # Nur, solange das Wort noch ersetzt im Feld steht.
+        # Only while the word is still replaced in the field.
         if not any(value.casefold() == offer['typed'].casefold() for value in self.replaced_map().values()):
             return None
         return offer
 
     def typed_offers(self):
-        """Angebote in der Reihenfolge des Feldes: ``[(getippt, Satz)]``."""
+        """Offers in the order of the field: ``[(typed, sentence)]``."""
         offers = self.typed_state().get('offers')
         if not offers:
             return []
@@ -279,10 +277,10 @@ class TypedOffers:
                 result.append((offer['typed'], offer['sentence']))
         return result
 
-    # „Wie getippt nehmen“ ----------------------------------------------------
+    # "Use as typed" ----------------------------------------------------------
     def take_as_typed(self, typed):
-        """Wort im Feld wird das Getippte (ohne Markierung), kommt in die eigenen Wörter, neue Suche
-        (Abnahme S-c, Punkt 6). Gleiche Wirkung aus Menü und leerem Bereich."""
+        """The word in the field becomes the typed word (without a marking), is added to the own words, and a
+        new search starts. Same effect from the menu and from the empty area."""
         from .search_words import TOKEN
 
         text = self.controls.search_input.text().strip()

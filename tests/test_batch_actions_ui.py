@@ -230,14 +230,14 @@ class BatchActionsUiTests(unittest.TestCase):
         original = self.service.preview_full
         def full(hit, request, event):
             if hit.name == "B.txt":
-                raise ConfigurationError("Synthetisch: Datei nicht verfügbar.")
+                raise ConfigurationError("Synthetic: file not available.")
             return original(hit, request, event)
         self.service.preview_full = full
         with patch("document_search.ui.batch_actions.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             self.window.batch.start("preview")
             self.wait(lambda: not self.window.batch.active)
         self.assertEqual((self.window.batch.succeeded, self.window.batch.errors), (2, 1))
-        self.assertIn("Datei nicht verfügbar", self.window.batch.message.text())
+        self.assertIn("file not available", self.window.batch.message.text())
 
     def test_cancel_during_first_read_never_starts_later_files(self):
         self.select((0, 1, 2))

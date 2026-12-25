@@ -10819,6 +10819,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <extracomment>%1 date of the check, %2 DSM version, %3 Universal Search version.</extracomment>
         <translation>Prüfstand dieser NAS vom %1, DSM %2, Universal Search %3</translation>
     </message>
+    <message>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
 </context>
 <context>
     <name>PaddleCheckTexts</name>
@@ -11974,8 +11978,8 @@ Für diese Abfrage geliefert: %2</translation>
         <translation>Wörterbuch wird geladen …</translation>
     </message>
     <message>
-        <source>Term</source>
-        <translation>Begriff</translation>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
     </message>
     <message numerus="yes">
         <source>Only %n result(s) ·</source>
@@ -20744,6 +20748,11 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
     <message>
         <source>Unknown WikDict data format.</source>
         <translation>Unbekanntes WikDict-Datenformat.</translation>
+    </message>
+    <message>
+        <source>%1 · data of %2</source>
+        <extracomment>%1 address of a dictionary, %2 the date of its data.</extracomment>
+        <translation>%1 · Datenstand %2</translation>
     </message>
 </context>
 <context>

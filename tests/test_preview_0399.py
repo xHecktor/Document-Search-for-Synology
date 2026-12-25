@@ -1,4 +1,4 @@
-"""Synthetic acceptance checks for 21i part 1."""
+"""Synthetic acceptance checks for the preview."""
 import tempfile
 import threading
 import unittest

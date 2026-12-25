@@ -98,7 +98,7 @@ class TermsTests(unittest.TestCase):
    dialog=TermsDialog(store,dictionary);self.addCleanup(dialog.close);dialog.select('urlaub');dialog.show();apply_theme(dialog);self.app.processEvents()
    self.assertFalse(dialog.table.showGrid())
    self.assertGreaterEqual(dialog.table.columnWidth(1),dialog.table.horizontalHeader().fontMetrics().horizontalAdvance('Last results')+16)
-   # Auftrag 44 B: die Gruppe „Eigene Begriffe“ nennt die Herkunft; eigene Begriffe bleiben fett.
+   # The group “Own terms” names the origin; own terms stay bold.
    row=next(i for i in range(dialog.table.rowCount()) if dialog.term_at(i)==('Auszeit','own'))
    self.assertTrue(dialog.table.item(row,0).font().bold())
    self.assertIn('Own terms',[dialog.table.item(i,0).text().split('   ')[0] for i in range(dialog.table.rowCount()) if not dialog.term_at(i)[0]])

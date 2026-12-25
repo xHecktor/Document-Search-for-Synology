@@ -1,9 +1,9 @@
-"""NAS filters as chips (brief 0.12.0, 3.3; round 2, 3.1 and 3.3).
+"""NAS filters as chips.
 
 Each condition has exactly one place. Chips never send requests. Every action
-has a visible control: clicking the text or the pencil edits, × removes, "+ Filter
-hinzufügen" adds, a bar under marked chips joins them as an OR group. The
-context menu and Strg+Klick are shortcuts only. The row wraps instead of
+has a visible control: clicking the text or the pencil edits, × removes, "+ Add
+filter" adds, a bar under marked chips joins them as an OR group. The
+context menu and Ctrl+click are shortcuts only. The row wraps instead of
 hiding chips, so what is searched stays visible.
 """
 from ..i18n import key_text
@@ -35,8 +35,8 @@ class Chip(KitChip):
 
     def __init__(self, item, *, marker="", marker_tip="", parent=None):
         self.item=item
-        # Runde S-a1 (3): Hinweis zum Operator ohne Zeichen ohne Glyphe: „warning“ färbt den Chip,
-        # „open“ hängt ein Wort an; die Erklärung steht im Tooltip.
+        # Note on the operator without characters that lack a glyph: "warning" colors the chip,
+        # "open" appends a word; the explanation is in the tooltip.
         #: Marks a condition whose operator is not yet confirmed on the NAS.
         self.base_text=fill(ChipBarTexts.tr("%1 (unverified)"), item.text) if marker == "open" else item.text
         super().__init__(self.base_text,parent=parent,removable=True,tone='warning' if marker == 'warning' else 'default')
@@ -69,14 +69,14 @@ class Chip(KitChip):
     def clicked(self):
         from PySide6.QtWidgets import QApplication
 
-        # Strg+Klick markiert für "Als ODER-Gruppe verbinden" (3.7).
+        # Ctrl+click marks chips for "Join as OR group".
         if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ControlModifier:
             self.selection_toggled.emit(self)
         elif self.item.editable:
             self.edit_requested.emit(self.item)
 
     def set_selected(self, selected):
-        """Marked chips: accent fill from theme.py and a check mark (3.3)."""
+        """Marked chips: accent fill from theme.py and a check mark."""
         super().set_selected(selected)
         self.setProperty('selected',selected)
         self.setAccessibleDescription(ChipBarTexts.tr('marked') if selected else '')
@@ -141,7 +141,7 @@ class ChipBar(QWidget):
         self.expand_button.hide()
         self.title = QLabel(ChipBarTexts.tr("Search filters"))
         actions.addWidget(self.title)
-        # First and filled: the NAS filters are a main part of the search (3.1).
+        # First and filled: the NAS filters are a main part of the search.
         self.add_button = Button()
         self.add_button.setObjectName("addFilterButton")
         self.add_button.setText(ChipBarTexts.tr("+ Search filter"))
@@ -157,7 +157,7 @@ class ChipBar(QWidget):
         actions.addWidget(self.add_button)
         self.area_layout = layout
         self.trailing = actions
-        # Visible way to build an OR group from marked chips (3.3).
+        # Visible way to build an OR group from marked chips.
         self.selection_bar = QWidget()
         bar = FlowLayout(self.selection_bar, spacing=4)
         set_margins(bar, 'flat')
@@ -188,7 +188,7 @@ class ChipBar(QWidget):
         markers = markers or {}
         for chip in self.chips:
             self.area_layout.removeWidget(chip)
-            # Hidden at once: inside a nested event loop (a modal window, the Testlauf step) the
+            # Hidden at once: inside a nested event loop (a modal window, a step of the test run) the
             # deferred deletion waits until that loop ends, and the removed chip stayed visible.
             chip.hide()
             chip.deleteLater()

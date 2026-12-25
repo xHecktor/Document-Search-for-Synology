@@ -19,7 +19,7 @@ def nas_name(address):
 
 
 def short_path(path):
-    """``C:\\Users\\<user>\\SynologyDrive`` with the user shortened to "…" as in draft 0451d; full path in the tooltip."""
+    """``C:\\Users\\<user>\\SynologyDrive`` with the user shortened to "…"; full path in the tooltip."""
     parts = [part for part in path.replace('/', '\\').split('\\') if part]
     return path if len(parts) <= 3 else '\\'.join((parts[0], parts[1], '…', parts[-1]))
 
@@ -32,7 +32,7 @@ def private_name(name):
 
 
 class AccessTableFit(QObject):
-    """Spaltenbreiten und Tabellenhöhe der Windows-Tabelle beim Größenwechsel, vor dem Zeichnen."""
+    """Column widths and table height of the Windows table on a size change, before painting."""
 
     def __init__(self, table):
         super().__init__(table)
@@ -51,12 +51,11 @@ class AccessTableFit(QObject):
 
 
 class HeightForWidthFloor(QObject):
-    """Mindesthöhe eines Abschnitts = Höhe bei seiner Breite.
+    """Minimum height of a section = its height at its width.
 
-    Teil M2: ``Section`` begrenzt senkrecht auf die Vorschlagshöhe. In schmalen
-    Fenstern bricht die Knopfzeile der Zuordnungen um (Höhe bei Breite über der
-    Vorschlagshöhe); die zweite Zeile wurde abgeschnitten und darunter blieb
-    leerer Bildlauf (0421: 41 px mit Abnahmeschriften).
+    ``Section`` limits vertically to the height hint. In narrow windows the button row
+    of the assignments wraps (height for width above the height hint); the second row
+    was cut off and empty scroll space remained below it (41 px with the test fonts).
     """
 
     def __init__(self, section):
@@ -81,7 +80,7 @@ class StorageAccounts:
         self.drafts = {}
         self.mappings_card = mappings_card
         self.windows_bindings = {}
-        # Teil M1: Servername → Konto-ID (oder None = unbekannt) je NAS-Adresse.
+        # Server name → account ID (or None = unknown) per NAS address.
         self.smb_owners = {}
         section = Section(StorageAccountsTexts.tr("Storage locations"))
         form = section.add(Form())
@@ -90,11 +89,11 @@ class StorageAccounts:
         form.add_row(StorageAccountsTexts.tr("Account"), self.choice,
                      help_text=StorageAccountsTexts.tr("Assigns a Windows target to NAS folders of this account. Paths apply per account. “/home” is a different folder for every user."))
         layout.insertWidget(0, section)
-        # Teil M2 (Entwurf 0451d, Fenster 1, Marke 2): Windows-Anmeldungen für alle
-        # Konten dieser NAS; ersetzt Hinweiskasten und „Andere Konten auf …“.
+        # Windows sign-ins for all accounts of this NAS; replaces the notice box
+        # and the row of other accounts.
         self.access = Section(StorageAccountsTexts.tr("Windows sign-ins"), summary=StorageAccountsTexts.tr("applies to all accounts of this NAS"), summary_always=True)
-        # Runde nach 0460g (5d, Entwurf 0451e D): auswählbar wie die Zuordnungen, Knöpfe unter der Liste.
-        self.access_table = TableWidget(0, 4, fill=0, key='settings-storage-access', caps={1: 140, 2: 140, 3: 400})  # 0461b (10): Zustand ganz lesbar
+        # Selectable like the assignments, buttons below the list.
+        self.access_table = TableWidget(0, 4, fill=0, key='settings-storage-access', caps={1: 140, 2: 140, 3: 400})  # state fully readable
         self.access_table.setHorizontalHeaderLabels((StorageAccountsTexts.tr("Route"), StorageAccountsTexts.tr("Account"), StorageAccountsTexts.tr("Drives"), StorageAccountsTexts.tr("State")))
         self.access_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.access_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -102,15 +101,15 @@ class StorageAccounts:
         self.access_table.setItemDelegateForColumn(3, KitDelegate(self.access_table))
         self.access_rows = []
         self.access.add(self.access_table)
-        # Höhe mit Bildlaufleiste vor dem ersten Bild festlegen (sonst verschob sich
-        # „Zuordnungen von …“ nach dem ersten Bild, wenn die Spalten erst danach standen).
+        # Fix the height including the scroll bar before the first paint (otherwise
+        # "Assignments of …" moved after the first paint, when the columns were set only then).
         self.access_fit = AccessTableFit(self.access_table)
         self.mappings_floor = HeightForWidthFloor(mappings_card)
         from PySide6.QtWidgets import QWidget
         from .flow_layout import FlowLayout
         buttons = QWidget()
         row = FlowLayout(buttons, spacing=4)
-        # Alle ohne Hervorhebung wie bei den Zuordnungen; Hauptknopf der Seite bleibt „Speichern“.
+        # All without emphasis, as with the assignments; the page's main button stays "Save".
         self.access_connect = Button(StorageAccountsTexts.tr("Connect"))
         self.access_connect.clicked.connect(self.connect_selected)
         self.access_logout = Button(StorageAccountsTexts.tr("Sign out …"))
@@ -140,8 +139,8 @@ class StorageAccounts:
         config = config.with_account_settings()
         if config.accounts != self.config.with_account_settings().accounts:
             self.windows_bindings.clear()
-        # Teil M3: Entwürfe aller Konten bleiben bis Speichern oder Abbrechen
-        # erhalten; ``reload_values`` (z. B. nach Netzwerkfreigaben) verwarf sie.
+        # Drafts of all accounts are kept until Save or Cancel;
+        # ``reload_values`` (e.g. after network shares) used to discard them.
         if self.identifier:
             self.drafts[self.identifier] = self.dialog.storage_values()
         known = {account.id for account in config.accounts}
@@ -160,7 +159,7 @@ class StorageAccounts:
         self.load(keep or self.config.account_id)
 
     def discard_drafts(self, *_):
-        """Speichern oder Abbrechen beendet alle Entwürfe."""
+        """Save or Cancel ends all drafts."""
         self.drafts.clear()
 
     def saved_values(self, identifier):
@@ -168,7 +167,7 @@ class StorageAccounts:
         return (self.config.for_account(identifier) if account else self.config).to_settings()
 
     def unsaved(self):
-        """``[(Kontoname, Anzahl geänderter Zuordnungen)]`` für die Fußzeile."""
+        """``[(account name, number of changed assignments)]`` for the footer."""
         records = dict(self.drafts)
         if self.identifier:
             records[self.identifier] = self.dialog.storage_values()
@@ -196,7 +195,7 @@ class StorageAccounts:
             dialog.mappings.setRowCount(0)
             dialog._probe_inputs.clear()
             dialog.inventory_snapshot = None
-            for kind, field in (('Lokal', 'local_mappings'), ('SMB', 'smb_mappings')):
+            for kind, field in (('local', 'local_mappings'), ('SMB', 'smb_mappings')):
                 for mapping in values[field]:
                     dialog.add_mapping(mapping['share_prefix'], mapping['windows_root'], kind)
         dialog.storage_error.hide()
@@ -219,7 +218,7 @@ class StorageAccounts:
         self.smb_owners[address] = dict(owners)
 
     def owner_of(self, address, server):
-        """Konto (Account) der Anmeldung über ``server`` oder ``None`` (unbekannt)."""
+        """Account of the sign-in through ``server``, or ``None`` (unknown)."""
         owner = self.smb_owners.get(address, {}).get(server.casefold())
         return next((item for item in self.config.accounts if item.id == owner), None) if owner else None
 
@@ -233,7 +232,7 @@ class StorageAccounts:
         return [item for item in self.config.accounts if item.dsm_url == address]
 
     def present_access(self, account):
-        """Tabelle des Windows-Blocks: Drive Client und je Servername eine Zeile."""
+        """Table of the Windows block: Drive Client and one row per server name."""
         from ..drive.account_bindings import Bindings
         from ..drive.windows_shares import known_servers, server_of
 
@@ -275,7 +274,7 @@ class StorageAccounts:
                 if connected:
                     entry['state'] = (StorageAccountsTexts.tr("connected"), 'ready')
                 else:
-                    # Counts instead of listing (draft 0451e D): how many connections are connected at start.
+                    # Counts instead of listing: how many connections are connected at start.
                     starting = len(autoconnect.targets(self.config, own))
                     #: %1 counts the connections connected at start, %2 all connections of this name.
                     entry['state'] = (StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', str(len(own)))
@@ -322,9 +321,9 @@ class StorageAccounts:
             if match >= 0:
                 table.selectRow(match)
         fit_table_rows(table, 6)
-        # Round after 0461b (10): measure the columns again after filling. The kit measures non-fill columns
-        # only on structure changes or through schedule(); until 5d the button column did this, afterwards
-        # "Account" and "State" kept their width from before filling ("not conne…").
+        # Measure the columns again after filling. The kit measures non-fill columns only on structure
+        # changes or through schedule(); otherwise "Account" and "State" kept their width from before
+        # filling ("not conne…").
         layout = getattr(table, 'column_layout', None)
         if callable(layout) and layout() is not None:
             layout().schedule()
@@ -338,7 +337,7 @@ class StorageAccounts:
         return rows[index] if 0 <= index < len(rows) else None
 
     def update_access_buttons(self, *_):
-        """Knöpfe unter den Anmeldungen wirken auf die gewählte Zeile (Entwurf 0451e D, Marke 6)."""
+        """Buttons below the sign-ins act on the selected row."""
         from .theme import set_enabled
 
         entry = self.selected_access()
@@ -357,7 +356,7 @@ class StorageAccounts:
                     StorageAccountsTexts.tr("Select a sign-in through a network share first."))
 
     def access_buttons_for(self, index):
-        """Select row ``index`` and report the buttons below as ``{key: enabled}`` (Testlauf).
+        """Select row ``index`` and report the buttons below as ``{key: enabled}`` (test run).
 
         Keys: ``connect``, ``connect_for`` (connect for the account without a sign-in), ``logout``, ``manage``.
         """
@@ -380,11 +379,11 @@ class StorageAccounts:
         return self.connect_quietly(entry['server'], [row for row in entry['connections'] if not row.connected])
 
     def connect_quietly(self, server, connections):
-        """„Verbinden“: gespeicherte Verbindungen ohne Abfrage herstellen, mit dem Kennwort des Kontos.
+        """ "Connect": make stored connections without a question, with the account's password.
 
-        Runde nach 0461b (6a): wie Programmstart und „Netzwerkfreigaben“ Benutzer und Kennwort des
-        Kontos, dem die Verbindung gehört (Haken bzw. Zuordnung), aus dem Schlüsselbund. Ohne Kennwort
-        kein Aufruf, Meldung wie Teil P3.
+        As at program start and in "Network shares", user and password of the account that owns the
+        connection (checkbox or assignment) come from the keyring. Without a password there is no
+        call, only a message.
         """
         from ..drive import share_autoconnect as autoconnect
         from .. import diagnostics
@@ -398,19 +397,19 @@ class StorageAccounts:
             results = []
             for row in connections:
                 username, password = autoconnect.credentials_for(config, row, passwords)
-                value = autoconnect.connect_quietly(backend, row, username, password=password, source='knopf',
+                value = autoconnect.connect_quietly(backend, row, username, password=password, source='button',
                                                     record=diagnostics.event)
-                value['konto'] = getattr(autoconnect.account_for(config, row), 'name', '') or username
+                value['account'] = getattr(autoconnect.account_for(config, row), 'name', '') or username
                 results.append(value)
             return results
 
         def done(results):
-            failed = [item for item in results if item['ergebnis'] == 'fehlgeschlagen']
-            missing = [item for item in results if item['ergebnis'] == 'ohne_kennwort']
+            failed = [item for item in results if item['result'] == 'failed']
+            missing = [item for item in results if item['result'] == 'without_password']
             if missing:
-                # Runde nach 0461b (12): beide Wege gescheitert, beide Abhilfen nennen.
+                # Both ways failed: name both remedies.
                 from ..drive.windows_shares import missing_credentials_text
-                text = missing_credentials_text(server, missing[0]['konto'])
+                text = missing_credentials_text(server, missing[0]['account'])
             elif failed:
                 failure = next((autoconnect.failure_for(row.remote, row.local) for row in connections
                                 if autoconnect.failure_for(row.remote, row.local)), None)
@@ -421,7 +420,7 @@ class StorageAccounts:
                 text = ''
             self.dialog.storage_error.set_text(kind='error', text=text)
             self.dialog.storage_error.setVisible(bool(text))
-            if any(item['ergebnis'] == 'verbunden' for item in results):
+            if any(item['result'] == 'connected' for item in results):
                 from .share_autostart import connected
                 connected(self.dialog.parentWidget())
             self.read_windows()
@@ -431,7 +430,7 @@ class StorageAccounts:
         return True
 
     def share_passwords(self):
-        """Kennwörter je Konto aus dem Schlüsselbund (Hauptfenster); im Testlauf erzeugt."""
+        """Passwords per account from the keyring (main window); generated in a test run."""
         injected = getattr(self.dialog, 'share_passwords', None)
         if injected is not None:
             return injected
@@ -466,7 +465,7 @@ class StorageAccounts:
         self.open_shares(account.id if account is not None else self.identifier, server)
 
     def disconnect(self, server, owner, letters, connections):
-        """„Abmelden …“ (bisher „Trennen …“): entfernt alle Verbindungen dieses Namens aus Windows."""
+        """ "Sign out …": removes all connections of this name from Windows."""
         from .message_dialog import MessageDialog, StandardButton
         from PySide6.QtWidgets import QDialog
 
@@ -500,7 +499,7 @@ class StorageAccounts:
         return True
 
     def open_shares(self, identifier, server=''):
-        """Netzwerkfreigaben für ein Konto öffnen, optional mit vorgewähltem Namen."""
+        """Open the network shares for an account, optionally with a preselected name."""
         from .network_shares_dialog import NetworkSharesDialog
 
         dialog = NetworkSharesDialog(self.dialog, account_id=identifier or None, server=server or None)

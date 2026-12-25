@@ -10,18 +10,19 @@ from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import CREDENTIAL_DEVICE, CREDENTIAL_SIGN_IN, CREDENTIAL_PREFIX
 from ..errors import ConfigurationError, CredentialError
 from .credentials import _CREDENTIALW, legacy_namespace, namespace
 
 # Windows accepts prefix filters only; application namespaces have no common prefix.
-LEGACY='synology-document-search-labor'
+LEGACY=CREDENTIAL_PREFIX
 # Last part of the target → kind key; ``ui.credential_panel`` translates kinds when it shows them.
 # Keys: session, device, password, legacy_device, legacy_password, legacy_login, github_token,
 # installer_test, app_entry.
 APP_LABELS=dict((('session','session'),('device','device'),('password','password')))
 
 
-# Messages are translated when shown (task 43 D2a); credential work runs in worker threads.
+# Messages are translated when shown; credential work runs in worker threads.
 class CredentialMetadataTexts(QObject):
     pass
 
@@ -56,7 +57,7 @@ def describe(target,kind,user,comment,changed='',*,current=None):
         for value in (user,target.split('@'+LEGACY,1)[0],target.split(LEGACY+'/',1)[-1]):
             pieces=value.split('|')
             if len(pieces) in {3,4} and endpoint(pieces[0]):nas,account=pieces[:2];break
-        label='legacy_device' if '|geraet' in user+'|'+target else 'legacy_password' if '|passwort' in user+'|'+target else 'legacy_login'
+        label='legacy_device' if CREDENTIAL_DEVICE in user+'|'+target else 'legacy_password' if CREDENTIAL_SIGN_IN in user+'|'+target else 'legacy_login'
     elif target.startswith('SynologyDocumentSearch/GitHub/'):label='github_token'
     elif target.startswith('SynologyDocumentSearch/InstallerTest/'):label='installer_test'
     else:
