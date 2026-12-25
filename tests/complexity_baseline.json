@@ -251,12 +251,6 @@
  "document_search/pdf_audit/page_graphics.py:page_graphics": {
   "max": 27
  },
- "document_search/preview/batch.py:execute": {
-  "max": 26
- },
- "document_search/preview/batch.py:prepare": {
-  "max": 89
- },
  "document_search/preview/reader.py:read_document_bytes": {
   "max": 33
  },
