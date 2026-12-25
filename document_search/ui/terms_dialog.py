@@ -179,9 +179,12 @@ class DictionaryModel(QAbstractListModel):
   """One pass over word and terms (``haystack``, lowercase, in memory instead of SQL per key press);
   when the search text only gets longer (``narrow``), it continues in the matches of the previous run."""
   needle=text.casefold();edited=self.edited();own=self.store.own_words
+  def in_mode(words):
+   if mode==0:return words
+   return tuple(word for word in words if mode==1 and word in edited or mode==2 and word in own)
   if not needle:
    self._last=None
-   self.rows=self.words if mode==0 else tuple(word for word in self.words if mode==1 and word in edited or mode==2 and word in own)
+   self.rows=in_mode(self.words)
    return
   from itertools import compress,repeat
   from operator import contains,or_
@@ -195,7 +198,7 @@ class DictionaryModel(QAbstractListModel):
   words,names,hay=tuple(compress(words,hits)),tuple(compress(names,hits)),tuple(compress(hay,hits))
   self._last=(needle,self.words,words,names,hay)
   rows=ranked_hits(words,names,needle)
-  self.rows=rows if mode==0 else tuple(word for word in rows if mode==1 and word in edited or mode==2 and word in own)
+  self.rows=in_mode(rows)
  def haystack(self):
   """Word and terms per row in lowercase in one string (if missing in the directory, once from ``lookup``)."""
   if self.haystacks is None:
