@@ -159,6 +159,7 @@ acroform
 across
 activation
 actually
+ada
 adapters
 addfilterbutton
 addieren
@@ -172,11 +173,13 @@ administrator
 administratorrechte
 administratorrechten
 adobe
+adopt
 adress
 adresse
 adressen
 adressfrage
 adverb
+advisory
 ady
 adygeisch
 aebe
@@ -249,6 +252,7 @@ allow
 allows
 allusers
 along
+alph
 als
 also
 alt
@@ -482,6 +486,7 @@ artificial
 arw
 arzt
 arztbericht
+asc
 ascending
 asdfghjklöä
 aserbaidschanisch
@@ -506,6 +511,7 @@ atest
 atleast
 atmost
 atomic
+attached
 attachment
 attest
 attribut
@@ -692,12 +698,15 @@ autoprograms
 autor
 autorin
 autorisierte
+autumn
+auxiliary
 außer
 außerdem
 außerhalb
 avi
 await
 away
+axby
 aze
 bach
 backends
@@ -816,6 +825,7 @@ behauptete
 behauptung
 behavioral
 behaviors
+behaviour
 beheben
 behind
 bei
@@ -954,6 +964,7 @@ bestätigtes
 bestätigung
 bestätigungsfenster
 bestätigungsfrist
+bet
 beta
 beteiligten
 betrag
@@ -1097,6 +1108,7 @@ browserprofil
 browserprofile
 browserprofils
 browseröffnung
+brrr
 brötchen
 brücke
 bua
@@ -1169,6 +1181,7 @@ cgi
 chance
 changelog
 charprocs
+charset
 charts
 chdir
 checkmark
@@ -1203,6 +1216,7 @@ clicking
 clipping
 clixml
 closes
+coarse
 coded
 codepfade
 codepoint
@@ -1213,6 +1227,7 @@ collapsing
 collecting
 collector
 collects
+colon
 colorspace
 combobox
 combofield
@@ -1235,6 +1250,7 @@ complex
 composed
 compoundflag
 compoundmin
+compoundrule
 comprehensible
 compressed
 compte
@@ -1242,6 +1258,7 @@ computer
 computes
 computing
 con
+concept
 concrete
 concurrency
 conda
@@ -1266,6 +1283,7 @@ contract
 contracts
 contradict
 contradicted
+contradicting
 contradicts
 contribute
 controlled
@@ -1281,7 +1299,9 @@ correct
 correctly
 costs
 could
+counterexample
 countingsearch
+courier
 covering
 covers
 crash
@@ -1479,6 +1499,7 @@ derselbe
 derselben
 derzeit
 des
+desc
 descendantfonts
 descendants
 describes
@@ -1581,6 +1602,7 @@ div
 divehi
 diverged
 division
+dns
 doch
 docker
 docprops
@@ -1589,6 +1611,7 @@ doctype
 documentation
 documentonfile
 does
+dog
 dokument
 dokumente
 dokumentensammlung
@@ -1621,6 +1644,7 @@ downloadverwaltung
 downloadziel
 downloadziele
 downloadübersicht
+dpapi
 dprofiler
 draft
 dragged
@@ -2067,6 +2091,7 @@ especially
 esperanto
 est
 established
+estimated
 estnisch
 etwa
 etwas
@@ -2086,6 +2111,7 @@ everywhere
 evil
 exactly
 exakt
+exam
 exceed
 exceeded
 excerpts
@@ -2093,6 +2119,7 @@ excludes
 excluding
 exclusions
 executability
+executing
 execution
 executionpolicy
 exercise
@@ -2106,6 +2133,7 @@ expands
 expansions
 expectation
 expects
+experiment
 experimentally
 experimentell
 expire
@@ -2128,6 +2156,7 @@ externen
 externer
 externes
 extraarguments
+extractable
 extraction
 extrahierbaren
 extrahierbarer
@@ -2177,6 +2206,7 @@ fattura
 faulty
 favorit
 favoriten
+favorites
 fax
 fcfcfc
 fdb
@@ -2261,6 +2291,7 @@ fewer
 ffa
 fffd
 ffffff
+figures
 fiktive
 fil
 filed
@@ -2336,6 +2367,7 @@ followup
 fontbbox
 fontdir
 fontmatrix
+forbiddenword
 forces
 fordert
 foreignapplication
@@ -2379,6 +2411,7 @@ frage
 fragen
 fragt
 fragte
+fraktur
 framed
 frami
 franz
@@ -2487,6 +2520,7 @@ garantiee
 garantiekarte
 garantien
 garantiere
+garden
 garten
 gartenbau
 gartenhausumbauplanung
@@ -2773,6 +2807,7 @@ gmail
 gmt
 gnu
 goes
+golden
 gom
 google
 got
@@ -2900,6 +2935,7 @@ handwerkerrechnung
 handwerkerrechung
 handwerkerreichung
 handwerkzeug
+handwriting
 hanging
 happen
 happens
@@ -3148,6 +3184,7 @@ independent
 independently
 indexieren
 indexierte
+indexing
 individual
 individually
 indizierter
@@ -3197,6 +3234,7 @@ installationsstatus
 installationstest
 installdelete
 installers
+installertest
 installierbares
 installiere
 installieren
@@ -3522,6 +3560,7 @@ krankmeldung
 kreis
 kreisen
 kroatisch
+krrr
 kuendigng
 kuendigung
 kuendigungen
@@ -3883,6 +3922,7 @@ massentreffer
 massstab
 master
 mathematik
+matrices
 matter
 matters
 mauer
@@ -3904,6 +3944,7 @@ maßgeblich
 maßgebliche
 mean
 means
+meantime
 meanwhile
 measuring
 medien
@@ -4082,6 +4123,7 @@ muss
 must
 muster
 musterallee
+musterdorf
 musterlabel
 musterliste
 mustermann
@@ -4184,6 +4226,7 @@ nebenkostenabrechnug
 nebenkostenabrechnung
 nebenläufigen
 nechter
+needaffix
 needs
 nef
 negations
@@ -4285,6 +4328,7 @@ ninstallationsquelle
 ninstallationsstatus
 ninstalliert
 ninstallierte
+nita
 nitem
 nkein
 nkeine
@@ -4317,6 +4361,7 @@ noffizieller
 nologo
 non
 noninteractive
+nonline
 nope
 noprofile
 nor
@@ -4453,6 +4498,7 @@ occurred
 oci
 ocrv
 oct
+octet
 oder
 odia
 odoc
@@ -4596,6 +4642,7 @@ paged
 pagefaultcount
 pagefileusage
 pagekey
+pageobject
 pagge
 paginiert
 paginierung
@@ -4682,6 +4729,7 @@ pfeilmenü
 pfeiltasten
 pflanze
 pflicht
+pfx
 photofilters
 photoplaces
 photosmap
@@ -4847,9 +4895,11 @@ protokolliert
 protokolls
 protokollwechsel
 prototype
+prove
 provide
 provided
 provisioning
+provides
 prozent
 prozess
 prozessbaums
@@ -4925,6 +4975,7 @@ punkt
 punkte
 pur
 purl
+purple
 pus
 push
 pyc
@@ -5013,6 +5064,7 @@ ranking
 rapport
 rarely
 rasenmäher
+rasterize
 rat
 rate
 ratelimit
@@ -5075,15 +5127,19 @@ recieve
 reckoning
 recognizable
 recognizer
+recognizers
 recommendation
 recompressed
 reconciliation
 reconnects
+recovering
 recreate
 recyclers
 redacted
 redirect
+redoing
 redraw
+reduce
 referenz
 referenzabzug
 referenzwerten
@@ -5408,6 +5464,7 @@ scrollt
 sdaten
 sdevice
 sds
+sdsnomatch
 searchareacompact
 searchbutton
 searchhelp
@@ -5418,6 +5475,7 @@ sechsstelligen
 sechzig
 see
 seeblick
+sees
 segoe
 sehen
 sehr
@@ -5470,6 +5528,7 @@ senkrechter
 senkt
 separat
 separate
+separated
 separately
 separater
 separation
@@ -5491,10 +5550,12 @@ setindexwidget
 setupmutex
 setzen
 setzt
+seven
 sfx
 shadertools
 shaper
 sharealike
+sharedstrings
 sharedwithme
 sharp
 shiboken
@@ -5552,6 +5613,7 @@ signs
 sigsegv
 silently
 silentlycontinue
+silver
 sim
 simpler
 simulation
@@ -5565,6 +5627,7 @@ sindhi
 singhalesisch
 singlepagesheets
 singular
+sinple
 sinthetic
 site
 sites
@@ -5704,6 +5767,7 @@ sprachübernahme
 spread
 spreadsheet
 spreadsheets
+spring
 springen
 springt
 spritze
@@ -5856,6 +5920,7 @@ städte
 stücke
 suaheli
 subclassed
+subfolders
 subheading
 subheadings
 submenus
@@ -5937,6 +6002,7 @@ sued
 suitable
 summarized
 summe
+summer
 sundanesisch
 superseded
 supplies
@@ -5961,6 +6027,7 @@ synchrones
 synchronisationsmodus
 synchronisationsnachweis
 synchronisierung
+synchronization
 synchronous
 synchronously
 syncroot
@@ -6059,6 +6126,7 @@ tcom
 tcon
 tcp
 tcreate
+tea
 teams
 technically
 technisch
@@ -6216,6 +6284,7 @@ tit
 titel
 titelseite
 tls
+tokenized
 told
 toml
 tomorrow
@@ -6227,6 +6296,8 @@ took
 tooldivider
 tooltips
 topf
+topics
+tor
 touched
 touchpad
 tounicode
@@ -6282,11 +6353,14 @@ trennstrich
 trennt
 trennung
 trennzeichen
+tries
 trifft
 triggers
+trip
 trotz
 trotzdem
 troubleshooting
+trrr
 truth
 truthful
 tschechisch
@@ -6310,6 +6384,7 @@ tyv
 tät
 täten
 töpfe
+tür
 türkis
 türkisch
 uac
@@ -6337,6 +6412,7 @@ ufffdrnerkissen
 ufffdrper
 ufo
 ugs
+uhr
 uhrzeit
 uig
 uigurisch
@@ -6400,6 +6476,7 @@ underlined
 understandable
 undoes
 undrawn
+unencrypted
 unerwartet
 unerwartete
 unerwarteter
@@ -6542,6 +6619,7 @@ usemrcish
 usepreviouslanguage
 useprevioustasks
 usergrp
+userunit
 uses
 ust
 usual
@@ -6590,6 +6668,7 @@ verbunden
 verbundene
 verbundener
 verdict
+verdicts
 verdächtig
 verein
 vereinfacht
@@ -6763,6 +6842,7 @@ virtuelle
 virtuellen
 visuelle
 vmrss
+vnd
 vocabularies
 void
 volatile
@@ -6913,12 +6993,14 @@ wav
 wavy
 wax
 waypoints
+weak
 webadresse
 webadressen
 webapi
 webengine
 webenginecore
 webm
+webman
 webp
 webseite
 webviewquick
@@ -6984,6 +7066,7 @@ whether
 who
 whoever
 whose
+why
 wichtig
 widerlegt
 widerrufen
@@ -7019,6 +7102,7 @@ windir
 windowsapps
 winget
 winpthreads
+winter
 winterreifen
 winterrifen
 wir
@@ -7120,9 +7204,11 @@ xef
 xfb
 xfcr
 xfe
+xfex
 xff
 xffsynthetic
 xhecktor
+xhr
 xls
 xmlns
 xmpmeta

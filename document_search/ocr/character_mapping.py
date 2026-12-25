@@ -1,5 +1,6 @@
 """Recover horizontal PDF font character maps from an OCR character sample."""
 from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 import re
@@ -9,6 +10,7 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, DecodedStreamObject, NameObject
 
 from ..errors import UserCancelled
+from .text_overlay import render_document, render_image
 
 MIN_SIMILARITY = 0.96
 MIN_CHARACTERS = 20
@@ -19,41 +21,48 @@ CELL = 24
 UNICODE = NameObject('/ToUnicode')
 
 
+def _resource(resources, kind):
+    entries = resources.get(kind, {})
+    return entries.get_object() if entries else {}
+
+
+def _code_width(font):
+    """Bytes per character; 0 if the encoding of a composite font is not supported."""
+    if font and font.get('/Subtype') == '/Type0':
+        return 2 if font.get('/Encoding') == '/Identity-H' else 0
+    return 1
+
+
+def _shown_bytes(operands, operator):
+    for string in operands[0] if operator == b'TJ' else operands[-1:]:
+        if isinstance(string, bytes):
+            yield string
+        elif hasattr(string, 'original_bytes'):
+            yield string.original_bytes
+
+
 def codes_in(content, resources, pdf, depth=0, seen=frozenset()):
+    """Font identity, character code and font of the shown text, also inside forms."""
     if content is None or depth > 8:
         return
-    fonts = resources.get('/Font', {})
-    fonts = fonts.get_object() if fonts else {}
-    objects = resources.get('/XObject', {})
-    objects = objects.get_object() if objects else {}
-    font, width, stack = None, 1, []
+    fonts, objects = _resource(resources, '/Font'), _resource(resources, '/XObject')
+    font, stack = None, []
     for operands, operator in ContentStream(content, pdf).operations:
         if operator == b'q':
-            stack.append((font, width))
+            stack.append(font)
         elif operator == b'Q' and stack:
-            font, width = stack.pop()
+            font = stack.pop()
         elif operator == b'Tf':
             reference = fonts.get(operands[0])
             font = reference.get_object() if reference is not None else None
-            width = 1
-            if font and font.get('/Subtype') == '/Type0':
-                width = 2 if font.get('/Encoding') == '/Identity-H' else 0
         elif operator == b'Do':
             reference = objects.get(operands[0])
-            if reference is not None:
-                form = reference.get_object()
-                if form.get('/Subtype') == '/Form' and id(form) not in seen:
-                    nested = form.get('/Resources', resources).get_object()
-                    yield from codes_in(form, nested, pdf, depth + 1, seen | {id(form)})
-        elif font is not None and width and operator in {b'Tj', b'TJ', b"'", b'"'}:
-            strings = operands[0] if operator == b'TJ' else operands[-1:]
-            for string in strings:
-                if isinstance(string, bytes):
-                    data = string
-                elif hasattr(string, 'original_bytes'):
-                    data = string.original_bytes
-                else:
-                    continue
+            form = reference.get_object() if reference is not None else {}
+            if form.get('/Subtype') == '/Form' and id(form) not in seen:
+                nested = form.get('/Resources', resources).get_object()
+                yield from codes_in(form, nested, pdf, depth + 1, seen | {id(form)})
+        elif font is not None and operator in {b'Tj', b'TJ', b"'", b'"'} and (width := _code_width(font)):
+            for data in _shown_bytes(operands, operator):
                 for start in range(0, len(data) - width + 1, width):
                     yield id(font), data[start:start + width], font
 
@@ -194,143 +203,183 @@ def contextual_value(candidates, contexts, dictionary):
     return ''
 
 
-def repair(source, target, samples, cancelled, *, dictionary=None):
-    """Write a candidate copy. Return the verified pages and OCR similarity."""
-    from .text_overlay import render_document
+def _page_resources(page):
+    return page.get('/Resources', {}).get_object() if page.get('/Resources') else {}
 
-    writer = PdfWriter(clone_from=source)
-    fonts, all_codes = {}, defaultdict(set)
-    page_keys = {}
+
+def _used_codes(writer, cancelled):
+    """Fonts by identity, their used codes, and the pairs of font and code on each page."""
+    fonts, codes, pages = {}, defaultdict(set), {}
     for number, page in enumerate(writer.pages, 1):
         if cancelled.is_set():
             raise UserCancelled()
-        resources = page.get('/Resources', {}).get_object() if page.get('/Resources') else {}
-        keys = set()
-        for identity, code, font in codes_in(page.get_contents(), resources, writer):
+        pages[number] = set()
+        for identity, code, font in codes_in(page.get_contents(), _page_resources(page), writer):
             fonts[identity] = font
-            all_codes[identity].add(code)
-            keys.add((identity, code))
-        page_keys[number] = keys
-    candidates = sorted(set().union(*(page_keys[number] for number in samples)), key=lambda key: (key[0], key[1]))
-    if not 0 < len(candidates) <= MAX_GLYPHS:
-        return (), {}
-    markers = {chr(0xE000 + index): key for index, key in enumerate(candidates)}
+            codes[identity].add(code)
+            pages[number].add((identity, code))
+    return fonts, codes, pages
+
+
+def _write_marked(writer, fonts, markers, target):
+    """Write a copy in which each code reads as its own marker, then restore the fonts."""
     by_font = defaultdict(dict)
     for marker, (identity, code) in markers.items():
         by_font[identity][code] = marker
     originals = {identity: fonts[identity].get(UNICODE) for identity in by_font}
     for identity, codes in by_font.items():
         cmap(writer, fonts[identity], codes)
-    marked = Path(target).with_name('glyph-probe.pdf')
-    writer.write(marked)
-    votes, references, observed = defaultdict(Counter), {}, set()
-    contexts, ocr_texts = defaultdict(list), {}
-    hints_by_font = {identity: named_codes(fonts[identity]) for identity in by_font}
-    spacing = {marker for marker, (identity, code) in markers.items()
-               if hints_by_font[identity].get(code) == (' ',)}
+    writer.write(target)
+    for identity, original in originals.items():
+        if original is not None:
+            fonts[identity][UNICODE] = original
+        else:
+            del fonts[identity][UNICODE]
+
+
+@dataclass
+class Evidence:
+    """What the OCR sample says about each pair of font and code."""
+    votes: dict = field(default_factory=lambda: defaultdict(Counter))
+    contexts: dict = field(default_factory=lambda: defaultdict(list))
+    observed: set = field(default_factory=set)
+    # By page number: the recognized characters and the text layer of the recognition.
+    characters: dict = field(default_factory=dict)
+    texts: dict = field(default_factory=dict)
+
+    def add(self, keys, matches, expected, text):
+        """Count the matches of a page; the order of the text decides if both agree on most characters."""
+        context = context_for(text, expected)
+        anchors = sum(match == character for match, character in zip(matches, expected))
+        ordered = len(matches) == len(expected) and anchors >= len(matches) * .8
+        for index, (key, character) in enumerate(zip(keys, matches)):
+            if ordered:
+                character = expected[index]
+                if index in context:
+                    self.contexts[key].append(context[index])
+            if character:
+                self.votes[key][character] += 1
+
+
+def _compare(marked, samples, markers, hints, cancelled):
+    """Match the marked glyphs of the sample pages with the recognized characters at their places."""
+    evidence = Evidence()
+    spacing = {marker for marker, (identity, code) in markers.items() if hints[identity].get(code) == (' ',)}
     with render_document(marked) as document:
         for number, (box_file, raster_width, raster_height) in samples.items():
             if cancelled.is_set():
                 raise UserCancelled()
             size = document.pagePointSize(number - 1)
-            references[number], grid = ocr_sample(box_file, size.width(), size.height(), raster_width, raster_height)
+            expected, grid = ocr_sample(box_file, size.width(), size.height(), raster_width, raster_height)
             selection = document.getAllText(number - 1)
-            glyphs = []
+            keys, matches = [], []
             for index, marker in enumerate(selection.text()[:MAX_PAGE_CHARACTERS]):
                 if marker not in markers or marker in spacing:
                     continue
-                observed.add(markers[marker])
                 glyph = document.getSelectionAtIndex(number - 1, selection.startIndex() + index, 1)
-                character = match_character(glyph.boundingRectangle(), grid)
-                glyphs.append((marker, character))
-            expected = references[number]
+                keys.append(markers[marker])
+                matches.append(match_character(glyph.boundingRectangle(), grid))
+            evidence.observed.update(keys)
+            evidence.characters[number] = expected
             layer = box_file.with_suffix('.pdf')
             if layer.is_file():
-                ocr_texts[number] = PdfReader(layer).pages[0].extract_text()
-            word_context = context_for(ocr_texts.get(number, ''), expected)
-            anchors = sum(match == character for (_, match), character in zip(glyphs, expected))
-            ordered = len(glyphs) == len(expected) and anchors >= len(glyphs) * .8
-            for index, (marker, character) in enumerate(glyphs):
-                if ordered:
-                    character = expected[index]
-                    if index in word_context:
-                        contexts[markers[marker]].append(word_context[index])
-                if character:
-                    votes[markers[marker]][character] += 1
-    for identity in by_font:
-        if originals[identity] is not None:
-            fonts[identity][UNICODE] = originals[identity]
-        else:
-            del fonts[identity][UNICODE]
-    complete = {}
-    for identity, codes in by_font.items():
-        hints = hints_by_font[identity]
-        learned = consistent_named_map(identity, all_codes[identity], hints, votes)
-        if learned:
-            complete[identity] = learned
-            continue
-        for code in codes:
-            counter = votes[identity, code]
-            if not counter and len(hints.get(code, ())) == 1:
-                learned[code] = hints[code][0]
-            if counter:
-                character, count = counter.most_common(1)[0]
-                if count / counter.total() >= MIN_VOTE_SHARE:
-                    learned[code] = character
-                else:
-                    candidates = tuple(hint for hint in hints.get(code, ()) if hint in counter)
-                    resolved = (candidates[0] if len(candidates) == 1 else
-                                contextual_value(counter, contexts[identity, code], dictionary))
-                    if resolved:
-                        learned[code] = resolved
-        missing = all_codes[identity] - learned.keys()
-        if len(missing) == 1 and missing <= codes.keys() and all(
-            (identity, code) not in observed for code in missing
-        ):
-            # PDFium normalizes spacing glyphs while building its text selection.
-            # Require that final extraction agrees with OCR before keeping this.
-            learned[missing.pop()] = ' '
-        if learned.keys() == all_codes[identity]:
-            complete[identity] = learned
-    if not complete:
-        return (), {}
-    # Use a fresh clone so temporary marker CMaps never reach the output file.
+                evidence.texts[number] = PdfReader(layer).pages[0].extract_text()
+            evidence.add(keys, matches, expected, evidence.texts.get(number, ''))
+    return evidence
+
+
+def _character(counter, hints, contexts, dictionary):
+    """Character of one code, or '' if the evidence is not clear enough."""
+    if not counter:
+        return hints[0] if len(hints) == 1 else ''
+    character, count = counter.most_common(1)[0]
+    if count / counter.total() >= MIN_VOTE_SHARE:
+        return character
+    agreeing = [hint for hint in hints if hint in counter]
+    return agreeing[0] if len(agreeing) == 1 else contextual_value(counter, contexts, dictionary)
+
+
+def _font_map(identity, codes, sampled, hints, evidence, dictionary):
+    """Character of every used code of a font, or {} if one stays unknown."""
+    learned = consistent_named_map(identity, codes, hints, evidence.votes)
+    if learned:
+        return learned
+    for code in sampled:
+        character = _character(evidence.votes[identity, code], hints.get(code, ()),
+                               evidence.contexts[identity, code], dictionary)
+        if character:
+            learned[code] = character
+    missing = codes - learned.keys()
+    if len(missing) == 1 and missing <= sampled and all((identity, code) not in evidence.observed for code in missing):
+        # PDFium normalizes spacing glyphs while building its text selection.
+        # Require that final extraction agrees with OCR before keeping this.
+        learned[missing.pop()] = ' '
+    return learned if learned.keys() == codes else {}
+
+
+def _translated(source, writer, maps):
+    """A fresh clone with the new maps, so temporary marker CMaps never reach the output file."""
     output = PdfWriter(clone_from=source)
-    translated = {}
+    done = set()
     for before, after in zip(writer.pages, output.pages):
         old_resources = before['/Resources'] if '/Resources' in before else {}
         new_resources = after['/Resources'] if '/Resources' in after else {}
         old = codes_in(before.get_contents(), old_resources, writer)
         new = codes_in(after.get_contents(), new_resources, output)
         for (identity, _, _), (_, _, font) in zip(old, new):
-            if identity in complete and identity not in translated:
-                cmap(output, font, complete[identity])
-                translated[identity] = font
+            if identity in maps and identity not in done:
+                cmap(output, font, maps[identity])
+                done.add(identity)
+    return output
+
+
+def _plausible(text, ocr_text, dictionary):
+    """Whether enough words are known and the words agree with the text layer of the recognition."""
+    words = re.findall(r'[^\W\d_]{3,}', text)
+    if dictionary and words:
+        attested = sum(dictionary.has_word(word) or bool(dictionary.inflections(word)) for word in words)
+        if attested / len(words) < .25:
+            return False
+    if ocr_text is None:
+        return True
+    actual, expected = (' '.join(unicodedata.normalize('NFKC', value).split()) for value in (text, ocr_text))
+    return SequenceMatcher(None, actual, expected, autojunk=False).ratio() >= MIN_SIMILARITY
+
+
+def repair(source, target, samples, cancelled, *, dictionary=None):
+    """Write a candidate copy. Return the verified pages and OCR similarity."""
+    writer = PdfWriter(clone_from=source)
+    fonts, codes, page_keys = _used_codes(writer, cancelled)
+    keys = sorted(set().union(*(page_keys[number] for number in samples)))
+    if not 0 < len(keys) <= MAX_GLYPHS:
+        return (), {}
+    markers = {chr(0xE000 + index): key for index, key in enumerate(keys)}
+    hints = {identity: named_codes(fonts[identity]) for identity, _ in keys}
+    marked = Path(target).with_name('glyph-probe.pdf')
+    _write_marked(writer, fonts, markers, marked)
+    evidence = _compare(marked, samples, markers, hints, cancelled)
+    maps = {}
+    for identity in hints:
+        sampled = {code for font, code in keys if font == identity}
+        learned = _font_map(identity, codes[identity], sampled, hints[identity], evidence, dictionary)
+        if learned:
+            maps[identity] = learned
+    if not maps:
+        return (), {}
+    output = _translated(source, writer, maps)
     similarities, verified = {}, []
-    for number, characters in references.items():
+    for number, characters in evidence.characters.items():
         if cancelled.is_set():
             raise UserCancelled()
-        if not any(identity in complete for identity, _ in page_keys[number]):
+        if not any(identity in maps for identity, _ in page_keys[number]):
             continue
         text = output.pages[number - 1].extract_text()
         recognized = normalized(''.join(characters))
-        actual = normalized(text)
         if len(recognized) < MIN_CHARACTERS:
             continue
-        similarity = SequenceMatcher(None, actual, recognized, autojunk=False).ratio()
+        similarity = SequenceMatcher(None, normalized(text), recognized, autojunk=False).ratio()
         similarities[number] = round(similarity, 4)
-        words = re.findall(r'[^\W\d_]{3,}', text)
-        if dictionary and words:
-            attested = sum(dictionary.has_word(word) or bool(dictionary.inflections(word)) for word in words)
-            if attested / len(words) < .25:
-                continue
-        if number in ocr_texts:
-            ocr_text = ocr_texts[number]
-            actual_words = ' '.join(unicodedata.normalize('NFKC', text).split())
-            expected_words = ' '.join(unicodedata.normalize('NFKC', ocr_text).split())
-            if SequenceMatcher(None, actual_words, expected_words, autojunk=False).ratio() < MIN_SIMILARITY:
-                continue
-        if similarity >= MIN_SIMILARITY:
+        if similarity >= MIN_SIMILARITY and _plausible(text, evidence.texts.get(number), dictionary):
             verified.append(number)
     if verified:
         output.write(target)
@@ -345,7 +394,6 @@ def recommended_for(source, pages, config, tools, cancelled):
     from ..pdf_audit.engine import PLACEHOLDER, network_path
     from .engine import copy_bounded, run_process
     from .private_temp import private_directory
-    from .text_overlay import render_document, render_image
 
     source = Path(source)
     if network_path(source) or source.is_symlink():

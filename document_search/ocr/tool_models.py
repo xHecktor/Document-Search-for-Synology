@@ -41,65 +41,62 @@ def needs_formats(config):
     except (OSError,ValueError):return True
 
 
-def install_models(event,*,directory=None,opener=None,languages=None,progress=lambda text:None,repair=False):
-    root=safe_path(Path(directory) if directory is not None else model_directory())
-    try:own=root.resolve()==model_directory().resolve()
-    except ConfigurationError:own=False
+def _check_folder(root):
     if not root.is_absolute():raise ConfigurationError(OcrModelTexts.tr("The model folder must be local and absolute."))
     for item in (root,*root.parents):
         if item.exists() and (item.is_symlink() or getattr(item.lstat(),'st_file_attributes',0)&0x400):
             raise ConfigurationError(OcrModelTexts.tr("The model folder must not be a link."))
-    root.mkdir(parents=True,exist_ok=True)
-    protect_directory(root)
-    opener=opener or urllib.request.build_opener(NoRedirect())
-    from .languages import tesseract_catalog
-    catalog=tesseract_catalog()
-    selected=tuple(HASHES) if languages is None else tuple(dict.fromkeys(languages))
-    if any(code not in catalog for code in selected):
-        raise ConfigurationError(OcrModelTexts.tr("No confirmed Tesseract language selection."))
-    for language in selected:
-        expected=HASHES.get(language)
-        spec=catalog[language]
-        if not 0<spec['size']<=MAX_MODEL:raise ConfigurationError(OcrModelTexts.tr("This language model exceeds the absolute download limit."))
-        if event.is_set():raise UserCancelled()
-        target=root/(language+'.traineddata')
-        if target.exists():
-            if verified_model(target,language):continue
-            if not repair or not own:
-                raise ConfigurationError(OcrModelTexts.tr("An existing language model is not overwritten without a confirmed repair."))
-            from .tessdata import provenance
-            origin=provenance(root).get(language,{})
-            if not isinstance(origin,dict) or origin.get('origin') not in {'download','system'}:
-                raise ConfigurationError(OcrModelTexts.tr("The app's own origin record is missing. This file is not overwritten by a repair."))
-        staging=root/('.'+uuid.uuid4().hex+'.part')
-        try:
-            url=f'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/{REVISION}/{language}.traineddata'
-            request=urllib.request.Request(url,headers={'User-Agent':'SynologyDocumentSearch'})
-            digest=hashlib.sha256();blob=hashlib.sha1(f"blob {spec['size']}\0".encode());count=0;deadline=time.monotonic()+120
-            with opener.open(request,timeout=8) as incoming,staging.open('xb') as outgoing:
-                read=getattr(incoming,'read1',incoming.read)
-                while True:
-                    if event.is_set():raise UserCancelled()
-                    if time.monotonic()>deadline:raise ConfigurationError(OcrModelTexts.tr("The model transfer reached its time limit."))
-                    block=read(65536)
-                    if not block:break
-                    count+=len(block)
-                    if count>spec['size']:raise ConfigurationError(OcrModelTexts.tr("The language model exceeds the bound size."))
-                    digest.update(block);blob.update(block);outgoing.write(block)
-                    progress(OcrModelTexts.tr("Language model %1: %2 bytes").replace('%2',str(count)).replace('%1',language))
-                outgoing.flush();os.fsync(outgoing.fileno())
-            if count!=spec['size'] or (digest.hexdigest()!=expected if expected else blob.hexdigest()!=spec['git_sha1']):
-                raise ConfigurationError(OcrModelTexts.tr("The checksum of the language model does not match."))
+
+
+def _publish(staging,target,*,overwrite=False):
+    """An existing file is only replaced on request."""
+    if overwrite and target.exists():os.replace(staging,target)
+    elif os.name=='nt':os.rename(staging,target)
+    else:os.link(staging,target)
+
+
+def _needs_model(root,language,*,may_repair):
+    """False for a verified model; a different file is only replaced if the app loaded it."""
+    target=root/(language+'.traineddata')
+    if not target.exists():return True
+    if verified_model(target,language):return False
+    if not may_repair:
+        raise ConfigurationError(OcrModelTexts.tr("An existing language model is not overwritten without a confirmed repair."))
+    from .tessdata import provenance
+    origin=provenance(root).get(language,{})
+    if not isinstance(origin,dict) or origin.get('origin') not in {'download','system'}:
+        raise ConfigurationError(OcrModelTexts.tr("The app's own origin record is missing. This file is not overwritten by a repair."))
+    return True
+
+
+def _download(language,spec,staging,opener,event,progress):
+    """Load a model into ``staging`` and check it; returns its SHA-256."""
+    url=f'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/{REVISION}/{language}.traineddata'
+    request=urllib.request.Request(url,headers={'User-Agent':'SynologyDocumentSearch'})
+    digest=hashlib.sha256();blob=hashlib.sha1(f"blob {spec['size']}\0".encode());count=0;deadline=time.monotonic()+120
+    with opener.open(request,timeout=8) as incoming,staging.open('xb') as outgoing:
+        read=getattr(incoming,'read1',incoming.read)
+        while True:
             if event.is_set():raise UserCancelled()
-            if repair and target.exists():os.replace(staging,target)
-            elif os.name=='nt':os.rename(staging,target)
-            else:os.link(staging,target)
-            if own:
-                from .tessdata import record
-                record(root,language,'download',digest.hexdigest())
-        finally:staging.unlink(missing_ok=True)
-    # A separate TESSDATA_PREFIX also changes the lookup for output configs.
-    # These are fixed Tesseract parameters, not downloaded programs or user data.
+            if time.monotonic()>deadline:raise ConfigurationError(OcrModelTexts.tr("The model transfer reached its time limit."))
+            block=read(65536)
+            if not block:break
+            count+=len(block)
+            if count>spec['size']:raise ConfigurationError(OcrModelTexts.tr("The language model exceeds the bound size."))
+            digest.update(block);blob.update(block);outgoing.write(block)
+            progress(OcrModelTexts.tr("Language model %1: %2 bytes").replace('%2',str(count)).replace('%1',language))
+        outgoing.flush();os.fsync(outgoing.fileno())
+    expected=HASHES.get(language)
+    if count!=spec['size'] or (digest.hexdigest()!=expected if expected else blob.hexdigest()!=spec['git_sha1']):
+        raise ConfigurationError(OcrModelTexts.tr("The checksum of the language model does not match."))
+    return digest.hexdigest()
+
+
+def _install_configs(root,event):
+    """A separate TESSDATA_PREFIX also changes the lookup for output configs.
+
+    These are fixed Tesseract parameters, not downloaded programs or user data.
+    """
     configs=root/'configs'
     if configs.is_symlink() or configs.exists() and getattr(configs.lstat(),'st_file_attributes',0)&0x400:
         raise ConfigurationError(OcrModelTexts.tr("The model configuration folder must not be a link."))
@@ -114,9 +111,38 @@ def install_models(event,*,directory=None,opener=None,languages=None,progress=la
         try:
             with staging.open('xb') as handle:handle.write(content);handle.flush();os.fsync(handle.fileno())
             if event.is_set():raise UserCancelled()
-            if os.name=='nt':os.rename(staging,target)
-            else:os.link(staging,target)
+            _publish(staging,target)
         finally:staging.unlink(missing_ok=True)
+
+
+def install_models(event,*,directory=None,opener=None,languages=None,progress=lambda text:None,repair=False):
+    root=safe_path(Path(directory) if directory is not None else model_directory())
+    try:own=root.resolve()==model_directory().resolve()
+    except ConfigurationError:own=False
+    _check_folder(root)
+    root.mkdir(parents=True,exist_ok=True)
+    protect_directory(root)
+    opener=opener or urllib.request.build_opener(NoRedirect())
+    from .languages import tesseract_catalog
+    catalog=tesseract_catalog()
+    selected=tuple(HASHES) if languages is None else tuple(dict.fromkeys(languages))
+    if any(code not in catalog for code in selected):
+        raise ConfigurationError(OcrModelTexts.tr("No confirmed Tesseract language selection."))
+    for language in selected:
+        spec=catalog[language]
+        if not 0<spec['size']<=MAX_MODEL:raise ConfigurationError(OcrModelTexts.tr("This language model exceeds the absolute download limit."))
+        if event.is_set():raise UserCancelled()
+        if not _needs_model(root,language,may_repair=repair and own):continue
+        staging=root/('.'+uuid.uuid4().hex+'.part')
+        try:
+            digest=_download(language,spec,staging,opener,event,progress)
+            if event.is_set():raise UserCancelled()
+            _publish(staging,root/(language+'.traineddata'),overwrite=repair)
+            if own:
+                from .tessdata import record
+                record(root,language,'download',digest)
+        finally:staging.unlink(missing_ok=True)
+    _install_configs(root,event)
     return str(root)
 
 
@@ -142,13 +168,6 @@ def verified_model(path,code):
         spec=tesseract_catalog().get(code)
         return bool(spec and len(data)==spec['size'] and hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==spec['git_sha1'])
     except (OSError,ConfigurationError):return False
-
-
-def managed_models():
-    from .languages import tesseract_catalog
-    root=model_directory()
-    return tuple(code for code in tesseract_catalog()
-                 if verified_model(root/(code+'.traineddata'),code))
 
 
 def remove_model(code,event):

@@ -32,6 +32,12 @@ class ReviewedRead:
     identity_namespace: str = ""
 
 
+def named_call(values):
+    """Whether the values name an API and a method in the known form."""
+    api, method = values.get("api"), values.get("method")
+    return bool(isinstance(api, str) and API_NAME.fullmatch(api) and isinstance(method, str) and re.fullmatch(r"[A-Za-z_]{1,40}", method))
+
+
 class BrowserObservation:
     def __init__(self, core, origin, cancelled, *, approvals=(), requests=100, seconds=600):
         if type(requests) is not int or not 1 <= requests <= 1000 or type(seconds) is not int or not 1 <= seconds <= 1800:
@@ -88,46 +94,48 @@ class BrowserObservation:
             raise ValueError
         return values
 
-    def route(self, route):
-        request = route.request
-        if not self.gate():
-            route.abort()
-            return
-        if not self.core.same_origin(request.url, self.origin):
-            route.abort()  # never forward credentials or active API calls elsewhere
-            return
-        path = urllib.parse.urlsplit(request.url).path
-        if "/webapi/" not in path:
-            query = urllib.parse.parse_qsl(urllib.parse.urlsplit(request.url).query, keep_blank_values=True)
-            cache_only = all(k in {"v", "version"} and re.fullmatch(r"[0-9._-]{1,32}", v) for k,v in query)
-            static = path.startswith(("/webman/", "/web_images/", "/scripts/")) and path.endswith((".js", ".css", ".png", ".svg", ".ico", ".woff", ".woff2", ".html"))
-            if request.method == "GET" and cache_only and request.resource_type in {"document", "script", "stylesheet", "image", "font"} and static:
-                route.continue_()
-            elif request.method == "GET" and not query and path in {"", "/", "/webman/", "/webman/index.cgi"}:
-                route.continue_()
-            else:
-                route.abort()
-            return
-        self.attempts += 1
+    @staticmethod
+    def _page_part(request):
+        """Whether a request outside the API is a start page or an unchanged static file."""
+        url = urllib.parse.urlsplit(request.url)
+        query = urllib.parse.parse_qsl(url.query, keep_blank_values=True)
+        if request.method != "GET":
+            return False
+        if not query and url.path in {"", "/", "/webman/", "/webman/index.cgi"}:
+            return True
+        cache_only = all(k in {"v", "version"} and re.fullmatch(r"[0-9._-]{1,32}", v) for k,v in query)
+        static = url.path.startswith(("/webman/", "/web_images/", "/scripts/")) and url.path.endswith((".js", ".css", ".png", ".svg", ".ico", ".woff", ".woff2", ".html"))
+        return cache_only and static and request.resource_type in {"document", "script", "stylesheet", "image", "font"}
+
+    def _single_call(self, request):
+        """Values of the one API call in a request, or None if it is refused as a whole."""
         try:
             values = self.envelope(request.url, request.post_data)
-            calls = self.core.api_calls(request.url, request.post_data)
-            if len(calls) != 1:
-                raise ValueError
-            api, method = values.get("api"), values.get("method")
-            if not isinstance(api, str) or not API_NAME.fullmatch(api) or not isinstance(method, str) or not re.fullmatch(r"[A-Za-z_]{1,40}", method):
-                raise ValueError
+            if len(self.core.api_calls(request.url, request.post_data)) == 1 and named_call(values):
+                return values
         except (ValueError, TypeError, RecursionError):
-            # Observe only bounded, sanitized intent names from an RPC. The
-            # entire envelope is still refused; no inner method is executed.
-            try:
-                for call in self.core.api_calls(request.url, request.post_data)[:32]:
-                    self.record_intent(call)
-            except (ValueError, TypeError, RecursionError):
-                pass
-            route.abort()
-            return
-        pair = api, method
+            pass
+        # Observe only bounded, sanitized intent names from an RPC. The
+        # entire envelope is still refused; no inner method is executed.
+        try:
+            for call in self.core.api_calls(request.url, request.post_data)[:32]:
+                self.record_intent(call)
+        except (ValueError, TypeError, RecursionError):
+            pass
+        return None
+
+    def _sign_in_allowed(self, values):
+        # Only ordinary explicitly enabled login. No device registration or
+        # foreign cookies/SIDs are loaded; values never enter the report.
+        without_token = str(values.get("enable_device_token", "no")).lower() in {"no", "false", "0"}
+        return self.allow_login and without_token and not any(k in values for k in ("device_id", "device_name", "device_token"))
+
+    def _api_allowed(self, request):
+        """Record the intent of an API request; only sign-in and reviewed reads may run."""
+        values = self._single_call(request)
+        if values is None:
+            return False
+        pair = values["api"], values["method"]
         # A reviewed API name does not authorize an arbitrary CGI path or verb.
         # Other dispatchers require a separate source review in this standalone
         # observer; recording their intent does not grant execution rights.
@@ -136,38 +144,40 @@ class BrowserObservation:
             endpoints.add("/webapi/query.cgi")
         elif pair == ("SYNO.API.Auth", "login"):
             endpoints.add("/webapi/auth.cgi")
-        if path not in endpoints or request.method not in {"GET", "POST"}:
+        if urllib.parse.urlsplit(request.url).path not in endpoints or request.method not in {"GET", "POST"}:
             self.record_intent(values)
-            route.abort()
-            return
-        # Only ordinary explicitly enabled login. No device registration or
-        # foreign cookies/SIDs are loaded; values never enter the report.
+            return False
         if pair == ("SYNO.API.Auth", "login"):
-            consent = str(values.get("enable_device_token", "no")).lower() in {"no", "false", "0"}
-            if self.allow_login and consent and not any(k in values for k in ("device_id", "device_name", "device_token")):
-                self.report["request_count"] += 1
-                route.continue_()
-            else:
-                route.abort()
-            return
+            return self._sign_in_allowed(values)
         row = self.record_intent(values)
-        if row is None:
-            route.abort()
-            return
-        if pair not in self.approvals:
-            route.abort()
-            return
+        if row is None or pair not in self.approvals:
+            return False
         row["status"] = "incomplete"
         row["reason"] = "observed_read"
         self.pending[request] = (row, self.approvals[pair], self.source)
-        self.report["request_count"] += 1
-        route.continue_()
+        return True
+
+    def route(self, route):
+        request = route.request
+        # Never forward credentials or active API calls to another origin.
+        if not self.gate() or not self.core.same_origin(request.url, self.origin):
+            allowed = False
+        elif "/webapi/" not in urllib.parse.urlsplit(request.url).path:
+            allowed = self._page_part(request)
+        else:
+            self.attempts += 1
+            allowed = self._api_allowed(request)
+            if allowed:
+                self.report["request_count"] += 1
+        if allowed:
+            route.continue_()
+        else:
+            route.abort()
 
     def record_intent(self, values):
-        api, method = values.get("api"), values.get("method")
-        if len(self.report["results"]) >= self.maximum or not isinstance(api, str) or not API_NAME.fullmatch(api) or not isinstance(method, str) or not re.fullmatch(r"[A-Za-z_]{1,40}", method):
+        if len(self.report["results"]) >= self.maximum or not named_call(values):
             return None
-        row = dict(id=self.source + "-" + str(len(self.report["results"])+1), api=api, method=method,
+        row = dict(id=self.source + "-" + str(len(self.report["results"])+1), api=values["api"], method=values["method"],
                    status=NOT_TESTED, reason="unknown_method", parameter_schema=self.bounded_schema({k:v for k,v in values.items() if not SECRET.search(k)}))
         self.report["results"].append(row)
         return row
@@ -179,6 +189,29 @@ class BrowserObservation:
                 self.report["limitations"].append("schema_truncated")
             return {"type": result["type"]}
         return result
+
+    def _note_error(self, row, code):
+        row["api_error"] = code
+        self.report["error_codes"].append(code)
+        if code in (106, 107, 119):
+            self.report["stop_reason"] = "session_expired"
+            self.closed = True
+        self.failures = self.failures + 1 if code == 1600 else 0
+        if self.failures >= 2:
+            self.report["stop_reason"] = "paused_repeated_transient_errors"
+            self.closed = True
+
+    def _count_identities(self, row, approval, source, items):
+        """Keep only salted tokens of the identities, never the values themselves."""
+        for key in approval.items_path:
+            items = items[key]
+        if not isinstance(items, list) or len(items) > 1000:
+            return
+        for item in items:
+            identity = item.get(approval.identity_field) if isinstance(item, dict) else None
+            if type(identity) in (str, int):
+                self.tokens[source].add((approval.identity_namespace, hmac.new(self.salt, str(identity).encode(), hashlib.sha256).digest()))
+        row["identity_count"] = len(self.tokens[source])
 
     def response(self, response):
         pending = self.pending.pop(response.request, None)
@@ -196,26 +229,9 @@ class BrowserObservation:
             row["response_schema"] = self.bounded_schema(value)
             error = value.get("error", {}) if isinstance(value, dict) else {}
             if isinstance(error, dict) and type(error.get("code")) is int and 0 <= error["code"] <= 999999:
-                row["api_error"] = error["code"]
-                self.report["error_codes"].append(error["code"])
-                if error["code"] in (106, 107, 119):
-                    self.report["stop_reason"] = "session_expired"
-                    self.closed = True
-                self.failures = self.failures + 1 if error["code"] == 1600 else 0
-                if self.failures >= 2:
-                    self.report["stop_reason"] = "paused_repeated_transient_errors"
-                    self.closed = True
-            if not approval.items_path or not approval.identity_field:
-                return
-            items = value
-            for key in approval.items_path:
-                items = items[key]
-            if isinstance(items, list) and len(items) <= 1000:
-                for item in items:
-                    identity = item.get(approval.identity_field) if isinstance(item, dict) else None
-                    if type(identity) in (str, int):
-                        self.tokens[source].add((approval.identity_namespace, hmac.new(self.salt, str(identity).encode(), hashlib.sha256).digest()))
-                row["identity_count"] = len(self.tokens[source])
+                self._note_error(row, error["code"])
+            if approval.items_path and approval.identity_field:
+                self._count_identities(row, approval, source, value)
         except (ValueError, TypeError, KeyError, OverflowError):
             pass
 

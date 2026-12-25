@@ -89,40 +89,44 @@ def trial(
     return result
 
 
+def _completed(trial, now):
+    """Uncontaminated, run for its whole duration and at most 30 days old."""
+    return bool(
+        trial.get("uncontaminated")
+        and trial.get("elapsed_seconds", 0) >= trial.get("duration_minutes", 0) * 60 - 2
+        and 0 <= now - trial.get("timestamp", 0) <= 30 * 86400
+    )
+
+
+def _comparable(idle, active):
+    """The same process, version and timeout, but another sign-in and not a longer trial."""
+    return (
+        idle.get("process_id") == active.get("process_id")
+        and idle.get("auth_generation") != active.get("auth_generation")
+        and idle.get("dsm_version") == active.get("dsm_version")
+        and idle.get("dsm_version") not in (None, UNKNOWN_VERSION)
+        and idle.get("configured_timeout_minutes") == active.get("configured_timeout_minutes")
+        and idle.get("duration_minutes", 0) <= active.get("duration_minutes", 0)
+    )
+
+
 def evidence(reports, scope, *, now=None):
+    """The latest periodic trial that survived while a comparable idle session expired."""
     now = time.time() if now is None else now
     trials = [
         r["session_trial"]
         for r in reports
         if r.get("scope") == scope and "session_trial" in r
     ]
-    for active in reversed(trials):
-        if not (
-            active.get("mode") == "periodic"
-            and active.get("outcome") == "valid"
-            and active.get("uncontaminated")
-            and active.get("probes", 0) >= 3
-            and active.get("elapsed_seconds", 0)
-            >= active.get("duration_minutes", 0) * 60 - 2
-            and 0 <= now - active.get("timestamp", 0) <= 30 * 86400
-        ):
-            continue
-        for idle in trials:
-            if (
-                idle.get("mode") == "idle"
-                and idle.get("outcome") == "expired"
-                and idle.get("dsm_code") == 106
-                and idle.get("uncontaminated")
-                and idle.get("process_id") == active.get("process_id")
-                and idle.get("auth_generation") != active.get("auth_generation")
-                and idle.get("dsm_version") == active.get("dsm_version")
-                and idle.get("dsm_version") not in (None, UNKNOWN_VERSION)
-                and idle.get("configured_timeout_minutes")
-                == active.get("configured_timeout_minutes")
-                and idle.get("duration_minutes", 0) <= active.get("duration_minutes", 0)
-                and idle.get("elapsed_seconds", 0)
-                >= idle.get("duration_minutes", 0) * 60 - 2
-                and 0 <= now - idle.get("timestamp", 0) <= 30 * 86400
-            ):
-                return {**active, "idle_expired": True, "periodic_survived": True}
+    survived = [
+        t for t in trials
+        if t.get("mode") == "periodic" and t.get("outcome") == "valid" and t.get("probes", 0) >= 3 and _completed(t, now)
+    ]
+    expired = [
+        t for t in trials
+        if t.get("mode") == "idle" and t.get("outcome") == "expired" and t.get("dsm_code") == 106 and _completed(t, now)
+    ]
+    for active in reversed(survived):
+        if any(_comparable(idle, active) for idle in expired):
+            return {**active, "idle_expired": True, "periodic_survived": True}
     return None

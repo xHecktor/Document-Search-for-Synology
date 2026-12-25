@@ -1,9 +1,9 @@
 """NAS search conditions and filters for cached metadata; no additional index."""
 
 from dataclasses import asdict, dataclass
-from datetime import datetime, date, time, timedelta
+from datetime import datetime, date, timedelta
 from .query import compile_query, literal, native_keyword
-from .criteria import compile_criteria
+from .criteria import compile_criteria, day_start
 from .facets import CATEGORIES, category
 
 from ..errors import ConfigurationError
@@ -24,6 +24,31 @@ def modified_datetime(value):
         )
     except (ValueError, OverflowError, OSError):
         return None
+
+
+def in_period(value, start, end):
+    """Whether the local calendar day of a stored date lies between two ISO days; an unknown date never does."""
+    moment = modified_datetime(value)
+    if not moment:
+        return False
+    if moment.tzinfo:
+        moment = moment.astimezone()
+    day = moment.date().isoformat()
+    return (not start or day >= start) and (not end or day <= end)
+
+
+def is_below(path, folder):
+    """Whether a share path is this folder or lies in it."""
+    return path == folder or path.startswith(folder.rstrip("/") + "/")
+
+
+# Results that a chosen source accepts; "both" counts as name and as content.
+ACCEPTED_SOURCES = {
+    "name": {"name", "both"},
+    "content": {"content", "both"},
+    "both": {"both"},
+    "unknown": {"unknown"},
+}
 
 
 @dataclass(frozen=True)
@@ -96,7 +121,6 @@ class Filters:
                 or not 0 <= getattr(result, key) <= 1000000000
                 for key in ("min_kb", "max_kb")
             )
-            or type(result.local_only) is not bool
             or type(result.server_filters) is not bool
         ):
             raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid size filters."))
@@ -138,78 +162,52 @@ class Filters:
 
     def criteria(self):
         """Field/value Lucene clauses observed in official Synology Finder.js."""
-        clauses = []
+        clauses = self._content_clauses()
+        if self.server_filters:
+            clauses += self._file_clauses()
+        return compile_criteria(self.extra_criteria, prefix=clauses)
+
+    def _content_clauses(self):
         terms = []
         for text, operator in ((self.content_all, "&&"), (self.content_any, "||")):
             if text.strip():
                 atoms = [literal(term) for term in text.split()]
                 terms.append("(" + f" {operator} ".join(atoms) + ")")
-        if self.content_none.strip():
-            terms.extend("!" + literal(term) for term in self.content_none.split())
+        terms.extend("!" + literal(term) for term in self.content_none.split())
         if self.content_phrase.strip():
             terms.append(literal(self.content_phrase.strip(), phrase=True))
-        if terms:
-            clauses.append({"field": "SYNOMDTextContent", "value": " && ".join(terms)})
-        if self.server_filters:
-            if self.kind != "all":
-                clauses.append(
-                    {
-                        "field": "SYNOMDIsDir",
-                        "value": "N" if self.kind == "files" else "Y",
-                    }
+        return [{"field": "SYNOMDTextContent", "value": " && ".join(terms)}] if terms else []
+
+    def _file_clauses(self):
+        """Kind, extension, size and modification date."""
+        clauses = []
+        if self.kind != "all":
+            clauses.append({"field": "SYNOMDIsDir", "value": "N" if self.kind == "files" else "Y"})
+        extensions = [
+            literal(value.strip().lstrip(".").lower())
+            for value in self.extensions.split(",")
+            if value.strip()
+        ]
+        if extensions:
+            clauses.append({"field": "SYNOMDExtension", "value": " OR ".join(extensions)})
+        if self.min_kb or self.max_kb:
+            if self.max_kb and self.min_kb > self.max_kb:
+                raise ConfigurationError(
+                    lambda: FiltersErrorTexts.tr("The minimum file size is above the maximum.")
                 )
-            extensions = [
-                literal(value.strip().lstrip(".").lower())
-                for value in self.extensions.split(",")
-                if value.strip()
-            ]
-            if extensions:
-                clauses.append(
-                    {"field": "SYNOMDExtension", "value": " OR ".join(extensions)}
+            high = self.max_kb * 1024 if self.max_kb else "*"
+            clauses.append({"field": "SYNOMDFSSize", "value": f"[{self.min_kb * 1024} TO {high}]"})
+        if self.date_from or self.date_to:
+            if self.date_from and self.date_to and self.date_from > self.date_to:
+                raise ConfigurationError(
+                    lambda: FiltersErrorTexts.tr("The start date is after the end date.")
                 )
-            if self.min_kb or self.max_kb:
-                if self.max_kb and self.min_kb > self.max_kb:
-                    raise ConfigurationError(
-                        lambda: FiltersErrorTexts.tr("The minimum file size is above the maximum.")
-                    )
-                clauses.append(
-                    {
-                        "field": "SYNOMDFSSize",
-                        "value": f"[{self.min_kb * 1024} TO {self.max_kb * 1024 if self.max_kb else '*'}]",
-                    }
-                )
-            if self.date_from or self.date_to:
-                if self.date_from and self.date_to and self.date_from > self.date_to:
-                    raise ConfigurationError(
-                        lambda: FiltersErrorTexts.tr("The start date is after the end date.")
-                    )
-                start = (
-                    int(
-                        datetime.combine(
-                            date.fromisoformat(self.date_from), time.min
-                        ).timestamp()
-                    )
-                    if self.date_from
-                    else 0
-                )
-                end = (
-                    int(
-                        datetime.combine(
-                            date.fromisoformat(self.date_to) + timedelta(days=1),
-                            time.min,
-                        ).timestamp()
-                    )
-                    - 1
-                    if self.date_to
-                    else 2147483647
-                )
-                clauses.append(
-                    {
-                        "field": "SYNOMDContentModificationDate",
-                        "value": f"[{start} TO {end}]",
-                    }
-                )
-        return compile_criteria(self.extra_criteria, prefix=clauses)
+            start = day_start(date.fromisoformat(self.date_from)) if self.date_from else 0
+            end = 2147483647
+            if self.date_to:
+                end = day_start(date.fromisoformat(self.date_to) + timedelta(days=1)) - 1
+            clauses.append({"field": "SYNOMDContentModificationDate", "value": f"[{start} TO {end}]"})
+        return clauses
 
     def keyword(self, text):
         return compile_query(text, preserve_groups=True) if self.syntax == "boolean" else native_keyword(text)
@@ -218,90 +216,42 @@ class Filters:
         if self.categories and category(hit) not in self.categories:
             return False
         from ..storage_status import matches_availability
-        if not matches_availability(self.availability,hit,path):return False
+        if not matches_availability(self.availability, hit, path):
+            return False
         if self.share and hit.share_path.split("/")[1:2] != [self.share]:
             return False
         if self.created_from or self.created_to:
-            value = next(
-                (value for label, value in hit.metadata if label == "Created"), ""
-            )
-            created = modified_datetime(value)
-            if not created:
+            created = next((value for label, value in hit.metadata if label == "Created"), "")
+            if not in_period(created, self.created_from, self.created_to):
                 return False
-            day = (
-                created.astimezone().date().isoformat()
-                if created.tzinfo
-                else created.date().isoformat()
-            )
-            if (
-                self.created_from
-                and day < self.created_from
-                or self.created_to
-                and day > self.created_to
-            ):
-                return False
-
-        if self.match_source == "name" and hit.match_source not in {"name", "both"}:
+        if self.match_source != "all" and hit.match_source not in ACCEPTED_SOURCES[self.match_source]:
             return False
-        if self.match_source == "content" and hit.match_source not in {
-            "content",
-            "both",
-        }:
+        if self.kind != "all" and hit.is_dir != (self.kind == "directories"):
             return False
-        if (
-            self.match_source in {"both", "unknown"}
-            and hit.match_source != self.match_source
-        ):
-            return False
-        if (self.kind == "files" and hit.is_dir) or (
-            self.kind == "directories" and not hit.is_dir
-        ):
-            return False
-        extensions = {
-            v.strip().casefold().lstrip(".")
-            for v in self.extensions.split(",")
-            if v.strip()
-        }
-        if extensions and (
-            hit.is_dir or hit.extension.casefold().lstrip(".") not in extensions
-        ):
+        if self.extensions and not self._matches_extension(hit):
             return False
         prefix = self.share_prefix.strip().rstrip("/")
-        if (
-            prefix
-            and hit.share_path != prefix
-            and not hit.share_path.startswith(prefix + "/")
-        ):
+        if prefix and not is_below(hit.share_path, prefix):
             return False
-        name = hit.name.casefold()
+        if (self.name_all or self.name_any or self.name_none) and not self._matches_name(hit.name.casefold()):
+            return False
+        if (self.min_kb or self.max_kb) and not self._matches_size(hit.size):
+            return False
+        return not (self.date_from or self.date_to) or in_period(hit.modified, self.date_from, self.date_to)
+
+    def _matches_extension(self, hit):
+        extensions = {v.strip().casefold().lstrip(".") for v in self.extensions.split(",") if v.strip()}
+        return not extensions or not hit.is_dir and hit.extension.casefold().lstrip(".") in extensions
+
+    def _matches_name(self, name):
+        """All, any and none of the words, in a name in lower case."""
         if any(word not in name for word in self.name_all.casefold().split()):
             return False
-        if self.name_any.strip() and not any(
-            word in name for word in self.name_any.casefold().split()
-        ):
+        if self.name_any.strip() and not any(word in name for word in self.name_any.casefold().split()):
             return False
-        if any(word in name for word in self.name_none.casefold().split()):
+        return not any(word in name for word in self.name_none.casefold().split())
+
+    def _matches_size(self, size):
+        if size is None:
             return False
-        if (self.min_kb or self.max_kb) and hit.size is None:
-            return False
-        if self.min_kb and hit.size < self.min_kb * 1024:
-            return False
-        if self.max_kb and hit.size > self.max_kb * 1024:
-            return False
-        if self.date_from or self.date_to:
-            modified = modified_datetime(hit.modified)
-            if modified is None:
-                return False
-            day = (
-                modified.astimezone().date().isoformat()
-                if modified.tzinfo
-                else modified.date().isoformat()
-            )
-            if (
-                self.date_from
-                and day < self.date_from
-                or self.date_to
-                and day > self.date_to
-            ):
-                return False
-        return True
+        return size >= self.min_kb * 1024 and (not self.max_kb or size <= self.max_kb * 1024)

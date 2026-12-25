@@ -75,45 +75,69 @@ class TaskFile:
         return (AbbyyTaskTexts.tr("MRC on, JPEG %1") if self.mrc else AbbyyTaskTexts.tr("MRC off, JPEG %1")).replace('%1',str(self.jpeg))
 
 
+def _parsed(path):
+    """Root and all nodes of a task file; ValueError if it is no task or unusually large or deep."""
+    safe_path(path)
+    if not path.is_file() or not 0<path.stat().st_size<=MAX_TASK:raise ValueError()
+    data=path.read_bytes()
+    if len(data)>MAX_TASK or not data.strip(b'\0'):raise ValueError()
+    text=data.decode('utf-16') if data.startswith((b'\xff\xfe',b'\xfe\xff')) else data.decode('utf-8-sig')
+    if '<!DOCTYPE' in text.upper() or '<!ENTITY' in text.upper():raise ValueError()
+    root=ET.fromstring(text)
+    if root.tag!='{'+NAMESPACE+'}hfTask' or not 0<len(root.get('name','').strip())<=256:raise ValueError()
+    nodes=list(root.iter())
+    if len(nodes)>20000:raise ValueError()
+    stack=[(root,0)]
+    while stack:
+        node,depth=stack.pop()
+        if depth>64:raise ValueError()
+        stack.extend((child,depth+1) for child in node)
+    return root,nodes
+
+
+def _settings(root,nodes):
+    """Known settings of a task with exactly one input; a value is None if it is missing or ambiguous."""
+    if any(sum(local_name(node.tag)==name for node in nodes)!=1 for name in ('engineTask','addImages')):raise ValueError()
+    engine=child(root,'engineTask');source=child(engine,'addImages')
+    if engine is None or source is None:raise ValueError()
+    saves=children(child(engine,'saveStepsCollection'),'step')
+    if not saves:raise ValueError()
+    save=saves[0] if len(saves)==1 else None
+    pdf=child(child(save,'exportOptions'),'pdfOptions')
+    picture=child(pdf,'pictureOptions')
+    post=child(engine,'postProcessing')
+    values={key:attribute(node,key) for node,keys in (
+        (root,('name','startType')),(source,('folderType','folderPath','processSubfolders')),
+        (engine,('fileSplitMode',)),(save,('exportFormat','exportOptionsModification','exportName','savePath')),
+        (pdf,('exportMode','options')),(picture,('jpegQuality',)),(post,('postProcessAction',))) for key in keys}
+    values['saveStepCount']=len(saves)
+    return values
+
+
+def _languages(nodes):
+    tokens=(token.strip() for node in nodes if local_name(node.tag)=='language'
+            for token in (attribute(node,'languages') or '').split(','))
+    return tuple(dict.fromkeys(token for token in tokens if token))
+
+
+def _uses_mrc(flags):
+    """None if the options are missing or not in the known form."""
+    if flags is None:return None
+    tokens=[flag.strip() for flag in flags.split(',')] if flags.strip() else []
+    if all(re.fullmatch(r'PDFEOA_[A-Za-z0-9_]+',flag) for flag in tokens):return 'PDFEOA_UseMRC' in tokens
+    return None
+
+
 def read_task(path):
     path=Path(path);fallback=TaskFile(path,path.stem)
     try:
-        safe_path(path)
-        if not path.is_file() or not 0<path.stat().st_size<=MAX_TASK:raise ValueError()
-        data=path.read_bytes()
-        if len(data)>MAX_TASK or not data.strip(b'\0'):raise ValueError()
-        text=data.decode('utf-16') if data.startswith((b'\xff\xfe',b'\xfe\xff')) else data.decode('utf-8-sig')
-        if '<!DOCTYPE' in text.upper() or '<!ENTITY' in text.upper():raise ValueError()
-        root=ET.fromstring(text)
-        if root.tag!='{'+NAMESPACE+'}hfTask' or not 0<len(root.get('name','').strip())<=256:raise ValueError()
-        nodes=list(root.iter())
-        if len(nodes)>20000:raise ValueError()
-        stack=[(root,0)]
-        while stack:
-            node,depth=stack.pop()
-            if depth>64:raise ValueError()
-            stack.extend((child,depth+1) for child in node)
-        engines=[node for node in nodes if local_name(node.tag)=='engineTask']
-        images=[node for node in nodes if local_name(node.tag)=='addImages']
-        if len(engines)!=1 or len(images)!=1:raise ValueError()
-        engine=child(root,'engineTask');source=child(engine,'addImages')
-        if engine is None or source is None:raise ValueError()
-        saves=children(child(engine,'saveStepsCollection'),'step')
-        if not saves:raise ValueError()
-        save=saves[0] if len(saves)==1 else None
-        pdf=child(child(save,'exportOptions'),'pdfOptions')
-        picture=child(pdf,'pictureOptions')
-        post=child(engine,'postProcessing')
-        values={key:attribute(node,key) for node,keys in (
-            (root,('name','startType')),(source,('folderType','folderPath','processSubfolders')),
-            (engine,('fileSplitMode',)),(save,('exportFormat','exportOptionsModification','exportName','savePath')),
-            (pdf,('exportMode','options')),(picture,('jpegQuality',)),(post,('postProcessAction',))) for key in keys}
-        values['saveStepCount']=len(saves)
+        root,nodes=_parsed(path)
+        values=_settings(root,nodes)
         from .abbyy_values import assess,has_unknown
-        assessed,unknown=assess(values);problems=list(assessed);advisory=list(unknown)
+        assessed,unknown=assess(values);problems=list(assessed)
         unconfirmed=has_unknown(values)
-        if len(saves)!=1:problems.append(AbbyyTaskTexts.tr("There is not exactly one save step"))
-        languages=tuple(dict.fromkeys(token.strip() for node in nodes if local_name(node.tag)=='language' for token in (attribute(node,'languages') or '').split(',') if token.strip()))
+        if values['saveStepCount']!=1:problems.append(AbbyyTaskTexts.tr("There is not exactly one save step"))
+        languages=_languages(nodes)
         values['languages']=','.join(languages)
         digest=hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
         evaluated=set(values)
@@ -123,13 +147,10 @@ def read_task(path):
         incoming=values['folderPath'] or '';outgoing=values['savePath'] or ''
         if not incoming:problems.append(AbbyyTaskTexts.tr("The input folder is missing or ambiguous"))
         if not outgoing:problems.append(AbbyyTaskTexts.tr("The output folder is missing or ambiguous"))
-        flags=values['options'];mrc=None;jpeg=values['jpegQuality']
-        if flags is not None:
-            tokens=[flag.strip() for flag in flags.split(',')] if flags.strip() else []
-            if all(re.fullmatch(r'PDFEOA_[A-Za-z0-9_]+',flag) for flag in tokens):mrc='PDFEOA_UseMRC' in tokens
+        jpeg=values['jpegQuality']
         quality=int(jpeg) if jpeg is not None and jpeg.isdecimal() and 0<=int(jpeg)<=100 else None
         return TaskFile(path,root.get('name').strip(),True,tuple(problems),incoming,outgoing,
-                        mrc,quality,digest,tuple(advisory),tuple(values.items()),languages,unconfirmed)
+                        _uses_mrc(values['options']),quality,digest,unknown,tuple(values.items()),languages,unconfirmed)
     except (OSError,ValueError,ET.ParseError,UnicodeError,ConfigurationError):return replace(fallback,problems=(AbbyyTaskTexts.tr("The task file is damaged or has an unknown structure"),))
 
 
@@ -202,44 +223,65 @@ class TaskDetail:
     key: str=''
 
 
+def _language_names(codes):
+    from .language_names import language_name
+    names={'English':'eng','French':'fra','German':'deu','GermanNewSpelling':'deu','Spanish':'spa','Italian':'ita'}
+    return ', '.join(dict.fromkeys(language_name(names[code]) if code in names else code for code in codes))
+
+
+def _setting_detail(label,key,values):
+    """Row of one known setting, with an instruction if it does not fit."""
+    from .abbyy_values import display
+    value,state,instruction=display(key,values.get(key))
+    return TaskDetail(label,value+('\n'+instruction if instruction else ''),state,key)
+
+
+def _format_detail(values):
+    from .abbyy_values import display
+    parts=[display(key,values.get(key)) for key in ('exportFormat','exportOptionsModification','exportMode')]
+    states={state for value,state,instruction in parts}
+    state=next((state for state in ('error','warning') if state in states),'ready')
+    instruction='\n'+next((part[2] for part in parts if part[2]),'') if state!='ready' else ''
+    return TaskDetail(AbbyyTaskTexts.tr("Output"),', '.join(part[0] for part in parts)+instruction,state,'format')
+
+
+def _folder_detail(label,key,folder,*,usable=True):
+    return TaskDetail(label,folder or AbbyyTaskTexts.tr("Missing"),'ready' if folder and usable else 'error',key)
+
+
+def _compression_detail(task,*,replacing):
+    uncertain=task and (task.mrc is None or task.jpeg is None or replacing and task.lossy)
+    return TaskDetail(AbbyyTaskTexts.tr("Image compression"),task.compression if task else AbbyyTaskTexts.tr("Not confirmed"),
+                      'warning' if uncertain else 'neutral','compression')
+
+
+def _quota_detail(used,reserve):
+    #: %1 counts pages used by the app in the last 30 days.
+    text=(AbbyyTaskTexts.tr("%1 of 5000 pages in 30 days").replace('%1',str(used)) if used is not None
+          else AbbyyTaskTexts.tr("Not confirmed"))
+    return TaskDetail(AbbyyTaskTexts.tr("Quota"),text,'warning' if used is None or used>=reserve else 'neutral','quota')
+
+
 def task_details(task,*,used=0,reserve=4500,replacing=False,summary_error=''):
     """Read-only task facts and per-row assessment, independent of widgets."""
     values=dict(task.fields) if task else {}
-    present=lambda key:values.get(key) or AbbyyTaskTexts.tr("Not stated")
-    valid=bool(task and task.valid)
-    errors=task.problems if task else (AbbyyTaskTexts.tr("No task selected"),)
-    from .language_names import language_name
-    names={'English':'eng','French':'fra','German':'deu','GermanNewSpelling':'deu','Spanish':'spa','Italian':'ita'}
-    languages=', '.join(dict.fromkeys(language_name(names[name]) if name in names else name for name in task.languages)) if task else ''
-    pdf=all(values.get(key)==value for key,value in (('exportFormat','pdf'),('exportOptionsModification','PdfSearchable'),('exportMode','BPEM_ImageOnText')))
-    #: Kept as one sentence after the setting name “Subfolders”.
-    subfolders=(AbbyyTaskTexts.tr("are not processed") if values.get('processSubfolders')=='false' else
-                AbbyyTaskTexts.tr("are processed; the app export is flat") if values.get('processSubfolders')=='true' else AbbyyTaskTexts.tr("Not stated"))
-    rows=[('task',TaskDetail(AbbyyTaskTexts.tr("Task"),task.name if task else AbbyyTaskTexts.tr("No task selected"),'neutral' if valid and not summary_error else 'error')),
-        ('input',TaskDetail(AbbyyTaskTexts.tr("Input"),task.incoming if task and task.incoming else AbbyyTaskTexts.tr("Missing"),'ready' if task and task.incoming and values.get('folderType')=='local' else 'error')),
-        ('output',TaskDetail(AbbyyTaskTexts.tr("Output"),task.outgoing if task and task.outgoing else AbbyyTaskTexts.tr("Missing"),'ready' if task and task.outgoing else 'error')),
-        ('startType',TaskDetail(AbbyyTaskTexts.tr("Schedule"),AbbyyTaskTexts.tr("Every minute") if values.get('startType')=='everyMinute' else present('startType'),'neutral' if values.get('startType')=='everyMinute' else 'warning')),
-        ('processSubfolders',TaskDetail(AbbyyTaskTexts.tr("Subfolders"),subfolders,'neutral' if values.get('processSubfolders')=='false' else 'warning')),
-        ('fileSplitMode',TaskDetail(AbbyyTaskTexts.tr("Splitting"),AbbyyTaskTexts.tr("One document per file") if values.get('fileSplitMode')=='documentOnFile' and values.get('saveStepCount')==1 else present('fileSplitMode'),'ready' if values.get('fileSplitMode')=='documentOnFile' and values.get('saveStepCount')==1 else 'error')),
-        ('format',TaskDetail(AbbyyTaskTexts.tr("Output"),AbbyyTaskTexts.tr("Searchable PDF, image over text") if pdf else ', '.join(str(present(key)) for key in ('exportFormat','exportOptionsModification','exportMode')),'ready' if pdf else 'error')),
-        ('exportName',TaskDetail(AbbyyTaskTexts.tr("Output name"),AbbyyTaskTexts.tr("same as source file") if values.get('exportName')=='[F]' else present('exportName'),'ready' if values.get('exportName')=='[F]' else 'error')),
-        ('postProcessAction',TaskDetail(AbbyyTaskTexts.tr("Post-processing"),AbbyyTaskTexts.tr("none") if values.get('postProcessAction')=='nothing' else present('postProcessAction'),'neutral')),
-        ('languages',TaskDetail(AbbyyTaskTexts.tr("OCR languages"),languages or AbbyyTaskTexts.tr("Not stated"))),
-        ('compression',TaskDetail(AbbyyTaskTexts.tr("Image compression"),task.compression if task else AbbyyTaskTexts.tr("Not confirmed"),'warning' if task and (task.mrc is None or task.jpeg is None or replacing and task.lossy) else 'neutral')),
-        #: %1 counts pages used by the app in the last 30 days.
-        ('quota',TaskDetail(AbbyyTaskTexts.tr("Quota"),AbbyyTaskTexts.tr("%1 of 5000 pages in 30 days").replace('%1',str(used)) if used is not None else AbbyyTaskTexts.tr("Not confirmed"),'warning' if used is None or used>=reserve else 'neutral'))]
-    from .abbyy_values import display
-    for i,(key,row) in enumerate(rows):
-        if key in {'startType','processSubfolders','fileSplitMode','exportName'}:
-            value,state,instruction=display(key,values.get(key));rows[i]=(key,replace(row,value=value+('\n'+instruction if instruction else ''),state=state))
-        elif key=='format':
-            parts=[display(key,values.get(key)) for key in ('exportFormat','exportOptionsModification','exportMode')]
-            state='error' if any(part[1]=='error' for part in parts) else 'warning' if any(part[1]=='warning' for part in parts) else 'ready'
-            rows[i]=(key,replace(row,value=', '.join(part[0] for part in parts)+('\n'+next((part[2] for part in parts if part[2]),'') if state!='ready' else ''),state=state))
-    rows=[replace(row,key=key) for key,row in rows]
-    if summary_error:
-        rows[0]=replace(rows[0],value=rows[0].value+' · '+summary_error.splitlines()[0],state='error')
-    elif errors and not any(row.state=='error' for row in rows):rows[0]=replace(rows[0],value=rows[0].value+' · '+errors[0],state='error')
+    action=values.get('postProcessAction')
+    rows=[TaskDetail(AbbyyTaskTexts.tr("Task"),task.name if task else AbbyyTaskTexts.tr("No task selected"),'neutral' if task and task.valid and not summary_error else 'error','task'),
+        _folder_detail(AbbyyTaskTexts.tr("Input"),'input',task and task.incoming,usable=values.get('folderType')=='local'),
+        _folder_detail(AbbyyTaskTexts.tr("Output"),'output',task and task.outgoing),
+        _setting_detail(AbbyyTaskTexts.tr("Schedule"),'startType',values),
+        _setting_detail(AbbyyTaskTexts.tr("Subfolders"),'processSubfolders',values),
+        _setting_detail(AbbyyTaskTexts.tr("Splitting"),'fileSplitMode',values),
+        _format_detail(values),
+        _setting_detail(AbbyyTaskTexts.tr("Output name"),'exportName',values),
+        TaskDetail(AbbyyTaskTexts.tr("Post-processing"),AbbyyTaskTexts.tr("none") if action=='nothing' else action or AbbyyTaskTexts.tr("Not stated"),'neutral','postProcessAction'),
+        TaskDetail(AbbyyTaskTexts.tr("OCR languages"),_language_names(task.languages if task else ()) or AbbyyTaskTexts.tr("Not stated"),key='languages'),
+        _compression_detail(task,replacing=replacing),
+        _quota_detail(used,reserve)]
+    problems=task.problems if task else (AbbyyTaskTexts.tr("No task selected"),)
+    error=summary_error.splitlines()[0] if summary_error else ''
+    if not summary_error and problems and not any(row.state=='error' for row in rows):error=problems[0]
+    if summary_error or error:rows[0]=replace(rows[0],value=rows[0].value+' · '+error,state='error')
     return tuple(rows)
 
 

@@ -14,6 +14,7 @@ from .criteria import FIELDS
 
 
 def metadata(row, field):
+    """Value of a field in comparable form: a tuple of texts or a ``Decimal``; ``ValueError`` if unusable."""
     value = row.get(field)
     if value is None or type(value) is bool or value == "" or value == []:
         raise ValueError
@@ -21,16 +22,22 @@ def metadata(row, field):
     if kind in ("text", "extensions") or (
         field == "SYNOMDAperture" and isinstance(value, str) and value.startswith("f/")
     ):
-        values = value if isinstance(value, list) else [value]
-        if not values or any(
-            not isinstance(v, str) or not v.strip() or len(v) > 512 for v in values
-        ):
+        return _texts(value, kind)
+    return _number(value, kind)
+
+
+def _texts(value, kind):
+    values = value if isinstance(value, list) else [value]
+    if any(not isinstance(v, str) or not v.strip() or len(v) > 512 for v in values):
+        raise ValueError
+    if kind == "extensions":
+        values = [v.casefold().lstrip(".") for v in values]
+        if any(not re.fullmatch(r"[\w+-]{1,40}", v) for v in values):
             raise ValueError
-        if kind == "extensions":
-            values = [v.casefold().lstrip(".") for v in values]
-            if any(not re.fullmatch(r"[\w+-]{1,40}", v) for v in values):
-                raise ValueError
-        return tuple(values)
+    return tuple(values)
+
+
+def _number(value, kind):
     if isinstance(value, (dict, list)):
         raise ValueError
     try:
@@ -54,31 +61,35 @@ def metadata(row, field):
 
 
 def matches(clause, value, kind):
+    """Whether a value from ``metadata`` satisfies a clause from ``criteria.encode``."""
     expression = clause["value"]
     if expression.startswith("[") and clause["field"] in {
         "SYNOMDAperture",
         "SYNOMDExposureTimeString",
     }:
-        low, high = expression[1:-1].split(" TO ")
+        values = value if isinstance(value, tuple) else ("f/" + str(value),)
+        return any(_in_range(expression, v, _photo_number) for v in values)
+    if kind in ("text", "extensions"):
+        return _text_matches(expression, value, kind)
+    if expression.startswith("["):
+        return _in_range(expression, value, Decimal)
+    return value == Decimal(expression.strip("()"))
 
-        def photo_number(text):
-            from fractions import Fraction
 
-            text = text.strip('"').removesuffix(" sec.")
-            return Fraction(text.removeprefix("f/"))
+def _photo_number(text):
+    from fractions import Fraction
 
-        return any(
-            (low == "*" or photo_number(v) >= photo_number(low))
-            and (high == "*" or photo_number(v) <= photo_number(high))
-            for v in (value if isinstance(value, tuple) else ("f/" + str(value),))
-        )
-    if kind not in ("text", "extensions"):
-        if not expression.startswith("["):
-            return value == Decimal(expression.strip("()"))
-        low, high = expression[1:-1].split(" TO ")
-        return (low == "*" or value >= Decimal(low)) and (
-            high == "*" or value <= Decimal(high)
-        )
+    text = text.strip('"').removesuffix(" sec.")
+    return Fraction(text.removeprefix("f/"))
+
+
+def _in_range(expression, value, read):
+    """``[low TO high]`` with ``*`` for an open end; ``read`` turns a text or a value into a number."""
+    low, high = expression[1:-1].split(" TO ")
+    return (low == "*" or read(value) >= read(low)) and (high == "*" or read(value) <= read(high))
+
+
+def _text_matches(expression, values, kind):
     if expression.startswith("(") and expression.endswith(")"):
         expression = expression[1:-1]
     if expression.startswith("* && !"):
@@ -91,15 +102,11 @@ def matches(clause, value, kind):
         # "*value*" for fields stored as one term (criteria.WILDCARD_CONTAINS).
         expression = expression[1:-1]
     expression = re.sub(r"\\(.)", r"\1", expression).casefold()
-    found = any(
-        (
-            expression == v.casefold()
-            if kind == "extensions"
-            else expression in v.casefold()
-        )
-        for v in value
-    )
-    return not found if excluded else found
+    if kind == "extensions":
+        found = any(expression == v.casefold() for v in values)
+    else:
+        found = any(expression in v.casefold() for v in values)
+    return found != excluded
 
 
 # ----- Fast path for the UI -------------------------------------------------

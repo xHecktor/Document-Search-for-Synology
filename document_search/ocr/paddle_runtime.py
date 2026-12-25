@@ -146,6 +146,26 @@ def self_test(root,event):
         image_factory=lambda:synthetic_image('Grüße 4826'),expected='grüsse 4826')
 
 
+def model_proofs(provider,root,specs,event,progress):
+    """Result of the function check for each installed model family."""
+    from .paddle_checks import check_families,family_binding,installed_keys
+    if provider.selftest is self_test:return check_families(root,specs,event,progress)
+    provider.selftest(root,event)
+    return {key:{'ready':True,'proof':family_binding(specs,key)} for key in installed_keys(specs)}
+
+
+def orientation_state(provider,root,specs,event):
+    """Whether the model for page orientation works; its failure does not prevent recognition."""
+    from .paddle_checks import check_orientation,orientation_binding
+    from .paddle_families import ORIENTATION
+    if not any(spec.name==ORIENTATION for spec in specs):return {'ready':False,'message':'orientation model missing'}
+    try:
+        if provider.selftest is self_test:check_orientation(root,event,provider.call)
+        return {'ready':True,'proof':orientation_binding(specs)}
+    except UserCancelled:raise
+    except ConfigurationError as error:return {'ready':False,'message':str(error)}
+
+
 class PaddleProvider(OcrProvider):
     identifier='paddleocr'
     windows_only=True
@@ -192,39 +212,52 @@ class PaddleProvider(OcrProvider):
         proved=bool(ready_keys(receipt,specs)) and receipt.get('packages')==PINS and receipt.get('runtime')==versions
         return specs,versions,proved
 
+    def _missing(self,info,event):
+        """No own runtime yet: what the setup offers next."""
+        foreign=self.which('paddleocr')
+        uv=self.uv_path(event) if self.platform=='nt' else None
+        step='install' if uv else 'install_uv' if self.platform=='nt' and self.which('winget') else ''
+        return replace(info,installed=bool(foreign),path=str(foreign or ''),**status('foreign_runtime' if foreign else 'not_installed'),**action(step),
+            message=PaddleRuntimeTexts.tr("Setup only after confirmation. An existing foreign Python installation stays unchanged; a separate app runtime is set up."))
+
+    def _details(self,info,root,specs,proved):
+        from .paddle_checks import installed_keys,ready_keys
+        from .paddle_families import app_languages
+        receipt=json_read(root/'installed.json');installed=installed_keys(specs)
+        #: %1 is the OCRmyPDF version.
+        message=(PaddleRuntimeTexts.tr("OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.") if installed else
+            PaddleRuntimeTexts.tr("No recognition package installed. Choose a package under Manage language packs. OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.")).replace('%1',PINS['ocrmypdf'])
+        return replace(info,version=PINS['paddleocr'],available=PINS['paddleocr'],validated=True,functional=proved,languages=app_languages(installed),ready_languages=app_languages(ready_keys(receipt,specs)),
+            function_checked_at=receipt.get('checked_at','') if proved else '',
+            **status('present' if proved or installed else 'language_pack_missing'),**action('' if proved or not installed else 'self_test'),
+            message=message,
+            checks=((PaddleRuntimeTexts.tr("Runtime"),PaddleRuntimeTexts.tr("Checked CPU package versions")),(check_label('runtime_folder'),str(root)),
+                #: %1 lists model names.
+                (PaddleRuntimeTexts.tr("Models"),PaddleRuntimeTexts.tr("%1; commit binding and checksums confirmed").replace('%1',', '.join(spec.name for spec in specs))),
+                (PaddleRuntimeTexts.tr("Synthetic PDF check"),PaddleRuntimeTexts.tr("Passed") if proved else PaddleRuntimeTexts.tr("Open"))))
+
+    def _with_update(self,info,root,specs,event):
+        """Compare a proved runtime with the models offered now."""
+        bound=json_read(root/'installed.json').get('families') is not None and self.manifest is models.manifest
+        try:
+            if bound:
+                from .paddle_checks import installed_keys
+                current=models.family_manifest(event,installed_keys(specs),orientation=any(s.name=='PP-LCNet_x1_0_doc_ori' for s in specs))
+            else:current=self.manifest(event)
+            if current!=specs:return replace(info,**status('model_update_available'),**action('upgrade'))
+            return replace(info,**status('current'))
+        except UserCancelled:raise
+        except (SearchError,OSError,ValueError):return replace(info,**status('update_unknown'),message=PaddleRuntimeTexts.tr("%1 The model source cannot be checked at the moment; the passed local self-test stays valid.").replace('%1',info.message))
+
     def probe(self,event,*,updates=True):
         info=ToolInfo('paddleocr',checked_at=stamp(),**source('isolated_runtime'))
         try:
             root=self.active_root()
-            if root is None:
-                foreign=self.which('paddleocr')
-                uv=self.uv_path(event) if self.platform=='nt' else None
-                step='install' if uv else 'install_uv' if self.platform=='nt' and self.which('winget') else ''
-                return replace(info,installed=bool(foreign),path=str(foreign or ''),**status('foreign_runtime' if foreign else 'not_installed'),**action(step),
-                    message=PaddleRuntimeTexts.tr("Setup only after confirmation. An existing foreign Python installation stays unchanged; a separate app runtime is set up."))
+            if root is None:return self._missing(info,event)
             info=replace(info,installed=True,path=str(python_file(root)),**status('runtime_unconfirmed'))
             specs,versions,proved=self.inspect(root,event)
-            from .paddle_checks import installed_keys,ready_keys
-            from .paddle_families import app_languages
-            receipt=json_read(root/'installed.json')
-            info=replace(info,version=PINS['paddleocr'],available=PINS['paddleocr'],validated=True,functional=proved,languages=app_languages(installed_keys(specs)),ready_languages=app_languages(ready_keys(receipt,specs)),
-                function_checked_at=json_read(root/'installed.json').get('checked_at','') if proved else '',
-                **status('present' if proved or installed_keys(specs) else 'language_pack_missing'),**action('' if proved or not installed_keys(specs) else 'self_test'),
-                #: %1 is the OCRmyPDF version.
-                message=(PaddleRuntimeTexts.tr("OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.") if installed_keys(specs) else
-                    PaddleRuntimeTexts.tr("No recognition package installed. Choose a package under Manage language packs. OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.")).replace('%1',PINS['ocrmypdf']),
-                checks=((PaddleRuntimeTexts.tr("Runtime"),PaddleRuntimeTexts.tr("Checked CPU package versions")),(check_label('runtime_folder'),str(root)),
-                    #: %1 lists model names.
-                    (PaddleRuntimeTexts.tr("Models"),PaddleRuntimeTexts.tr("%1; commit binding and checksums confirmed").replace('%1',', '.join(spec.name for spec in specs))),
-                    (PaddleRuntimeTexts.tr("Synthetic PDF check"),PaddleRuntimeTexts.tr("Passed") if proved else PaddleRuntimeTexts.tr("Open"))))
-            if updates and proved:
-                try:
-                    current=models.family_manifest(event,installed_keys(specs),orientation=any(s.name=='PP-LCNet_x1_0_doc_ori' for s in specs)) if receipt.get('families') is not None and self.manifest is models.manifest else self.manifest(event)
-                    if current!=specs:return replace(info,**status('model_update_available'),**action('upgrade'))
-                    return replace(info,**status('current'))
-                except UserCancelled:raise
-                except (SearchError,OSError,ValueError):return replace(info,**status('update_unknown'),message=PaddleRuntimeTexts.tr("%1 The model source cannot be checked at the moment; the passed local self-test stays valid.").replace('%1',info.message))
-            return info
+            info=self._details(info,root,specs,proved)
+            return self._with_update(info,root,specs,event) if updates and proved else info
         except UserCancelled:raise
         except (OSError,ValueError,TypeError,KeyError,SearchError):
             return replace(info,**status('runtime_unconfirmed'),**action('setup_isolated' if self.platform=='nt' else ''),
@@ -273,6 +306,59 @@ class PaddleProvider(OcrProvider):
             #: %1 lists model family keys; %2 is a size in bytes.
             PaddleRuntimeTexts.tr("Set up the model families %1 with %2 model bytes in total. The detector and the orientation model are shared. The existing Python runtime stays where it is. New models are loaded separately and checked before approval. The default OCR languages stay unchanged.").replace('%2',f'{size:,}').replace('%1',", ".join(all_keys)),payload=wanted)
 
+    def _new_generation(self):
+        """Empty private folder for a new runtime; the active one stays untouched."""
+        self.base.mkdir(parents=True,exist_ok=True);protect_directory(self.base)
+        if self.base.is_symlink() or shutil.disk_usage(self.base).free<3*1024**3:raise ConfigurationError(PaddleRuntimeTexts.tr("At least 3 GiB of free local storage is required for the isolated setup."))
+        root=self.base/('runtime-'+uuid.uuid4().hex);root.mkdir();protect_directory(root)
+        return root
+
+    def _install_runtime(self,root,uv,specs,event,progress):
+        """Load Python, packages and models; returns the installed versions."""
+        write_json(root/'building.json',{'schema':SCHEMA})
+        progress(PaddleRuntimeTexts.tr("Installing the isolated CPU runtime"))
+        if str(self.uv_path(event))!=str(uv):raise ConfigurationError(PaddleRuntimeTexts.tr("The active uv installation has changed. Check again."))
+        command=[uv,'--no-config','venv','--python','3.11','--python-preference','only-managed',str(root/'runtime')]
+        code,_=self.call(command,event,timeout=900)
+        if code:raise ConfigurationError(PaddleRuntimeTexts.tr("The isolated Python runtime could not be set up."))
+        code,_=self.call([uv,'--no-config','pip','sync','--python',str(python_file(root)),
+            '--require-hashes','--only-binary',':all:','--default-index','https://pypi.org/simple',str(lock_file())],event,timeout=900)
+        if code:raise ConfigurationError(PaddleRuntimeTexts.tr("The hashed CPU packages could not be set up completely."))
+        versions=self.versions(root,event)
+        progress(PaddleRuntimeTexts.tr("Loading explicitly confirmed models"))
+        (root/'models').mkdir();self.installer(root/'models',specs,event,progress)
+        return versions
+
+    def _withdraw_proof(self,root,event):
+        """The earlier proof no longer counts while an existing runtime is checked again."""
+        from .tool_models import safe_path
+        specs,versions,proved=self.inspect(root,event)
+        safe_path(root)
+        write_json(root/'installed.json',dict(json_read(root/'installed.json'),selftest=False,families={}))
+        return specs,versions
+
+    def _prove(self,root,specs,versions,event,progress):
+        """Check every model family and record the result as the receipt of the runtime."""
+        if event.is_set():raise UserCancelled()
+        progress(PaddleRuntimeTexts.tr("Checking the synthetic OCR PDF for each model family"))
+        proofs=model_proofs(self,root,specs,event,progress)
+        if self.selftest is self_test and not any(p.get('ready') for p in proofs.values()):raise ConfigurationError(PaddleRuntimeTexts.tr("No model family passed the synthetic function check."))
+        orientation=orientation_state(self,root,specs,event)
+        if event.is_set():raise UserCancelled()
+        write_json(root/'installed.json',{'schema':SCHEMA,'models':[asdict(spec) for spec in specs],
+            'orientation':orientation,'families':proofs,'packages':PINS,'runtime':versions,'selftest':True,'proof':binding(specs),'checked_at':stamp()})
+        (root/'building.json').unlink(missing_ok=True)
+        return proofs
+
+    def _record_ownership(self,root):
+        """Removal ownership is separate from OCR functional proof.
+
+        A later extra document prevents deletion of the generation.
+        """
+        from ..component_lifecycle import file_digest
+        members={p.relative_to(root).as_posix():file_digest(p) for p in root.rglob('*') if p.is_file() and p!=root/'installed.json'}
+        write_json(root/'owned-files.json',{'schema':1,'files':members})
+
     def execute(self,plan,event,progress=lambda text:None):
         if has_action(plan.info,'install_uv'):
             result=super().execute(plan,event,progress)
@@ -284,66 +370,23 @@ class PaddleProvider(OcrProvider):
             created=None
             try:
                 if plan.command[0]=='selftest':
-                    root=Path(plan.payload);specs,versions,proved=self.inspect(root,event)
-                    from .tool_models import safe_path
-                    safe_path(root)
-                    write_json(root/'installed.json',dict(json_read(root/'installed.json'),selftest=False,families={}))
+                    root=Path(plan.payload);specs,versions=self._withdraw_proof(root,event)
                 else:
                     specs=plan.payload;models.validate(specs)
-                    self.base.mkdir(parents=True,exist_ok=True);protect_directory(self.base)
-                    if self.base.is_symlink() or shutil.disk_usage(self.base).free<3*1024**3:raise ConfigurationError(PaddleRuntimeTexts.tr("At least 3 GiB of free local storage is required for the isolated setup."))
-                    root=self.base/('runtime-'+uuid.uuid4().hex);root.mkdir();protect_directory(root);created=root
-                    write_json(root/'building.json',{'schema':SCHEMA})
-                    progress(PaddleRuntimeTexts.tr("Installing the isolated CPU runtime"))
-                    uv=plan.command[1]
-                    if str(self.uv_path(event))!=str(uv):raise ConfigurationError(PaddleRuntimeTexts.tr("The active uv installation has changed. Check again."))
-                    command=[uv,'--no-config','venv','--python','3.11','--python-preference','only-managed',str(root/'runtime')]
-                    code,_=self.call(command,event,timeout=900)
-                    if code:raise ConfigurationError(PaddleRuntimeTexts.tr("The isolated Python runtime could not be set up."))
-                    code,_=self.call([uv,'--no-config','pip','sync','--python',str(python_file(root)),
-                        '--require-hashes','--only-binary',':all:','--default-index','https://pypi.org/simple',str(lock_file())],event,timeout=900)
-                    if code:raise ConfigurationError(PaddleRuntimeTexts.tr("The hashed CPU packages could not be set up completely."))
-                    versions=self.versions(root,event)
-                    progress(PaddleRuntimeTexts.tr("Loading explicitly confirmed models"))
-                    (root/'models').mkdir();self.installer(root/'models',specs,event,progress)
-                if event.is_set():raise UserCancelled()
-                progress(PaddleRuntimeTexts.tr("Checking the synthetic OCR PDF for each model family"))
-                from .paddle_checks import check_families,family_binding,installed_keys
-                if self.selftest is self_test:
-                    family_proofs=check_families(root,specs,event,progress)
-                    if not any(p.get('ready') for p in family_proofs.values()):raise ConfigurationError(PaddleRuntimeTexts.tr("No model family passed the synthetic function check."))
-                else:
-                    self.selftest(root,event)
-                    family_proofs={key:{'ready':True,'proof':family_binding(specs,key)} for key in installed_keys(specs)}
-                from .paddle_checks import check_orientation,orientation_binding
-                from .paddle_families import ORIENTATION
-                orientation={'ready':False,'message':'orientation model missing'}
-                if any(spec.name==ORIENTATION for spec in specs):
-                    try:
-                        if self.selftest is self_test:check_orientation(root,event,self.call)
-                        orientation={'ready':True,'proof':orientation_binding(specs)}
-                    except UserCancelled:raise
-                    except ConfigurationError as error:orientation={'ready':False,'message':str(error)}
-                if event.is_set():raise UserCancelled()
-                write_json(root/'installed.json',{'schema':SCHEMA,'models':[asdict(spec) for spec in specs],
-                    'orientation':orientation,'families':family_proofs,'packages':PINS,'runtime':versions,'selftest':True,'proof':binding(specs),'checked_at':stamp()})
-                (root/'building.json').unlink(missing_ok=True)
-                if created:
-                    # Removal ownership is separate from OCR functional proof.
-                    # A later extra document prevents deletion of the generation.
-                    from ..component_lifecycle import file_digest
-                    members={p.relative_to(root).as_posix():file_digest(p) for p in root.rglob('*') if p.is_file() and p!=root/'installed.json'}
-                    write_json(root/'owned-files.json',{'schema':1,'files':members})
-                confirmed_specs,confirmed_versions,proved=self.inspect(root,event)
-                if not proved:raise ConfigurationError(PaddleRuntimeTexts.tr("The function check could not be bound to the installed runtime."))
+                    root=created=self._new_generation()
+                    versions=self._install_runtime(root,plan.command[1],specs,event,progress)
+                proofs=self._prove(root,specs,versions,event,progress)
+                if created:self._record_ownership(root)
+                if not self.inspect(root,event)[2]:raise ConfigurationError(PaddleRuntimeTexts.tr("The function check could not be bound to the installed runtime."))
                 if event.is_set():raise UserCancelled()
                 if created:write_json(self.base/'active.json',{'generation':root.name})
                 created=None
+                from .paddle_checks import installed_keys
                 from .paddle_families import app_languages
                 return ToolInfo('paddleocr',True,PINS['paddleocr'],str(python_file(root)),PINS['paddleocr'],
                     checked_at=stamp(),**source('isolated_runtime'),**status('present'),
                     message=PaddleRuntimeTexts.tr("Versions, models and a real synthetic OCR PDF with read-back check text confirmed."),
-                    validated=True,functional=True,settings=(('paddle_runtime',str(root)),),languages=app_languages(installed_keys(specs)),ready_languages=app_languages(key for key,value in family_proofs.items() if value.get('ready')))
+                    validated=True,functional=True,settings=(('paddle_runtime',str(root)),),languages=app_languages(installed_keys(specs)),ready_languages=app_languages(key for key,value in proofs.items() if value.get('ready')))
             finally:
                 if created is not None:shutil.rmtree(created,ignore_errors=True)
 

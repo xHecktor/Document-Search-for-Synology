@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import threading
 from ..errors import UserCancelled,ConfigurationError
 
 from PySide6.QtCore import QObject
@@ -16,11 +18,6 @@ from PySide6.QtCore import QObject
 
 class OcrDiscoveryTexts(QObject):
     pass
-
-
-OCR_URL = "https://ocrmypdf.readthedocs.io/en/latest/installation.html#native-windows"
-TESSERACT_URL = "https://tesseract-ocr.github.io/tessdoc/Installation.html"
-LANGUAGE_URL = "https://github.com/tesseract-ocr/tessdata_fast"
 
 
 def toolchain_message(status, *values):
@@ -168,6 +165,42 @@ def supports_text_layer(tesseract, env, cancelled):
     return any(line.startswith('textonly_pdf\t') for line in parameters.splitlines())
 
 
+def _supported_versions(ocr_text, tesseract_text):
+    """Versions of OCRmyPDF and Tesseract; ValueError if one is missing or too old."""
+    versions = []
+    for text, minimum in ((ocr_text, (16, 7, 0)), (tesseract_text, (4, 1, 1))):
+        match = re.search(r"\b(\d+\.\d+\.\d+)", text)
+        if not match or tuple(map(int, match[1].split("."))) < minimum:
+            raise ValueError("Unsupported version")
+        versions.append(match[1])
+    return versions
+
+
+def _mode_options(help_text):
+    """Options for skipping and for redoing existing text; newer versions use ``--mode``."""
+    if not all(option in help_text for option in ("--output-type", "--optimize", "--jobs", "--quiet")):
+        raise ValueError("Unsupported options")
+    mode = re.search(r"--mode\s+\{([^}]+)\}", help_text)
+    modes = mode[1].split(",") if mode else ()
+    skip = ("--mode", "skip") if "skip" in modes else ("--skip-text",) if "--skip-text" in help_text else ()
+    redo = ("--mode", "redo") if "redo" in modes else ("--redo-ocr",) if "--redo-ocr" in help_text else ()
+    if not skip:
+        raise ValueError("Safe skip mode unavailable")
+    return skip, redo
+
+
+def _ghostscript(config, cancelled):
+    """Path of Ghostscript and whether it passed its check; only needed for PDF/A."""
+    if not config.ocr_pdfa:
+        return "", False
+    from .tools import ghostscript_check
+    path = find_tool('gswin64c', config.ghostscript_executable)
+    if not path and not config.ghostscript_executable:
+        path = find_tool('gs')
+    ready = ghostscript_check(cancelled or threading.Event(), configured=config.ghostscript_executable)[0]
+    return path or "", ready
+
+
 def _probe(config, cancelled=None, *, isolated=False):
     ocr = find_tool("ocrmypdf", config.ocr_executable)
     if not ocr:
@@ -178,37 +211,15 @@ def _probe(config, cancelled=None, *, isolated=False):
     tess = find_tool("tesseract", config.tesseract_executable)
     if not tess:
         return OcrToolchain("tesseract_missing", toolchain_message("tesseract_missing"), ocr)
-    if os.name == "nt" and getattr(__import__("sys"), "frozen", False) and not isolated:
+    if os.name == "nt" and getattr(sys, "frozen", False) and not isolated:
         return isolated_probe(config, cancelled)
     try:
         env = environment(tess, config.ocr_tessdata)
         version_text = capture([ocr, "--version"], env, cancelled)
         help_text = capture([ocr, "--help"], env, cancelled)
-        version = re.search(r"\b(\d+\.\d+\.\d+)", version_text)
         tess_text = capture([tess, "--version"], env, cancelled)
-        tess_version = re.search(r"\b(\d+\.\d+\.\d+)", tess_text)
-        if (
-            not version
-            or not tess_version
-            or tuple(map(int, version[1].split("."))) < (16, 7, 0)
-            or tuple(map(int, tess_version[1].split("."))) < (4, 1, 1)
-        ):
-            raise ValueError("Unsupported version")
-        if not all(
-            option in help_text
-            for option in ("--output-type", "--optimize", "--jobs", "--quiet")
-        ):
-            raise ValueError("Unsupported options")
-        mode = re.search(r"--mode\s+\{([^}]+)\}", help_text)
-        skip = (
-            ("--mode", "skip")
-            if mode and "skip" in mode[1].split(",")
-            else ("--skip-text",) if "--skip-text" in help_text else ()
-        )
-        redo = (("--mode", "redo") if mode and "redo" in mode[1].split(",")
-                else ("--redo-ocr",) if "--redo-ocr" in help_text else ())
-        if not skip:
-            raise ValueError("Safe skip mode unavailable")
+        version, tess_version = _supported_versions(version_text, tess_text)
+        skip, redo = _mode_options(help_text)
         languages = tuple(
             line.strip()
             for line in capture([tess, "--list-langs"], env, cancelled).splitlines()
@@ -221,28 +232,28 @@ def _probe(config, cancelled=None, *, isolated=False):
                 toolchain_message("language_missing", ", ".join(sorted(missing))),
                 ocr,
                 tess,
-                version[1],
-                tess_version[1],
+                version,
+                tess_version,
                 languages,
                 skip,
             )
-        gs_path=(find_tool('gswin64c',config.ghostscript_executable) or (None if config.ghostscript_executable else find_tool('gs'))) if config.ocr_pdfa else ''
+        ghostscript, ghostscript_ready = _ghostscript(config, cancelled)
         return OcrToolchain(
             "ready",
-            toolchain_message("ready", version[1], tess_version[1]),
+            toolchain_message("ready", version, tess_version),
             ocr,
             tess,
-            version[1],
-            tess_version[1],
+            version,
+            tess_version,
             languages,
             skip,
             redo,
             "--invalidate-digital-signatures" in help_text,
-            engine_version=tess_version[1],
-            extra_args=("--pdf-renderer","hocr") if config.ocr_tessdata else (),
+            engine_version=tess_version,
+            extra_args=("--pdf-renderer", "hocr") if config.ocr_tessdata else (),
             orientation_ready="osd" in languages,
-            ghostscript_ready=__import__(__package__+".tools",fromlist=["ghostscript_check"]).ghostscript_check(cancelled or __import__("threading").Event(),configured=config.ghostscript_executable)[0] if config.ocr_pdfa else False,
-            ghostscript=gs_path or '',
+            ghostscript_ready=ghostscript_ready,
+            ghostscript=ghostscript,
             textonly_pdf=supports_text_layer(tess, env, cancelled),
         )
     except UserCancelled:
@@ -257,7 +268,7 @@ def _probe(config, cancelled=None, *, isolated=False):
 
 
 def prepare_external_loader():
-    if os.name == "nt" and getattr(__import__("sys"), "frozen", False):
+    if os.name == "nt" and getattr(sys, "frozen", False):
         import ctypes
 
         ctypes.windll.kernel32.SetDllDirectoryW(None)
@@ -275,7 +286,7 @@ def run_probe(job_file, result_file):
 
 
 def isolated_probe(config, cancelled=None):
-    import json, sys, time
+    import json, time
 
     with tempfile.TemporaryDirectory(prefix="sds-ocr-probe-") as directory:
         root = Path(directory)

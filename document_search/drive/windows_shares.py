@@ -406,11 +406,6 @@ def connect_as_account(backend,remote,local,*,owner=0,username='',password=None,
     raise ConfigurationError(lambda:WindowsShareTexts.tr("Windows allows only one sign-in per server name; “%1” is already connected as %2.").replace('%1',server).replace('%2',signed_in_as()))
 
 
-def related_mappings(config,remote,backend):
-    root=share_root(remote).casefold()
-    return tuple(mapping for mapping in config.smb_mappings if share_root(backend.resolve(mapping.windows_root) or mapping.windows_root).casefold()==root)
-
-
 def change_connection(backend,connection,local,*,server,owner=0):
     if server_of(connection.remote)!=server.casefold():raise ConfigurationError(lambda:WindowsShareTexts.tr("This connection belongs to another NAS."))
     backend.disconnect(connection)

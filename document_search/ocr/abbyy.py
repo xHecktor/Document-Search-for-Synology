@@ -36,32 +36,41 @@ def icon_path(value):
     return Path(os.path.expandvars(match[1])) if match else None
 
 
+def first_program(paths):
+    """The first existing program as text, or ''."""
+    return str(next((p for p in paths if p.is_file() and p.suffix.casefold()=='.exe'),''))
+
+
 class AbbyyProvider:
     windows_only=True
     identifier='abbyy'
     def __init__(self,config,*,registry=installed_programs):self.config=config;self.registry=registry
 
+    def _places(self,records):
+        """Folders of the installations and the programs that their registry entries name."""
+        folders=[];programs=[]
+        for record in records:
+            if record.get('InstallLocation'):folders.append(Path(os.path.expandvars(record['InstallLocation'])))
+            icon=icon_path(record.get('DisplayIcon',''))
+            if icon and icon.is_file():folders.append(icon.parent);programs.append(icon)
+        return folders,programs
+
     def capabilities(self,event):
         if event.is_set():raise UserCancelled()
         records=[r for r in self.registry() if 'abbyy' in (r.get('Publisher','')+' '+r.get('DisplayName','')).casefold() and 'finereader' in r.get('DisplayName','').casefold()]
-        selected=Path(self.config.abbyy_executable) if self.config.abbyy_executable else None
-        roots=[];candidates=[]
-        if selected:roots.append(selected.parent);candidates.append(selected)
-        for record in records:
-            if record.get('InstallLocation'):roots.append(Path(os.path.expandvars(record['InstallLocation'])))
-            icon=icon_path(record.get('DisplayIcon',''))
-            if icon and icon.is_file():roots.append(icon.parent);candidates.append(icon)
-        if not selected:
-            candidates=[p for root in roots for p in (root/'FineReader.exe',root/'FineReaderPDF.exe')]+candidates
-        fine=next((p for p in candidates if p.is_file() and p.suffix.casefold()=='.exe' and (selected is not None or p.name.casefold() in {'finereader.exe','finereaderpdf.exe'})),None)
-        hot_selected=getattr(self.config,'abbyy_hotfolder_executable','')
-        hot_candidates=[Path(hot_selected)] if hot_selected else [sub/name for root in dict.fromkeys(roots) for sub in (root,root/'HotFolder',root/'Hot Folder') for name in ('HotFolder.exe','HotFolderApp.exe','ABBYY Hot Folder.exe','FineReaderHotFolder.exe')]
-        hot=next((p for p in hot_candidates if p.is_file() and p.suffix.casefold()=='.exe'),None)
+        folders,programs=self._places(records)
+        if self.config.abbyy_executable:
+            selected=Path(self.config.abbyy_executable);folders.insert(0,selected.parent)
+            fine=first_program([selected,*programs])
+        else:
+            candidates=[folder/name for folder in folders for name in ('FineReader.exe','FineReaderPDF.exe')]+programs
+            fine=first_program(p for p in candidates if p.name.casefold() in {'finereader.exe','finereaderpdf.exe'})
+        hot=getattr(self.config,'abbyy_hotfolder_executable','')
+        hot=first_program([Path(hot)] if hot else [sub/name for folder in dict.fromkeys(folders) for sub in (folder,folder/'HotFolder',folder/'Hot Folder') for name in ('HotFolder.exe','HotFolderApp.exe','ABBYY Hot Folder.exe','FineReaderHotFolder.exe')])
         version=next((r.get('DisplayVersion','') for r in records if r.get('DisplayVersion')),'')
         # Legacy folder preferences are parsed by Config only. The selected task
         # is the sole source of productive folders, inspected separately below.
-        configuration='unproven'
-        return AbbyyCapabilities(version,str(fine) if fine else '',str(hot) if hot else '',bool(records),configuration)
+        return AbbyyCapabilities(version,fine,hot,bool(records),'unproven')
 
     def probe(self,event,*,updates=True):
         caps=self.capabilities(event)
@@ -94,8 +103,6 @@ class AbbyyProvider:
 
 
 JOB_STATES=('waiting','submitted','processing','completed','failed','cancel_requested')
-JOB_LABELS=dict(zip(JOB_STATES,(lambda:AbbyyTexts.tr("Waiting"),lambda:AbbyyTexts.tr("Handed over for processing"),lambda:AbbyyTexts.tr("In progress"),
-    lambda:AbbyyTexts.tr("Completed"),lambda:AbbyyTexts.tr("Failed"),lambda:AbbyyTexts.tr("Cancellation requested"))))
 
 
 def compression_facts(checks):

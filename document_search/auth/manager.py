@@ -6,6 +6,7 @@ import uuid
 import secrets
 from ..config.legacy_names import DIAGNOSTIC_VALUES
 from ..errors import AuthenticationError, SessionExpired, UserCancelled
+from ..local_files import replace_json
 
 
 class SessionManager:
@@ -175,8 +176,7 @@ class SessionManager:
         except (OSError,ValueError,TypeError,AttributeError):pass
     def save_keepalive(self):
         if self.keepalive_policy_path:
-            from ..search.related_terms import atomic_json
-            try:atomic_json(self.keepalive_policy_path,{'blocked':self.keepalive_blocked})
+            try:replace_json(self.keepalive_policy_path,{'blocked':self.keepalive_blocked},prefix=self.keepalive_policy_path.name)
             except OSError:
                 from .. import diagnostics
                 diagnostics.failure('keepalive_policy',OSError())

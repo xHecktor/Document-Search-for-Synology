@@ -1,15 +1,19 @@
 """Local metadata filtering; deliberately has no NAS request serialization."""
 
 from dataclasses import asdict, dataclass, replace
+from datetime import date
 from hashlib import sha256
-from .filters import Filters
+from math import isfinite
+from string import hexdigits
+
+from .facets import category
+from .filters import Filters, in_period, is_below
 from ..errors import ConfigurationError
 from PySide6.QtCore import QObject
 
 
 class ResultFiltersTexts(QObject):
     pass
-
 
 
 OWNER_UNKNOWN = "\0"
@@ -25,8 +29,19 @@ PHOTO_FACETS = (
 )
 
 
+def _unique_texts(values, *, count, length):
+    """The values without repetitions, or None unless they are a list of non-empty short texts."""
+    if not isinstance(values, (list, tuple)) or len(values) > count or any(
+            not isinstance(value, str) or not value or len(value) > length for value in values):
+        return None
+    return tuple(dict.fromkeys(values))
+
+
 @dataclass(frozen=True)
 class ResultFilters:
+    """Conditions on loaded results. The normalized values and everything ``matches`` needs per result
+    are prepared once when the filters are created."""
+
     kind: str = "all"
     extensions: str = ""
     share_prefix: str = ""
@@ -77,40 +92,69 @@ class ResultFilters:
     drive_labels: tuple[str, ...] = ()
 
     def __post_init__(self):
-        for prefix in ('min','max'):
-            value=getattr(self,prefix+'_bytes') or getattr(self,prefix+'_kb')*1024
-            if type(value) is not int or not 0<=value<=10**15:raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid size filter."))
-            object.__setattr__(self,prefix+'_bytes',value)
-            object.__setattr__(self,prefix+'_kb',0)
-        from datetime import date
+        self._normalize_sizes()
+        self._check_capture_dates()
+        self._normalize_availability()
+        self._normalize_locations()
+        self._normalize_accounts()
+        self._check_simple_values()
+        self._normalize_sources()
+        self._prepare_metadata_filters()
+        self._normalize_map()
+        self._normalize_selections()
+        self._prepare_matching()
+
+    def _set(self, **values):
+        for name, value in values.items():
+            object.__setattr__(self, name, value)
+
+    def _normalize_sizes(self):
+        """Older saved filters use KiB; both units become bytes."""
+        for limit in ("min", "max"):
+            value = getattr(self, limit + "_bytes") or getattr(self, limit + "_kb") * 1024
+            if type(value) is not int or not 0 <= value <= 10**15:
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid size filter."))
+            self._set(**{limit + "_bytes": value, limit + "_kb": 0})
+
+    def _check_capture_dates(self):
         try:
-            for value in (self.captured_from,self.captured_to):
-                if value:date.fromisoformat(value)
-        except (TypeError,ValueError):raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid capture date.")) from None
+            for value in (self.captured_from, self.captured_to):
+                if value:
+                    date.fromisoformat(value)
+        except (TypeError, ValueError):
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid capture date.")) from None
+
+    def _normalize_availability(self):
+        from ..storage_status import normalize_availability
+
         if type(self.exclude_recycle) is not bool:
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid recycle bin filter."))
         if type(self.local_only) is not bool:
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid availability."))
-        from ..storage_status import normalize_availability
-        object.__setattr__(self,'availability',normalize_availability(self.availability,self.local_only))
-        object.__setattr__(self,'local_only',False)
-        object.__setattr__(self, "categories", tuple(self.categories))
-        object.__setattr__(self, "shares", tuple(self.shares))
-        object.__setattr__(self, "folders", tuple(self.folders))
-        object.__setattr__(self,"excluded_folders",tuple(self.excluded_folders))
-        if len(self.folders)+len(self.excluded_folders) > 100 or any(
+        self._set(availability=normalize_availability(self.availability, self.local_only), local_only=False)
+
+    def _normalize_locations(self):
+        self._set(categories=tuple(self.categories), shares=tuple(self.shares),
+                  folders=tuple(self.folders), excluded_folders=tuple(self.excluded_folders))
+        folders = self.folders + self.excluded_folders
+        if len(folders) > 100 or any(
             not isinstance(path, str) or not path.startswith("/") or len(path) > 2048
-            for path in (*self.folders,*self.excluded_folders)
+            for path in folders
         ):
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid local folder filter."))
-        accounts = (self.account_id,) if isinstance(self.account_id, str) and self.account_id else (
-            () if self.account_id == '' else self.account_id)
-        if not isinstance(accounts, (tuple, list)) or len(accounts) > 100 or any(
-                not isinstance(value, str) or not value or len(value) > 128 for value in accounts):
+
+    def _normalize_accounts(self):
+        """One account is stored as text, several as a tuple."""
+        accounts = self.account_id
+        if isinstance(accounts, str):
+            accounts = (accounts,) if accounts else ()
+        accounts = _unique_texts(accounts, count=100, length=128)
+        if accounts is None:
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid account filter."))
-        accounts = tuple(dict.fromkeys(accounts))
-        object.__setattr__(self, '_account_ids', frozenset(accounts))
-        object.__setattr__(self, 'account_id', accounts if len(accounts) > 1 else next(iter(accounts), ''))
+        self._set(_account_ids=frozenset(accounts),
+                  account_id=accounts if len(accounts) > 1 else next(iter(accounts), ""))
+
+    def _check_simple_values(self):
         if (
             not isinstance(self.text, str)
             or len(self.text) > 1024
@@ -122,143 +166,158 @@ class ResultFilters:
                    for value in (self.photo_tag, self.photo_place, self.photo_person))
         ):
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filter."))
+
+    def _normalize_sources(self):
+        """One source is stored as text, several as a tuple; none means all."""
         sources = self.match_source
-        if isinstance(sources, (list, tuple)):
-            if any(not isinstance(value, str) or value not in {'name', 'content', 'both', 'unknown'}
-                   for value in sources):
-                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result source."))
-            sources = tuple(dict.fromkeys(sources))
-            object.__setattr__(self, 'match_source', sources if len(sources) > 1 else next(iter(sources), 'all'))
-        object.__setattr__(
-            self,
-            "_legacy",
-            Filters.from_dict(
-                {
-                    key: ("all" if key == "match_source" and isinstance(self.match_source, tuple) else getattr(self, key))
-                    for key in Filters.__dataclass_fields__
-                    if key in self.__dataclass_fields__
-                }
-            ),
-        )
+        if not isinstance(sources, (list, tuple)):
+            return  # The metadata filters check a single source.
+        if any(not isinstance(value, str) or value not in {"name", "content", "both", "unknown"}
+               for value in sources):
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result source."))
+        sources = tuple(dict.fromkeys(sources))
+        self._set(match_source=sources if len(sources) > 1 else next(iter(sources), "all"))
 
-        from string import hexdigits
+    def _prepare_metadata_filters(self):
+        """Check the values shared with ``Filters``; keep those that are not matched here."""
+        values = {key: getattr(self, key) for key in Filters.__dataclass_fields__ if key in self.__dataclass_fields__}
+        if isinstance(self.match_source, tuple):
+            values["match_source"] = "all"
+        filters = replace(Filters.from_dict(values), categories=(), extensions="", availability="all")
+        self._set(_metadata_filters=None if filters == Filters() else filters)
 
+    def _normalize_map(self):
         if not isinstance(self.map_group, (list, tuple)) or len(self.map_group) > 100_000 or any(
                 not isinstance(key, str) or len(key) != 24 or any(char not in hexdigits for char in key)
                 for key in self.map_group):
             raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map group."))
-        object.__setattr__(self, 'map_group', tuple(dict.fromkeys(self.map_group)))
-        object.__setattr__(self, '_map_group', frozenset(self.map_group))
+        self._set(map_group=tuple(dict.fromkeys(self.map_group)), _map_group=frozenset(self.map_group))
         bounds = self.map_bounds
-        if bounds:
-            from math import isfinite
-            if not isinstance(bounds, (list, tuple)) or len(bounds) != 4 or any(
-                    type(value) not in (int, float) or not isfinite(value) for value in bounds):
-                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
-            south, west, north, east = bounds
-            if not -90 <= south <= north <= 90 or west > east:
-                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
-            object.__setattr__(self, 'map_bounds', tuple(bounds))
+        if not bounds:
+            return
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 4 or any(
+                type(value) not in (int, float) or not isfinite(value) for value in bounds):
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
+        south, west, north, east = bounds
+        if not -90 <= south <= north <= 90 or west > east:
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
+        self._set(map_bounds=tuple(bounds))
 
+    def _normalize_selections(self):
         for field in (*PHOTO_FACETS, "owners", "drive_labels"):
-            values = getattr(self, field)
-            maximum = 100_000 if field in PHOTO_FACETS else 100
-            if not isinstance(values, (list, tuple)) or len(values) > maximum or any(
-                    not isinstance(value, str) or not value or len(value) > 512 for value in values):
+            count = 100_000 if field in PHOTO_FACETS else 100
+            values = _unique_texts(getattr(self, field), count=count, length=512)
+            if values is None:
                 raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filter."))
-            object.__setattr__(self, field, tuple(dict.fromkeys(values)))
-        object.__setattr__(self, '_owners', frozenset(self.owners))
-        object.__setattr__(self, '_drive_labels', frozenset(self.drive_labels))
-        object.__setattr__(self, '_photo_facets', tuple((key, set(getattr(self, key))) for key in PHOTO_FACETS
-                                                       if getattr(self, key)))
+            self._set(**{field: values})
 
-        metadata_filters=replace(self._legacy,categories=(),extensions='',availability='all')
-        object.__setattr__(self,'_metadata_filters',metadata_filters)
-        object.__setattr__(self,'_metadata_empty',metadata_filters==Filters())
-        object.__setattr__(self,'_type_endings',frozenset(ext.strip().lstrip('.').casefold() for ext in self.extensions.split(',') if ext.strip()))
-        object.__setattr__(self,'_legacy_empty',self._legacy==Filters())
-        object.__setattr__(self,'_text_terms',tuple(self.text.casefold().split()))
-        object.__setattr__(self, '_photo_terms', tuple(
-            (key, value.casefold()) for key, value in (
-                ('photo_tags', self.photo_tag), ('photo_places', self.photo_place),
-                ('photo_people', self.photo_person),
-            ) if value
-        ))
-        object.__setattr__(self,'_fast_match',self._metadata_empty and not (self.min_bytes or self.max_bytes or self.categories or self._type_endings or self.shares or self.folders or self.excluded_folders or self._text_terms or self.original_only or self.captured_from or self.captured_to))
-
-    def adapter(self):
-        return self._legacy
+    def _prepare_matching(self):
+        self._set(
+            _owners=frozenset(self.owners),
+            _drive_labels=frozenset(self.drive_labels),
+            _photo_selections=tuple((key, set(getattr(self, key))) for key in PHOTO_FACETS if getattr(self, key)),
+            _photo_terms=tuple((key, value.casefold()) for key, value in (
+                ("photo_tags", self.photo_tag), ("photo_places", self.photo_place), ("photo_people", self.photo_person),
+            ) if value),
+            _type_endings=frozenset(
+                ext.strip().lstrip(".").casefold() for ext in self.extensions.split(",") if ext.strip()),
+            _text_terms=tuple(self.text.casefold().split()),
+        )
+        self._set(_rules=tuple(rule for active, rule in (
+            (isinstance(self.match_source, tuple), ResultFilters._matches_source),
+            (self._account_ids, ResultFilters._matches_account),
+            (self._owners, ResultFilters._matches_owner),
+            (self._drive_labels, ResultFilters._matches_label),
+            (self.photos_only or self._photo_terms or self._photo_selections, ResultFilters._matches_photo),
+            (self.photo_without_location, ResultFilters._matches_unlocated),
+            (self._map_group or self.map_bounds, ResultFilters._matches_map),
+            (self.min_bytes or self.max_bytes, ResultFilters._matches_size),
+            (self.excluded_folders or self.shares or self.folders, ResultFilters._matches_location),
+            (self.original_only, ResultFilters._matches_original),
+            (self._text_terms, ResultFilters._matches_text),
+            (self.categories or self._type_endings, ResultFilters._matches_type),
+            (self.captured_from or self.captured_to, ResultFilters._matches_capture_date),
+        ) if active))
 
     def matches(self, hit, path, *, availability_matches=None):
-        if isinstance(self.match_source, tuple):
-            sources = {hit.match_source, 'name', 'content'} if hit.match_source == 'both' else {hit.match_source}
-            if sources.isdisjoint(self.match_source):
+        for rule in self._rules:
+            if not rule(self, hit):
                 return False
-        if self._account_ids and hit.account_id not in self._account_ids and not any(
-                identifier in self._account_ids for identifier, _, _ in hit.visible_accounts):
+        if self.exclude_recycle and is_recycle(hit):
             return False
-        if self._owners and (hit.result_owner[:512] or OWNER_UNKNOWN) not in self._owners:
-            return False
-        if self._drive_labels and (hit.source != 'drive' or not self._drive_labels.intersection(hit.labels)):
-            return False
-        if self.photos_only and not hit.from_photos:
-            return False
-        for field, requested in self._photo_terms:
-            if not any(requested in value.casefold() for value in getattr(hit, field)):
-                return False
-        if any(not selected.intersection(getattr(hit, field)) for field, selected in self._photo_facets):
-            return False
-        if self.photo_without_location and not unlocated_photo(hit):
-            return False
-        if self._map_group and (not hit.photo_coordinates or map_photo_id(hit) not in self._map_group):
-            return False
-        if self.map_bounds:
-            if not hit.photo_coordinates:
-                return False
-            south, west, north, east = self.map_bounds
-            latitude, longitude = hit.photo_coordinates
-            if not south <= latitude <= north or (longitude - west) % 360 > east - west:
-                return False
-        if self.availability != 'all':
+        if self.availability != "all":
             if availability_matches is None:
                 from ..storage_status import matches_availability
                 availability_matches = matches_availability(self.availability, hit, path)
             if not availability_matches:
                 return False
-        if self.min_bytes or self.max_bytes:
-            if hit.size is None:return False
-            if self.min_bytes and hit.size<self.min_bytes or self.max_bytes and hit.size>self.max_bytes:return False
-        if self.exclude_recycle and is_recycle(hit):
+        return self._metadata_filters is None or self._metadata_filters.matches(hit, path)
+
+    # One rule per dimension; ``_rules`` holds those that are set.
+    def _matches_source(self, hit):
+        sources = {"both", "name", "content"} if hit.match_source == "both" else {hit.match_source}
+        return not sources.isdisjoint(self.match_source)
+
+    def _matches_account(self, hit):
+        return hit.account_id in self._account_ids or any(
+            identifier in self._account_ids for identifier, _, _ in hit.visible_accounts)
+
+    def _matches_owner(self, hit):
+        return (hit.result_owner[:512] or OWNER_UNKNOWN) in self._owners
+
+    def _matches_label(self, hit):
+        return hit.source == "drive" and not self._drive_labels.isdisjoint(hit.labels)
+
+    def _matches_photo(self, hit):
+        if self.photos_only and not hit.from_photos:
             return False
-        if self._fast_match:return True
-        if any(hit.share_path==prefix or hit.share_path.startswith(prefix.rstrip("/")+"/") for prefix in self.excluded_folders):return False
-        if self.original_only and getattr(hit, "variant_index", 0) > 0:
+        for field, term in self._photo_terms:
+            if not any(term in value.casefold() for value in getattr(hit, field)):
+                return False
+        return all(not selected.isdisjoint(getattr(hit, field)) for field, selected in self._photo_selections)
+
+    def _matches_unlocated(self, hit):
+        return unlocated_photo(hit)
+
+    def _matches_map(self, hit):
+        if not hit.photo_coordinates or self._map_group and map_photo_id(hit) not in self._map_group:
             return False
-        if (self.shares or self.folders) and not (
-            hit.share_path.split("/")[1:2] in [[share] for share in self.shares]
-            or any(
-                hit.share_path == prefix
-                or hit.share_path.startswith(prefix.rstrip("/") + "/")
-                for prefix in self.folders
-            )
-        ):
+        if not self.map_bounds:
+            return True
+        south, west, north, east = self.map_bounds
+        latitude, longitude = hit.photo_coordinates
+        return south <= latitude <= north and (longitude - west) % 360 <= east - west
+
+    def _matches_size(self, hit):
+        return (hit.size is not None and hit.size >= self.min_bytes
+                and (not self.max_bytes or hit.size <= self.max_bytes))
+
+    def _matches_location(self, hit):
+        """Shares and folders are alternatives; an excluded folder always wins."""
+        path = hit.share_path
+        if any(is_below(path, folder) for folder in self.excluded_folders):
             return False
-        if self._text_terms:
-            haystack=" ".join((hit.name,hit.share_path,*(value for key,value in hit.metadata),
-                               *hit.photo_tags,*hit.photo_places,*hit.photo_people)).casefold()
-            if any(term not in haystack for term in self._text_terms):return False
-        # Legacy saved categories and explicit extensions form one OR section.
-        from .facets import category
-        endings=self._type_endings
-        if (self.categories or endings) and not (category(hit) in self.categories or (not hit.is_dir and hit.extension.lstrip('.').casefold() in endings)):
-            return False
-        if self.captured_from or self.captured_to:
-            from .filters import modified_datetime
-            captured=modified_datetime(dict(hit.metadata).get('Taken',''))
-            if not captured:return False
-            day=captured.astimezone().date().isoformat() if captured.tzinfo else captured.date().isoformat()
-            if self.captured_from and day<self.captured_from or self.captured_to and day>self.captured_to:return False
-        return self._metadata_empty or self._metadata_filters.matches(hit,path)
+        if not self.shares and not self.folders:
+            return True
+        parts = path.split("/", 2)
+        return (len(parts) > 1 and parts[1] in self.shares
+                or any(is_below(path, folder) for folder in self.folders))
+
+    def _matches_original(self, hit):
+        return hit.variant_index <= 0
+
+    def _matches_text(self, hit):
+        haystack = " ".join((hit.name, hit.share_path, *(value for _, value in hit.metadata),
+                             *hit.photo_tags, *hit.photo_places, *hit.photo_people)).casefold()
+        return all(term in haystack for term in self._text_terms)
+
+    def _matches_type(self, hit):
+        """Categories and explicit extensions are alternatives."""
+        return (category(hit) in self.categories
+                or not hit.is_dir and hit.extension.lstrip(".").casefold() in self._type_endings)
+
+    def _matches_capture_date(self, hit):
+        return in_period(dict(hit.metadata).get("Taken", ""), self.captured_from, self.captured_to)
 
     def without(self, dimension):
         groups = {

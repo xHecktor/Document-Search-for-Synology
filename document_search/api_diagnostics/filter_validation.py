@@ -3,8 +3,11 @@
 from datetime import datetime, timedelta
 from dataclasses import replace
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import hashlib
 import hmac
+from itertools import product
+from operator import ge, gt, le, lt
 import json
 import re
 import secrets
@@ -18,11 +21,13 @@ from ..errors import (
     TransportError,
     UserCancelled,
 )
+from ..api.client import INDICATE_API
 from ..search.criteria import FIELDS, encode, operators_for
 from ..search.synology import evidence as syntax_evidence, ORIGINAL
 from ..search.synology_data import CHOICES, SOURCE_SHA256, SELECTORS
 from .native import decode, has_redacted
 
+SIDES = ("positive", "negative")
 # Shared with the UI's local fast path.
 from ..search.local_match import metadata, matches
 
@@ -130,6 +135,15 @@ EXPOSURE_CONTAINS_VARIANTS = (
 )
 
 
+# Possible orders of the NAS: what is compared and whether the bound itself belongs to the result.
+PHOTO_ORDERS = {
+    "number_inclusive": ("number", True),
+    "number_exclusive": ("number", False),
+    "text_inclusive": ("text", True),
+    "text_exclusive": ("text", False),
+}
+
+
 class StopValidation(Exception):
     def __init__(self, reason):
         self.reason = reason
@@ -141,13 +155,49 @@ def identity(row):
     return value if isinstance(value, str) and value.startswith("/") else None
 
 
+def _absent(absent):
+    """A text no file holds; new for each pair unless the run has its own."""
+    return absent or "sdsnomatch" + secrets.token_hex(10)
+
+
+def _longest_token(source):
+    # Whole tokens as the index sees them: "SYNOCAM_Alpha" stays one word.
+    words = [
+        w.strip(".-")
+        for w in re.findall(r"[^\s,;:/()\[\]{}\"'|&!+]+", source)
+        if re.search(r"[^\W_]", w.strip(".-"))
+    ]
+    if not words:
+        raise ValueError
+    return max(words, key=len)
+
+
+def _date_values(operator, value):
+    day = datetime.fromtimestamp(float(value)).date()
+    later, earlier = day + timedelta(days=1), day - timedelta(days=1)
+    if operator == "range":
+        return (day, day), (later, later)
+    return (day, ""), (earlier if operator == "atmost" else later, "")
+
+
+def _number_values(operator, value):
+    if not isinstance(value, Decimal):
+        raise ValueError
+    shifted = value / 2 if operator == "atmost" else value + 1
+    if shifted < 0 or shifted > Decimal("1e18"):
+        raise ValueError
+    known, other = format(value, "f"), format(shifted, "f")
+    return ((known, known), (other, other)) if operator == "range" else ((known, ""), (other, ""))
+
+
+def _text_values(operator, source, absent):
+    known, other = (source, ""), (_absent(absent), "")
+    return (other, known) if operator == "not" else (known, other)
+
+
 def pair(field, operator, value, absent=None):
     """Build both sides from known metadata; never invent a missing-value negative."""
     kind = FIELDS[field][1]
-
-    def condition(v, end=""):
-        return dict(field=field, operator=operator, value=str(v), end=str(end))
-
     if operator.startswith("synology"):
         return native_pair(field, operator, value, absent)
     if field == "SYNOMDAperture" and isinstance(value, tuple):
@@ -156,110 +206,120 @@ def pair(field, operator, value, absent=None):
             value = Decimal(value[0].strip().removeprefix("f/").replace(",", "."))
         except (InvalidOperation, AttributeError):
             raise ValueError from None
-    if kind in ("number", "size", "identity", "duration") and not isinstance(
-        value, Decimal
-    ):
-        raise ValueError
     if kind == "date":
-        day = datetime.fromtimestamp(float(value)).date()
-        later, earlier = day + timedelta(days=1), day - timedelta(days=1)
-        positive = condition(day, day if operator == "range" else "")
-        negative = condition(
-            earlier if operator == "atmost" else later,
-            later if operator == "range" else "",
-        )
+        values = _date_values(operator, value)
     elif kind in ("number", "size", "identity", "duration"):
-        positive = condition(
-            format(value, "f"), format(value, "f") if operator == "range" else ""
-        )
-        shifted = value / 2 if operator == "atmost" else value + 1
-        if shifted < 0 or shifted > Decimal("1e18"):
-            raise ValueError
-        negative = condition(
-            format(shifted, "f"), format(shifted, "f") if operator == "range" else ""
-        )
+        values = _number_values(operator, value)
     else:
-        source = value[0]
-        if kind == "text" and operator == "contains":
-            # Whole tokens as the index sees them: "SYNOCAM_Alpha" stays one word.
-            words = [
-                w.strip(".-")
-                for w in re.findall(r"[^\s,;:/()\[\]{}\"'|&!+]+", source)
-                if re.search(r"[^\W_]", w.strip(".-"))
-            ]
-            if not words:
-                raise ValueError
-            source = max(words, key=len)
-        absent = absent or "sdsnomatch" + secrets.token_hex(10)
-        positive = condition(absent if operator == "not" else source)
-        negative = condition(source if operator == "not" else absent)
-    clauses = encode(positive), encode(negative)
-    if not matches(clauses[0], value, kind) or matches(clauses[1], value, kind):
+        source = _longest_token(value[0]) if kind == "text" and operator == "contains" else value[0]
+        values = _text_values(operator, source, absent)
+    return _proven_clauses(field, operator, value, values)
+
+
+def _proven_clauses(field, operator, value, values):
+    """Encode (value, end) of both sides; ValueError unless only the positive one matches ``value``."""
+    positive, negative = (
+        encode(dict(field=field, operator=operator, value=str(v), end=str(end)))
+        for v, end in values
+    )
+    kind = FIELDS[field][1]
+    if not matches(positive, value, kind) or matches(negative, value, kind):
         raise ValueError
-    return clauses
+    return positive, negative
+
+
+def _choice_values(field, operator, value):
+    """The original choice for the known value and the first one that does not match it."""
+    if isinstance(value, Decimal) and field == "SYNOMDAperture":
+        known = (v for v in CHOICES[field] if Decimal(v[2:]) == value)
+    else:
+        known = (v for v in CHOICES[field] if isinstance(value, tuple) and v.strip('"') == value[0].strip('"'))
+    # Missing/unsupported photographic metadata is not a negative witness.
+    source = next(known, None)
+    if source is None:
+        raise ValueError
+    for alternative in CHOICES[field]:
+        candidate = encode(dict(field=field, operator=operator, value=alternative, end=""))
+        if not matches(candidate, value, FIELDS[field][1]):
+            return (source, ""), (alternative, "")
+    raise ValueError
+
+
+def _native_number_values(field, operator, value):
+    if field == "SYNOMDStarRating":
+        if str(value) not in CHOICES[field]:
+            raise ValueError
+        shifted = Decimal(1 if value != 1 else 2)
+    else:
+        shifted = value / 2 if operator == "synology_less" else value * 2 + 2
+    return (format(value, "f"), ""), (format(shifted, "f"), "")
 
 
 def native_pair(field, operator, value, absent):
     """Original syntax, with a known witness on each side of the comparison."""
     selector = SELECTORS[field]
-
-    def condition(v, end=""):
-        return dict(field=field, operator=operator, value=str(v), end=str(end))
-
     if selector == "twindate":
         instant = datetime.fromtimestamp(float(value)).astimezone()
-        positive = condition(instant.isoformat(), instant.isoformat())
-        later = (instant + timedelta(seconds=2)).isoformat()
-        negative = condition(later, later)
+        known, later = instant.isoformat(), (instant + timedelta(seconds=2)).isoformat()
+        values = (known, known), (later, later)
     elif selector == "twincombo":
-        # Missing/unsupported photographic metadata is not a negative witness.
-        if isinstance(value, Decimal) and field == "SYNOMDAperture":
-            source = next((v for v in CHOICES[field] if Decimal(v[2:]) == value), None)
-        else:
-            source = next(
-                (
-                    v
-                    for v in CHOICES[field]
-                    if isinstance(value, tuple) and v.strip('"') == value[0].strip('"')
-                ),
-                None,
-            )
-        if source is None:
-            raise ValueError
-        positive = condition(source)
-        negative = None
-        for alternative in CHOICES[field]:
-            candidate = condition(alternative)
-            if not matches(encode(candidate), value, FIELDS[field][1]):
-                negative = candidate
-                break
-        if negative is None:
-            raise ValueError
+        values = _choice_values(field, operator, value)
     elif isinstance(value, Decimal):
-        positive = condition(format(value, "f"))
-        shifted = value / 2 if operator == "synology_less" else value * 2 + 2
-        if field == "SYNOMDStarRating":
-            if str(value) not in CHOICES[field]:
-                raise ValueError
-            shifted = Decimal(1 if value != 1 else 2)
-        negative = condition(format(shifted, "f"))
+        values = _native_number_values(field, operator, value)
     else:
-        source = value[0]
-        positive = condition(
-            "type:" + source
-            if selector == "combofield" and field == "SYNOMDExtension"
-            else source
-        )
-        negative = condition(
-            ("type:" if field == "SYNOMDExtension" else "")
-            + (absent or "sdsnomatch" + secrets.token_hex(10))
-        )
-    clauses = encode(positive), encode(negative)
-    if not matches(clauses[0], value, FIELDS[field][1]) or matches(
-        clauses[1], value, FIELDS[field][1]
-    ):
-        raise ValueError
-    return clauses
+        extension = "type:" if field == "SYNOMDExtension" else ""
+        known = (extension if selector == "combofield" else "") + value[0]
+        values = (known, ""), (extension + _absent(absent), "")
+    return _proven_clauses(field, operator, value, values)
+
+
+def _transient(error):
+    return (isinstance(error, ApiError) and error.code == 1600) or (
+        isinstance(error, TransportError) and error.retryable
+    )
+
+
+def _criteria_key(criteria):
+    return json.dumps(criteria, sort_keys=True, ensure_ascii=False)
+
+
+def _identities(raw):
+    return {identity(h) for h in raw if isinstance(h, dict)}
+
+
+def _partial(page):
+    return bool(page.server_has_error or page.unavailable_count)
+
+
+def _photo_number(text):
+    text = text.strip().strip('"').strip().removesuffix("sec.").strip()
+    return Fraction(text.removeprefix("f/").replace(",", "."))
+
+
+def _photo_text(text):
+    return text.strip().strip('"').strip().casefold()
+
+
+def _expected_files(usable, bound, operator, compared, inclusive):
+    """Files (key: number and text) that a NAS with this order returns for the bound."""
+    index, target = (0, _photo_number(bound)) if compared == "number" else (1, _photo_text(bound))
+    if operator == "synology_less":
+        within = le if inclusive else lt
+    else:
+        within = ge if inclusive else gt
+    return {key for key, values in usable.items() if within(values[index], target)}
+
+
+def _discriminating_bounds(field, operator, usable):
+    """Bounds where every numeric order expects other files than every order by text."""
+    found = []
+    for bound in CHOICES[field]:
+        expected = {name: _expected_files(usable, bound, operator, *order) for name, order in PHOTO_ORDERS.items()}
+        by_number = [files for name, files in expected.items() if PHOTO_ORDERS[name][0] == "number"]
+        by_text = [files for name, files in expected.items() if PHOTO_ORDERS[name][0] == "text"]
+        if not any(files in by_text for files in by_number):
+            found.append((bound, expected))
+    return found
 
 
 class FilterValidator:
@@ -385,7 +445,7 @@ class FilterValidator:
 
     def query(self, criteria=(), *, require_end=None):
         self.gate()
-        key = json.dumps(criteria, sort_keys=True, ensure_ascii=False)
+        key = _criteria_key(criteria)
         if key in self.cache and (not require_end or self.query_evidence[key].get("observed_end")
                                  or not self.can_extend(key)):
             return self.cache[key], True
@@ -443,37 +503,10 @@ class FilterValidator:
         evidence. None preserves the ambiguity probe for other diagnostic users.
         Raw identities stay in this worker's memory and never enter reports.
         """
-        from ..api.client import INDICATE_API
-
         clauses = [{"field": "SYNOMDIsDir", "value": "n"}, *criteria]
         state = self.page_states.get(key)
         if state is None:
-            query_id = secrets.token_hex(16)
-            page, raw = self.runner.search(criteria=clauses, mode=self.mode,
-                                           size=100, query_id=query_id)
-            state = dict(page=page, rows=list(raw), totals=[page.total],
-                         query_id=query_id, request_index=len(self.runner.wire.records)-1,
-                         partial=bool(page.server_has_error or page.unavailable_count),
-                         observed_end=not raw and not page.server_has_error and not page.unavailable_count,
-                         counts=None, count_error=None, duplicate=False)
-            self.page_states[key] = state
-            self.measure_pages(key, state)
-            if INDICATE_API in self.runner.catalog and not self.indicate_unavailable:
-                try:
-                    state["counts"] = self.runner.client.indicate(
-                        self.runner.keyword, mode=self.mode, criteria=clauses).to_dict()
-                    self.count_failures = 0
-                except SessionExpired:
-                    raise
-                except SearchError as error:
-                    state["count_error"] = getattr(error, "code", None) or "unavailable"
-                    transient = (isinstance(error, ApiError) and error.code == 1600) or (
-                        isinstance(error, TransportError) and error.retryable)
-                    self.count_failures = self.count_failures + 1 if transient else 0
-                    if self.count_failures >= 2:
-                        self.stop_reason = "paused_repeated_transient_errors"
-                    if getattr(error, "code", None) in (102, 103, 104):
-                        self.indicate_unavailable = True
+            state = self._first_page(clauses, key)
         page = state["page"]
         short = 0 < len(state["rows"]) < 100
         probe = short and (require_end is True or
@@ -481,27 +514,61 @@ class FilterValidator:
         limit = max(self.pagination_pages, 2 if probe else 1)
         try:
             while len(state["totals"]) < limit and not state["observed_end"] and not state["partial"]:
-                self.gate()
-                next_page, batch = self.runner.search(
-                    criteria=clauses, mode=self.mode, size=100,
-                    offset=len(state["rows"]), query_id=state["query_id"],
-                    serial=len(state["totals"]))
-                state["totals"].append(next_page.total)
-                state["partial"] |= bool(next_page.server_has_error or next_page.unavailable_count)
-                if not batch:
-                    state["observed_end"] = not state["partial"]
-                    break
-                old_ids = {identity(h) for h in state["rows"] if isinstance(h, dict)}
-                ids = [identity(h) if isinstance(h, dict) else None for h in batch]
-                state["duplicate"] |= len(set(ids)) != len(ids) or any(i in old_ids for i in ids)
-                state["rows"].extend(batch)
-                if state["duplicate"] or not all(ids):
-                    state["partial"] = True
+                self._next_page(clauses, state)
         finally:
             self.measure_pages(key, state)
         e = self.query_evidence[key]
         return replace(page, server_has_error=bool(state["partial"] or e["duplicate_page"]
                        or not e["identities_valid"] or e["totals_changed"])), state["rows"], state["request_index"]
+
+    def _first_page(self, clauses, key):
+        query_id = secrets.token_hex(16)
+        page, raw = self.runner.search(criteria=clauses, mode=self.mode,
+                                       size=100, query_id=query_id)
+        state = dict(page=page, rows=list(raw), totals=[page.total],
+                     query_id=query_id, request_index=len(self.runner.wire.records)-1,
+                     partial=_partial(page), observed_end=not raw and not _partial(page),
+                     counts=None, count_error=None, duplicate=False)
+        self.page_states[key] = state
+        self.measure_pages(key, state)
+        if INDICATE_API in self.runner.catalog and not self.indicate_unavailable:
+            self._count_natively(clauses, state)
+        return state
+
+    def _count_natively(self, clauses, state):
+        """Ask the NAS for its own count; an error is noted and never ends the check."""
+        try:
+            state["counts"] = self.runner.client.indicate(
+                self.runner.keyword, mode=self.mode, criteria=clauses).to_dict()
+            self.count_failures = 0
+        except SessionExpired:
+            raise
+        except SearchError as error:
+            code = getattr(error, "code", None)
+            state["count_error"] = code or "unavailable"
+            self.count_failures = self.count_failures + 1 if _transient(error) else 0
+            if self.count_failures >= 2:
+                self.stop_reason = "paused_repeated_transient_errors"
+            if code in (102, 103, 104):
+                self.indicate_unavailable = True
+
+    def _next_page(self, clauses, state):
+        self.gate()
+        page, batch = self.runner.search(
+            criteria=clauses, mode=self.mode, size=100,
+            offset=len(state["rows"]), query_id=state["query_id"],
+            serial=len(state["totals"]))
+        state["totals"].append(page.total)
+        state["partial"] |= _partial(page)
+        if not batch:
+            state["observed_end"] = not state["partial"]
+            return
+        old_ids = _identities(state["rows"])
+        ids = [identity(h) if isinstance(h, dict) else None for h in batch]
+        state["duplicate"] |= len(set(ids)) != len(ids) or any(i in old_ids for i in ids)
+        state["rows"].extend(batch)
+        if state["duplicate"] or not all(ids):
+            state["partial"] = True
 
     def measure_pages(self, key, state):
         ids = [identity(h) if isinstance(h, dict) else None for h in state["rows"]]
@@ -588,98 +655,94 @@ class FilterValidator:
             evidence[side] = matches_native
         return evidence
 
+    def _observe(self, field, clause, anchor, raw):
+        """Compare each returned file with the condition and look for the known file."""
+        seen = dict(matches=[], observations=[], invalid=0, absent=0, anchor=False, anchor_stable=False)
+        exclusion = clause["value"].startswith(("!", "* && !"))
+        for hit in raw:
+            if not isinstance(hit, dict) or not identity(hit):
+                seen["invalid"] += 1
+                continue
+            is_anchor = identity(hit) == identity(anchor)
+            seen["anchor"] |= is_anchor
+            try:
+                actual = metadata(hit, field)
+                if is_anchor:
+                    seen["anchor_stable"] = actual == metadata(anchor, field)
+                matched = matches(clause, actual, FIELDS[field][1])
+                seen["matches"].append(matched)
+                seen["observations"].append(
+                    dict(
+                        identity=self.token(identity(hit)),
+                        value_token=self.token(actual),
+                        matches=matched,
+                        is_anchor=is_anchor,
+                    )
+                )
+            except (
+                ValueError,
+                InvalidOperation,
+                OverflowError,
+                OSError,
+                ZeroDivisionError,
+            ):
+                # An exclusion also returns files without any value in the
+                # field (live 18.10.2026); that is its meaning, not doubt.
+                if exclusion and hit.get(field) in (None, "", []):
+                    seen["absent"] += 1
+                else:
+                    seen["invalid"] += 1
+        return seen
+
+    @staticmethod
+    def _verdict(seen, page, complete, positive):
+        """Whether one side is proven (True), contradicted (False) or open (None), and why."""
+        # A returned known nonmatching anchor is always a counterexample,
+        # including when its metadata has disappeared from this response.
+        if False in seen["matches"]:
+            return False, "metadata_or_identity_counterexample"
+        if seen["invalid"] or (seen["anchor"] and not seen["anchor_stable"]) or _partial(page):
+            return None, "missing_metadata_or_partial_response"
+        if not positive:
+            return (True, "known_anchor_excluded_complete_page") if complete else (None, "negative_page_not_proven_complete")
+        if seen["anchor"]:
+            return True, "matching_anchor_returned"
+        # A complete answer without the known matching file is a
+        # counterexample, not a page limit (measured live: "does not
+        # contain" returned 0 hits although matching files exist).
+        return (False, "matching_anchor_missing_complete_response") if complete else (None, "anchor_not_in_bounded_page")
+
     def side(self, field, clause, anchor, *, positive):
-        error_key = json.dumps(clause, sort_keys=True, ensure_ascii=False)
+        error_key = _criteria_key(clause)
+        query_key = _criteria_key((clause,))
         self.gate()
         if error_key in self.error_cache:
             return dict(self.error_cache[error_key], cached=True)
         before = len(self.runner.wire.records)
+
+        def duration():
+            return sum(r["duration_ms"] for r in self.runner.wire.records[before:])
+
         try:
             (page, raw, request_index), cached = self.query((clause,), require_end=not positive)
-            parsed = []
-            observations = []
-            invalid = 0
-            anchor_seen = False
-            anchor_stable = False
-            exclusion = clause["value"].startswith(("!", "* && !"))
-            absent = 0
-            for hit in raw:
-                if not isinstance(hit, dict) or not identity(hit):
-                    invalid += 1
-                    continue
-                anchor_seen |= identity(hit) == identity(anchor)
-                try:
-                    actual = metadata(hit, field)
-                    if identity(hit) == identity(anchor):
-                        anchor_stable = actual == metadata(anchor, field)
-                    matched = matches(clause, actual, FIELDS[field][1])
-                    parsed.append(matched)
-                    observations.append(
-                        dict(
-                            identity=self.token(identity(hit)),
-                            value_token=self.token(actual),
-                            matches=matched,
-                            is_anchor=identity(hit) == identity(anchor),
-                        )
-                    )
-                except (
-                    ValueError,
-                    InvalidOperation,
-                    OverflowError,
-                    OSError,
-                    ZeroDivisionError,
-                ):
-                    # An exclusion also returns files without any value in the
-                    # field (live 18.10.2026); that is its meaning, not doubt.
-                    if exclusion and hit.get(field) in (None, "", []):
-                        absent += 1
-                    else:
-                        invalid += 1
-            query_key = json.dumps((clause,), sort_keys=True, ensure_ascii=False)
+            seen = self._observe(field, clause, anchor, raw)
             measurement = self.query_evidence.get(query_key, {})
             complete = bool(measurement.get("complete"))
-            # A returned known nonmatching anchor is always a counterexample,
-            # including when its metadata has disappeared from this response.
-            if False in parsed:
-                passed, reason = False, "metadata_or_identity_counterexample"
-            elif (
-                invalid
-                or (anchor_seen and not anchor_stable)
-                or page.server_has_error
-                or page.unavailable_count
-            ):
-                passed, reason = None, "missing_metadata_or_partial_response"
-            elif positive:
-                # A complete answer without the known matching file is a
-                # counterexample, not a page limit (measured live: "does not
-                # contain" returned 0 hits although matching files exist).
-                passed, reason = (
-                    (True, "matching_anchor_returned")
-                    if anchor_seen
-                    else (False, "matching_anchor_missing_complete_response")
-                    if complete
-                    else (None, "anchor_not_in_bounded_page")
-                )
-            else:
-                passed, reason = (
-                    (True, "known_anchor_excluded_complete_page")
-                    if complete
-                    else (None, "negative_page_not_proven_complete")
-                )
+            passed, reason = self._verdict(seen, page, complete, positive)
             return dict(
                 passed=passed,
                 reason=reason,
-                anchor_returned=anchor_seen,
-                anchor_unchanged=anchor_stable,
-                metadata_observations=observations,
+                anchor_returned=seen["anchor"],
+                anchor_unchanged=seen["anchor_stable"],
+                metadata_observations=seen["observations"],
                 hits=len(raw),
                 total=page.total,
-                checked_values=len(parsed),
-                missing_values=invalid,
-                absent_values=absent,
+                checked_values=len(seen["matches"]),
+                missing_values=seen["invalid"],
+                absent_values=seen["absent"],
                 response_complete=complete,
                 count_evidence=measurement,
-                duration_ms=sum(r["duration_ms"] for r in self.runner.wire.records[before:]),
+                duration_ms=duration(),
                 request_count=len(self.runner.wire.records) - before,
                 api_error=None,
                 request_index=request_index,
@@ -691,40 +754,117 @@ class FilterValidator:
                 ],
             )
         except (StopValidation, UserCancelled) as error:
-            reason = getattr(error, "reason", "cancelled")
-            self.stop_reason = reason
-            key = json.dumps((clause,), sort_keys=True, ensure_ascii=False)
-            counts = self.query_evidence.get(key, {})
-            return dict(passed=None, reason=reason, response_complete=False,
+            self.stop_reason = getattr(error, "reason", "cancelled")
+            counts = self.query_evidence.get(query_key, {})
+            return dict(passed=None, reason=self.stop_reason, response_complete=False,
                         count_evidence=counts, total=(counts.get("search_totals") or [0])[0],
                         hits=counts.get("unique_hits", 0), api_error=None,
                         request_count=len(self.runner.wire.records)-before,
-                        duration_ms=sum(r["duration_ms"] for r in self.runner.wire.records[before:]))
+                        duration_ms=duration())
         except SessionExpired as error:
             self.stop_reason = "session_expired"
             return dict(passed=None, reason="session_expired", api_error=error.code,
-                        response_complete=False, count_evidence=self.query_evidence.get(json.dumps((clause,), sort_keys=True, ensure_ascii=False), {}))
+                        response_complete=False, count_evidence=self.query_evidence.get(query_key, {}))
         except (SearchError, ValueError, OSError, TypeError) as error:
-            transient = (isinstance(error, ApiError) and error.code == 1600) or (
-                isinstance(error, TransportError) and error.retryable
-            )
+            transient = _transient(error)
             self.failures = self.failures + 1 if transient else 0
             if self.failures >= 2:
                 self.stop_reason = "paused_repeated_transient_errors"
             # Never export arbitrary exception/server text.
-            records = self.runner.wire.records[before:]
             result = dict(
                 passed=None,
                 reason="transient_error" if transient else "api_or_protocol_error",
                 api_error=getattr(error, "code", None),
-                duration_ms=sum(r["duration_ms"] for r in records),
-                request_index=before if records else None,
+                duration_ms=duration(),
+                request_index=before if self.runner.wire.records[before:] else None,
                 cached=False,
                 response_complete=False,
-                count_evidence=self.query_evidence.get(json.dumps((clause,), sort_keys=True, ensure_ascii=False), {}),
+                count_evidence=self.query_evidence.get(query_key, {}),
             )
             self.error_cache[error_key] = result
             return result
+
+    @staticmethod
+    def _known_value(hit, field):
+        try:
+            return metadata(hit, field)
+        except (ValueError, InvalidOperation, OverflowError, OSError):
+            return None
+
+    def _known_condition(self, hit, field, operator):
+        """Clause that matches the known value of a file, or None."""
+        value = self._known_value(hit, field)
+        try:
+            return None if value is None else pair(field, operator, value, self.absent)[0]
+        except (ConfigurationError, ValueError, InvalidOperation):
+            return None
+
+    def _excluded(self, hit, field, clause):
+        """Whether the file has a known value that the clause does not match."""
+        value = self._known_value(hit, field)
+        try:
+            return value is not None and not matches(clause, value, FIELDS[field][1])
+        except (ConfigurationError, ValueError, InvalidOperation):
+            return False
+
+    def _discriminating_pair(self, firsts, seconds, anchors):
+        """Two conditions and files a and b where a meets only the first and b only the second."""
+        candidates = anchors[:OR_GROUP_ANCHOR_LIMIT]
+        for (field_a, op_a), (field_b, op_b) in product(firsts, seconds):
+            if field_a == field_b:
+                continue
+            conditions = [(b, self._known_condition(b, field_b, op_b)) for b in candidates]
+            for a in candidates:
+                clause_a = self._known_condition(a, field_a, op_a)
+                if clause_a is None:
+                    continue
+                for b, clause_b in conditions:
+                    if (clause_b is not None and identity(b) != identity(a)
+                            and self._excluded(b, field_a, clause_a) and self._excluded(a, field_b, clause_b)):
+                        return (field_a, op_a, clause_a, a), (field_b, op_b, clause_b, b)
+        return None
+
+    def _group_answers(self, first, second):
+        """Results of A alone, B alone, A or B, and A and B, by the two known files."""
+        (_, _, clause_a, a), (_, _, clause_b, b) = first, second
+
+        def answer(criteria):
+            (page, raw, request_index), cached = self.query(criteria)
+            measured = dict(
+                hits=len(raw),
+                complete=bool(self.query_evidence.get(_criteria_key(criteria), {}).get("complete")),
+                partial=_partial(page),
+                request_index=request_index,
+            )
+            return _identities(raw), measured, cached
+
+        results = {}
+        for side, clause, own in (("a_alone", clause_a, a), ("b_alone", clause_b, b)):
+            found, measured, _ = answer((clause,))
+            results[side] = {"partial": measured["partial"], "own_anchor_returned": identity(own) in found} | measured
+        for side, criteria in (("or", ({"compound": [clause_a, clause_b]},)), ("and", (clause_a, clause_b))):
+            found, measured, cached = answer(criteria)
+            returned = identity(a) in found, identity(b) in found
+            results[side] = dict(a_returned=returned[0], b_returned=returned[1], anchors_returned=sum(returned), **measured, cached=cached)
+        return results
+
+    @staticmethod
+    def _group_verdict(results):
+        either, both = results["or"], results["and"]
+        single_failed = any(
+            not results[side]["own_anchor_returned"] and results[side]["complete"]
+            for side in ("a_alone", "b_alone")
+        )
+        if single_failed and either["anchors_returned"] < 2:
+            # The OR cannot return what a single condition never finds.
+            return UNKNOWN, "or_group_single_condition_failed"
+        if both["anchors_returned"]:
+            return CONFLICT, "or_group_and_contains_anchor"
+        if either["anchors_returned"] == 2 and both["complete"] and not any(r["partial"] for r in results.values()):
+            return CONFIRMED, "or_group_confirmed"
+        if either["anchors_returned"] < 2 and either["complete"]:
+            return CONFLICT, "or_group_anchor_missing"
+        return UNKNOWN, "or_group_incomplete"
 
     def or_group(self, name, firsts, seconds, anchors):
         """One OR group A || B with anchors a (only A) and b (only B).
@@ -734,110 +874,19 @@ class FilterValidator:
         this method, never values or paths.
         """
         row = dict(id="or_group:" + name, type=name, status=UNKNOWN)
-
-        def value(hit, field):
-            try:
-                return metadata(hit, field)
-            except (ValueError, InvalidOperation, OverflowError, OSError):
-                return None
-
-        chosen = None
-        candidates = anchors[:OR_GROUP_ANCHOR_LIMIT]
-        for (field_a, op_a) in firsts:
-            for (field_b, op_b) in seconds:
-                if field_a == field_b or chosen:
-                    continue
-                for a in candidates:
-                    va = value(a, field_a)
-                    if va is None or chosen:
-                        continue
-                    try:
-                        clause_a = pair(field_a, op_a, va, self.absent)[0]
-                    except (ConfigurationError, ValueError, InvalidOperation):
-                        continue
-                    for b in candidates:
-                        if identity(b) == identity(a):
-                            continue
-                        vb, va_b, vb_a = (
-                            value(b, field_b),
-                            value(b, field_a),
-                            value(a, field_b),
-                        )
-                        if None in (vb, va_b, vb_a):
-                            continue
-                        try:
-                            clause_b = pair(field_b, op_b, vb, self.absent)[0]
-                            discriminating = not matches(
-                                clause_a, va_b, FIELDS[field_a][1]
-                            ) and not matches(clause_b, vb_a, FIELDS[field_b][1])
-                        except (ConfigurationError, ValueError, InvalidOperation):
-                            continue
-                        if discriminating:
-                            chosen = (field_a, op_a, clause_a, a), (
-                                field_b,
-                                op_b,
-                                clause_b,
-                                b,
-                            )
-                            break
+        chosen = self._discriminating_pair(firsts, seconds, anchors)
         if chosen is None:
             row["reason"] = "no_discriminating_anchor_pair"
             return row
-        (field_a, op_a, clause_a, a), (field_b, op_b, clause_b, b) = chosen
         row.update(
-            fields=[field_a, field_b],
-            operators=[op_a, op_b],
-            criteria=[self.sanitized_clause(clause_a), self.sanitized_clause(clause_b)],
-            anchors=[self.token(identity(a)), self.token(identity(b))],
+            fields=[field for field, _, _, _ in chosen],
+            operators=[operator for _, operator, _, _ in chosen],
+            criteria=[self.sanitized_clause(clause) for _, _, clause, _ in chosen],
+            anchors=[self.token(identity(hit)) for _, _, _, hit in chosen],
         )
-        wanted = {identity(a), identity(b)}
-        results = {}
-        for side, criteria, own in (
-            ("a_alone", (clause_a,), identity(a)),
-            ("b_alone", (clause_b,), identity(b)),
-        ):
-            (page, raw, request_index), cached = self.query(criteria)
-            key = json.dumps(criteria, sort_keys=True, ensure_ascii=False)
-            results[side] = dict(
-                partial=bool(page.server_has_error or page.unavailable_count),
-                own_anchor_returned=own in {identity(h) for h in raw if isinstance(h, dict)},
-                hits=len(raw),
-                complete=bool(self.query_evidence.get(key, {}).get("complete")),
-                request_index=request_index,
-            )
-        for side, criteria in (
-            ("or", ({"compound": [clause_a, clause_b]},)),
-            ("and", (clause_a, clause_b)),
-        ):
-            (page, raw, request_index), cached = self.query(criteria)
-            key = json.dumps(criteria, sort_keys=True, ensure_ascii=False)
-            found = wanted & {identity(h) for h in raw if isinstance(h, dict)}
-            results[side] = dict(
-                a_returned=identity(a) in found,
-                b_returned=identity(b) in found,
-                anchors_returned=len(found),
-                hits=len(raw),
-                complete=bool(self.query_evidence.get(key, {}).get("complete")),
-                partial=bool(page.server_has_error or page.unavailable_count),
-                request_index=request_index,
-                cached=cached,
-            )
+        results = self._group_answers(*chosen)
         row.update(results)
-        single_failed = any(
-            not results[side]["own_anchor_returned"] and results[side]["complete"]
-            for side in ("a_alone", "b_alone")
-        )
-        if single_failed and results["or"]["anchors_returned"] < 2:
-            # The OR cannot return what a single condition never finds.
-            row.update(status=UNKNOWN, reason="or_group_single_condition_failed")
-        elif results["and"]["anchors_returned"]:
-            row.update(status=CONFLICT, reason="or_group_and_contains_anchor")
-        elif results["or"]["anchors_returned"] == 2 and results["and"]["complete"] and not any(r.get("partial") for r in results.values()):
-            row.update(status=CONFIRMED, reason="or_group_confirmed")
-        elif results["or"]["anchors_returned"] < 2 and results["or"]["complete"]:
-            row.update(status=CONFLICT, reason="or_group_anchor_missing")
-        else:
-            row["reason"] = "or_group_incomplete"
+        row["status"], row["reason"] = self._group_verdict(results)
         return row
 
     def not_variants(self, anchors):
@@ -871,12 +920,12 @@ class FilterValidator:
                 except (SearchError, ValueError) as error:
                     row[side] = dict(api_error=getattr(error, "code", None) or "rejected")
                     continue
-                key = json.dumps((clause,), sort_keys=True, ensure_ascii=False)
+                key = _criteria_key((clause,))
                 row[side] = dict(
                     anchor_returned=identity(anchor)
-                    in {identity(h) for h in raw if isinstance(h, dict)},
+                    in _identities(raw),
                     hits=len(raw),
-                    partial=bool(page.server_has_error or page.unavailable_count),
+                    partial=_partial(page),
                     complete=bool(self.query_evidence.get(key, {}).get("complete")),
                     request_index=request_index,
                 )
@@ -910,7 +959,7 @@ class FilterValidator:
         except SessionExpired:
             self.stop_reason = "session_expired"
             raise StopValidation("session_expired") from None
-        key = json.dumps((clause,), sort_keys=True, ensure_ascii=False)
+        key = _criteria_key((clause,))
         measured = self.query_evidence.get(key, {})
         complete = (
             bool(measured.get("complete"))
@@ -925,115 +974,76 @@ class FilterValidator:
 
     def photo_order(self, anchors):
         """Do "less than"/"greater than" separate by number or by text? (1.3.0)"""
-        from fractions import Fraction
-
-        def number(text):
-            text = text.strip().strip('"').strip().removesuffix("sec.").strip()
-            return Fraction(text.removeprefix("f/").replace(",", "."))
-
-        def plain(text):
-            return text.strip().strip('"').strip().casefold()
-
         rows = []
         for field in PHOTO_FIELDS:
-            values = self.photo_values(anchors, field)
             usable = {}
-            for key, value in values.items():
+            for key, value in self.photo_values(anchors, field).items():
                 try:
-                    usable[key] = (number(value), plain(value))
+                    usable[key] = (_photo_number(value), _photo_text(value))
                 except (ValueError, ZeroDivisionError):
                     continue
             for operator in PHOTO_ORDER_OPERATORS:
-                if not self.chosen(field, operator):
-                    continue
-                self.gate()
-                row = dict(
-                    id="photo_order:" + field + ":" + operator,
-                    field=field,
-                    operator=operator,
-                    valued_files=len(usable),
-                    bounds=[],
-                    status=UNKNOWN,
-                )
-
-                def expected(bound, numeric, inclusive):
-                    target = number(bound) if numeric else plain(bound)
-                    chosen = set()
-                    for key, (n, t) in usable.items():
-                        v = n if numeric else t
-                        if operator == "synology_less":
-                            hit = v <= target if inclusive else v < target
-                        else:
-                            hit = v >= target if inclusive else v > target
-                        if hit:
-                            chosen.add(key)
-                    return chosen
-
-                hypotheses = (
-                    ("number_inclusive", True, True),
-                    ("number_exclusive", True, False),
-                    ("text_inclusive", False, True),
-                    ("text_exclusive", False, False),
-                )
-                discriminating = []
-                for bound in CHOICES[field]:
-                    sets = {name: expected(bound, n, i) for name, n, i in hypotheses}
-                    numeric = (sets["number_inclusive"], sets["number_exclusive"])
-                    text = (sets["text_inclusive"], sets["text_exclusive"])
-                    if not set(map(frozenset, numeric)) & set(map(frozenset, text)):
-                        discriminating.append((bound, sets))
-                if not discriminating:
-                    row["reason"] = "no_discriminating_bound"
-                    rows.append(row)
-                    continue
-                consistent = {name for name, n, i in hypotheses}
-                incomplete = False
-                for bound, sets in discriminating[:PHOTO_ORDER_BOUNDS]:
-                    clause = encode(
-                        dict(field=field, operator=operator, value=bound, end="")
-                    )
-                    try:
-                        returned, complete, request_index = self.photo_probe_query(
-                            clause
-                        )
-                    except (SearchError, ValueError) as error:
-                        row["bounds"].append(
-                            dict(bound=bound, api_error=getattr(error, "code", None) or "rejected")
-                        )
-                        incomplete = True
-                        continue
-                    in_package = returned & set(usable)
-                    fits = sorted(name for name, chosen in sets.items() if chosen == in_package)
-                    row["bounds"].append(
-                        dict(
-                            bound=bound,
-                            expected={name: len(chosen) for name, chosen in sets.items()},
-                            returned_valued=len(in_package),
-                            returned_other=len(returned - set(usable)),
-                            complete=complete,
-                            fits=fits,
-                            request_index=request_index,
-                        )
-                    )
-                    if complete:
-                        consistent &= set(fits)
-                    else:
-                        incomplete = True
-                numeric = {c for c in consistent if c.startswith("number")}
-                text = {c for c in consistent if c.startswith("text")}
-                row["consistent"] = sorted(consistent)
-                if incomplete and not consistent:
-                    row["reason"] = "photo_probe_incomplete"
-                elif numeric and not text and not incomplete:
-                    row.update(status=CONFIRMED, reason="photo_order_numeric")
-                elif text and not numeric and not incomplete:
-                    row.update(status=CONFLICT, reason="photo_order_text")
-                else:
-                    row["reason"] = (
-                        "photo_probe_incomplete" if incomplete else "photo_order_ambiguous"
-                    )
-                rows.append(row)
+                if self.chosen(field, operator):
+                    self.gate()
+                    rows.append(self._order_row(field, operator, usable))
         return rows
+
+    def _order_row(self, field, operator, usable):
+        """Compare the files returned for a few bounds with what each order would return."""
+        row = dict(
+            id="photo_order:" + field + ":" + operator,
+            field=field,
+            operator=operator,
+            valued_files=len(usable),
+            bounds=[],
+            status=UNKNOWN,
+        )
+        discriminating = _discriminating_bounds(field, operator, usable)
+        if not discriminating:
+            row["reason"] = "no_discriminating_bound"
+            return row
+        consistent = set(PHOTO_ORDERS)
+        incomplete = False
+        for bound, expected in discriminating[:PHOTO_ORDER_BOUNDS]:
+            clause = encode(
+                dict(field=field, operator=operator, value=bound, end="")
+            )
+            try:
+                returned, complete, request_index = self.photo_probe_query(clause)
+            except (SearchError, ValueError) as error:
+                row["bounds"].append(
+                    dict(bound=bound, api_error=getattr(error, "code", None) or "rejected")
+                )
+                incomplete = True
+                continue
+            in_package = returned & set(usable)
+            fits = sorted(name for name, files in expected.items() if files == in_package)
+            row["bounds"].append(
+                dict(
+                    bound=bound,
+                    expected={name: len(files) for name, files in expected.items()},
+                    returned_valued=len(in_package),
+                    returned_other=len(returned - set(usable)),
+                    complete=complete,
+                    fits=fits,
+                    request_index=request_index,
+                )
+            )
+            if complete:
+                consistent &= set(fits)
+            else:
+                incomplete = True
+        row["consistent"] = sorted(consistent)
+        orders = {PHOTO_ORDERS[name][0] for name in consistent}
+        if incomplete:
+            row["reason"] = "photo_probe_incomplete"
+        elif orders == {"number"}:
+            row.update(status=CONFIRMED, reason="photo_order_numeric")
+        elif orders == {"text"}:
+            row.update(status=CONFLICT, reason="photo_order_text")
+        else:
+            row["reason"] = "photo_order_ambiguous"
+        return row
 
     def exposure_contains(self, anchors):
         """Which encoding finds part of an exposure time like "1/125"? (1.3.0)"""
@@ -1214,113 +1224,211 @@ class FilterValidator:
             json.dumps(counts),
         )
 
-    def run(self):
+    def _prepared_anchors(self):
+        """Read catalog and versions and return the known files; StopValidation if that fails."""
         runner = self.runner
-        started = time.monotonic()
-        selected_rows = [row for row in self.rows if row["selected"]]
+        self.gate()
+        if not self.fields or not (self.or_groups or any(row["selected"] for row in self.rows)):
+            raise StopValidation("no_selected_fields")
+        if not runner.client.session:
+            raise StopValidation("no_existing_session")
+        runner.run(("catalog", "versions"))
+        self.gate()
+        if not runner.catalog:
+            raise StopValidation("catalog_unavailable")
+        self.prepare()
         try:
-            self.gate()
-            if not self.fields or not (selected_rows or self.or_groups):
-                raise StopValidation("no_selected_fields")
-            if not runner.client.session:
-                raise StopValidation("no_existing_session")
-            runner.run(("catalog", "versions"))
-            self.gate()
-            if not runner.catalog:
-                raise StopValidation("catalog_unavailable")
-            self.prepare()
+            return self.baseline_witnesses()
+        except UserCancelled:
+            raise StopValidation("cancelled") from None
+        except SearchError as error:
+            timed_out = (
+                isinstance(error, TransportError)
+                and getattr(error, "kind", None) == "timeout"
+            )
+            raise StopValidation(
+                "baseline_timeout" if timed_out else "baseline_unavailable"
+            ) from None
+
+    def _anchor_clauses(self, field, operator, anchors):
+        """The first known file that allows both sides of the check, or None."""
+        for hit in anchors:
             try:
-                anchors = self.baseline_witnesses()
-            except UserCancelled:
-                raise StopValidation("cancelled") from None
-            except SearchError as error:
-                timed_out = (
-                    isinstance(error, TransportError)
-                    and getattr(error, "kind", None) == "timeout"
+                return hit, pair(field, operator, metadata(hit, field), self.absent)
+            except (
+                ConfigurationError,
+                ValueError,
+                InvalidOperation,
+                OverflowError,
+                OSError,
+            ):
+                continue
+        return None
+
+    def _check_row(self, row, anchors):
+        """Run both sides of one field and operator and note the evidence in its row."""
+        field, operator = row["field"], row["operator"]
+        chosen = self._anchor_clauses(field, operator, anchors)
+        if chosen is None:
+            row["reason"] = "no_suitable_known_metadata"
+            return
+        anchor, clauses = chosen
+        row["test_file"] = self.token(identity(anchor))
+        row["baseline_value_token"] = self.token(metadata(anchor, field))
+        row["criteria"] = {
+            side: self.sanitized_clause(clause)
+            for side, clause in zip(SIDES, clauses)
+        }
+        evidence = self.native(clauses)
+        row["native_evidence"] = evidence
+        native_syntax = all(evidence.values())
+        if native_syntax:
+            row["native_syntax"] = CONFIRMED
+        start = time.monotonic()
+        row["positive"] = self.side(field, clauses[0], anchor, positive=True)
+        row["negative"] = self.side(field, clauses[1], anchor, positive=False)
+        outcomes = [row[side]["passed"] for side in SIDES]
+        row["status"] = (
+            CONFLICT
+            if False in outcomes
+            else CONFIRMED if all(v is True for v in outcomes) else UNKNOWN
+        )
+        confirmed = row["status"] == CONFIRMED
+        row["reason"] = "paired_metadata_identity_evidence" if confirmed else "see_side_evidence"
+        row["syntax_status"] = ORIGINAL if native_syntax else syntax_evidence(operator, confirmed, field=field)
+        row["syntax_proof"] = dict(
+            status=row["syntax_status"],
+            source_sha256=row["original_source_sha256"],
+        )
+        row["effect_proof"] = dict(
+            status=row["status"],
+            positive=row["positive"]["passed"],
+            negative=row["negative"]["passed"],
+        )
+        row["result_proof"] = {
+            side: dict(
+                counts=row[side].get("count_evidence", {}),
+                identities=row[side].get("reference_identity_comparison", {}),
+            )
+            for side in SIDES
+        }
+        row["duration_ms"] = round((time.monotonic() - start) * 1000)
+
+    def _complete_row(self, row):
+        """Give every row, also one that was not reached, its reason, proofs and explanation."""
+        if row["selected"] and row["reason"] == "not_started":
+            row["reason"] = self.stop_reason or "not_executed"
+        if any((row[side] or {}).get("passed") is False for side in SIDES):
+            row["status"] = CONFLICT
+        if row["positive"] and row["negative"] is None:
+            row["reason"] = self.stop_reason or "interrupted_pair"
+        row.setdefault(
+            "syntax_proof",
+            dict(
+                status=row["syntax_status"],
+                source_sha256=row["original_source_sha256"],
+            ),
+        )
+        row.setdefault("effect_proof", dict(status=row["status"]))
+        row.setdefault("result_proof", dict(status=NOT_VERIFIED))
+        if not row.get("reused_from"):
+            row["duration_ms"] = sum((row.get(side) or {}).get("duration_ms", 0) for side in SIDES)
+        row["explanation"] = REASONS.get(row["reason"], row["reason"])
+
+    def _write_report(self, started):
+        runner = self.runner
+        for row in self.rows:
+            self._complete_row(row)
+            if row["selected"]:
+                runner.report["tests"].append(
+                    dict(
+                        id="filter:" + row["field"] + ":" + row["operator"],
+                        label=" / ".join((row["label"], row["operator"])),
+                        status={
+                            CONFIRMED: "passed",
+                            CONFLICT: "failed",
+                            UNKNOWN: "inconclusive",
+                        }[row["status"]],
+                        message=row["explanation"],
+                        duration_ms=row["duration_ms"],
+                        plausibility="paired_metadata_identity",
+                        requests=[],
+                        schemas=[],
+                    )
                 )
-                raise StopValidation(
-                    "baseline_timeout" if timed_out else "baseline_unavailable"
-                ) from None
-            for index, row in enumerate(selected_rows):
+        runner.report["filter_validation"] = self._summary(started)
+        runner.report["cancelled"] = self.stop_reason == "cancelled"
+        runner.report["request_count"] = len(runner.wire.records)
+
+    def _summary(self, started):
+        runner = self.runner
+        counts = {
+            status: sum(r["status"] == status and r["selected"] for r in self.rows)
+            for status in (CONFIRMED, CONFLICT, UNKNOWN)
+        }
+        return dict(
+            format_version=1,
+            rows=self.rows,
+            summary=counts,
+            baseline_request_index=self.baseline_index,
+            baseline_sample_count=self.baseline_count,
+            total_fields=len(FIELDS),
+            selected_fields=len(self.fields),
+            operator_combinations=len(self.rows),
+            selected_combinations=sum(r["selected"] for r in self.rows),
+            only_listed_combinations=self.combinations is not None,
+            or_groups=runner.report.get("or_group_validation", []),
+            not_variants=runner.report.get("not_variants", []),
+            photo_probes=runner.report.get("photo_probes", {}),
+            category_checks=runner.report.get("category_checks", []),
+            stop_reason=self.stop_reason,
+            paused=self.stop_reason == "paused_repeated_transient_errors",
+            attempted_combinations=sum(r["attempted"] for r in self.rows),
+            completed_combinations=sum(
+                r["reason"] == "no_suitable_known_metadata"
+                or (r["positive"] is not None and r["negative"] is not None)
+                for r in self.rows
+            ),
+            maximum_seconds=runner.report["budget"]["seconds"],
+            duration_ms=round((time.monotonic() - started) * 1000),
+            request_count=len(runner.wire.records),
+            maximum_requests=runner.wire.maximum,
+            requests=runner.wire.records,
+            parallelism=1,
+            native_references=len(self.references),
+            native_source_confirmed=bool(self.native_source_confirmed),
+            evidence_scope="Bounded samples; no global proof for all documents. Native syntax requires both captured expressions and matching observed versions.",
+            correction_candidates=[
+                dict(
+                    field=r["field"],
+                    operator=r["operator"],
+                    operator_family=r["operator_family"],
+                    test_file=r["test_file"],
+                    syntax_proof=r.get("syntax_proof"),
+                    effect_proof=r.get("effect_proof"),
+                    result_proof=r.get("result_proof"),
+                    reason=r["reason"],
+                    criteria=r["criteria"],
+                    positive=r["positive"],
+                    negative=r["negative"],
+                    native_syntax=r["native_syntax"],
+                )
+                for r in self.rows
+                if r["status"] == CONFLICT
+            ],
+        )
+
+    def run(self):
+        started = time.monotonic()
+        try:
+            anchors = self._prepared_anchors()
+            for index, row in enumerate([row for row in self.rows if row["selected"]]):
                 self.gate()
-                if self.reuse_row(row):
-                    self.progress(index + 1, row["field"])
-                    continue
-                row["attempted"] = True
-                field, operator = row["field"], row["operator"]
-                self.progress(index, field)
-                chosen = None
-                for hit in anchors:
-                    try:
-                        clauses = pair(
-                            field, operator, metadata(hit, field), self.absent
-                        )
-                        chosen = hit, clauses
-                        break
-                    except (
-                        ConfigurationError,
-                        ValueError,
-                        InvalidOperation,
-                        OverflowError,
-                        OSError,
-                    ):
-                        continue
-                if chosen is None:
-                    row["reason"] = "no_suitable_known_metadata"
-                    self.progress(index + 1, field)
-                    continue
-                anchor, clauses = chosen
-                row["test_file"] = self.token(identity(anchor))
-                row["baseline_value_token"] = self.token(metadata(anchor, field))
-                row["criteria"] = {
-                    side: self.sanitized_clause(clause)
-                    for side, clause in zip(("positive", "negative"), clauses)
-                }
-                evidence = self.native(clauses)
-                row["native_evidence"] = evidence
-                if all(evidence.values()):
-                    row["native_syntax"] = CONFIRMED
-                start = time.monotonic()
-                row["positive"] = self.side(field, clauses[0], anchor, positive=True)
-                row["negative"] = self.side(field, clauses[1], anchor, positive=False)
-                outcomes = [row[side]["passed"] for side in ("positive", "negative")]
-                row["status"] = (
-                    CONFLICT
-                    if False in outcomes
-                    else CONFIRMED if all(v is True for v in outcomes) else UNKNOWN
-                )
-                row["reason"] = (
-                    "paired_metadata_identity_evidence"
-                    if row["status"] == CONFIRMED
-                    else "see_side_evidence"
-                )
-                row["syntax_status"] = (
-                    ORIGINAL
-                    if all(evidence.values())
-                    else syntax_evidence(
-                        operator, row["status"] == CONFIRMED, field=field
-                    )
-                )
-                row["syntax_proof"] = dict(
-                    status=row["syntax_status"],
-                    source_sha256=row["original_source_sha256"],
-                )
-                row["effect_proof"] = dict(
-                    status=row["status"],
-                    positive=row["positive"]["passed"],
-                    negative=row["negative"]["passed"],
-                )
-                row["result_proof"] = {
-                    side: dict(
-                        counts=(row[side] or {}).get("count_evidence", {}),
-                        identities=(row[side] or {}).get(
-                            "reference_identity_comparison", {}
-                        ),
-                    )
-                    for side in ("positive", "negative")
-                }
-                row["duration_ms"] = round((time.monotonic() - start) * 1000)
-                self.progress(index + 1, field)
+                if not self.reuse_row(row):
+                    row["attempted"] = True
+                    self.progress(index, row["field"])
+                    self._check_row(row, anchors)
+                self.progress(index + 1, row["field"])
             if self.wants_photo_probes():
                 self.run_photo_probes(anchors)
             if self.chosen("SYNOMDExtension", "synology"):
@@ -1333,100 +1441,5 @@ class FilterValidator:
         except UserCancelled:
             self.stop_reason = "cancelled"
         finally:
-            for row in self.rows:
-                if row["selected"] and row["reason"] == "not_started":
-                    row["reason"] = self.stop_reason or "not_executed"
-                if any(
-                    (row[side] or {}).get("passed") is False
-                    for side in ("positive", "negative")
-                ):
-                    row["status"] = CONFLICT
-                if row["positive"] and row["negative"] is None:
-                    row["reason"] = self.stop_reason or "interrupted_pair"
-                row.setdefault(
-                    "syntax_proof",
-                    dict(
-                        status=row["syntax_status"],
-                        source_sha256=row["original_source_sha256"],
-                    ),
-                )
-                row.setdefault("effect_proof", dict(status=row["status"]))
-                row.setdefault("result_proof", dict(status=NOT_VERIFIED))
-                if not row.get("reused_from"):
-                    row["duration_ms"] = sum((row.get(side) or {}).get("duration_ms", 0) for side in ("positive", "negative"))
-                row["explanation"] = REASONS.get(row["reason"], row["reason"])
-                if row["selected"]:
-                    runner.report["tests"].append(
-                        dict(
-                            id="filter:" + row["field"] + ":" + row["operator"],
-                            label=" / ".join((row["label"], row["operator"])),
-                            status={
-                                CONFIRMED: "passed",
-                                CONFLICT: "failed",
-                                UNKNOWN: "inconclusive",
-                            }[row["status"]],
-                            message=row["explanation"],
-                            duration_ms=row["duration_ms"],
-                            plausibility="paired_metadata_identity",
-                            requests=[],
-                            schemas=[],
-                        )
-                    )
-            counts = {
-                status: sum(r["status"] == status and r["selected"] for r in self.rows)
-                for status in (CONFIRMED, CONFLICT, UNKNOWN)
-            }
-            runner.report["filter_validation"] = dict(
-                format_version=1,
-                rows=self.rows,
-                summary=counts,
-                baseline_request_index=self.baseline_index,
-                baseline_sample_count=self.baseline_count,
-                total_fields=len(FIELDS),
-                selected_fields=len(self.fields),
-                operator_combinations=len(self.rows),
-                selected_combinations=len(selected_rows),
-                only_listed_combinations=self.combinations is not None,
-                or_groups=runner.report.get("or_group_validation", []),
-                not_variants=runner.report.get("not_variants", []),
-                photo_probes=runner.report.get("photo_probes", {}),
-                category_checks=runner.report.get("category_checks", []),
-                stop_reason=self.stop_reason,
-                paused=self.stop_reason == "paused_repeated_transient_errors",
-                attempted_combinations=sum(r["attempted"] for r in self.rows),
-                completed_combinations=sum(
-                    r["reason"] == "no_suitable_known_metadata"
-                    or (r["positive"] is not None and r["negative"] is not None)
-                    for r in self.rows
-                ),
-                maximum_seconds=runner.report["budget"]["seconds"],
-                duration_ms=round((time.monotonic() - started) * 1000),
-                request_count=len(runner.wire.records),
-                maximum_requests=runner.wire.maximum,
-                requests=runner.wire.records,
-                parallelism=1,
-                native_references=len(self.references),
-                native_source_confirmed=bool(self.native_source_confirmed),
-                evidence_scope="Bounded samples; no global proof for all documents. Native syntax requires both captured expressions and matching observed versions.",
-                correction_candidates=[
-                    dict(
-                        field=r["field"],
-                        operator=r["operator"],
-                        operator_family=r["operator_family"],
-                        test_file=r["test_file"],
-                        syntax_proof=r.get("syntax_proof"),
-                        effect_proof=r.get("effect_proof"),
-                        result_proof=r.get("result_proof"),
-                        reason=r["reason"],
-                        criteria=r["criteria"],
-                        positive=r["positive"],
-                        negative=r["negative"],
-                        native_syntax=r["native_syntax"],
-                    )
-                    for r in self.rows
-                    if r["status"] == CONFLICT
-                ],
-            )
-            runner.report["cancelled"] = self.stop_reason == "cancelled"
-            runner.report["request_count"] = len(runner.wire.records)
-        return runner.report
+            self._write_report(started)
+        return self.runner.report

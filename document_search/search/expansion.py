@@ -39,7 +39,6 @@ DEFAULT_GROUPS = (
 )
 
 
-
 DEFAULT_ADDITIONS = {
     'impfung': ('Impfbescheinigung', 'Impfnachweis', 'Impfpass'),
     'rechnung': ('Rechnungsbeleg',),
@@ -162,7 +161,7 @@ class SearchVariant:
 
 def expansion_words(query):
     """Words eligible for related-term lookups, in query order."""
-    from .related_terms import valid_word
+    from .word_forms import valid_word
 
     expression = parse_expression(query.text, dates=True)
     if query.syntax == 'boolean' or any(item.blocking for item in expression.diagnostics):
@@ -249,7 +248,7 @@ class PlanningTerms:
         return self.entries.get(word.casefold(), {'added': (), 'excluded': ()})
 
     def choice(self, word, term):
-        from .related_terms import TermsStore
+        from .terms_store import TermsStore
 
         return self.choices.get(TermsStore.term_key(word, term))
 
@@ -284,28 +283,12 @@ class SearchExpansionPlanner:
         self.custom={term.casefold():group for group in validate_groups(groups) for term in group}
         self.disabled=set(validate_disabled(disabled))
 
-    def candidate_stages(self, word, mode, *, data=None):
-        return self.stages_and_groups(word, mode, data=data)[0]
-
     def stages_and_groups(self, word, mode, *, data=None):
         """Stages (own, word forms, meanings, translations) and the groups of the word.
 
         Meanings and translations are chosen in the fixed group order of the window
         (``search/term_groups.py``); without all suggestions the first four per stage."""
-        entry=self.store.entry(word) if self.store else {'added':self.custom.get(word.casefold(),()),'excluded':()}
-        from .document_languages import DocumentLanguages
-        languages = DocumentLanguages.of(self.dictionary)
-        manual = entry.get('manual_added', ())
-        added = without_builtin(word, entry['added'], (*manual, *self.custom.get(word.casefold(), ())), languages)
-        defaults = builtin_additions(word, languages)
-        if self.store is None:
-            added = (*defaults, *added)
-        default_suggestions = ()
-        if self.all_suggestions and defaults:
-            configured = {*manual, *self.custom.get(word.casefold(), ())}
-            automatic = {term.casefold() for term in defaults} - {term.casefold() for term in configured}
-            default_suggestions = tuple(term for term in added if term.casefold() in automatic)
-            added = tuple(term for term in added if term.casefold() not in automatic)
+        added, default_suggestions = self._added_terms(word)
         groups = term_groups(word, self.dictionary, self.store, data=data, mode=mode,
                              extra_own=() if self.store else added)
         inflections = tuple(term for group in groups if group.kind == 'form' for term in group.terms)
@@ -317,6 +300,24 @@ class SearchExpansionPlanner:
         # Checked translations without meaning information, as a stage after the translations.
         unverified = tuple(checked_unverified(groups, word, self.store))
         return (added, inflections, (*synonyms, *default_suggestions), translations, unverified), groups
+
+    def _added_terms(self, word):
+        """Own terms of the word and, apart from them, the supplied ones that all suggestions show later."""
+        from .document_languages import DocumentLanguages
+
+        languages = DocumentLanguages.of(self.dictionary)
+        custom = self.custom.get(word.casefold(), ())
+        entry = self.store.entry(word) if self.store else {'added': custom}
+        configured = (*entry.get('manual_added', ()), *custom)
+        added = without_builtin(word, entry['added'], configured, languages)
+        defaults = builtin_additions(word, languages)
+        if self.store is None:
+            added = (*defaults, *added)
+        if not self.all_suggestions:
+            return added, ()
+        supplied = {term.casefold() for term in defaults} - {term.casefold() for term in configured}
+        return (tuple(term for term in added if term.casefold() not in supplied),
+                tuple(term for term in added if term.casefold() in supplied))
 
     def meanings(self, word, data):
         if not self.all_suggestions or self.dictionary is None or data is None:
@@ -340,18 +341,6 @@ class SearchExpansionPlanner:
                 position += 1
         return synonyms, translations
 
-    def candidates(self, word, mode, *, include_excluded=False, stage=None):
-        data = self.dictionary.word_data(word) if self.dictionary else None
-        stages = self.candidate_stages(word, mode, data=data)
-        excluded = {term.casefold() for term in self.store.entry(word)['excluded']} if self.store else set()
-        terms=stages[stage] if stage is not None else tuple(term for group in stages for term in group)
-        seen={word.lower()};result=[]
-        for term in terms:
-            key=term.lower()
-            if key in seen or key in excluded and not include_excluded:continue
-            seen.add(key);result.append(term)
-        return result
-
     def plan(self, query):
         if not getattr(self.dictionary, 'background', False) or not query.expand:
             return self.build_plan(query)
@@ -362,13 +351,53 @@ class SearchExpansionPlanner:
         diagnostics.event('vocabulary_foreground', elapsed_ms=round((perf_counter() - started) * 1000, 2))
         return result
 
+    def _plan_word(self, word, mode, vocabulary):
+        """Stages, dictionary data, meanings and the position of each term in its group."""
+        data = vocabulary.get(word.casefold()) if vocabulary is not None else None
+        if data is None and self.dictionary:
+            data = self.dictionary.word_data(word)
+        stages, groups = self.stages_and_groups(word, mode, data=data)
+        return stages, data, self.meanings(word, data), positions(groups)
+
+    def _in_group_order(self, variants, planned_words):
+        """Fixed group order (``term_groups.KINDS``), inside a group the saved rank; so the cut to
+        eight decides what is searched."""
+        def rank(variant):
+            group_positions = planned_words[variant.source_word][3]
+            return *group_positions.get(variant.related_word.casefold(), (len(KINDS), 0)), variant.index
+
+        variants = [variants[0], *sorted(variants[1:], key=rank)]
+        if len(variants) <= 8 or self.all_suggestions:
+            return variants
+        kept = {variant.index for variant in sorted(variants, key=lambda item: item.excluded)[:8]}
+        return [variant for variant in variants if variant.index in kept]
+
+    def _is_excluded(self, piece, term, priority, data):
+        """Whether the term is offered unchecked: excluded by the user or not chosen yet."""
+        if self.store and term.casefold() in {item.casefold() for item in self.store.entry(piece)['excluded']}:
+            return True
+        if priority in (0, UNVERIFIED):  # own terms and checked translations without meaning information
+            return False
+        if self.management and priority >= 2:
+            return not self.dictionary.initially_checked(
+                piece, term, self.store, translation=priority == 3, data=data)
+        choice = self.selections.get((piece.casefold(), term.casefold()))
+        if choice is None and self.remember_choices and self.store:
+            choice = self.store.choice(piece, term)
+        return not (priority == 1 if choice is None else choice)
+
+    def _is_fixed(self, piece, term, priority):
+        """Own terms, word forms and supplied terms stand outside the meanings of the dictionary."""
+        if not self.all_suggestions:
+            return False
+        return priority < 2 or priority == 2 and term.casefold() in {
+            default.casefold() for default in DEFAULT_ADDITIONS.get(piece.casefold(), ())}
+
     def build_plan(self, query, vocabulary=None):
         variants = [SearchVariant(query, (query.text,), 0, None)]
-        if not query.expand or not query.text.strip():
-            return tuple(variants)
         # Variants replace one word in the typed text with a term; together they work like
         # ``ODER(word; term …)``. Never phrases, wildcards or words under NOT.
-        if query.syntax == "boolean":
+        if not query.expand or not query.text.strip() or query.syntax == "boolean":
             return tuple(variants)
         slots, render = expansion_slots(query.text)
         if slots is None:
@@ -383,11 +412,7 @@ class SearchExpansionPlanner:
                         or vocabulary is not None and piece.casefold() not in vocabulary):
                     continue
                 if piece not in planned_words:
-                    data = vocabulary.get(piece.casefold()) if vocabulary is not None else None
-                    if data is None and self.dictionary:
-                        data = self.dictionary.word_data(piece)
-                    stages, groups = self.stages_and_groups(piece, query.mode, data=data)
-                    planned_words[piece] = (stages, data, self.meanings(piece, data), positions(groups))
+                    planned_words[piece] = self._plan_word(piece, query.mode, vocabulary)
                 stages, data, meanings, _ = planned_words[piece]
                 for term in stages[priority]:
                     if term.casefold() == piece.casefold():
@@ -401,22 +426,7 @@ class SearchExpansionPlanner:
                     if key in seen:
                         continue
                     seen.add(key)
-                    excluded = bool(self.store and term.casefold() in {
-                        item.casefold() for item in self.store.entry(piece)['excluded']
-                    })
-                    if priority == UNVERIFIED:
-                        pass  # only checked translations without meaning information
-                    elif self.management and priority >= 2:
-                        excluded |= not self.dictionary.initially_checked(
-                            piece, term, self.store, translation=priority == 3, data=data)
-                    elif priority:
-                        choice = self.selections.get((piece.casefold(), term.casefold()))
-                        if choice is None and self.remember_choices and self.store:
-                            choice = self.store.choice(piece, term)
-                        excluded |= not (priority == 1 if choice is None else choice)
-                    fixed = self.all_suggestions and (priority < 2 or (
-                        priority == 2 and any(term.casefold() == default.casefold()
-                                              for default in DEFAULT_ADDITIONS.get(piece.casefold(), ()))))
+                    fixed = self._is_fixed(piece, term, priority)
                     variants.append(
                         SearchVariant(
                             replace(query, text=expression, syntax="boolean", expand=False),
@@ -425,7 +435,7 @@ class SearchExpansionPlanner:
                             1000,
                             piece,
                             term,
-                            excluded,
+                            self._is_excluded(piece, term, priority, data),
                             STAGES[priority],
                             is_word_form=priority == 1,
                             meaning=(meanings[priority - 2].get(term.casefold())
@@ -433,15 +443,7 @@ class SearchExpansionPlanner:
                             fixed=fixed,
                         )
                     )
-        # Fixed group order (``term_groups.KINDS``), inside a group the saved rank; so the cut to
-        # eight decides what is searched.
-        def group_position(variant):
-            found = planned_words[variant.source_word][3].get(variant.related_word.casefold())
-            return found if found is not None else (len(KINDS), 0)
-        variants[1:] = sorted(variants[1:], key=lambda variant: (*group_position(variant), variant.index))
-        if len(variants) > 8 and not self.all_suggestions:
-            kept = {variant.index for variant in sorted(variants, key=lambda item: item.excluded)[:8]}
-            variants = [variant for variant in variants if variant.index in kept]
+        variants = self._in_group_order(variants, planned_words)
         if omitted:
             variants[0] = replace(variants[0], omitted=tuple(dict.fromkeys(omitted)))
         return tuple(replace(variant,index=index) for index,variant in enumerate(variants))

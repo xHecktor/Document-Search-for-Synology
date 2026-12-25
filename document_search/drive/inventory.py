@@ -26,6 +26,45 @@ class InventorySnapshot:
     step: int = 0
 
 
+def _configured_folders(config):
+    from .discovery import LocalLocation
+
+    folders = {}
+    for kind, mappings in (("local", config.local_mappings), ("smb", config.smb_mappings)):
+        for mapping in mappings:
+            folders.setdefault((mapping.windows_root, kind),
+                               LocalLocation(mapping.windows_root, kind, "confirmed", share_prefix=mapping.share_prefix))
+    return tuple(folders.values())
+
+
+def _allowed_rows(shares, seen):
+    """Each folder once with its state; physical paths and internal folders of the NAS are left out."""
+    rows = {}
+    for item in shares:
+        path = item.get("path", "")
+        if not path.startswith("/") or path.startswith("/volume") or path in rows:
+            continue
+        if not {"..", "#recycle", "@eaDir"}.isdisjoint(path.split("/")):
+            continue
+        rows[path] = dict(item, status=NOT_ASSIGNED if path in seen else NEW)
+    return list(rows.values())
+
+
+def _missing_rows(previous, active, *, failed, home_state):
+    """Folders of the last run that are missing now. An error is not evidence that a share has disappeared."""
+    rows = []
+    for item in previous:
+        if item["path"] in active:
+            continue
+        home = home_state if item["path"].startswith("/home/") else ""
+        if failed or home == "failed":
+            status = QUERY_FAILED
+        else:
+            status = VISIBILITY_UNCHECKED if home == "partial" else GONE
+        rows.append(dict(item, status=status))
+    return rows
+
+
 class ShareInventory:
     def __init__(self, clock=time.monotonic):
         self.clock = clock
@@ -53,23 +92,7 @@ class ShareInventory:
             self.snapshot = None
             self.checked = None
         self.scope = scope
-        from .discovery import LocalLocation
-
-        local = []
-        for kind, mappings in (
-            ("local", service.config.local_mappings),
-            ("smb", service.config.smb_mappings),
-        ):
-            for mapping in mappings:
-                if (mapping.windows_root, kind) not in {
-                    (item.path, item.kind) for item in local
-                }:
-                    local.append(
-                        LocalLocation(
-                            mapping.windows_root, kind, "confirmed",share_prefix=mapping.share_prefix
-                        )
-                    )
-        local = tuple(local)
+        local = _configured_folders(service.config)
         if cancelled.is_set():
             raise UserCancelled()
         shares = []
@@ -124,45 +147,10 @@ class ShareInventory:
                             observed=True,
                         )
                     )
-        rows = []
-        active = set()
-        for item in shares:
-            path = item.get("path", "")
-            if (
-                not path.startswith("/")
-                or path.startswith("/volume")
-                or ".." in path.split("/")
-                or any(part in {"#recycle", "@eaDir"} for part in path.split("/"))
-            ):
-                continue
-            if path in active:
-                continue
-            active.add(path)
-            rows.append(
-                dict(
-                    item,
-                    status=(
-                        NEW if path not in self.seen else NOT_ASSIGNED
-                    ),
-                )
-            )
-        # An error is not evidence that a share has disappeared.
+        rows = _allowed_rows(shares, self.seen)
+        active = {row["path"] for row in rows}
         if self.snapshot:
-            for item in self.snapshot.shares:
-                if item["path"] not in active:
-                    home_child = item["path"].startswith("/home/")
-                    rows.append(
-                        dict(
-                            item,
-                            status=(
-                                QUERY_FAILED
-                                if failed or (home_child and home_state == "failed")
-                                else VISIBILITY_UNCHECKED
-                                if home_child and home_state == "partial"
-                                else GONE
-                            ),
-                        )
-                    )
+            rows += _missing_rows(self.snapshot.shares, active, failed=failed, home_state=home_state)
         self.seen.update(active)
         if cancelled.is_set():
             raise UserCancelled()

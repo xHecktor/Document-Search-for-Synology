@@ -241,9 +241,6 @@ class PathResolver:
         except (OSError, ValueError):
             return Availability.UNAVAILABLE, None
 
-    def _local_availability(self,path):
-        return self._local_metadata(path)[0]
-
     def resolve(self, share_path: str, *, refresh=False, include_smb=True) -> ResolvedPath | None:
         _parts(share_path)
         local = self.candidate_mappings(share_path, local=True)

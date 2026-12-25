@@ -111,6 +111,26 @@ def prepare_removal(provider,event):
     return RemovalPlan(info,'windows',explanation=note('remove_windows'))
 
 
+def _probe_without(provider,setting):
+    """Look for the program as if this setting were empty."""
+    old=provider.config
+    try:
+        provider.config=replace(old,**{setting:''})
+        return provider.probe(threading.Event(),updates=False)
+    finally:provider.config=old
+
+
+def _remove_paddle(provider):
+    root=owned_paddle(provider)
+    shutil.rmtree(root)
+    # Pointer may only designate this exact generation; never delete another.
+    from .ocr.paddle_runtime import json_read
+    pointer=safe_path(provider.base/'active.json')
+    if pointer.exists() and json_read(pointer).get('generation')==root.name:pointer.unlink()
+    gone=not root.exists()
+    return gone,_probe_without(provider,'paddle_runtime')
+
+
 def execute_removal(provider,plan,event,progress=lambda text:None):
     if plan.method=='windows':raise ToolError('remove_windows_action')
     tools=('tesseract','ocrmypdf') if plan.info.identifier in {'tesseract','ocrmypdf'} else (plan.info.identifier,)
@@ -121,29 +141,16 @@ def execute_removal(provider,plan,event,progress=lambda text:None):
         if event.is_set():raise UserCancelled()
         progress(note('uninstalling_confirmed'))
         if plan.method=='paddle':
-            root=owned_paddle(provider)
-            shutil.rmtree(root)
-            # Pointer may only designate this exact generation; never delete another.
-            from .ocr.paddle_runtime import json_read
-            pointer=safe_path(provider.base/'active.json')
-            if pointer.exists() and json_read(pointer).get('generation')==root.name:pointer.unlink()
-            gone=not root.exists();code=0
-            old=provider.config
-            try:
-                provider.config=replace(old,paddle_runtime='')
-                remaining=provider.probe(threading.Event(),updates=False)
-            finally:provider.config=old
+            code=0
+            gone,remaining=_remove_paddle(provider)
         else:
+            remaining=None
             runner=getattr(provider,'call',None) or provider.runner
             code,_=runner(plan.command,event,timeout=None,foreign_setup=True)
             progress(note('checking_installation'))
             # A removed configured path must not masquerade as a remaining install.
             key={'libreoffice':'office_executable','tesseract':'tesseract_executable','ocrmypdf':'ocr_executable'}[plan.info.identifier]
-            old=provider.config
-            try:
-                provider.config=replace(old,**{key:''})
-                after=provider.probe(threading.Event(),updates=False)
-            finally:provider.config=old
+            after=_probe_without(provider,key)
             gone=after.installed is False and not Path(plan.info.path).exists()
         if event.is_set() or code not in (0,3010) or not gone:
             return replace(remaining if plan.method=='paddle' else plan.info,
@@ -151,7 +158,7 @@ def execute_removal(provider,plan,event,progress=lambda text:None):
                 settings=(('paddle_runtime',''),) if plan.method=='paddle' and gone else (),
                 functional=False,**state_key('removal_cancelled' if event.is_set() else 'removal_unconfirmed'),
                 message=note('removal_check_windows'),checked_at=stamp())
-        if plan.method=='paddle' and remaining is not None and remaining.installed:
+        if plan.method=='paddle' and remaining.installed:
             return replace(remaining,functional=False,**state_key('runtime_removed_other'),
                 settings=(('paddle_runtime',''),),message=note('runtime_removed'))
         return ToolInfo(plan.info.identifier,False,**state_key('uninstalled'),checked_at=stamp(),

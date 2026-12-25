@@ -40,6 +40,16 @@ class ModelSpec:
     files:tuple[ModelFile,...]
 
 
+def _manifest_file(item):
+    """One model file as the source lists it; ValueError if size or checksum is unusable."""
+    size=item['size'];lfs=item.get('lfs') or {}
+    algorithm='sha256' if lfs.get('sha256') else 'git-sha1'
+    digest=lfs.get('sha256') or item.get('blobId','')
+    if type(size) is not int or not 0<size<=MAX_FILE or not re.fullmatch('[a-f0-9]{'+('64' if algorithm=='sha256' else '40')+'}',digest):raise ValueError()
+    if item['rfilename']=='inference.pdiparams' and algorithm!='sha256':raise ValueError()
+    return ModelFile(item['rfilename'],size,digest,algorithm)
+
+
 def manifest(event,*,opener=None):
     opener=opener or urllib.request.build_opener(NoRedirect())
     result=[];total=0
@@ -51,16 +61,8 @@ def manifest(event,*,opener=None):
                 data=json.loads(_read_limited(response,1024**2,cancelled=event))
             revision=data['sha']
             if not re.fullmatch('[a-f0-9]{40}',revision):raise ValueError()
-            files=[]
-            for item in data['siblings']:
-                filename=item.get('rfilename')
-                if filename not in FILES:continue
-                size=item['size'];lfs=item.get('lfs') or {}
-                algorithm='sha256' if lfs.get('sha256') else 'git-sha1'
-                digest=lfs.get('sha256') or item.get('blobId','')
-                if type(size) is not int or not 0<size<=MAX_FILE or not re.fullmatch('[a-f0-9]{'+('64' if algorithm=='sha256' else '40')+'}',digest):raise ValueError()
-                if filename=='inference.pdiparams' and algorithm!='sha256':raise ValueError()
-                files.append(ModelFile(filename,size,digest,algorithm));total+=size
+            files=[_manifest_file(item) for item in data['siblings'] if item.get('rfilename') in FILES]
+            total+=sum(file.size for file in files)
             if {file.name for file in files}!=FILES or len(files)!=len(FILES) or total>MAX_TOTAL:raise ValueError()
             result.append(ModelSpec(name,revision,tuple(sorted(files,key=lambda item:item.name))))
         return tuple(result)

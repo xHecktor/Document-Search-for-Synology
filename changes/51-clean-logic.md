@@ -1,0 +1,1 @@
+- The code behind the interface is easier to read and to check. Nothing changes in the application.

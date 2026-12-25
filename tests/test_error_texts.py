@@ -6,6 +6,7 @@ with invented values for the placeholders. After the conversion every text is an
 text in ``XTexts.tr`` inside the ``raise`` (or anywhere in ``errors.py``), wrapped in a lambda or in
 ``errors.deferred`` with its placeholder values. The test finds the n-th message of the function,
 translates it like the GUI does when it shows the error and fills in the same invented values.
+``error_text_moves.py`` names the current function of a message that has moved since.
 """
 
 import ast
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import QApplication
 
 from document_search import i18n
 from document_search.errors import ConfigurationError, deferred
+from tests.error_text_moves import MOVED
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,7 +100,7 @@ def shown(context, source, expressions):
 
 
 def recorded():
-    texts = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    texts = {MOVED.get(key, key): german for key, german in json.loads(FIXTURE.read_text(encoding="utf-8")).items()}
     recorded_counts = {}
     for key in texts:
         location, _, number = key.partition(" #")

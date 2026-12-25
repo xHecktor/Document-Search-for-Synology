@@ -12,6 +12,19 @@ LINK_TAGS = {0xA0000003, 0xA000000C}  # Junction / symbolic link.
 CLOUD_TAG = 0x9000001A
 
 
+def _link_target(link, readlink):
+    target = readlink(link)
+    if target.startswith("\\\\?\\UNC\\"):
+        target = "\\\\" + target[8:]
+    elif target.startswith("\\\\?\\"):
+        target = target[4:]
+        if not PureWindowsPath(target).is_absolute() or not ntpath.splitdrive(target)[0].endswith(":"):
+            raise ValueError("Non-filesystem link target refused")
+    if target.startswith(("\\\\.\\", "\\\\?\\")):
+        raise ValueError("Device link target refused")
+    return ntpath.join(ntpath.dirname(link), target)
+
+
 def metadata_realpath(path, *, lstat=None, readlink=None, tag_lookup=None):
     """Resolve name-surrogate links without opening cloud files for content.
 
@@ -35,16 +48,7 @@ def metadata_realpath(path, *, lstat=None, readlink=None, tag_lookup=None):
                 native=tag_lookup(current)
                 tag=native.reparse_tag or 0
             if tag in LINK_TAGS:
-                target = readlink(current)
-                if target.startswith("\\\\?\\UNC\\"):
-                    target = "\\\\" + target[8:]
-                elif target.startswith("\\\\?\\"):
-                    target = target[4:]
-                    if not PureWindowsPath(target).is_absolute() or not ntpath.splitdrive(target)[0].endswith(":"):
-                        raise ValueError("Non-filesystem link target refused")
-                if target.startswith(("\\\\.\\", "\\\\?\\")):
-                    raise ValueError("Device link target refused")
-                target = ntpath.join(ntpath.dirname(current), target)
+                target = _link_target(current, readlink)
                 path = ntpath.normpath(ntpath.join(target, *parts[index + 1:]))
                 break
             if tag and (tag & 0xFFFF0FFF) != CLOUD_TAG:

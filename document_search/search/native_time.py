@@ -149,7 +149,7 @@ class _Result:
     end: _Moment | None = None
 
 
-def _day(moment_date, now):
+def _day(moment_date):
     # Unknown time parts default to noon, as in the reference parser.
     return _Moment(
         dict(year=moment_date.year, month=moment_date.month, day=moment_date.day),
@@ -215,7 +215,7 @@ def _casual(match, now):
         day = today - timedelta(days=1) if now.hour > 6 else today
     else:  # today, tonight
         day = today
-    return _Result(index, match.group(2), _day(day, now))
+    return _Result(index, match.group(2), _day(day))
 
 
 def _ymd(match, now):
@@ -227,7 +227,7 @@ def _ymd(match, now):
     return _Result(
         match.start() + len(match.group(1)),
         match.group(0)[len(match.group(1)) :],
-        _day(value, now),
+        _day(value),
     )
 
 
@@ -240,7 +240,7 @@ def _mdy(match, now):
     return _Result(
         match.start() + len(match.group(1)),
         match.group(0)[len(match.group(1)) :],
-        _day(value, now),
+        _day(value),
     )
 
 
@@ -256,7 +256,7 @@ def _month_year(match, now):
             (date(today.year + shift, month, 1) for shift in (0, 1, -1)),
             key=lambda d: abs((d - today).days),
         )
-    return _Result(match.start() + len(match.group(1)), match.group(2), _day(value, now))
+    return _Result(match.start() + len(match.group(1)), match.group(2), _day(value))
 
 
 def _weekday(match, now):
@@ -269,7 +269,7 @@ def _weekday(match, now):
     return _Result(
         match.start() + len(match.group(1)),
         match.group(2),
-        _day(now.date() + timedelta(days=offset), now),
+        _day(now.date() + timedelta(days=offset)),
     )
 
 
@@ -314,7 +314,7 @@ def _ago(match, now):
         value = _add_months(today, -amount)
     else:
         value = _add_months(today, -12 * amount)
-    return _Result(match.start() + len(match.group(1)), match.group(2), _day(value, now))
+    return _Result(match.start() + len(match.group(1)), match.group(2), _day(value))
 
 
 def _remove_overlaps(results):

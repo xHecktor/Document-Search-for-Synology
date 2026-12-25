@@ -76,33 +76,79 @@ def compare_words(extracted, recognized):
     return ''
 
 
-def compare_results(results, config, cancelled, changed, progress, *, thorough=False, allow_smb=False):
-    """Run at most one comparison per unchanged PDF, on the audit worker."""
-    from ..errors import ConfigurationError, UserCancelled
+def _usable_tesseract(config, cancelled):
+    """Path of Tesseract with all chosen languages, or None and the key of the note."""
     from ..ocr.discovery import capture, environment, find_tool
+    tesseract = find_tool('tesseract', config.tesseract_executable)
+    if not tesseract:
+        return None, 'tesseract_missing'
+    try:
+        available = set(capture([tesseract, '--list-langs'], environment(tesseract, config.ocr_tessdata), cancelled).split())
+    except (ValueError, OSError, TimeoutError):
+        return None, 'tesseract_missing'
+    if set(config.ocr_languages.split('+')) - available:
+        return None, 'languages_missing'
+    return tesseract, ''
+
+
+def _page_evidence(source, page, identity, tesseract, config, cancelled):
+    """Compare the text of one page with its image in a private copy; None if the file changed."""
+    from pypdf import PdfReader
     from ..ocr.engine import copy_bounded, run_process
     from ..ocr.private_temp import private_directory
     from ..ocr.text_overlay import render_document, render_page
-    from pypdf import PdfReader
     from .analyzer import MAX_BYTES
     from .cache import signature
+
+    with private_directory(prefix='sds-pdf-compare-') as folder:
+        root = Path(folder)
+        temporary = root / 'input.pdf'
+        with source.open('rb') as incoming, temporary.open('xb') as outgoing:
+            copy_bounded(incoming, outgoing, MAX_BYTES, cancelled)
+        if signature(source.stat(follow_symlinks=False), source) != identity:
+            return None
+        image = root / 'page.png'
+        with render_document(temporary) as document:
+            dpi = render_page(document, page, image)
+        target = root / 'text'
+        run_process([tesseract, str(image), str(target), '-l', config.ocr_languages, '--dpi', str(dpi)],
+                    root, tesseract, cancelled, 30, tessdata=config.ocr_tessdata)
+        with temporary.open('rb') as stream:
+            original = PdfReader(stream).pages[page - 1].extract_text() or ''
+        recognized = target.with_suffix('.txt').read_text(encoding='utf-8')[:1_000_000]
+        evidence = compare_words(original, recognized)
+    return evidence if signature(source.stat(follow_symlinks=False), source) == identity else None
+
+
+def _compared(row, page, tesseract, config, cancelled, *, allow_smb):
+    """Result with the outcome of the comparison; None if the file is not the checked one any more."""
+    from .cache import signature
     from .engine import network_path, PLACEHOLDER, REPARSE
+
+    source = Path(row.path)
+    info = source.stat(follow_symlinks=False)
+    if (source.is_symlink() or getattr(info, 'st_file_attributes', 0) & (PLACEHOLDER | REPARSE)
+            or network_path(source) and not allow_smb or signature(info, source) != row.identity):
+        return None
+    evidence = _page_evidence(source, page, row.identity, tesseract, config, cancelled)
+    if evidence is None:
+        return None
+    return replace(row, compared=True, comparison_note='',
+                   mismatch=(page,) if evidence == 'mismatch' else (),
+                   image_text=(page,) if evidence == 'image_text' else (),
+                   status=MISMATCH if evidence == MISMATCH and not row.unreadable else row.status)
+
+
+def compare_results(results, config, cancelled, changed, progress, *, thorough=False, allow_smb=False):
+    """Run at most one comparison per unchanged PDF, on the audit worker."""
+    from ..errors import ConfigurationError, UserCancelled
 
     candidates = [(index, row, row.suspicious_page or (row.text_page if thorough else 0))
                   for index, row in enumerate(results) if not row.compared and row.status != 'uncheckable']
     candidates = [(index, row, page) for index, row, page in candidates if page]
     if not candidates:
         return
-    tesseract = find_tool('tesseract', config.tesseract_executable)
-    missing = 'tesseract_missing'
-    if tesseract:
-        try:
-            available = set(capture([tesseract, '--list-langs'], environment(tesseract, config.ocr_tessdata), cancelled).split())
-            if set(config.ocr_languages.split('+')) - available:
-                tesseract = None
-                missing = 'languages_missing'
-        except (ValueError, OSError, TimeoutError):
-            tesseract = None
+    tesseract, missing = _usable_tesseract(config, cancelled)
     for number, (index, row, page) in enumerate(candidates, 1):
         if cancelled.is_set():
             raise UserCancelled()
@@ -110,38 +156,13 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
         if not tesseract:
             updated = replace(row, comparison_note=missing)
         else:
-            source = Path(row.path)
             try:
-                info = source.stat(follow_symlinks=False)
-                if (source.is_symlink() or getattr(info, 'st_file_attributes', 0) & (PLACEHOLDER | REPARSE)
-                        or network_path(source) and not allow_smb or signature(info, source) != row.identity):
-                    continue
-                with private_directory(prefix='sds-pdf-compare-') as folder:
-                    root = Path(folder)
-                    temporary = root / 'input.pdf'
-                    with source.open('rb') as incoming, temporary.open('xb') as outgoing:
-                        copy_bounded(incoming, outgoing, MAX_BYTES, cancelled)
-                    if signature(source.stat(follow_symlinks=False), source) != row.identity:
-                        continue
-                    image = root / 'page.png'
-                    with render_document(temporary) as document:
-                        dpi = render_page(document, page, image)
-                    target = root / 'text'
-                    run_process([tesseract, str(image), str(target), '-l', config.ocr_languages, '--dpi', str(dpi)],
-                                root, tesseract, cancelled, 30, tessdata=config.ocr_tessdata)
-                    with temporary.open('rb') as stream:
-                        original = PdfReader(stream).pages[page - 1].extract_text() or ''
-                    recognized = target.with_suffix('.txt').read_text(encoding='utf-8')[:1_000_000]
-                    evidence = compare_words(original, recognized)
-                if signature(source.stat(follow_symlinks=False), source) != row.identity:
-                    continue
-                updated = replace(row, compared=True, comparison_note='',
-                                  mismatch=(page,) if evidence == 'mismatch' else (),
-                                  image_text=(page,) if evidence == 'image_text' else (),
-                                  status=MISMATCH if evidence == MISMATCH and not row.unreadable else row.status)
+                updated = _compared(row, page, tesseract, config, cancelled, allow_smb=allow_smb)
             except UserCancelled:
                 raise
             except (OSError, ValueError, ConfigurationError):
                 updated = replace(row, comparison_note='incomplete')
+            if updated is None:
+                continue
         results[index] = updated
         changed(index, updated)

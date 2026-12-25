@@ -80,6 +80,15 @@ def numeric_doc_id(value):
     return value
 
 
+def _is_folder_of(parent, row):
+    if not isinstance(row, dict) or row.get("isdir") is not True:
+        return False
+    name = row.get("name")
+    if not isinstance(name, str) or name in {"", ".", ".."} or any(char in name for char in "/\\\x00"):
+        return False
+    return row.get("path") == parent + "/" + name
+
+
 class DsmClient:
     def __init__(
         self,
@@ -326,16 +335,7 @@ class DsmClient:
             key: json.dumps(value, ensure_ascii=False) for key, value in values.items()
         }
         parameters.update(api=SEARCH_API, version="1", method="search")
-        for attempt in range(2):
-            try:
-                parameters["_sid"] = self._session().sid
-                data = _data(self.transport.post(parameters))
-                break
-            except SessionExpired:
-                self.session = None
-                if attempt or self.renew_session is None:
-                    raise
-                self.session = self.renew_session()
+        data = self._post_search(parameters)
         hits = data.get("hits")
         total = data.get("total")
         if (
@@ -361,21 +361,36 @@ class DsmClient:
             has_error=has_error,
             unavailable=len(unavailable),
         )
-        from ..search.match_source import classify_source,source_terms
-        terms=source_terms(keyword)
+        return SearchPage(
+            self._parsed_hits(hits, keyword, mode, query_id or self.query_id),
+            total, offset, size, has_error, len(unavailable)
+        )
+
+    def _post_search(self, parameters):
+        """Send with the present session and, if it has expired, once more with a renewed one."""
+        for attempt in range(2):
+            try:
+                parameters["_sid"] = self._session().sid
+                return _data(self.transport.post(parameters))
+            except SessionExpired:
+                self.session = None
+                if attempt or self.renew_session is None:
+                    raise
+                self.session = self.renew_session()
+
+    def _parsed_hits(self, hits, keyword, mode, query_id):
+        from ..search.match_source import classify_source, source_terms
+
+        terms = source_terms(keyword)
         parsed = []
         for hit in hits:
             item = SearchHit.from_payload(hit, encoding_diagnostics=self.snippet_diagnostics,
-                                          encoding_query=query_id or self.query_id,
-                                          account_username=self.account_username)
-            content_match = any(
-                START in snippet or "<em>" in snippet for snippet in item.snippets
-            )
-            source=classify_source(item.name,keyword,content=mode=='content' or content_match,name_mode=mode=='name',terms=terms)
+                                          encoding_query=query_id, account_username=self.account_username)
+            content_match = any(START in snippet or "<em>" in snippet for snippet in item.snippets)
+            source = classify_source(item.name, keyword, content=mode == 'content' or content_match,
+                                     name_mode=mode == 'name', terms=terms)
             parsed.append(replace(item, match_source=source))
-        return SearchPage(
-            tuple(parsed), total, offset, size, has_error, len(unavailable)
-        )
+        return tuple(parsed)
 
     def _preview_parameters(self, api, method, values, *, version=1):
         def load():
@@ -523,21 +538,12 @@ class DsmClient:
         if (not isinstance(rows, list) or len(rows) > 200
                 or type(total) is not int or total < 0):
             raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid folder list."))
-        folders = []
-        for row in rows:
-            if not isinstance(row, dict) or row.get("isdir") is not True:
-                continue
-            name = row.get("name")
-            if (not isinstance(name, str) or not name or name in {".", ".."}
-                    or any(char in name for char in ("/", "\\", "\x00"))):
-                continue
-            child = path + "/" + name
-            if row.get("path") != child:
-                continue
-            folders.append(dict(path=child, name=name,
-                                source="FileStation folder visible to this account"))
+        folders = tuple(
+            dict(path=row["path"], name=row["name"], source="FileStation folder visible to this account")
+            for row in rows if _is_folder_of(path, row)
+        )
         next_offset = offset + len(rows)
-        return dict(path=path, folders=tuple(folders), next_offset=(
+        return dict(path=path, folders=folders, next_offset=(
             next_offset if rows and next_offset < total and next_offset <= 100000 else None
         ))
 

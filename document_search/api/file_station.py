@@ -80,7 +80,7 @@ class FileStation:
 
         return self.renewed(read)
 
-    def download(self, path, target, *, max_bytes, cancelled=None, info=None):
+    def download(self, path, target, *, max_bytes, info=None):
         if type(max_bytes) is not int or max_bytes < 1:
             raise ConfigurationError(lambda: FileStationTexts.tr("Invalid download limit."))
         info = info or self.info(path)

@@ -82,47 +82,90 @@ def probe_share(path,cancelled,*,backend=None,reader=None):
     return result
 
 
-def _probe_share(path,cancelled,*,backend=None,reader=None):
-    if cancelled.is_set():raise UserCancelled()
-    backend=backend or WindowsShares()
+PROBE_SCRIPT="try { $items=[IO.Directory]::EnumerateFileSystemEntries($env:SDS_MAPPING_PROBE_PATH); $e=$items.GetEnumerator(); try { [void]$e.MoveNext() } finally { $e.Dispose() }; @{ok=$true} | ConvertTo-Json -Compress } catch { $cause=$_.Exception; while ($cause.InnerException) { $cause=$cause.InnerException }; @{ok=$false;code=($cause.HResult -band 65535)} | ConvertTo-Json -Compress }"
+# Windows error code → reason of the failed check.
+PROBE_ERRORS={5:'access_denied',2:'path_not_found',3:'path_not_found',53:'server_unreachable',67:'path_not_found'}
+
+
+def _windows_failure(path,cancelled):
+    """Read the folder in a separate process that can be ended; None if that worked."""
+    from ..powershell import run_powershell
+
+    environment=dict(os.environ,SDS_MAPPING_PROBE_PATH=path)
+    code,text,_=run_powershell(PROBE_SCRIPT,cancelled,env=environment,timeout=8)
+    if code:
+        return ShareProbe('unreachable',reason='server_unreachable')
+    result=json.loads(text)
+    if result.get('ok'):
+        return None
+    code=result.get('code')
+    return ShareProbe('denied' if code==5 else 'unreachable',reason=PROBE_ERRORS.get(code,'folder_unreadable'))
+
+
+def _read_failure(path,cancelled,reader):
+    """Why the folder cannot be read; None if it can."""
     try:
-        if reader is not None:reader(path,cancelled)
-        elif os.name!='nt':
-            with os.scandir(path) as entries:next(entries,None)
+        if reader is not None:
+            reader(path,cancelled)
+        elif os.name=='nt':
+            failure=_windows_failure(path,cancelled)
+            if failure is not None:
+                return failure
         else:
-            from ..powershell import run_powershell
-            environment=dict(os.environ,SDS_MAPPING_PROBE_PATH=path)
-            script="try { $items=[IO.Directory]::EnumerateFileSystemEntries($env:SDS_MAPPING_PROBE_PATH); $e=$items.GetEnumerator(); try { [void]$e.MoveNext() } finally { $e.Dispose() }; @{ok=$true} | ConvertTo-Json -Compress } catch { $cause=$_.Exception; while ($cause.InnerException) { $cause=$cause.InnerException }; @{ok=$false;code=($cause.HResult -band 65535)} | ConvertTo-Json -Compress }"
-            code,text,_=run_powershell(script,cancelled,env=environment,timeout=8)
-            if code:return ShareProbe('unreachable',reason='server_unreachable')
-            result=json.loads(text)
-            if not result.get('ok'):
-                code=result.get('code');return ShareProbe('denied' if code==5 else 'unreachable',reason={5:'access_denied',2:'path_not_found',3:'path_not_found',53:'server_unreachable',67:'path_not_found'}.get(code,'folder_unreadable'))
-        if cancelled.is_set():raise UserCancelled()
-    except PermissionError:return ShareProbe('denied',reason='access_denied')
-    except (TimeoutError,subprocess.TimeoutExpired):return ShareProbe('unreachable',reason='timeout')
-    except UserCancelled:raise
-    except SearchError as error:return ShareProbe('unreachable',reason='timeout_or_unavailable' if getattr(error,'timeout',False) else 'check_unavailable')
-    except (OSError,ValueError,TypeError):return ShareProbe('unreachable',reason='path_or_server_unreachable')
-    # Directory access is conclusive. Route/session metadata is only evidence
-    # for the label, and must never revoke a successful read.
+            with os.scandir(path) as entries:
+                next(entries,None)
+        if cancelled.is_set():
+            raise UserCancelled()
+    except PermissionError:
+        return ShareProbe('denied',reason='access_denied')
+    except (TimeoutError,subprocess.TimeoutExpired):
+        return ShareProbe('unreachable',reason='timeout')
+    except UserCancelled:
+        raise
+    except SearchError as error:
+        return ShareProbe('unreachable',reason='timeout_or_unavailable' if getattr(error,'timeout',False) else 'check_unavailable')
+    except (OSError,ValueError,TypeError):
+        return ShareProbe('unreachable',reason='path_or_server_unreachable')
+    return None
+
+
+def _readable_route(path,cancelled,backend,*,resolve):
+    """Drive letter and user of a readable folder.
+
+    Directory access is conclusive. Route and session metadata are only evidence for the label
+    and must never revoke a successful read.
+    """
     fallback=ntpath.splitdrive(path)[0]
-    if fallback.startswith('\\\\'):fallback=''
+    if fallback.startswith('\\\\'):
+        fallback=''
     try:
-        resolved=backend.resolve(path) if os.name=='nt' or reader is not None else path
+        resolved=backend.resolve(path) if resolve else path
         root=share_root(resolved)
-        if not root:return ShareProbe('ready',fallback or path)
+        if not root:
+            return ShareProbe('ready',fallback or path)
         inventory=getattr(backend,'native_connections',backend.connections)
-        routes=inventory(server_of(root),cancelled)
-        route=max((row for row in routes if row.connected and matching_route(resolved,row) and row.local),key=lambda row:len(row.remote),default=None)
-        session=next((row for row in routes if row.connected and matching_route(resolved,row)),None)
-        if cancelled.is_set():raise UserCancelled()
-        return ShareProbe('ready',route.local if route else fallback,session.username if session else '')
-    except UserCancelled:raise
+        routes=[row for row in inventory(server_of(root),cancelled) if row.connected and matching_route(resolved,row)]
+        route=max((row for row in routes if row.local),key=lambda row:len(row.remote),default=None)
+        if cancelled.is_set():
+            raise UserCancelled()
+        return ShareProbe('ready',route.local if route else fallback,routes[0].username if routes else '')
+    except UserCancelled:
+        raise
     except (SearchError,OSError,ValueError,TypeError,subprocess.TimeoutExpired) as error:
         inventory_unavailable(error,source='probe_route')
-        if cancelled.is_set():raise UserCancelled()
+        if cancelled.is_set():
+            raise UserCancelled()
         return ShareProbe('ready',fallback)
+
+
+def _probe_share(path,cancelled,*,backend=None,reader=None):
+    if cancelled.is_set():
+        raise UserCancelled()
+    backend=backend or WindowsShares()
+    failure=_read_failure(path,cancelled,reader)
+    if failure is not None:
+        return failure
+    return _readable_route(path,cancelled,backend,resolve=os.name=='nt' or reader is not None)
 
 
 def matching_route(path,row):
