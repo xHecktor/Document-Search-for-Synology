@@ -175,7 +175,7 @@ class DecisionDialog(QDialog):
         super().showEvent(event)
 
     def eventFilter(self, watched, event):
-        if watched is self.scroll.viewport() and event.type() == QEvent.Type.Resize:
+        if event.type() == QEvent.Type.Resize and watched is self.scroll.viewport():
             self._follow_width(event.size().width())
         return super().eventFilter(watched, event)
 

@@ -547,10 +547,16 @@ class ColumnLayout(QObject):
         self._fill_rest()
         return True
 
+    FILTERED = frozenset((
+        QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease, QEvent.Type.Show,
+        QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.Resize))
+
     def eventFilter(self, watched, event):
-        view = getattr(self, 'view', None)
-        if view is None or not self._alive():
+        # Look at the kind of event first: while Qt takes the table apart it still sends
+        # Destroy and ChildRemoved, and any call into the half-gone table crashes.
+        if event.type() not in self.FILTERED or not self._alive():
             return False
+        view = self.view
         if watched.parent() is view.horizontalHeader():
             if event.type() == QEvent.Type.MouseButtonPress:
                 self._dragging = True

@@ -318,8 +318,8 @@ class PdfAuditDialog(WorkspaceDialog):
             self._height_drag['height']=self.sections[1].height();self._height_drag['y']=self._height_drag['point'].y();self._height_drag['scroll']=bar.value()
 
     def eventFilter(self,watched,event):
-        if (self.__dict__.get('_build_complete') and watched is self.workspace_scroll.viewport()
-                and event.type() == QEvent.Type.Resize):
+        if (event.type() == QEvent.Type.Resize and self.__dict__.get('_build_complete')
+                and watched is self.workspace_scroll.viewport()):
             self.fit_steps()
         if watched is getattr(self,'result_height_handle',None):
             if event.type()==QEvent.Type.MouseButtonDblClick:

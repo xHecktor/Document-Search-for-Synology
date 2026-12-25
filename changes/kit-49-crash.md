@@ -1,0 +1,1 @@
+- Fixed a rare crash when a window with a table is closed.

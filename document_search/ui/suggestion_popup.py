@@ -60,6 +60,8 @@ class SuggestionCompleter(QCompleter):
     def eventFilter(self,watched,event):
         # Unter Windows gehen Tasten bei offener Liste an das Popup, unter
         # Linux/offscreen an das Suchfeld; beide Wege gleich behandeln.
+        if event.type() != QEvent.Type.KeyPress:
+            return super().eventFilter(watched, event)
         popup = self.popup()
         if (watched in (self.widget(), popup) and event.type() == QEvent.Type.KeyPress
                 and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.activate_spelling()):
