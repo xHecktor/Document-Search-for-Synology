@@ -170,11 +170,13 @@ administrator
 administratorrechte
 administratorrechten
 adobe
+adopt
 adress
 adresse
 adressen
 adressfrage
 adverb
+advisory
 ady
 adygeisch
 aebe
@@ -4297,6 +4299,7 @@ ninstallationsquelle
 ninstallationsstatus
 ninstalliert
 ninstallierte
+nita
 nitem
 nkein
 nkeine
@@ -5873,6 +5876,7 @@ städte
 stücke
 suaheli
 subclassed
+subfolders
 subheading
 subheadings
 submenus
