@@ -45,7 +45,6 @@ def date_label(value):
     #: Date of a dictionary; %1 is the date.
     return DictionaryTexts.tr("As of %1").replace('%1', date_text(datetime.fromisoformat(value)))
 
-DOWNLOAD_PAGE='https://www.openthesaurus.de/about/download'
 DOWNLOAD_URL='https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip'
 MAX_DOWNLOAD=12*1024*1024
 MAX_TEXT=40*1024*1024

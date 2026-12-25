@@ -23022,10 +23022,6 @@ Installiert am %3</translation>
         <translation>Nicht eindeutig zugeordnet; keine zusätzliche Installation</translation>
     </message>
     <message>
-        <source>Git / source code, per user</source>
-        <translation>Git / Quellcode, je Benutzer</translation>
-    </message>
-    <message>
         <source>This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. </source>
         <translation>Diese Installation gilt für alle Benutzer. Das Update benötigt Administratorrechte und kann eine Windows-UAC-Abfrage auslösen. </translation>
     </message>

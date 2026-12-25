@@ -80,9 +80,6 @@ STATUS = {
     'checking_release': lambda: ToolStateTexts.tr("Checking the release"),
     'checking': lambda: ToolStateTexts.tr("Checking"),
 }
-# Job states: the program is being checked or changed.
-ACTIVE = frozenset({'installing', 'uninstalling', 'installing_models', 'removing_model', 'checking_release',
-                    'checking'})
 
 ACTION = {
     'install': lambda: ToolStateTexts.tr("Install"),

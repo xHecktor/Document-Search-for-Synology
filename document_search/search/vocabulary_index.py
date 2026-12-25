@@ -53,12 +53,6 @@ class IndexedWords(Mapping):
             raise KeyError(key)
         return json.loads(row[0])
 
-    def values_for(self, keys):
-        keys = tuple(keys)
-        placeholders = ','.join('?' for _ in keys)
-        with self.db() as db:
-            return dict(db.execute(f'SELECT word, value FROM words WHERE word IN ({placeholders})', keys))
-
     def get(self, key, default=None):
         try:
             return self[key]
@@ -69,11 +63,6 @@ class IndexedWords(Mapping):
 class OpenThesaurusWords(IndexedWords):
     def __getitem__(self, key):
         return super().__getitem__(key)[0]
-
-    def matching_words(self, needle):
-        with self.db() as db:
-            return {word for word, in db.execute(
-                'SELECT word FROM words WHERE instr(search_text, ?)', (needle,))}
 
     def search_texts(self):
         """Word and terms per word in lower case (filtering in memory instead of SQL on every key press)."""

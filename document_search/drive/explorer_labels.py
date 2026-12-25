@@ -5,7 +5,6 @@ import os
 import time
 from .. import diagnostics
 
-SHCNE_RENAMEFOLDER=0x20000
 SHCNE_UPDATEDIR=0x1000
 SHCNF_PATHW=0x0005
 SHCNE_DRIVEREMOVED=0x0080

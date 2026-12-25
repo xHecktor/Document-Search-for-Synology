@@ -613,11 +613,6 @@ class DocumentService:
             rows.append((hit, path))
         return rows
 
-    @property
-    def download_cache_directory(self):
-        from ..downloads import cache_directory
-        return self._download_store.root if self._download_store is not None else cache_directory()
-
     def storage(self):
         with self._drive_lock:
             from ..downloads import DownloadStore, account_scope
