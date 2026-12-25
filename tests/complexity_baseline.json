@@ -125,12 +125,6 @@
  "document_search/ocr/discovery.py:_probe": {
   "max": 31
  },
- "document_search/ocr/engine.py:pdf_flow": {
-  "max": 224
- },
- "document_search/ocr/engine.py:run_worker": {
-  "max": 24
- },
  "document_search/ocr/entry.py:confirmation": {
   "max": 26
  },

@@ -8722,10 +8722,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>OCR failed. Check the file, destination permissions and installation. Existing backups are kept.</source>
         <translation>OCR fehlgeschlagen. Datei, Zielrechte und Installation prüfen. Vorhandene Sicherungen bleiben erhalten.</translation>
     </message>
-    <message>
-        <source>Skipped: text not readable, Tesseract with text layer not available</source>
-        <translation>Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar</translation>
-    </message>
 </context>
 <context>
     <name>OcrEntryTexts</name>
