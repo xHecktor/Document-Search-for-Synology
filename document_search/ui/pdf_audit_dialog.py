@@ -113,6 +113,7 @@ class PdfAuditDialog(WorkspaceDialog):
         finally:self._advancing=False
 
     def finish_build(self):
+        self._hurried=True
         while not self._build_complete:self.advance_build()
 
     def update_defaults(self, config):

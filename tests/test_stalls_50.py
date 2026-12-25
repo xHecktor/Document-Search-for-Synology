@@ -197,6 +197,26 @@ class AuditPreparationTests(StallTests):
             self.assertEqual(list(font_steps.read_font_families('linux')), [])
         self.assertEqual(read, ['Synthetic A', 'Synthetic B'])
 
+    def test_signs_follow_the_font_families_or_the_page(self):
+        from PySide6.QtWidgets import QLabel, QWidget
+        from document_search.ui import font_steps
+        with patch.object(font_steps, '_read', set()), patch.object(font_steps, 'QFontDatabase') as database:
+            database.families.return_value = ['Synthetic A', 'Synthetic B']
+            for shown in (False, True):
+                font_steps._read.clear()
+                page = QWidget()
+                self.addCleanup(page.deleteLater)
+                label = QLabel('', page)
+                signs = font_steps.LateSigns(page, 'win32')
+                signs.add(label, '>')
+                self.assertEqual(label.text(), '')
+                if shown:
+                    page.show()
+                else:
+                    self.wait(label.text)
+                    self.assertEqual(font_steps._read, {'Synthetic A', 'Synthetic B'})
+                self.assertEqual(label.text(), '>')
+
     def test_font_files_are_read_on_a_worker_before_the_build(self):
         from document_search.ui import font_steps
         threads, window = [], self.window()
