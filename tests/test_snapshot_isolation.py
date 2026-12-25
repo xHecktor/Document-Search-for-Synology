@@ -146,6 +146,8 @@ class SnapshotIsolationCase(unittest.TestCase):
         cls.used = used_application(Path(cls.folder.name))
         # The preparations some seconds after the start would log while a snapshot watches the profile.
         cls.used.tools.prepare_pdf_audit_in_idle = lambda: None
+        # So would its word preview, which starts anew whenever word lists finish loading.
+        cls.used.search_flow_part.related.plan_in_background = lambda *planned: None
         preload = search_preload.preload_modules
         cls.preparations = patch.object(
             search_preload, "preload_modules",
