@@ -123,13 +123,9 @@ class NasFolderDialog(QDialog):
 
     def completed(self, identifier, kind, value):
         if kind=='network_share_probe':
-            if self.closed or identifier!=self.network_probe:return
-            self.network_probe=None;path,target,available=value
-            if path!=self.selected_path():return
-            self.network_checked=(path,target) if available else None
-            notice=self.mapping_notice(path)
-            self.status_banner.set_text(kind='info' if available and notice else 'ready' if available else 'error',text=notice if available and notice else NasFolderTexts.tr("Windows network share reachable. Add the mapping to use it.") if available else NasFolderTexts.tr("Network share not reachable. Check the share name and Windows access rights."))
-            set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Ok),bool(available),NasFolderTexts.tr("Confirm the reachability first."))
+            if not self.closed and identifier==self.network_probe:
+                self.network_probe=None
+                self.share_probed(*value)
             return
         context = self.pending.pop(identifier, None)
         if self.closed or context is None:
@@ -137,12 +133,7 @@ class NasFolderDialog(QDialog):
         parent, offset = context
         rows = value if parent is None else value["folders"]
         if parent is not None:
-            for index in reversed(range(parent.childCount())):
-                data = parent.child(index).data(0, Qt.ItemDataRole.UserRole)
-                if not data or data["kind"] == "more":
-                    parent.takeChild(index)
-            data = parent.data(0, Qt.ItemDataRole.UserRole)
-            parent.setData(0, Qt.ItemDataRole.UserRole, dict(data, loaded=True))
+            self.remove_placeholders(parent)
         target = parent or self.tree.invisibleRootItem()
         existing = {target.child(i).data(0, Qt.ItemDataRole.UserRole)["path"]
                     for i in range(target.childCount())}
@@ -153,18 +144,7 @@ class NasFolderDialog(QDialog):
             if self.nodes >= 5000:
                 self.status.setText(NasFolderTexts.tr("The selection contains 5000 folders. Please choose the part of the tree you need."))
                 return
-            item = QTreeWidgetItem([row.get("name") or row["path"]])
-            item.setData(0, Qt.ItemDataRole.UserRole,
-                         dict(kind="folder", path=row["path"], loaded=False))
-            item.setToolTip(0, row["path"])
-            item.addChild(QTreeWidgetItem([NasFolderTexts.tr("Expand to load …")]))
-            if self.network_settings is not None:
-                mapping=self.existing_mapping(row['path'])
-                if mapping:
-                    from PySide6.QtGui import QBrush
-                    data=item.data(0,Qt.ItemDataRole.UserRole);item.setData(0,Qt.ItemDataRole.UserRole,dict(data,mapping=mapping));item.setText(1,mapping)
-                    for column in (0,1):item.setForeground(column,QBrush(tokens.palette(self).muted))
-            target.addChild(item)
+            target.addChild(self.folder_item(row))
             existing.add(row["path"])
             self.nodes += 1
         if parent is not None and value["next_offset"] is not None:
@@ -205,6 +185,37 @@ class NasFolderDialog(QDialog):
             except Exception:continue
             if candidate:return candidate
         return ''
+
+    @staticmethod
+    def remove_placeholders(parent):
+        """The folder is loaded: remove "Expand to load …" and "Load more folders …"."""
+        for index in reversed(range(parent.childCount())):
+            data = parent.child(index).data(0, Qt.ItemDataRole.UserRole)
+            if not data or data["kind"] == "more":
+                parent.takeChild(index)
+        data = parent.data(0, Qt.ItemDataRole.UserRole)
+        parent.setData(0, Qt.ItemDataRole.UserRole, dict(data, loaded=True))
+
+    def folder_item(self, row):
+        item = QTreeWidgetItem([row.get("name") or row["path"]])
+        item.setData(0, Qt.ItemDataRole.UserRole,
+                     dict(kind="folder", path=row["path"], loaded=False))
+        item.setToolTip(0, row["path"])
+        item.addChild(QTreeWidgetItem([NasFolderTexts.tr("Expand to load …")]))
+        if self.network_settings is not None:
+            mapping=self.existing_mapping(row['path'])
+            if mapping:
+                from PySide6.QtGui import QBrush
+                data=item.data(0,Qt.ItemDataRole.UserRole);item.setData(0,Qt.ItemDataRole.UserRole,dict(data,mapping=mapping));item.setText(1,mapping)
+                for column in (0,1):item.setForeground(column,QBrush(tokens.palette(self).muted))
+        return item
+
+    def share_probed(self,path,target,available):
+        if path!=self.selected_path():return
+        self.network_checked=(path,target) if available else None
+        notice=self.mapping_notice(path)
+        self.status_banner.set_text(kind='info' if available and notice else 'ready' if available else 'error',text=notice if available and notice else NasFolderTexts.tr("Windows network share reachable. Add the mapping to use it.") if available else NasFolderTexts.tr("Network share not reachable. Check the share name and Windows access rights."))
+        set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Ok),bool(available),NasFolderTexts.tr("Confirm the reachability first."))
 
     def mapping_notice(self,path):
         table=self.network_settings.mappings

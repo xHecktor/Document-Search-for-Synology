@@ -473,9 +473,6 @@
  "document_search/ui/latency.py:StallWatchdog.watch": {
   "max": 27
  },
- "document_search/ui/nas_folder_dialog.py:NasFolderDialog.completed": {
-  "max": 32
- },
  "document_search/ui/nas_folder_tree.py:NasFolderTree.present_connections": {
   "max": 21
  },
@@ -511,12 +508,6 @@
  },
  "document_search/ui/pdf_audit_model.py:AuditProxy.filterAcceptsRow": {
   "max": 26
- },
- "document_search/ui/photo_map.py:PhotoMap.reply": {
-  "max": 30
- },
- "document_search/ui/photo_map.py:PhotoMap.update_points": {
-  "max": 21
  },
  "document_search/ui/preview/details.py:PreviewDetails.populate_metadata": {
   "max": 24
