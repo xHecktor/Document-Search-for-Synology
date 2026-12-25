@@ -16,6 +16,23 @@ from typing import Any
 
 
 
+# Settings each program depends on; after a change the program is checked again.
+PROGRAM_FIELDS = {
+    'libreoffice': ('office_executable',),
+    'tesseract': ('tesseract_executable', 'ocr_tessdata', 'ocr_languages'),
+    'ghostscript': ('ghostscript_executable',),
+    'ocrmypdf': ('ocr_executable', 'tesseract_executable', 'ocr_tessdata', 'ocr_languages'),
+    'paddleocr': ('paddle_runtime', 'ocr_languages'),
+    'abbyy': ('abbyy_executable', 'abbyy_hotfolder_executable', 'abbyy_task_name'),
+}
+CONNECTION_FIELDS = ('dsm_url', 'username', 'ca_bundle', 'drive_web_url', 'timeout_seconds')
+STORAGE_FIELDS = ('local_mappings', 'smb_mappings', 'smb_fallback', 'storage_pin_strategy')
+
+
+def changed(previous, config, *fields):
+    return any(getattr(previous, field) != getattr(config, field) for field in fields)
+
+
 class SettingsFlowTexts(QObject):
     pass
 
@@ -231,156 +248,207 @@ class SettingsFlow:
     def finish_settings(self, dialog, result):
         if self.dialogs.settings_dialog is not dialog:
             return
-        program_action_allowed = result != QDialog.DialogCode.Accepted
-        if result == QDialog.DialogCode.Accepted:
-            try:
-                self.runtime.settings_store.save(dialog.config)
-                previous_config = self.runtime.config
-                self.runtime.config = dialog.config
-                if previous_config.spelling_enabled and not dialog.config.spelling_enabled:
-                    owner = self.controls.dialog_parent
-                    owner.search_flow_part.related.cancel_warm_up()
-                    owner.search_flow_part.related.stop_wordlists()
-                    owner.search_flow_part.related.clear_spelling()
-                    owner.query_bar_part.set_spelling_suggestions('', ())
-                    owner.completer.popup().hide()
-                if any(getattr(previous_config, field) != getattr(dialog.config, field)
-                       for field in ('photos_tile_url', 'photos_tile_contact')):
-                    tile_controller = getattr(self.controls.dialog_parent, 'tiles', None)
-                    photo_map = getattr(tile_controller, 'photo_map', None)
-                    if photo_map is not None:
-                        photo_map.tile_settings_changed()
-                if previous_config.photos_pair_raw != dialog.config.photos_pair_raw:
-                    self.controls.model.pair_photos = dialog.config.photos_pair_raw
-                    self.controls.model.update_photo_pairs()
-                    owner = self.controls.dialog_parent
-                    owner.refresh_facets()
-                    owner.update_load_controls()
-                self.runtime.dictionary.document_languages = dialog.config.document_languages
-                self.runtime.dictionary.disabled_thesauri = dialog.config.disabled_thesauri
-                self.runtime.dictionary.disabled_translations = dialog.config.disabled_translations
-                if any(getattr(previous_config, field) != getattr(dialog.config, field)
-                       for field in ('document_languages', 'disabled_thesauri')):
-                    # Prepare (and warm up) the selected languages again, release deselected ones.
-                    self.runtime.dictionary.invalidate_vocabulary()
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None:
-                        flow.related.cancel_content_spellings('languages_changed')
-                        flow.related.load_sources(include_open=False)
-                elif previous_config.office_executable != dialog.config.office_executable:
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None:
-                        flow.related.load_sources(include_open=False)
-                elif previous_config.disabled_translations != dialog.config.disabled_translations:
-                    self.runtime.dictionary.invalidate_vocabulary()
-                if not previous_config.spelling_enabled and dialog.config.spelling_enabled:
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None and self.runtime.dictionary.sources_ready:
-                        flow.related.start_wordlists()
-                for key, fields in {'libreoffice': ('office_executable',), 'tesseract': ('tesseract_executable', 'ocr_tessdata', 'ocr_languages'), 'ghostscript': ('ghostscript_executable',), 'ocrmypdf': ('ocr_executable', 'tesseract_executable', 'ocr_tessdata', 'ocr_languages'), 'paddleocr': ('paddle_runtime', 'ocr_languages'), 'abbyy': ('abbyy_executable', 'abbyy_hotfolder_executable', 'abbyy_task_name')}.items():
-                    if any((getattr(previous_config, name) != getattr(self.runtime.config, name) for name in fields)):
-                        QTimer.singleShot(0, self.controls.dialog_parent, lambda k=key: self.services.tool_updates.check(k, updates=False))
-                if any(getattr(previous_config, field) != getattr(dialog.config, field)
-                       for field in ('office_executable', 'document_languages', 'disabled_thesauri', 'disabled_translations')):
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None:
-                        flow.related.store_changed()
-                audit = getattr(self.dialogs, 'pdf_audit_dialog', None)
-                if audit is not None:
-                    audit.refresh_option_summary()
-                if self.runtime.config.include_drive_shared != previous_config.include_drive_shared:
-                    self.query_state.history_drive_shared = None
-                self.controls.search_history.enabled = self.runtime.config.history_enabled
-                self.controls.search_history.limit = self.runtime.config.history_limit
-                self.controls.search_history.days = self.runtime.config.history_days
-                if not self.runtime.config.history_enabled:
-                    self.controls.completer.update([])
-                    self.controls.completer.popup().hide()
-                pass
-                if self.runtime.config.preview_default != previous_config.preview_default:
-                    self.controls.set_preview_position(self.runtime.config.preview_default if self.runtime.config.preview_default != 'auto' else 'right' if self.controls.width() >= 1500 else 'bottom')
-                if self.runtime.config.default_zoom != previous_config.default_zoom:
-                    zoom = self.runtime.config.default_zoom if self.runtime.config.default_zoom != 'auto' else 'page' if self.preview_state.preview_position == 'right' else 'width'
-                    self.controls.preview.zoom.setCurrentIndex(self.controls.preview.zoom.findData(zoom))
-                if self.runtime.config.preview_information != previous_config.preview_information:
-                    self.controls.preview.set_information_mode(self.runtime.config.preview_information)
-                if self.runtime.config.info_visible != previous_config.info_visible:
-                    self.controls.preview.details_button.setChecked(self.runtime.config.info_visible)
-                if self.runtime.config.result_view != previous_config.result_view:
-                    self.controls.set_result_view(self.runtime.config.result_view, save=False)
-                diagnostics.configure(self.runtime.settings_store.path.parent / 'logs', self.runtime.config.diagnostic_logging)
-                trial = getattr(self.dialogs, 'session_trial_run', None)
-                if trial:
-                    trial.connection_changed()
-                nas_check = getattr(self.dialogs, 'nas_check_dialog', None)
-                if nas_check:
-                    nas_check.jobs.invalidate()
-                    nas_check.close()
-                identity_changed = (previous_config.dsm_url, previous_config.username) != (self.runtime.config.dsm_url, self.runtime.config.username)
-                connection_changed = any((getattr(previous_config, key) != getattr(self.runtime.config, key) for key in ('dsm_url', 'username', 'ca_bundle', 'drive_web_url', 'timeout_seconds')))
-                if connection_changed:
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None:
-                        flow.stop_loading(cancel_batches=False)
-                    self.runtime.account_search = None
-                    self.runtime.search_account_ids = ()
-                    approvals = getattr(self.runtime.service, 'preview_approvals', None)
-                    self.runtime.service = self.runtime.service_factory(self.runtime.config)
-                    if not identity_changed and approvals and hasattr(self.runtime.service, 'preview_approvals'):
-                        self.runtime.service.preview_approvals.update(approvals)
-                    self.services.transfers.bind_service(self.runtime.service)
-                    location = getattr(self.controls.dialog_parent, 'network_location', None)
-                    if location is not None:
-                        location.invalidate()
-                else:
-                    self.runtime.service.config = self.runtime.config
-                    if any((getattr(previous_config, key) != getattr(self.runtime.config, key) for key in ('local_mappings', 'smb_mappings', 'smb_fallback', 'storage_pin_strategy'))):
-                        make_resolver = getattr(self.runtime.service, 'make_resolver', None)
-                        if make_resolver is not None:
-                            self.runtime.service.resolver = make_resolver()
-                        else:
-                            from ...drive.paths import PathResolver
-                            config = self.runtime.config
-                            self.runtime.service.resolver = PathResolver(config.local_mappings, config.smb_mappings,
-                                                                         pin_strategy=config.storage_pin_strategy)
-                if identity_changed:
-                    window = self.controls.dialog_parent
-                    directory = self.runtime.settings_store.account_data(self.runtime.config)
-                    self.controls.search_history.path = directory / 'search-history.json'
-                    window.saved_store.path = directory / 'saved-searches.json'
-                    self.controls.completer.update([])
-                    self.controls.completer.popup().hide()
-                    self.progress.last_results = None
-                    self.progress.stalled_offset = None
-                    self.progress.server_warning = False
-                    self.controls.model.clear()
-                    self.controls.clear_preview()
-                    self.controls.total.setText(SettingsFlowTexts.tr("0 results"))
-                    self.controls.busy(False)
-                    self.controls.set_connection_status('signed_out')
-                    self.controls.status.setText(SettingsFlowTexts.tr("Settings saved. Sign in to DSM."))
-                elif connection_changed:
-                    self.controls.status.setText(SettingsFlowTexts.tr("Connection re-established; displayed results come from the previous session."))
-                else:
-                    self.controls.status.setText(SettingsFlowTexts.tr("Settings saved."))
-                account_controls = getattr(self.controls.dialog_parent, 'account_controls', None)
-                if account_controls is not None:
-                    account_controls.refresh()
-                program_action_allowed = True
-            except (SearchError, OSError):
-                self.controls.status.setText(SettingsFlowTexts.tr("Could not save settings."))
+        accepted = result == QDialog.DialogCode.Accepted
+        saved = accepted and self.save_settings(dialog.config)
         self.dialogs.settings_dialog = None
         dialog.hide()
-        if program_action_allowed and result == QDialog.DialogCode.Accepted and getattr(dialog, 'restart_language', False):
+        if accepted and not saved:
+            return
+        if accepted and getattr(dialog, 'restart_language', False):
             self.restart_for_language()
             return
         requested = getattr(dialog, 'requested_tool', '')
-        if requested and program_action_allowed:
-            if requested == 'ocr_setup':
-                self.controls.open_ocr_setup()
-            else:
-                self.controls.entry_open_update_dialog()
-                self.services.tool_updates.request(requested)
+        if requested == 'ocr_setup':
+            self.controls.open_ocr_setup()
+        elif requested:
+            self.controls.entry_open_update_dialog()
+            self.services.tool_updates.request(requested)
+
+    def save_settings(self, config):
+        """Save the settings and apply them to the running app; ``False`` after an error."""
+        try:
+            self.runtime.settings_store.save(config)
+            previous = self.runtime.config
+            self.runtime.config = config
+            self.apply_settings(previous, config)
+        except (SearchError, OSError):
+            self.controls.status.setText(SettingsFlowTexts.tr("Could not save settings."))
+            return False
+        return True
+
+    def apply_settings(self, previous, config):
+        """Apply only what changed; the order matters, later steps use the state of earlier ones."""
+        if previous.spelling_enabled and not config.spelling_enabled:
+            self.stop_spelling()
+        self.apply_photo_settings(previous, config)
+        self.apply_word_settings(previous, config)
+        self.check_changed_programs(previous, config)
+        self.apply_history_settings(previous, config)
+        self.apply_preview_settings(previous, config)
+        diagnostics.configure(self.runtime.settings_store.path.parent / 'logs', config.diagnostic_logging)
+        self.reset_connection_windows()
+        identity_changed = changed(previous, config, 'dsm_url', 'username')
+        connection_changed = changed(previous, config, *CONNECTION_FIELDS)
+        if connection_changed:
+            self.replace_service(config, keep_approvals=not identity_changed)
+        else:
+            self.runtime.service.config = config
+            if changed(previous, config, *STORAGE_FIELDS):
+                self.replace_resolver(config)
+        if identity_changed:
+            self.show_other_account(config)
+        elif connection_changed:
+            self.controls.status.setText(SettingsFlowTexts.tr("Connection re-established; displayed results come from the previous session."))
+        else:
+            self.controls.status.setText(SettingsFlowTexts.tr("Settings saved."))
+        account_controls = getattr(self.controls.dialog_parent, 'account_controls', None)
+        if account_controls is not None:
+            account_controls.refresh()
+
+    def related_terms(self):
+        """Related terms of the main window; ``None`` before the search area exists."""
+        flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
+        return None if flow is None else flow.related
+
+    def apply_photo_settings(self, previous, config):
+        owner = self.controls.dialog_parent
+        if changed(previous, config, 'photos_tile_url', 'photos_tile_contact'):
+            photo_map = getattr(getattr(owner, 'tiles', None), 'photo_map', None)
+            if photo_map is not None:
+                photo_map.tile_settings_changed()
+        if changed(previous, config, 'photos_pair_raw'):
+            self.controls.model.pair_photos = config.photos_pair_raw
+            self.controls.model.update_photo_pairs()
+            owner.refresh_facets()
+            owner.update_load_controls()
+
+    def apply_word_settings(self, previous, config):
+        """Document languages, dictionaries and word lists."""
+        dictionary = self.runtime.dictionary
+        related = self.related_terms()
+        dictionary.document_languages = config.document_languages
+        dictionary.disabled_thesauri = config.disabled_thesauri
+        dictionary.disabled_translations = config.disabled_translations
+        if changed(previous, config, 'document_languages', 'disabled_thesauri'):
+            # Prepare (and warm up) the selected languages again, release deselected ones.
+            dictionary.invalidate_vocabulary()
+            if related is not None:
+                related.cancel_content_spellings('languages_changed')
+                related.load_sources(include_open=False)
+        elif changed(previous, config, 'office_executable'):
+            if related is not None:
+                related.load_sources(include_open=False)
+        elif changed(previous, config, 'disabled_translations'):
+            dictionary.invalidate_vocabulary()
+        if config.spelling_enabled and not previous.spelling_enabled and related is not None and dictionary.sources_ready:
+            related.start_wordlists()
+
+    def stop_spelling(self):
+        owner = self.controls.dialog_parent
+        related = owner.search_flow_part.related
+        related.cancel_warm_up()
+        related.stop_wordlists()
+        related.clear_spelling()
+        owner.query_bar_part.set_spelling_suggestions('', ())
+        owner.completer.popup().hide()
+
+    def check_changed_programs(self, previous, config):
+        for program, fields in PROGRAM_FIELDS.items():
+            if changed(previous, config, *fields):
+                QTimer.singleShot(0, self.controls.dialog_parent,
+                                  lambda key=program: self.services.tool_updates.check(key, updates=False))
+        related = self.related_terms()
+        if related is not None and changed(previous, config, 'office_executable', 'document_languages',
+                                           'disabled_thesauri', 'disabled_translations'):
+            related.store_changed()
+        audit = getattr(self.dialogs, 'pdf_audit_dialog', None)
+        if audit is not None:
+            audit.refresh_option_summary()
+
+    def apply_history_settings(self, previous, config):
+        if changed(previous, config, 'include_drive_shared'):
+            self.query_state.history_drive_shared = None
+        history = self.controls.search_history
+        history.enabled = config.history_enabled
+        history.limit = config.history_limit
+        history.days = config.history_days
+        if not config.history_enabled:
+            self.clear_suggestions()
+
+    def clear_suggestions(self):
+        self.controls.completer.update([])
+        self.controls.completer.popup().hide()
+
+    def apply_preview_settings(self, previous, config):
+        preview = self.controls.preview
+        if changed(previous, config, 'preview_default'):
+            position = config.preview_default
+            if position == 'auto':
+                position = 'right' if self.controls.width() >= 1500 else 'bottom'
+            self.controls.set_preview_position(position)
+        if changed(previous, config, 'default_zoom'):
+            zoom = config.default_zoom
+            if zoom == 'auto':
+                zoom = 'page' if self.preview_state.preview_position == 'right' else 'width'
+            preview.zoom.setCurrentIndex(preview.zoom.findData(zoom))
+        if changed(previous, config, 'preview_information'):
+            preview.set_information_mode(config.preview_information)
+        if changed(previous, config, 'info_visible'):
+            preview.details_button.setChecked(config.info_visible)
+        if changed(previous, config, 'result_view'):
+            self.controls.set_result_view(config.result_view, save=False)
+
+    def reset_connection_windows(self):
+        """Trial run and NAS check hold results of the previous settings."""
+        trial = getattr(self.dialogs, 'session_trial_run', None)
+        if trial:
+            trial.connection_changed()
+        nas_check = getattr(self.dialogs, 'nas_check_dialog', None)
+        if nas_check:
+            nas_check.jobs.invalidate()
+            nas_check.close()
+
+    def replace_service(self, config, *, keep_approvals):
+        window = self.controls.dialog_parent
+        flow = getattr(window, 'search_flow_part', None)
+        if flow is not None:
+            flow.stop_loading(cancel_batches=False)
+        self.runtime.account_search = None
+        self.runtime.search_account_ids = ()
+        approvals = getattr(self.runtime.service, 'preview_approvals', None)
+        self.runtime.service = self.runtime.service_factory(config)
+        if keep_approvals and approvals and hasattr(self.runtime.service, 'preview_approvals'):
+            self.runtime.service.preview_approvals.update(approvals)
+        self.services.transfers.bind_service(self.runtime.service)
+        location = getattr(window, 'network_location', None)
+        if location is not None:
+            location.invalidate()
+
+    def replace_resolver(self, config):
+        service = self.runtime.service
+        make_resolver = getattr(service, 'make_resolver', None)
+        if make_resolver is not None:
+            service.resolver = make_resolver()
+            return
+        from ...drive.paths import PathResolver
+        service.resolver = PathResolver(config.local_mappings, config.smb_mappings,
+                                        pin_strategy=config.storage_pin_strategy)
+
+    def show_other_account(self, config):
+        """Results, history and saved searches of the previous account disappear."""
+        directory = self.runtime.settings_store.account_data(config)
+        self.controls.search_history.path = directory / 'search-history.json'
+        self.controls.dialog_parent.saved_store.path = directory / 'saved-searches.json'
+        self.clear_suggestions()
+        self.progress.last_results = None
+        self.progress.stalled_offset = None
+        self.progress.server_warning = False
+        self.controls.model.clear()
+        self.controls.clear_preview()
+        self.controls.total.setText(SettingsFlowTexts.tr("0 results"))
+        self.controls.busy(False)
+        self.controls.set_connection_status('signed_out')
+        self.controls.status.setText(SettingsFlowTexts.tr("Settings saved. Sign in to DSM."))
 
     def restart_for_language(self):
         from ...language_session import restart
