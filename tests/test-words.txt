@@ -156,6 +156,7 @@ acroform
 across
 activation
 actually
+ada
 adapters
 addfilterbutton
 addieren
@@ -814,6 +815,7 @@ behauptete
 behauptung
 behavioral
 behaviors
+behaviour
 beheben
 behind
 bei
@@ -1241,6 +1243,7 @@ computer
 computes
 computing
 con
+concept
 concrete
 concurrency
 conda
@@ -1587,6 +1590,7 @@ doctype
 documentation
 documentonfile
 does
+dog
 dokument
 dokumente
 dokumentensammlung
@@ -4076,6 +4080,7 @@ muss
 must
 muster
 musterallee
+musterdorf
 musterlabel
 musterliste
 mustermann
@@ -6220,6 +6225,7 @@ took
 tooldivider
 tooltips
 topf
+topics
 tor
 touched
 touchpad
@@ -6279,6 +6285,7 @@ trennzeichen
 tries
 trifft
 triggers
+trip
 trotz
 trotzdem
 troubleshooting
