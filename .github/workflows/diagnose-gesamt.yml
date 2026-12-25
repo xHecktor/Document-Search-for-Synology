@@ -11,8 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plan: [0440-auftrag-42]
-        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        plan: [0430-auftrag-41, 0440-auftrag-42, 0470-rechtschreibung, 0480-suchwoerter-bedienung, 0481-wie-getippt, 0490-schreibweisen, 0520-schreibweisen-inhalt, 0540-zeichnen, 0550-fundstelle, 0560-operatoren]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,4 +37,11 @@ jobs:
         run: |
           python -m tests.gesamt_probe ${{ matrix.plan }}.json build/a
           $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Host '---- Zweiter Versuch ----'
+            # Without a desktop the window gets its full size (the runner screen is 1024 x 768).
+            $env:QT_QPA_PLATFORM = 'offscreen'; $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
+            python -m tests.gesamt_probe ${{ matrix.plan }}.json build/b
+            $code = $LASTEXITCODE
+          }
           exit $code
