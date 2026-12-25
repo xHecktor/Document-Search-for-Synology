@@ -557,9 +557,6 @@
  "document_search/ui/settings_accounts.py:AccountSettings.select": {
   "max": 29
  },
- "document_search/ui/settings_dictionaries.py:search_options": {
-  "max": 35
- },
  "document_search/ui/settings_processing.py:build": {
   "max": 23
  },
