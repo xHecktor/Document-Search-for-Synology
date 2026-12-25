@@ -289,30 +289,6 @@
         <source>Not detected</source>
         <translation>Nicht erkannt</translation>
     </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Wartend</translation>
-    </message>
-    <message>
-        <source>Handed over for processing</source>
-        <translation>Zur Verarbeitung übergeben</translation>
-    </message>
-    <message>
-        <source>In progress</source>
-        <translation>In Bearbeitung</translation>
-    </message>
-    <message>
-        <source>Completed</source>
-        <translation>Abgeschlossen</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>Fehlgeschlagen</translation>
-    </message>
-    <message>
-        <source>Cancellation requested</source>
-        <translation>Abbruch angefordert</translation>
-    </message>
 </context>
 <context>
     <name>AbbyyUsageTexts</name>

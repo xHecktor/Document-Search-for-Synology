@@ -104,12 +104,6 @@
  "document_search/language_session.py:restore": {
   "max": 23
  },
- "document_search/ocr/abbyy.py:AbbyyProvider.capabilities": {
-  "max": 30
- },
- "document_search/ocr/discovery.py:_probe": {
-  "max": 31
- },
  "document_search/ocr/entry.py:confirmation": {
   "max": 26
  },
@@ -118,24 +112,6 @@
  },
  "document_search/ocr/paddle_plugin.py:PaddleEngine.generate_ocr": {
   "max": 22
- },
- "document_search/ocr/replacement.py:replace_original": {
-  "max": 34
- },
- "document_search/ocr/tools.py:OcrProvider.execute": {
-  "max": 24
- },
- "document_search/ocr/tools.py:OcrProvider.probe": {
-  "max": 32
- },
- "document_search/ocr/tools.py:TesseractProvider.execute": {
-  "max": 24
- },
- "document_search/ocr/tools.py:TesseractProvider.probe": {
-  "max": 33
- },
- "document_search/ocr/tools.py:standard_receipt": {
-  "max": 31
  },
  "document_search/pdf_audit/analyzer.py:PdfResult.from_dict": {
   "max": 25

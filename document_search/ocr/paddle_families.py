@@ -14,7 +14,6 @@ not guessed. English is additionally retained in Latin for existing users.
 from dataclasses import dataclass
 
 SCHEMA = 1
-PADDLE_VERSION = '3.7.0'
 DETECTOR = 'PP-OCRv5_mobile_det'
 ORIENTATION = 'PP-LCNet_x1_0_doc_ori'
 
