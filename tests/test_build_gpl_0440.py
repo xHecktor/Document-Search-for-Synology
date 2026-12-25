@@ -37,7 +37,6 @@ class GplOnlyQtModulesTests(unittest.TestCase):
             self.assertTrue(gpl_only(name), name)
 
     def test_modules_of_the_photo_map_and_the_app_stay(self):
-        gpl_only = self.build["gpl_only"]
         for name in (
             r"PySide6\Qt6Core.dll",
             r"PySide6\Qt6Gui.dll",

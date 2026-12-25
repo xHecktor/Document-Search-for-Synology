@@ -8,7 +8,6 @@ from PySide6.QtCore import QObject, Qt, Slot
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QSizePolicy, QStackedLayout, QTableWidgetItem
 from document_search.ui.message_dialog import MessageBox
 from .theme import Section,set_margins,set_enabled
-from .flow_layout import FlowLayout
 from .workers import Task
 from ..auth.credential_metadata import WindowsMetadataStore,remove_entries,namespace,allowed
 from ..errors import CredentialError

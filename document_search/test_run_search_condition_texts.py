@@ -10,7 +10,7 @@ with the current test-run step through ``own``.
 """
 
 from contextlib import ExitStack, contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re

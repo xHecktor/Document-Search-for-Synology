@@ -1,6 +1,5 @@
 """Small glyph icons with descriptive QAction text and native accessible buttons."""
 
-from .theme import color as theme_color
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QPalette
@@ -56,9 +55,7 @@ def result_icon_spec(hit, path, *, merged=False):
 
 def result_icon(spec, widget, *, icon_side=None):
     """Preserve file type and overlay exactly one proven storage status."""
-    from PySide6.QtCore import QPointF, QRectF, QSize
-    from PySide6.QtGui import QColor, QPen, QPolygonF
-    from PySide6.QtWidgets import QStyle
+    from PySide6.QtCore import QRectF, QSize
     kind, status, online = spec
     from .kit.file_icons import file_pixmap
     side = max(16, icon_side or widget.fontMetrics().height())

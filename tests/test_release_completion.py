@@ -4,8 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
-from document_search.ui.message_dialog import MessageBox as QMessageBox
+from PySide6.QtWidgets import QApplication
 
 from document_search.config.saved_searches import SavedSearches
 from document_search.errors import ConfigurationError

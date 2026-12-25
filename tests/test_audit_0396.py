@@ -1,8 +1,8 @@
 """User-sized step cards keep scrollable bodies and stable marking controls."""
 import tempfile,unittest
 from pathlib import Path
-from PySide6.QtCore import Qt,QSettings,QPoint
-from PySide6.QtWidgets import QApplication,QLineEdit
+from PySide6.QtCore import QSettings,QPoint
+from PySide6.QtWidgets import QApplication
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.kit import Form,tokens
 from document_search.ui.theme import apply_theme

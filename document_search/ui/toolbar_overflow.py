@@ -6,7 +6,7 @@ Each input action supplies a dialog/popup fallback; menu proxies invoke that act
 
 from .theme import set_enabled
 
-from PySide6.QtWidgets import QToolButton, QWidgetAction, QLabel
+from PySide6.QtWidgets import QToolButton, QLabel
 
 
 def install_overflow(toolbar):

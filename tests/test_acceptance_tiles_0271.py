@@ -1,12 +1,8 @@
 """Warm-cache network budget, split pools and bounded local prefetch."""
-from dataclasses import replace
 from collections import Counter
-from pathlib import Path
 import threading
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import Qt
-from PySide6.QtTest import QTest
 from tests import test_tiles as fixture
 from tests.test_thumbnails import image_bytes
 from document_search.thumbnails.cache import decode_image

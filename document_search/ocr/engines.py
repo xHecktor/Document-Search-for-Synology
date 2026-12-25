@@ -6,7 +6,7 @@ from pathlib import Path
 from ..config.settings import Config
 from .engine import OcrResult
 from .discovery import OcrToolchain,probe_tesseract
-from ..errors import ConfigurationError,UserCancelled
+from ..errors import ConfigurationError
 
 from PySide6.QtCore import QObject
 

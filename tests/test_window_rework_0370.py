@@ -1,15 +1,12 @@
 """Behavioral acceptance for the revised windows, using synthetic data only."""
-from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QSettings,Qt
-from PySide6.QtWidgets import QApplication,QPushButton,QMessageBox
-from document_search.ui.message_dialog import MessageBox as QMessageBox
+from PySide6.QtWidgets import QApplication,QPushButton
 from document_search.config.settings import Config
 from document_search.ui.dialogs import SettingsDialog
-from document_search.search.expansion import DEFAULT_GROUPS
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.pdf_audit_marks import FILE_COLUMN,MARK_COLUMN,FOLDER_COLUMN,STATUS_COLUMN,OCR_PAGES_COLUMN,PROTECTION_COLUMN
 from document_search.ui.ocr_models_dialog import OcrModelsDialog
@@ -101,7 +98,7 @@ class WindowTests(unittest.TestCase):
 
     def test_capture_guard_rejects_wide_buttons_orphan_labels_and_clipped_headers(self):
         import sys
-        from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QLineEdit
+        from PySide6.QtWidgets import QWidget,QVBoxLayout,QLineEdit
         from document_search.ui.kit import Form
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
         from layout_capture_guard import verify_layout

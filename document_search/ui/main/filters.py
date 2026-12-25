@@ -8,7 +8,7 @@ from time import monotonic
 from ..workers import Task
 from dataclasses import dataclass
 from typing import Any
-from PySide6.QtCore import QObject,Signal
+from PySide6.QtCore import Signal
 from .runtime import Runtime
 from .tasks import TaskBus
 from .dialogs import Dialogs

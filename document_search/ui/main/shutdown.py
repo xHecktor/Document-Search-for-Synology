@@ -1,7 +1,7 @@
 """Shutdown: fixed inputs for one application task group."""
 
 
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtWidgets import QDialog
 
 
 from dataclasses import dataclass

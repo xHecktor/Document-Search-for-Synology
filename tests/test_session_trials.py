@@ -1,16 +1,9 @@
-import os
-from pathlib import Path
-import tempfile
-import threading
-import time
 import unittest
 from unittest.mock import patch
 from document_search.api_diagnostics.session_trial import trial
 from document_search.errors import (
-    CredentialError,
     SessionExpired,
     TransportError,
-    UserCancelled,
 )
 from tests import test_session_manager
 

@@ -191,7 +191,6 @@ class UpdateFlowUiTests(unittest.TestCase):
 
     def test_failed_checksum_keeps_old_window_and_settings_and_never_spawns(self):
         import sys
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window
         w.settings_store.save(w.config)
@@ -211,7 +210,6 @@ class UpdateFlowUiTests(unittest.TestCase):
 
     def test_repeated_click_does_not_duplicate_install_and_cancel_never_launches(self):
         import sys
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window
         w.show_update_state('available','9.0.0')

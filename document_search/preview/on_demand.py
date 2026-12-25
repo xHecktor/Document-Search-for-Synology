@@ -94,7 +94,7 @@ def run_job(job_path, report_path):
         output.write_bytes(data)
         result, code = {"ok": True}, 0
     except SearchError as error:
-        result, code = {"ok": False, "error": worker_error_text(language, lambda: str(error))}, 1
+        result, code = {"ok": False, "error": worker_error_text(language, lambda error=error: str(error))}, 1
     except Exception:
         # Never serialize exception text that can contain a private filename.
         message = worker_error_text(language, lambda: OnDemandTexts.tr(

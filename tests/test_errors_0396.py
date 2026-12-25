@@ -2,7 +2,6 @@
 import threading, unittest
 from dataclasses import replace
 from unittest.mock import patch
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError, UserCancelled

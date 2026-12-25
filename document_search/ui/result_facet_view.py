@@ -216,7 +216,7 @@ class ResultFacetView:
         return Qt.CheckState.Checked if complete else Qt.CheckState.PartiallyChecked
 
     def update_photo_states(self):
-        from .photo_filters import CAPTURE, group_fields, group_row
+        from .photo_filters import group_fields, group_row
 
         for owner in (self.photo_groups, self.photo_capture):
             if owner is None:

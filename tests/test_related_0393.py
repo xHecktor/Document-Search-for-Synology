@@ -32,7 +32,6 @@ class LiveFilterTests(unittest.TestCase):
    flow.refresh_related_panel();self.assertEqual(w.filters.related_panel.checks[variant.index][1].text(),'1')
    flow.toggle_related_term(variant.index,False);flow.toggle_related_term(variant.index,True);self.assertEqual(search.call_count,2)
  def test_typing_preview_uses_new_terms_after_300_ms_without_counts(self):
-  from PySide6.QtTest import QTest
   fixture=self.fixture();w=fixture.window;flow=w.search_flow_part.related;store=w._runtime.related
   store.add('Schrank','Kommode');store.add('Tisch','Schreibtisch')
   w.search_input.setText('Schrank');fixture.wait(lambda: any(check.text()=='Kommode' for check,count in w.filters.related_panel.checks.values()))
@@ -45,7 +44,7 @@ class LiveFilterTests(unittest.TestCase):
  def test_reserve_and_exclusion_widgets_survive_refresh_in_place(self):
   from document_search.ui.related_terms_panel import RelatedTermsPanel
   from document_search.search.nas_query import NasQuery
-  from document_search.ui.kit import IconButton,Section
+  from document_search.ui.kit import IconButton
   panel=RelatedTermsPanel();self.addCleanup(panel.deleteLater);self.addCleanup(panel.close);variants=(SearchVariant(NasQuery(text='Tisch'),('Tisch',)),)
   remembered=[('Tisch',{'reserve':['Schreibtisch'],'excluded':['Bank']})]
   panel.present(variants,{0:1},remembered=remembered);line=panel.reserve_labels[0];excluded=panel.remembered_rows[0][3]

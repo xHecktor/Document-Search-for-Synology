@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 import tests.test_ui as ui_tests
 from document_search.ui.criteria_dialog import CriteriaDialog
-from document_search.ui.condition_row import ConditionRow, OrGroup
+from document_search.ui.condition_row import OrGroup
 from tests.test_chips_ui import files, pages
 from tests.test_client import hit, page
 

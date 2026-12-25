@@ -9,7 +9,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
 from PySide6.QtCore import QObject
 
-from .synology_data import SELECTORS, CHOICES, CATEGORIES, SOURCE_SHA256
+from .synology_data import SELECTORS, CHOICES, CATEGORIES
 from ..errors import ConfigurationError
 
 

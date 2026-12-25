@@ -4,7 +4,7 @@ from .theme import set_margins
 
 from .theme import set_enabled
 
-from PySide6.QtCore import QObject, QTimer, Qt,QEvent
+from PySide6.QtCore import QObject, QTimer, QEvent
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QMenu,
@@ -14,7 +14,6 @@ from document_search.ui.message_dialog import MessageBox
 from ..preview.batch import prepare, execute
 from ..errors import SearchError
 from .workers import Task
-from .results_model import PATH_ROLE
 
 
 from ..formatting import file_size as byte_label, number

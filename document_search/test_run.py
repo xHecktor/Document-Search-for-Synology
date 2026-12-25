@@ -7,7 +7,7 @@ import re
 import sys
 import time
 
-from PySide6.QtCore import QObject, QTimer, Signal, Slot, Qt, QItemSelectionModel
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from PySide6.QtWidgets import QLabel, QApplication
 from .ui.kit import Button
 from .ui.latency import run_event_loop, test_run_work

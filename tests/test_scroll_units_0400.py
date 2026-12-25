@@ -1,7 +1,7 @@
 """Page scrollbars keep document units across wheel/font metric updates."""
 import unittest
 from PySide6.QtWidgets import QApplication,QAbstractScrollArea,QStyle,QStyleOptionSlider
-from PySide6.QtCore import QEvent,Qt,QSizeF,QPoint,QPointF
+from PySide6.QtCore import Qt,QSizeF,QPoint,QPointF
 from PySide6.QtGui import QWheelEvent,QFont
 from document_search.ui.pdf_viewer import PdfViewer
 from document_search.ui.scrolling import update_scroll_steps,scroll_wheel

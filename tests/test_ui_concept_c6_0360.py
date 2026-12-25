@@ -1,6 +1,5 @@
 """One aligned search row, stable primary button and empty-field history access."""
 import unittest
-from unittest.mock import patch
 from PySide6.QtCore import Qt,QPoint
 from PySide6.QtTest import QTest
 from tests import test_ui as fixture

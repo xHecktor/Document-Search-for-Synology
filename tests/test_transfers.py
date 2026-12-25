@@ -1,6 +1,5 @@
 """Real worker/stream concurrency with synthetic content and no NAS traffic."""
 from contextlib import contextmanager
-from dataclasses import replace
 import io
 from pathlib import Path
 import tempfile
@@ -10,7 +9,7 @@ import unittest
 
 from document_search.api.transport import HttpsTransport
 from document_search.downloads import DownloadStore, copy_to_downloads
-from document_search.errors import ConfigurationError, ProtocolError, SessionExpired, TransportError, UserCancelled
+from document_search.errors import ConfigurationError, ProtocolError, SessionExpired, UserCancelled
 from document_search.transfer_progress import observe, report
 from document_search.transfers import TransferManager
 from tests.waiting import wait_for

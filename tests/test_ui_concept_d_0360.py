@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock,patch
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.config.settings import Config,SettingsStore
 from document_search.config.saved_searches import SavedSearches

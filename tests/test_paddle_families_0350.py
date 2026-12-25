@@ -9,12 +9,11 @@ from document_search.config.settings import Config
 from document_search.errors import ConfigurationError,UserCancelled
 from document_search.ocr import paddle_models as models
 from document_search.ocr.paddle_families import model_names,DETECTOR,ORIENTATION
-from document_search.ocr.paddle_runtime import remove_family,json_read
-from document_search.ocr.paddle_checks import ready_keys
+from document_search.ocr.paddle_runtime import remove_family
 from document_search.ocr.engines import Paddle,resolve
 from document_search.ocr.discovery import OcrToolchain
 from tests import test_paddle_runtime_278 as fixture
-from tests.test_paddle_models_278 import DATA,specs
+from tests.test_paddle_models_278 import specs
 
 
 def fake_manifest(event,keys,**options):

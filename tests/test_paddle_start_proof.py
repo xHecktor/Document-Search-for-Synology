@@ -1,7 +1,6 @@
 """A passed PaddleOCR self-test holds for later starts; it writes its own receipt."""
 from dataclasses import replace
 import json
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 

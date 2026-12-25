@@ -1,6 +1,6 @@
 """Keep result surfaces free of hover dumps, including late dynamic tooltips."""
 from PySide6.QtCore import QObject,QEvent,Qt
-from PySide6.QtWidgets import QApplication,QWidget,QAbstractButton,QToolTip,QLabel,QAbstractItemView
+from PySide6.QtWidgets import QWidget,QAbstractButton,QToolTip,QLabel,QAbstractItemView
 
 
 class ResultTooltipPolicy(QObject):

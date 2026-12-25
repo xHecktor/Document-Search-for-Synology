@@ -1,10 +1,8 @@
 import unittest
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import Qt
 from document_search.ui.availability_choices import AvailabilityChoices
 from document_search.search.result_filters import ResultFilters
 from document_search.search.models import SearchHit
-from document_search.drive.paths import ResolvedPath,Availability
 class AvailabilityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])

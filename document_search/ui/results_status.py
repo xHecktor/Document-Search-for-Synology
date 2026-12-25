@@ -1,7 +1,7 @@
 """User-facing cache counts with separate technical details; no total correction."""
 from .kit import Button, ButtonRow, ScrollPane
 
-from .theme import set_margins, set_spacing
+from .theme import set_margins
 
 from PySide6.QtCore import QEvent, Qt, QSize, Signal, QObject
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QDialog, QVBoxLayout, QSizePolicy

@@ -152,7 +152,6 @@ def managed_models():
 
 
 def remove_model(code,event):
-    from .languages import tesseract_catalog
     from .tessdata import CODE,copied_model
     if not CODE.fullmatch(code):raise ConfigurationError(OcrModelTexts.tr("An unknown model is not removed."))
     target=safe_path(model_directory()/(code+'.traineddata'))

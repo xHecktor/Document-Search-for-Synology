@@ -212,7 +212,6 @@ class PdfUsabilityTests(unittest.TestCase):
 
     def test_component_probe_never_processes_selected_pdfs_or_replaces_originals(self):
         from tests.test_ocr import READY
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         d = self.dialog
         d.model.add(PdfResult(str(self.root / 'Selected.pdf'), 'none', 1, (1,)))

@@ -1,7 +1,6 @@
 """Windows connection and Explorer APIs are faked; no native mappings are changed."""
 import ctypes
 import tempfile
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import unittest

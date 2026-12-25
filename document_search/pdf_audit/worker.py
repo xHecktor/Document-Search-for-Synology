@@ -1,6 +1,5 @@
 """One isolated PDF parser job; writes only inspection metadata to a private file."""
 import json
-import os
 from pathlib import Path
 from .analyzer import analyze, PdfResult
 from .resource_limit import limit_memory

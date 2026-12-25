@@ -12,7 +12,7 @@ from unittest.mock import Mock,patch
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError,UserCancelled
 from document_search.ocr import tessdata,tool_models,paddle_models
-from document_search.ocr.paddle_families import FAMILIES,select,model_names,ORIENTATION,DETECTOR
+from document_search.ocr.paddle_families import FAMILIES,select,ORIENTATION,DETECTOR
 from document_search.ocr.options import command_options
 from document_search.ocr.discovery import OcrToolchain
 
@@ -39,7 +39,7 @@ class LanguageTests(unittest.TestCase):
         before={p:p.read_bytes() for p in self.system.rglob('*.traineddata')}
         plan=tessdata.prepare(self.provider,self.event)
         self.assertEqual(plan.size,sum(len(v) for v in before.values()))
-        folder=tessdata.copy_models(plan,self.event)
+        tessdata.copy_models(plan,self.event)
         self.assertEqual(set(tessdata.verify_complete(self.provider,plan,self.event)),set(self.codes))
         self.assertEqual(before,{p:p.read_bytes() for p in before})
         for code in self.codes:self.assertTrue(tessdata.copied_model(self.own/(code+'.traineddata'),code))

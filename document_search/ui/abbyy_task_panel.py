@@ -3,8 +3,7 @@ from .kit import Button
 
 from .theme import set_margins
 
-from .theme import set_enabled
-from PySide6.QtCore import QObject,QSignalBlocker,Qt
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
 
 

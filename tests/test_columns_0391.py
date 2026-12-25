@@ -2,7 +2,7 @@
 import tempfile,unittest
 from pathlib import Path
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication,QTableWidget,QTableView,QWidget,QCalendarWidget
+from PySide6.QtWidgets import QApplication,QTableWidget,QTableView,QCalendarWidget
 from document_search.ui.theme import interactive_table
 
 class ColumnTests(unittest.TestCase):

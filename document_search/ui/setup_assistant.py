@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QStackedWidget
 from .workspace_window import WorkspaceDialog
 from .kit import (StepList,Heading,Hint,Section,Form,TextField,Button,ButtonRow,
                   Banner,StatusLine,CheckRow,Link,ScrollPane,ProgressBar,STATE_ROLE,tokens)
-from .kit.views import STEP_STATE_ROLE
+from .kit.views import STEP_STATE_ROLE  # noqa: F401 (used by other modules)
 from .theme import set_enabled
 from ..tool_states import failed, has_status, status_text
 from .login_fields import LoginFields

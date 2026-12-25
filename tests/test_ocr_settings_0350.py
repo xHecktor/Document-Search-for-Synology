@@ -2,7 +2,7 @@
 from dataclasses import replace
 import unittest
 from unittest.mock import patch
-from PySide6.QtWidgets import QApplication,QGroupBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.ocr_languages import OcrLanguages
 from document_search.external_tools import ToolInfo

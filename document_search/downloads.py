@@ -13,7 +13,6 @@ import stat
 import tempfile
 import threading
 import time
-from .config.accounts import account_id as account_scope
 from .config.legacy_names import DOWNLOAD_MARKERS
 from .config.settings import MEGABYTE
 from .errors import ConfigurationError, UserCancelled, ProtocolError

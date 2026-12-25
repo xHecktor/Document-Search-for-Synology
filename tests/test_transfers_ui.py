@@ -1,5 +1,4 @@
 """UI concurrency under blocked downloads, using actual search tasks and Qt events."""
-from dataclasses import replace
 from pathlib import Path
 import threading
 import time
@@ -8,7 +7,7 @@ from unittest.mock import patch
 
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 
 from document_search.drive.paths import Availability, ResolvedPath
@@ -224,7 +223,7 @@ class TransferUiTests(unittest.TestCase):
             self.app.processEvents()
             original.assert_not_called()
             with patch.object(w.files,'prepare',return_value=(None,4,True)), \
-                 patch.object(w.service,'download_to_folder',side_effect=__import__('document_search.errors',fromlist=['UserCancelled']).UserCancelled()) as requested:
+                 patch.object(w.service,'download_to_folder',side_effect=__import__('document_search.errors',fromlist=['UserCancelled']).UserCancelled()):
                 w.transfers.request(hits)
                 self.wait(lambda: not w.transfers.busy)
             original.assert_not_called()

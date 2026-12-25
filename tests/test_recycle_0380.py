@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from document_search.ocr.replacement import replace_original,ReplacementUnconfirmed
-from document_search.pdf_audit.cache import signature,AuditCache
+from document_search.pdf_audit.cache import signature
 from document_search.ocr.recycle import availability,recycle_original
 
 class RecycleTests(unittest.TestCase):

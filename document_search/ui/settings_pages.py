@@ -1,16 +1,14 @@
 """Lazy settings pages; unvisited values remain in the configuration model."""
 from ..formatting import datetime_text
 from .kit import ScrollPane
-from .kit import CheckBox, ProgressBar, TextView
+from .kit import ProgressBar, TextView
 from PySide6.QtCore import QObject, Qt
 from shiboken6 import isValid
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QScrollArea,QSizePolicy,QHBoxLayout,QFileDialog
-from .kit import Form, Section, Button, Heading, TextField, Hint, LimitField, MatrixForm, Section as KitSection, tokens
-from .theme import set_enabled,set_margins
-from .settings_structure import move_field,refresh_connection
-from .layout_items import take_form_widgets
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QScrollArea,QSizePolicy,QFileDialog
+from .kit import Form, Section, Button, TextField, Hint, LimitField, MatrixForm, Section as KitSection, tokens
+from .theme import set_enabled
+from .settings_structure import refresh_connection
 from ..config.settings import FILE_LIMIT_DEFAULTS, FILE_LIMIT_PAIRS
-from .. import i18n
 
 SYNOLOGY_PHOTOS = 'Synology Photos'
 # Status line states and map providers are keys and product names, not translated.

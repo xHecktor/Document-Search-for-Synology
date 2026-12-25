@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as folder:
         root=os.environ.get('SDS_PADDLE_TEST_ROOT');models=os.environ.get('SDS_PADDLE_ORIENTATION_MODELS')
         if not root or not models:self.skipTest('optional official orientation model is missing')
         from PySide6.QtWidgets import QApplication
-        app=QApplication.instance() or QApplication([])
+        _app =QApplication.instance() or QApplication([])
         from document_search.ocr.paddle_checks import check_orientation
         from document_search.tool_processes import run
         import threading

@@ -1,11 +1,10 @@
 """Shared component state: a four-column manager and read-only setup summary."""
 from ..formatting import datetime_text
 from .kit import ScrollPane
-from .kit import Button, ProgressBar, TextArea, TextView
-from .kit import Form
+from .kit import Button, ProgressBar, TextView
 from .theme import Splitter, ButtonRow, Section, StatusDot
 from ..tool_states import has_source
-from .kit import TableWidget, PathLabel, Form as KitForm, ActionDelegate, STATE_ROLE, Hint
+from .kit import TableWidget, Form as KitForm, ActionDelegate, STATE_ROLE, Hint
 
 from .theme import set_margins
 
@@ -47,7 +46,6 @@ DETAIL_FIELDS = (
 )
 
 
-from .kit import Choice, CheckBox, TextField
 
 class ComponentDetails(TextView):
     def text(self):return self.toPlainText()
@@ -533,8 +531,6 @@ class ComponentTable(QWidget):
             set_enabled(self.primary_action,state=='available' and self.window.update_id is None,ComponentTableTexts.tr("No confirmed update available."))
             return
         state=self.window.tool_updates.states[key];active=key in self.window.tool_updates.active
-        from ..installation_scope import application_scope,scope_text
-        scope=state.scope or (application_scope() if state.installed is False else 'user' if key in {'paddleocr','ocrmypdf'} else '')
         level,caption=component_state(state,active=active)
         if key=='abbyy' and state.installed and state.version and any(not task.valid for task in self.window.tool_updates.abbyy_tasks):level,caption='warning',ComponentTableTexts.tr("Ready · task with error")
         state_label(self.detail_state,level,caption)
@@ -553,7 +549,6 @@ class ComponentTable(QWidget):
         links={'libreoffice':'https://www.libreoffice.org/download/release-notes/',
             'tesseract':'https://github.com/tesseract-ocr/tesseract/releases','ocrmypdf':'https://github.com/ocrmypdf/OCRmyPDF/releases',
             'paddleocr':'https://github.com/PaddlePaddle/PaddleOCR/releases','ghostscript':'https://ghostscript.com/news.html','abbyy':'https://pdf.abbyy.com/finereader-pdf/'}
-        from .theme import rich_text
         self.change_text.setHtml('<a href="'+links[key]+'">'+html.escape(ComponentTableTexts.tr("Release notes from the vendor"))+'</a>')
         context=self.window.tool_updates.contexts.get(self.window.tool_updates.active.get(key))
         stopping=bool(context and context[1] in {'install','remove'})

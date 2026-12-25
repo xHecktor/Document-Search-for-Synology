@@ -13,8 +13,7 @@ from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
 from document_search.errors import UserCancelled, ConfigurationError
 from document_search.ocr.engine import process_pdf
-from document_search.ocr.replacement import replace_original, restore_backup
-from document_search.pdf_audit.cache import signature
+from document_search.ocr.replacement import restore_backup
 from document_search.pdf_audit.engine import isolated_analysis
 from document_search.pdf_audit.analyzer import analyze
 from tests.ocr_fixtures import pdf

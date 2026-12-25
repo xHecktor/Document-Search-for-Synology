@@ -1,5 +1,4 @@
 """One middle-elision rule, keeping the drive/first folder and the filename."""
-from pathlib import PureWindowsPath
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel
 

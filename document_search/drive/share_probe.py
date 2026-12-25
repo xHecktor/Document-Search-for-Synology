@@ -6,7 +6,6 @@ them, in the GUI thread.
 """
 from dataclasses import dataclass
 import os,json,subprocess,ntpath
-from pathlib import Path
 from PySide6.QtCore import QObject
 from ..errors import SearchError,UserCancelled
 from .windows_shares import WindowsShares,share_root,server_of,inventory_unavailable

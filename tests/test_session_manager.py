@@ -1,11 +1,8 @@
-import json
 import threading
 import time
 import unittest
 from dataclasses import replace
-from unittest.mock import patch
 from document_search.api.client import DsmClient, Session
-from document_search.auth.manager import SessionManager
 from document_search.config.settings import Config
 from document_search.search.service import DocumentService
 from document_search.errors import AuthenticationError, SessionExpired

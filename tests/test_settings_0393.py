@@ -1,5 +1,5 @@
 import unittest
-from PySide6.QtWidgets import QApplication,QLabel,QPushButton,QSplitter
+from PySide6.QtWidgets import QApplication,QLabel,QPushButton
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.kit import Form,Section,NumberField,Link
 

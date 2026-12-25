@@ -2,11 +2,10 @@
 
 import json
 from pathlib import Path
-from datetime import datetime
 from decimal import Decimal
 import unittest
 
-from document_search.search.criteria import FIELDS, encode, operators_for
+from document_search.search.criteria import FIELDS, encode
 from document_search.search.synology import (
     operators,
     evidence,
@@ -16,7 +15,7 @@ from document_search.search.synology import (
 )
 from document_search.search.synology_data import CHOICES, CATEGORIES, SELECTORS
 from document_search.search.nas_query import NasQuery
-from document_search.api_diagnostics.filter_validation import pair, matches, metadata
+from document_search.api_diagnostics.filter_validation import pair, matches
 from document_search.errors import ConfigurationError
 
 REFERENCE = json.loads(

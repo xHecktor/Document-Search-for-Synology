@@ -1,12 +1,10 @@
 """Per-family synthetic OCR proof, with explicit glyph coverage."""
-from dataclasses import replace
 from pathlib import Path
-import hashlib
 
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError, UserCancelled
-from .paddle_families import FAMILIES, DETECTOR, ORIENTATION, SCHEMA
+from .paddle_families import FAMILIES, DETECTOR, ORIENTATION
 
 
 class PaddleCheckTexts(QObject):
@@ -84,7 +82,7 @@ def check_families(root,specs,event,progress=lambda text:None):
 
 
 def orientation_image():
-    from PySide6.QtGui import QImage,QPainter,QFont,QColor
+    from PySide6.QtGui import QImage,QPainter,QColor
     image=QImage(1500,2000,QImage.Format.Format_RGB888);image.fill(QColor('white'))
     painter=QPainter(image)
     try:

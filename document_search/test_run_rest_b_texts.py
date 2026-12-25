@@ -320,7 +320,6 @@ class _Prompts:
 def _file_action_states(capture, directory):
     from . import downloads, external
     from .config.settings import Config
-    from .drive.paths import Availability, ResolvedPath
     from .search.models import SearchHit
     from .ui import message_dialog
     from .ui.file_actions import FileActions

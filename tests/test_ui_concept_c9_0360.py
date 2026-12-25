@@ -1,6 +1,5 @@
 """Credential overview reads metadata only and explicit removal reports uncertainty."""
 from dataclasses import replace
-from datetime import datetime,timezone
 import ctypes
 from ctypes import wintypes
 import json
@@ -81,7 +80,6 @@ class CredentialPanelTests(unittest.TestCase):
     def test_panel_enumerates_only_metadata_and_delete_requires_explicit_confirmation(self):
         from document_search.ui.credential_panel import CredentialPanel
         from document_search.ui.dialogs import SettingsDialog
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;backend=Mock()
         item=describe(namespace(w.config.dsm_url,w.config.username)+'/device',1,'','',current=w.config)
@@ -102,7 +100,6 @@ class CredentialPanelTests(unittest.TestCase):
         self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
     def test_legacy_offer_is_once_and_decline_never_deletes(self):
         from document_search.ui.credential_panel import offer_legacy_cleanup
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;backend=Mock();backend.enumerate.return_value=(describe('synology-document-search-labor',1,'https://nas.example.invalid|synthetic|passwort',''),)
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No) as question:

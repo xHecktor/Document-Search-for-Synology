@@ -6,13 +6,12 @@ import ctypes
 import io
 import tempfile
 import threading
-import time
 import unittest
 import unicodedata
 from unittest.mock import Mock,patch
-from PySide6.QtCore import Qt,QRect,QRectF,QPoint,QPointF,QTimer
+from PySide6.QtCore import Qt,QRect,QPoint,QTimer
 from PySide6.QtGui import QFont,QImage,QColor,QPainter
-from PySide6.QtWidgets import QApplication,QHeaderView,QCheckBox,QWidget,QDialog
+from PySide6.QtWidgets import QApplication,QHeaderView,QDialog
 from PySide6.QtTest import QTest
 from document_search.i18n import using_region
 from document_search.formatting import file_size,exact_size
@@ -23,10 +22,10 @@ from document_search.search.facets import counts
 from document_search.config.settings import Config
 from document_search.drive.paths import Availability,ResolvedPath
 from document_search.drive.explorer import reveal_files,select_in_folder,ShellSelectionError
-from document_search.thumbnails.cache import cache_key,decode_image
+from document_search.thumbnails.cache import decode_image
 from document_search.thumbnails.source import load_thumbnail
 from document_search.ui.icons import thumbnail_badge
-from document_search.errors import UserCancelled,ConfigurationError
+from document_search.errors import UserCancelled
 from tests import test_ui as fixture
 from tests.test_pdf_viewer import pages_pdf
 from tests.test_thumbnails import file_hit,image_bytes
@@ -233,7 +232,6 @@ class RepairUiTests(unittest.TestCase):
 
     def test_similar_control_below_search_and_no_stop_button(self):
         w=self.window
-        row=w.search_bar.row
         self.app.processEvents()
         self.assertFalse(hasattr(w.search_bar,'expand_toggle'))
         self.assertEqual(w.expand_check.text(),'Related terms')

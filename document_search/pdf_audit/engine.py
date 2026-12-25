@@ -8,12 +8,11 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 import time
 from .analyzer import PdfResult
 from ..ocr.private_temp import private_directory
 from .cache import AuditCache, signature
-from ..errors import UserCancelled, ConfigurationError
+from ..errors import UserCancelled
 from .keys import AuditConfigurationError
 
 PLACEHOLDER=0x1000|0x40000|0x400000

@@ -118,7 +118,6 @@ def _groups(dialog):
 
 def _shown(dialog):
     """Terms per group as the table shows them (not ``dialog.groups``)."""
-    from .ui.terms_dialog import KIND_ROLE
 
     table = dialog.table
     result = []

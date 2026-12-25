@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import tempfile
 import threading
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -16,11 +15,7 @@ from document_search.errors import ConfigurationError,UserCancelled
 from document_search.ocr import abbyy_tasks as tasks
 from document_search.ocr.abbyy_batch import Batch
 from document_search.ocr.abbyy_usage import Usage
-from document_search.ocr.engines import resolve
-from document_search.ocr.discovery import OcrToolchain
-from document_search.pdf_audit.analyzer import analyze
 from document_search.self_test import portable_pdf
-from tests.ocr_fixtures import pdf
 
 
 def task_xml(incoming,outgoing,**changes):

@@ -3,8 +3,7 @@ from .kit import Tabs, TextArea
 from pathlib import Path
 from PySide6.QtCore import QObject, QUrl
 from PySide6.QtWidgets import QDialog
-from .theme import set_margins
-from .kit import Section,Button,ButtonRow
+from .kit import Button,ButtonRow
 from .dialog_kit import dialog_layout,section as content_section
 
 class LicenseTexts(QObject):

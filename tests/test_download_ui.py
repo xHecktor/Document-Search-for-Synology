@@ -1,15 +1,13 @@
 import unittest
 from pathlib import Path
 from dataclasses import replace
-from unittest.mock import patch,Mock
+from unittest.mock import patch
 from PySide6.QtCore import Qt,QItemSelectionModel,QPoint
-from PySide6.QtWidgets import QApplication,QMessageBox
-from document_search.ui.message_dialog import MessageBox as QMessageBox
+from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from document_search.ui.file_actions import browser_supported
 from document_search.search.models import SearchHit
 from document_search.drive.paths import ResolvedPath,Availability
-from document_search.preview.reader import Preview
 from tests import test_ui as fixture
 
 

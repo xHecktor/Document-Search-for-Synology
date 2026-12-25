@@ -313,7 +313,6 @@ class FilterPicker(QFrame):
         margin=self.layout().contentsMargins()
         caption=max((button.sizeHint().width() for button in self.options),default=self.search.sizeHint().width())
         width=min(area.width(),int(host.width()*.6),max(caption+self.fontMetrics().height()*3,self.search.sizeHint().width()))
-        inner=max(1,width-margin.left()-margin.right()-2*self.frameWidth())
         footer_height=self.footer.sizeHint().height() if self.show_footer else 0
         overhead=margin.top()+margin.bottom()+2*self.frameWidth()+self.search.sizeHint().height()+footer_height+2*self.layout().spacing()
         content_height=self.container.sizeHint().height()

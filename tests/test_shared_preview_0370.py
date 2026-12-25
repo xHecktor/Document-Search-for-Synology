@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from PySide6.QtCore import Qt,QSettings,QPointF,QPoint
 from PySide6.QtGui import QImage,QPainter,QPdfWriter,QFont,QWheelEvent
-from PySide6.QtWidgets import QApplication,QVBoxLayout
+from PySide6.QtWidgets import QApplication
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtTest import QTest
 from document_search.preview.reader import Preview

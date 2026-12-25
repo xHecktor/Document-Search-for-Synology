@@ -1,14 +1,13 @@
 """Windows connections and explicit app mappings."""
 from .deferred_dialog import DeferredContents
-import ipaddress,threading,ntpath,time
+import ipaddress,threading,time
 from PySide6.QtCore import QObject,Qt,QTimer,QSignalBlocker
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QWidget
 from .kit import Heading,Hint,Section,Form,Choice,CheckBox,Button,ButtonRow,Banner,StatusLine,PathLabel,Splitter
 from .nas_folder_tree import NasFolderTree
 from .message_dialog import MessageDialog,StandardButton
 from .window_state import track_window
-from ..drive.windows_shares import WindowsShares,Connection,nas_server,server_of,share_root,known_servers,private_candidate,matching_connection,occupied_text,text_of
-from ..drive.share_probe import probe_share
+from ..drive.windows_shares import WindowsShares,nas_server,server_of,share_root,known_servers,private_candidate,matching_connection,occupied_text,text_of
 from ..drive import share_autoconnect as autoconnect
 from ..errors import SearchError,UserCancelled,ConfigurationError
 

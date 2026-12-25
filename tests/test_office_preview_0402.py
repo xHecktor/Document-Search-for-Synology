@@ -1,11 +1,10 @@
-import time,unittest,threading
-from unittest.mock import patch,Mock
+import time,unittest
+from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtTest import QTest
 from document_search.ui.office_preview import begin,defer
 from document_search.ui.document_preview import DocumentPreview
 from document_search.preview.reader import Preview
-from document_search.ui.kit import tokens
 class OfficePreview0402(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])

@@ -933,7 +933,6 @@ class DocumentService:
 
     @summarized_routes
     def reveal(self, hits):
-        from ..drive.explorer import reveal_files
         paths = []
         for hit in hits:
             if not hit.readable:

@@ -1,7 +1,7 @@
 """Account list, credentials and links to the associated NAS and storage views."""
 from dataclasses import replace
 
-from PySide6.QtCore import QObject, QSignalBlocker, Qt
+from PySide6.QtCore import QObject, QSignalBlocker
 from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem
 
 from ..formatting import datetime_text

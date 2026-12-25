@@ -324,7 +324,6 @@ def _analyzer_reasons(folder):
     """Reasons the analyser and the scan give for files they cannot check."""
     from . import diagnostics
     from .pdf_audit import analyzer, engine
-    from .pdf_audit.analyzer import PdfResult
 
     reasons = {}
     target = folder / "messages"

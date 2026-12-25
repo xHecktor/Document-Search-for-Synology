@@ -1,5 +1,5 @@
 """Official Artifex release metadata, bounded downloads and Authenticode checks."""
-import base64,json,re,urllib.request,urllib.parse,hashlib,time
+import json,re,urllib.request,urllib.parse,hashlib,time
 from pathlib import Path
 from .tool_messages import ToolError,note,refusal
 from .errors import ConfigurationError,UserCancelled

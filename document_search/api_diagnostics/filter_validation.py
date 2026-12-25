@@ -666,7 +666,6 @@ class FilterValidator:
                     if complete
                     else (None, "negative_page_not_proven_complete")
                 )
-            record = self.runner.wire.records[request_index]
             return dict(
                 passed=passed,
                 reason=reason,

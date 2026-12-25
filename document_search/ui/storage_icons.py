@@ -2,9 +2,9 @@
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
-from PySide6.QtCore import QObject, QRectF, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QGridLayout, QLabel, QVBoxLayout
+from PySide6.QtCore import QObject
+from PySide6.QtGui import QIcon, QPainter
+from PySide6.QtWidgets import QDialog, QGridLayout, QLabel, QVBoxLayout
 from ..storage_status import STATUSES,UNKNOWN
 from .kit import Section, Hint, Button, ButtonRow
 
@@ -42,7 +42,6 @@ class StorageLegend(QDialog):
         layout.setProperty('marginMode','kit');layout.setProperty('spacingMode','inherited')
         section=Section(StorageLegendTexts.tr("Storage status"));layout.addWidget(section)
         grid = QGridLayout()
-        side = self.fontMetrics().height() * 2
         for row, status in enumerate((*STATUSES.values(),UNKNOWN)):
             label = QLabel()
             if status.icon:label.setPixmap(status_icon(status.icon).pixmap(16,16))

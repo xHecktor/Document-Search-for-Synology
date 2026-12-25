@@ -1,6 +1,5 @@
 """One OCR destination/name policy for native processing and external returns."""
 from pathlib import Path
-import os
 from PySide6.QtCore import QObject
 from ..errors import ConfigurationError
 

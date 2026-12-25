@@ -1,9 +1,9 @@
 """Synthetic two-column PDF coordinates, page modes and metadata copying."""
-import io,tempfile,time,unittest
+import io,tempfile,unittest
 from pathlib import Path
 from PySide6.QtCore import Qt,QSettings,QPointF,QPoint
 from PySide6.QtGui import QWheelEvent
-from PySide6.QtWidgets import QApplication,QTableWidgetItem,QAbstractItemView
+from PySide6.QtWidgets import QApplication,QTableWidgetItem
 from pypdf import PdfWriter
 from pypdf.generic import DictionaryObject,NameObject,ArrayObject,FloatObject,TextStringObject,DecodedStreamObject
 from tests.waiting import wait_for

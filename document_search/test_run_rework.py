@@ -226,7 +226,7 @@ def network_case(runner, root):
             raise AssertionError('The connection dot must be green for both network locations.')
         if connected != [address] * 20 or endpoints != [('synthetisch.invalid', 5001, socket.SOCK_STREAM)] * 4:
             raise AssertionError('The TCP measurement does not use the configured host and port.')
-        quiet, started = location.quiet, location.started
+        quiet = location.quiet
         task = location.task
         try:
             location.quiet = False

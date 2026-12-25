@@ -4,7 +4,6 @@ Special rows take part in the same structural undo history. Saved queries keep
 kind/labels/label_match at their existing positions, never in extra_criteria.
 """
 
-from .theme import set_spacing
 from dataclasses import replace
 from PySide6.QtCore import QObject
 import json
@@ -148,7 +147,6 @@ class NasQueryDialog(CriteriaDialog):
     def update_logic_hint(self):
         super().update_logic_hint()
         from ..drive.query import SUPPORTED
-        from PySide6.QtWidgets import QLabel
         active=any(getattr(row,'special',None)=='labels' and row.value.values() for row in self.rows())
         for row in self.rows():
             if hasattr(row,'special'):
@@ -158,7 +156,6 @@ class NasQueryDialog(CriteriaDialog):
                 #: Note under a condition whose field Synology Drive lacks while labels are chosen.
                 row.drive_warning=Hint(NasQueryDialogTexts.tr('not available in Drive; with a label there are no results'),row,tone='warning')
                 row.drive_warning.setWordWrap(True)
-                from .theme import role
 
                 row.layout().addWidget(row.drive_warning)
             unsupported=active and row.field.currentData() not in SUPPORTED

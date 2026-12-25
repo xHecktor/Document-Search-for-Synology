@@ -122,7 +122,6 @@ class GroupUiTests(unittest.TestCase):
 
         def accept():
             dialog = self.app.activeModalWidget()
-            from document_search.ui.condition_row import ConditionRow, OrGroup
 
             entries = dialog.entries()
             seen.append(len(entries))

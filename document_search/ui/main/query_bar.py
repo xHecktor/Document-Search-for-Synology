@@ -10,7 +10,7 @@ from ...search.result_filters import ResultFilters
 from ...search.coordinator import migrate_legacy
 from dataclasses import dataclass
 from typing import Any
-from PySide6.QtCore import QObject,Signal
+from PySide6.QtCore import Signal
 from .runtime import Runtime
 from .tasks import TaskBus
 from .dialogs import Dialogs
@@ -415,7 +415,7 @@ class QueryBarController(QObject):
     def update_slow_query_notice(self):
         """One notice: syntax error > slow syntax > date rewrite > draft."""
         import html
-        from ...search.interpretation import ERROR, WARNING, DATE, blocking_errors
+        from ...search.interpretation import WARNING, DATE, blocking_errors
         from ...search.native_time import native_request
         from ...search.query_warnings import slow_query_warning
         segments = self.interpretation()

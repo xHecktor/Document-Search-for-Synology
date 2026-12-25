@@ -1,0 +1,10 @@
+# Only findings that are always a mistake or dead code; style is not checked.
+target-version = "py312"
+
+[lint]
+select = [
+    "F401",   # unused import
+    "F811",   # name defined twice
+    "F821",   # unknown name
+    "F841",   # unused variable
+]

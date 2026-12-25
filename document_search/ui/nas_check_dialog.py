@@ -5,7 +5,7 @@ from .dialog_kit import dialog_layout
 
 from .theme import set_enabled
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
 
 
@@ -87,7 +87,6 @@ class NasCheckDialog(QDialog):
         self.progress.hide()
         page_layout.addWidget(self.progress)
         page_layout.addStretch()
-        buttons=[]
         self.start_button = Button(NasCheckTexts.tr("Start check"),primary=True)
         self.start_button.set_primary(True)
         self.start_button.clicked.connect(self.start)

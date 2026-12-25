@@ -10,7 +10,6 @@ from .ui.main.search_words import word_links
 
 
 def _wait(predicate, seconds, message):
-    from PySide6.QtTest import QTest
 
     deadline = monotonic() + seconds
     while not predicate():

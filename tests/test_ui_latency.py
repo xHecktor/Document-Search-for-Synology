@@ -6,7 +6,7 @@ import unittest
 from functools import partial
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from PySide6.QtCore import QThread, QTimer
+from PySide6.QtCore import QThread
 from PySide6.QtWidgets import QApplication, QDialog
 from document_search import diagnostics
 from document_search.ui.latency import StallWatchdog, measured_open, opening_values, run_event_loop

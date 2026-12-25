@@ -6,7 +6,7 @@ import json
 import unittest
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtTest import QTest, QSignalSpy
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QLineEdit
+from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.i18n import key_text

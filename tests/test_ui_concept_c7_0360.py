@@ -5,7 +5,6 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import Qt
 from document_search.ui.field_dialog import FieldDialog
 from document_search.config.settings import Config
 from document_search.search.suggestions import SearchHistory

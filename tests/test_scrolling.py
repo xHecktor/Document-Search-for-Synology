@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from PySide6.QtCore import Qt, QPoint, QPointF, QDate
+from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QAbstractScrollArea

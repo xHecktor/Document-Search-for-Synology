@@ -1,5 +1,4 @@
 import io
-import json
 from pathlib import Path
 import threading
 import time
@@ -7,10 +6,10 @@ import unittest
 import urllib.error
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import Mock, patch
-from document_search.api.client import DsmClient, Session
+from document_search.api.client import Session
 from document_search.api.transport import HttpsTransport
 from document_search.config.settings import Config
-from document_search.drive.api import DriveApi, to_hit
+from document_search.drive.api import to_hit
 from document_search.drive.browser import drive_url, file_station_url, is_office
 from document_search.drive.paths import PathMapping, PathResolver
 from document_search.errors import ConfigurationError, ProtocolError, TransportError, UserCancelled

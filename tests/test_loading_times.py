@@ -2,7 +2,7 @@
 import time
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import QObject, QEvent, QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QDialog
 from document_search import diagnostics

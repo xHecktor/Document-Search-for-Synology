@@ -1,7 +1,6 @@
 """SMB checks use fake OS adapters and synthetic addresses only."""
 import threading,unittest
 from unittest.mock import patch
-from dataclasses import replace
 from document_search.drive.windows_shares import Connection,change_connection,ERRORS
 from document_search.drive.share_probe import probe_share,ShareProbe
 from document_search.drive.share_migration import migrate_mappings,share_target

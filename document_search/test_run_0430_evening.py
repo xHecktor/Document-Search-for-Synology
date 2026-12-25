@@ -105,7 +105,6 @@ def meaning_step(runner):
     flow = window.search_flow_part.related
     runtime = flow.runtime
     previous = runtime.dictionary, runtime.related, runtime.config
-    panel = window.filters.related_panel
     expanded = window.expand_check.isChecked()
     old_text = window.search_input.text()
     runtime.dictionary, runtime.related = dictionary, terms_store
@@ -117,7 +116,6 @@ def meaning_step(runner):
         flow.preview_words = None
         flow.preview_related(vocabulary_prepared=True)
         # Groups of meanings are in the menu of the word in the search line, no longer in the sidebar.
-        from .ui.kit import ChoiceLink
         bar = window.search_bar
         links = word_links(bar)
         if len(links) != 1:

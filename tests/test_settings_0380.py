@@ -1,9 +1,7 @@
-import tempfile
 import threading
-from pathlib import Path
 import unittest
 from unittest.mock import Mock,patch
-from PySide6.QtWidgets import QApplication,QPushButton,QLabel
+from PySide6.QtWidgets import QApplication,QPushButton
 from PySide6.QtTest import QTest
 from document_search.ui.main.connection import ConnectionController,ConnectionControls
 from document_search.ui.main.runtime import Runtime

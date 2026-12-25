@@ -4,9 +4,9 @@ from document_search import external
 from ..errors import SearchError
 from dataclasses import replace
 from .activity import timed_ui
-from PySide6.QtCore import QObject, Qt, QTimer
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QDialog, QListWidgetItem, QDialogButtonBox
-from .kit import Section, Hint, ButtonRow, Banner, EmptyState, icons
+from .kit import ButtonRow, Banner, EmptyState, icons
 from .dialog_kit import dialog_layout,section as content_section,StandardButtons
 from .workers import Task
 from .results_model import SECTION_ROLE
@@ -191,7 +191,6 @@ class DriveController(QObject):
         if self.end_reason == "memory":
             self.end_message = DriveControllerTexts.tr("incomplete: memory limit reached, narrow the search")
         elif self.end_reason == "nas_end":
-            from ..formatting import number
             self.end_message = DriveControllerTexts.tr("incomplete: the NAS returns no more results after %Ln, narrow the search", "", len(result.hits))
         else:
             self.end_message = ""

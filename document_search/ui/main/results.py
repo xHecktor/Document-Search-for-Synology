@@ -1,14 +1,13 @@
 """Result selection and file commands with explicit service inputs."""
 from ..theme import set_enabled
 from ..result_merging import photo_companions, transfer_hits
-from document_search import external
 from ...formatting import file_size
 from PySide6.QtCore import Qt, QModelIndex, QItemSelectionModel, QObject
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 from ...errors import SearchError
 from dataclasses import dataclass
 from typing import Any
-from PySide6.QtCore import QObject,Signal
+from PySide6.QtCore import Signal
 from .runtime import Runtime
 from .tasks import TaskBus
 from .dialogs import Dialogs
@@ -227,10 +226,7 @@ class ResultsController(QObject):
         menu.exec(view.viewport().mapToGlobal(position))
 
     def result_context_menu(self, hit, path):
-        from ...drive.browser import file_station_url, is_office
         from ..file_actions import browser_supported
-        from PySide6.QtGui import QDesktopServices
-        from PySide6.QtCore import QUrl
         menu = QMenu(self.controls.dialog_parent)
         menu.setToolTipsVisible(True)
         if hit is None:
