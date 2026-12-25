@@ -1,5 +1,6 @@
 """Typed NAS metadata criteria using Finder's field/value request format."""
 
+import re
 from datetime import datetime, time, timedelta, date
 from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import QObject
@@ -53,7 +54,6 @@ FIELDS = {
 def field_name(field):
     """Visible name of a field in the current language."""
     return FIELDS[field][0]()
-
 
 
 NOT_PREFIX = "* && "
@@ -131,14 +131,12 @@ _APPROXIMATE = {"SYNOMDFSSize", "SYNOMDDurationSecond"} | {
 
 def presentation(field):
     kind = FIELDS[field][1]
-    if field == "SYNOMDExposureTimeString":
+    if field in ("SYNOMDAperture", "SYNOMDExposureTimeString"):
         return "choice"
     if kind in ("date", "text", "extensions", "identity"):
         return kind
     if field in _APPROXIMATE:
         return "approximate"
-    if field in ("SYNOMDAperture", "SYNOMDExposureTimeString"):
-        return "choice"
     return "integer"
 
 
@@ -289,179 +287,161 @@ def group_exclusion_reason(condition):
     return ""
 
 
+CONDITION_KEYS = {"field", "operator", "value", "end"}
+OPTIONAL_KEYS = {"legacy_lower", "legacy_upper", "display_unit", "display_unit_end", "relative_days"}
+OPERATORS = {
+    "contains", "exact", "range", "atleast", "atmost", "not", "is_not", "not_between",
+    "synology", "synology_range", "synology_greater", "synology_less",
+}
+DISPLAY_UNITS = {"1", "1024", "1048576", "1073741824"}
+
+
 def encode(condition):
+    """Request form of one condition: field and value, or ``compound`` for alternatives."""
     if isinstance(condition, dict) and "group" in condition:
-        members = validate_group(condition)
-        if condition.get("negated"):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Expand excluded OR groups with the criteria list compiler."))
-        clauses = []
-        for item in members:
-            if "group" in item:
-                raise ConfigurationError(lambda: CriteriaTexts.tr("OR groups cannot be nested."))
-            clause = encode(item)
-            if set(clause) == {"compound"}:
-                clauses.extend(clause["compound"])
-                continue
-            if set(clause) != {"field", "value"}:
-                raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid condition in the OR group."))
-            clauses.append(clause)
-        if len(clauses) > MAX_GROUP:
-            raise ConfigurationError(lambda: CriteriaTexts.tr("After “not between” is expanded, at most eight alternatives per OR group are possible."))
-        return {"compound": clauses}
-    if (
-        not isinstance(condition, dict)
-        or not {"field", "operator", "value", "end"} <= set(condition)
-        or set(condition)
-        - {
-            "field",
-            "operator",
-            "value",
-            "end",
-            "legacy_lower",
-            "legacy_upper",
-            "display_unit",
-            "display_unit_end",
-            "relative_days",
-        }
-        or not isinstance(condition["field"], str)
-        or not isinstance(condition["operator"], str)
-        or condition["field"] not in FIELDS
-        or condition["operator"]
-        not in {
-            "contains",
-            "exact",
-            "range",
-            "atleast",
-            "atmost",
-            "not",
-            "is_not",
-            "not_between",
-            "synology",
-            "synology_range",
-            "synology_greater",
-            "synology_less",
-        }
-        or any(
-            not isinstance(condition[k], str) or len(condition[k]) > 512
-            for k in ("value", "end")
-        )
-    ):
-        raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid NAS metadata condition."))
+        return _encode_group(condition)
+    _check_form(condition)
     field, operator, value, end = (
         condition[k] for k in ("field", "operator", "value", "end")
     )
     kind = FIELDS[field][1]
     if operator not in operators_for(field):
         raise ConfigurationError(lambda: CriteriaTexts.tr("Comparison not implemented for this NAS field."))
-    for key, expected, endpoint in (
-        ("legacy_lower", "0", value),
-        ("legacy_upper", "2147483647", end),
-    ):
-        if key in condition and (
-            kind != "date"
-            or operator != "range"
-            or endpoint
-            or condition[key] != expected
-        ):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid historical date limit."))
-    for key in ("display_unit", "display_unit_end"):
-        if key in condition and (
-            kind != "size"
-            or not isinstance(condition[key], str)
-            or condition[key] not in {"1", "1024", "1048576", "1073741824"}
-        ):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid display unit."))
+    _check_optional_keys(condition, kind)
     if "relative_days" in condition:
-        days = condition["relative_days"]
-        if (
-            kind != "date"
-            or operator != "range"
-            or value
-            or end
-            or not isinstance(days, str)
-            or not days.isascii()
-            or not days.isdigit()
-            or not 1 <= int(days) <= 36500
-            or any(k in condition for k in ("legacy_lower", "legacy_upper"))
-        ):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid “in the last N days” value."))
-        value, end = relative_range(int(days))
+        value, end = relative_range(int(condition["relative_days"]))
     if operator == "is_not":
         return encode_not(field, value, end)
     if operator == "not_between":
         from .range_exclusion import encode_outside
         return encode_outside(field, value, end)
     if operator.startswith("synology"):
-        if any(k in condition for k in ("legacy_lower", "legacy_upper")):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Historical limits belong only to the stored legacy comparison."))
         return encode_native(field, operator, value, end)
     if not value.strip() and not end.strip():
         raise ConfigurationError(lambda: CriteriaTexts.tr("Enter at least one value for the search filters."))
     if kind == "extensions":
-        import re
-
-        values = [
-            v.strip().lstrip(".").casefold()
-            for v in re.split(r"[,;\s]+", value)
-            if v.strip()
-        ]
-        if not values or len(values) > 50 or operator != "exact" or end:
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Enter file extensions as a comma-separated list."))
-        encoded = " OR ".join(literal(v) for v in values)
+        encoded = _encode_extensions(value, end)
     elif kind == "text":
-        if operator not in {"contains", "exact", "not"} or end or not value.strip():
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Text conditions need a search value."))
-        encoded = literal(value.strip(), phrase=operator == "exact")
-        if operator == "contains" and field in WILDCARD_CONTAINS:
-            encoded = "*" + encoded.replace("/", "\\/").strip("*") + "*"
-        if operator == "not":
-            # Measured live: a clause with only "!value" returned no hits at all
-            # (Lucene answers purely negative queries empty). "* && !value" was
-            # confirmed with positive and negative probe. Saved searches keep
-            # their condition; only this sent form changes.
-            encoded = NOT_PREFIX + "!" + encoded
+        encoded = _encode_text(field, operator, value, end)
     else:
-        if (
-            operator not in {"exact", "range", "atleast", "atmost"}
-            or operator == "exact"
-            and (end or not value.strip())
-        ):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Numbers and dates need a value or a range."))
-
-        def bound(text, upper=False):
-            if not text.strip():
-                return "*"
-            try:
-                if kind == "date":
-                    day = date.fromisoformat(text.strip())
-                    return str(
-                        int(
-                            datetime.combine(
-                                day + timedelta(days=1) if upper else day, time.min
-                            ).timestamp()
-                        )
-                        - (1 if upper else 0)
-                    )
-                number = Decimal(text.strip().replace(",", "."))
-                if not number.is_finite() or number < 0 or number > Decimal("1e18"):
-                    raise ValueError
-                return format(number, "f")
-            except (ValueError, InvalidOperation, OverflowError, OSError):
-                raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid number or date; enter dates as YYYY-MM-DD.")) from None
-
-        if kind == "identity" and (
-            operator != "exact" or not value.isascii() or not value.isdigit()
-        ):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("Choose the owner or group from the DSM list."))
-        low = "*" if operator == "atmost" else bound(value)
-        high = (
-            bound(end, True)
-            if operator == "range"
-            else "*" if operator == "atleast" else bound(value, kind == "date")
-        )
-        low = condition.get("legacy_lower", low)
-        high = condition.get("legacy_upper", high)
-        if low != "*" and high != "*" and Decimal(low) > Decimal(high):
-            raise ConfigurationError(lambda: CriteriaTexts.tr("The start value is greater than the end value."))
-        encoded = f"[{low} TO {high}]"
+        encoded = _encode_interval(condition, kind, value, end)
     return {"field": field, "value": encoded}
+
+
+def _encode_group(condition):
+    members = validate_group(condition)
+    if condition.get("negated"):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Expand excluded OR groups with the criteria list compiler."))
+    clauses = []
+    for item in members:
+        clause = encode(item)
+        # "not between" is itself two alternatives; they join the group.
+        clauses.extend(clause.get("compound", [clause]))
+    if len(clauses) > MAX_GROUP:
+        raise ConfigurationError(lambda: CriteriaTexts.tr("After “not between” is expanded, at most eight alternatives per OR group are possible."))
+    return {"compound": clauses}
+
+
+def _check_form(condition):
+    """Known keys and names, all values as short texts."""
+    if (
+        not isinstance(condition, dict)
+        or not CONDITION_KEYS <= set(condition) <= CONDITION_KEYS | OPTIONAL_KEYS
+        or any(not isinstance(condition[k], str) for k in CONDITION_KEYS)
+        or condition["field"] not in FIELDS
+        or condition["operator"] not in OPERATORS
+        or any(len(condition[k]) > 512 for k in ("value", "end"))
+    ):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid NAS metadata condition."))
+
+
+def _check_optional_keys(condition, kind):
+    """Historical date limits, display units and relative days belong to certain conditions only."""
+    is_date_range = kind == "date" and condition["operator"] == "range"
+    for key, expected, endpoint in (
+        ("legacy_lower", "0", "value"),
+        ("legacy_upper", "2147483647", "end"),
+    ):
+        if key in condition and (not is_date_range or condition[endpoint] or condition[key] != expected):
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid historical date limit."))
+    for key in ("display_unit", "display_unit_end"):
+        if key in condition and (
+            kind != "size"
+            or not isinstance(condition[key], str)
+            or condition[key] not in DISPLAY_UNITS
+        ):
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid display unit."))
+    if "relative_days" in condition and not (
+        is_date_range
+        and not (condition["value"] or condition["end"] or "legacy_lower" in condition or "legacy_upper" in condition)
+        and _is_day_count(condition["relative_days"])
+    ):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid “in the last N days” value."))
+
+
+def _is_day_count(days):
+    return isinstance(days, str) and days.isascii() and days.isdigit() and 1 <= int(days) <= 36500
+
+
+def _encode_extensions(value, end):
+    values = [v.lstrip(".").casefold() for v in re.split(r"[,;\s]+", value) if v]
+    if not values or len(values) > 50 or end:
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Enter file extensions as a comma-separated list."))
+    return " OR ".join(literal(v) for v in values)
+
+
+def _encode_text(field, operator, value, end):
+    if end or not value.strip():
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Text conditions need a search value."))
+    encoded = literal(value.strip(), phrase=operator == "exact")
+    if operator == "contains" and field in WILDCARD_CONTAINS:
+        return "*" + encoded.replace("/", "\\/").strip("*") + "*"
+    if operator == "not":
+        # Measured live: a clause with only "!value" returned no hits at all
+        # (Lucene answers purely negative queries empty). "* && !value" was
+        # confirmed with positive and negative probe. Saved searches keep
+        # their condition; only this sent form changes.
+        return NOT_PREFIX + "!" + encoded
+    return encoded
+
+
+def _encode_interval(condition, kind, value, end):
+    """Numbers, dates and identities as an inclusive interval; ``*`` leaves a side open."""
+    operator = condition["operator"]
+    if operator == "exact" and (end or not value.strip()):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Numbers and dates need a value or a range."))
+    if kind == "identity" and (not value.isascii() or not value.isdigit()):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Choose the owner or group from the DSM list."))
+    low = "*" if operator == "atmost" else _limit(kind, value)
+    if operator == "atleast":
+        high = "*"
+    else:
+        high = _limit(kind, end if operator == "range" else value, upper=True)
+    low = condition.get("legacy_lower", low)
+    high = condition.get("legacy_upper", high)
+    if low != "*" and high != "*" and Decimal(low) > Decimal(high):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("The start value is greater than the end value."))
+    return f"[{low} TO {high}]"
+
+
+def _limit(kind, text, upper=False):
+    """One side of an interval; the upper side of a date is the last second of the day."""
+    text = text.strip()
+    if not text:
+        return "*"
+    try:
+        if kind == "date":
+            day = date.fromisoformat(text)
+            if not upper:
+                return str(_midnight(day))
+            return str(_midnight(day + timedelta(days=1)) - 1)
+        number = Decimal(text.replace(",", "."))
+        if not number.is_finite() or number < 0 or number > Decimal("1e18"):
+            raise ValueError
+        return format(number, "f")
+    except (ValueError, InvalidOperation, OverflowError, OSError):
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid number or date; enter dates as YYYY-MM-DD.")) from None
+
+
+def _midnight(day):
+    return int(datetime.combine(day, time.min).timestamp())

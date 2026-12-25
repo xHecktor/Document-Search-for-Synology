@@ -4411,10 +4411,6 @@ Bekannte Dateigröße: %3
         <translation>Ausgeschlossene ODER-Gruppen mit dem Kriterienlisten-Compiler auflösen.</translation>
     </message>
     <message>
-        <source>Invalid condition in the OR group.</source>
-        <translation>Ungültige Bedingung in der ODER-Gruppe.</translation>
-    </message>
-    <message>
         <source>After “not between” is expanded, at most eight alternatives per OR group are possible.</source>
         <translation>Nach dem Auflösen von „nicht zwischen“ sind höchstens acht Alternativen je ODER-Gruppe möglich.</translation>
     </message>
@@ -4437,10 +4433,6 @@ Bekannte Dateigröße: %3
     <message>
         <source>Invalid “in the last N days” value.</source>
         <translation>Ungültige Angabe „in den letzten N Tagen“.</translation>
-    </message>
-    <message>
-        <source>Historical limits belong only to the stored legacy comparison.</source>
-        <translation>Historische Grenzen gehören nur zum gespeicherten Altvergleich.</translation>
     </message>
     <message>
         <source>Enter at least one value for the search filters.</source>
