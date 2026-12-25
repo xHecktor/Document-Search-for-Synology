@@ -215,6 +215,25 @@ class DownloadHistory(WorkspaceDialog):
 
         self.action('downloads_explorer', run, lambda _: None)
 
+    def remove_files(self, service, rows, days, event):
+        """Runs on a worker; returns how many files stay although they still belong to the choice."""
+        store = service.storage()
+        cutoff = store.clock() - days * 86400 if days else None
+        failed = []
+        for entry in rows:
+            if event.is_set() or self.runtime.service is not service:
+                break
+            if not store.remove(entry['key'], expected_generation=entry_version(entry),
+                                unused_before=cutoff, verify_legacy=False):
+                failed.append(entry)
+        if not failed:
+            return 0
+        current = {(entry['key'], entry_version(entry)): entry for entry in store.entries(verify=False)}
+        return sum(
+            match is not None and (cutoff is None or last_used(match) <= cutoff)
+            for entry in failed if (match := current.get((entry['key'], entry_version(entry)))) is not None
+        )
+
     def remove(self, rows=None, days=None, all_rows=False):
         rows = self.selected() if rows is None else rows
         service = self.runtime.service
@@ -233,22 +252,7 @@ class DownloadHistory(WorkspaceDialog):
                 clear_cache()
             if not rows:
                 return 0
-            store = service.storage()
-            cutoff = store.clock() - days * 86400 if days else None
-            failed = []
-            for entry in rows:
-                if event.is_set() or self.runtime.service is not service:
-                    break
-                if not store.remove(entry['key'], expected_generation=entry_version(entry),
-                                    unused_before=cutoff, verify_legacy=False):
-                    failed.append(entry)
-            if not failed:
-                return 0
-            current = {(entry['key'], entry_version(entry)): entry for entry in store.entries(verify=False)}
-            return sum(
-                match is not None and (cutoff is None or last_used(match) <= cutoff)
-                for entry in failed if (match := current.get((entry['key'], entry_version(entry)))) is not None
-            )
+            return self.remove_files(service, rows, days, event)
 
         def ready(failed):
             if self.closed or self.runtime.service is not service:
