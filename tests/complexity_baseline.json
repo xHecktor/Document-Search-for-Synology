@@ -425,15 +425,6 @@
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
   "max": 24
  },
- "document_search/ui/credential_panel.py:CredentialPanel.refresh_actions": {
-  "max": 22
- },
- "document_search/ui/credential_panel.py:CredentialPanel.refresh_other": {
-  "max": 29
- },
- "document_search/ui/credential_panel.py:CredentialPanel.remove": {
-  "max": 22
- },
  "document_search/ui/download_history.py:DownloadHistory.remove": {
   "max": 23
  },
@@ -491,18 +482,6 @@
  "document_search/ui/pdf_audit_build.py:build": {
   "max": 26
  },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.export": {
-  "max": 22
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.import_results": {
-  "max": 29
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.refresh": {
-  "max": 27
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.show_rows": {
-  "max": 22
- },
  "document_search/ui/pdf_audit_model.py:AuditModel.data": {
   "max": 27
  },
@@ -544,9 +523,6 @@
  },
  "document_search/ui/results_model.py:ResultsProxy.set_sections": {
   "max": 23
- },
- "document_search/ui/settings_accounts.py:AccountSettings.select": {
-  "max": 29
  },
  "document_search/ui/settings_processing.py:build": {
   "max": 23

@@ -389,30 +389,16 @@ class ExchangePanel(QWidget):
         submit(self,'exchange_jobs',lambda cancelled:open_jobs(self.store_path),ready,failed)
     def refresh(self):
         busy=self.dialog.worker is not None or self.poll_worker is not None
-        handed=bool(self.dialog.model.marked_results()) and all(str(row.path) in self.exported_paths for row in self.dialog.model.marked_results())
-        set_enabled(self.export_button,bool(self.dialog.model.marked_results()) and not busy and not handed,ExchangeTexts.tr("Already handed off.") if handed else ExchangeTexts.tr("First mark PDFs or wait for the running recognition."))
+        marked=self.dialog.model.marked_results()
         task=self.tasks.get(self.method.currentData())
         self.compression_warning.setVisible(bool(task and task.lossy and self.destination.currentData()))
         if task:self.present_task(task)
+        self.show_export_button(marked,busy,task)
         ready=[row for row in self.rows if row.status=='ready']
         set_enabled(self.import_button,bool(ready) and not busy and not self.placement.error.text(),ExchangeTexts.tr("Waiting for a checked result. The app recognizes new PDFs automatically."))
-        if handed:
-            caption=ExchangeTexts.tr("Hand off to ABBYY") if task else ExchangeTexts.tr("Copy to handoff folder")
-        else:
-            caption=(ExchangeTexts.tr("Hand off to ABBYY (%Ln PDF(s))","",len(self.dialog.model.marked_results())) if task
-                     else ExchangeTexts.tr("Copy to handoff folder (%Ln PDF(s))","",len(self.dialog.model.marked_results())))
-        self.export_button.setText(caption)
-        # Check mark as a kit icon instead of a text glyph (no fallback font on Windows).
-        from .kit import icons
-        from PySide6.QtGui import QIcon
-        self.export_button.setIcon(icons.icon('check',self.export_button) if handed else QIcon())
         self.import_button.setText(ExchangeTexts.tr("File results (%1)").replace('%1',str(len(ready))))
-        returned=len(ready)+len(self.completed_rows);total=max(len(self.rows)+len(self.completed_rows),sum(job.get('count',0) for job in self.jobs));self.return_progress.set_state('ready' if total and returned==total else 'warning' if returned else 'neutral',ExchangeTexts.tr("%1 of %2 returned, the app checks every minute").replace('%2',str(total)).replace('%1',str(returned)))
-        self.abbyy_progress.setRange(0, max(total, 1))
-        self.abbyy_progress.setValue(returned)
-        self.abbyy_progress.setFormat(ExchangeTexts.tr("%1 of %2 returned").replace('%2',str(total)).replace('%1',str(returned)))
+        self.show_returned(len(ready)+len(self.completed_rows))
         set_enabled(self.check_now, not busy, ExchangeTexts.tr("A check is already running."))
-        marked=self.dialog.model.marked_results()
         source=Path(marked[0].path) if marked else example_source()
         if self.placement.source!=source:self.placement.set_source(source,tuple(self.dialog.roots.item(i).text() for i in range(self.dialog.roots.count())))
         self.recognition_example.set_text(recognition_example(source))
@@ -421,6 +407,28 @@ class ExchangePanel(QWidget):
             from .replacement_policy import show_backup_description
             show_backup_description(self.recycle_original, (row.source for row in ready), self.dialog.backup_availability)
         self.recycle_reason.hide()
+
+    def show_export_button(self,marked,busy,task):
+        handed=bool(marked) and all(str(row.path) in self.exported_paths for row in marked)
+        set_enabled(self.export_button,bool(marked) and not busy and not handed,ExchangeTexts.tr("Already handed off.") if handed else ExchangeTexts.tr("First mark PDFs or wait for the running recognition."))
+        if handed:
+            caption=ExchangeTexts.tr("Hand off to ABBYY") if task else ExchangeTexts.tr("Copy to handoff folder")
+        else:
+            caption=(ExchangeTexts.tr("Hand off to ABBYY (%Ln PDF(s))","",len(marked)) if task
+                     else ExchangeTexts.tr("Copy to handoff folder (%Ln PDF(s))","",len(marked)))
+        self.export_button.setText(caption)
+        # Check mark as a kit icon instead of a text glyph (no fallback font on Windows).
+        from .kit import icons
+        from PySide6.QtGui import QIcon
+        self.export_button.setIcon(icons.icon('check',self.export_button) if handed else QIcon())
+
+    def show_returned(self,returned):
+        total=max(len(self.rows)+len(self.completed_rows),sum(job.get('count',0) for job in self.jobs))
+        self.return_progress.set_state('ready' if total and returned==total else 'warning' if returned else 'neutral',ExchangeTexts.tr("%1 of %2 returned, the app checks every minute").replace('%2',str(total)).replace('%1',str(returned)))
+        self.abbyy_progress.setRange(0, max(total, 1))
+        self.abbyy_progress.setValue(returned)
+        self.abbyy_progress.setFormat(ExchangeTexts.tr("%1 of %2 returned").replace('%2',str(total)).replace('%1',str(returned)))
+
     def start(self,operation,message,completed,*,show_results=False):
         dialog=self.dialog
         if dialog.worker or self.poll_worker:return
@@ -450,25 +458,14 @@ class ExchangePanel(QWidget):
         directory,results=self.folders();task=self.tasks.get(self.method.currentData())
         structure='flat' if task else self.structure.currentData()
         if task:
-            from ..ocr.engine import OcrResult, SKIPPED
-            skipped = tuple(row for row in rows if row.unreadable or row.mismatch)
-            for count, row in enumerate(skipped, 1):
-                dialog.receive_ocr(count, len(rows), OcrResult(
-                    row.path, status=SKIPPED, message=ExchangeTexts.tr("Skipped: text not readable, choose Tesseract")))
-            rows = tuple(row for row in rows if not (row.unreadable or row.mismatch))
+            rows=self.skip_unreadable(rows)
             if not rows:
                 return
         roots=tuple(dialog.roots.item(i).text() for i in range(dialog.roots.count()));smb=dialog.smb.isChecked()
         account, check_write = self.write_scope()
         origins = dict(dialog.audit_state.source_accounts)
         def operation(store,event,progress):
-            usage=stamp=None
-            if task:
-                from ..ocr.abbyy_tasks import read_task
-                current=read_task(task.file)
-                if not current.ready or current.digest!=task.digest:raise AuditConfigurationError('task_changed')
-                from ..ocr.abbyy_usage import Usage
-                usage=Usage(self.store_path.parent);stamp=usage.reserve(sum(row.pages for row in rows),dialog.config.abbyy_page_reserve,event)
+            usage,stamp=self.reserve_pages(task,rows,event) if task else (None,None)
             try:job=store.export(rows,directory,event,structure=structure,roots=roots,allow_smb=smb,result_directory=results,patterns=self.patterns.text(),recursive=self.recursive.isChecked(),abbyy=bool(task),
                                     account_id=account, origins=origins, check_write=check_write)
             except BaseException:
@@ -479,6 +476,24 @@ class ExchangePanel(QWidget):
             job,jobs=value
             self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.present_jobs(jobs);self.status.setText(ExchangeTexts.tr("%Ln PDF(s) exported. Results are recognized automatically.","",job['count']))
         self.start(operation,ExchangeTexts.tr("Export complete. Results are recognized automatically."),done)
+    def skip_unreadable(self,rows):
+        """A Hot Folder keeps unreadable text; reports these files and returns the others."""
+        from ..ocr.engine import OcrResult, SKIPPED
+        skipped = tuple(row for row in rows if row.unreadable or row.mismatch)
+        for count, row in enumerate(skipped, 1):
+            self.dialog.receive_ocr(count, len(rows), OcrResult(
+                row.path, status=SKIPPED, message=ExchangeTexts.tr("Skipped: text not readable, choose Tesseract")))
+        return tuple(row for row in rows if not (row.unreadable or row.mismatch))
+
+    def reserve_pages(self,task,rows,event):
+        """Runs on a worker; the task must still be the one that was shown."""
+        from ..ocr.abbyy_tasks import read_task
+        current=read_task(task.file)
+        if not current.ready or current.digest!=task.digest:raise AuditConfigurationError('task_changed')
+        from ..ocr.abbyy_usage import Usage
+        usage=Usage(self.store_path.parent)
+        return usage,usage.reserve(sum(row.pages for row in rows),self.dialog.config.abbyy_page_reserve,event)
+
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
         shown=self.rows_shown
@@ -505,25 +520,30 @@ class ExchangePanel(QWidget):
         if self.dialog.closing:
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self.dialog,self.dialog.close)
+    def row_state(self,row):
+        """Level and word; a Hot Folder has its own words."""
+        labels=exchange_labels()
+        level,label=labels[row.status]
+        hot_folder=self.method.currentData() != 'other'
+        if row.status == 'unchanged' and hot_folder:
+            label = labels['waiting'][1]
+        if hot_folder or getattr(row, 'abbyy', False):
+            label = {'ready': ExchangeTexts.tr("returned"), 'imported': ExchangeTexts.tr("returned"), 'error': ExchangeTexts.tr("Error"),
+                     'conflict': ExchangeTexts.tr("Error")}.get(row.status, label)
+        return level,label
+
     def show_rows(self,rows):
         self.rows_shown+=1
         completed={(row.job,row.source):row for row in self.completed_rows}
         completed.update({(row.job,row.source):row for row in rows if row.status=='imported'})
         self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=(*self.completed_rows,*self.rows);self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
-        labels=exchange_labels()
         for index,row in enumerate(all_rows):
-            level,label=labels[row.status]
-            if row.status == 'unchanged' and self.method.currentData() != 'other':
-                label = labels['waiting'][1]
-            if self.method.currentData() != 'other' or getattr(row, 'abbyy', False):
-                label = {'ready': ExchangeTexts.tr("returned"), 'imported': ExchangeTexts.tr("returned"), 'error': ExchangeTexts.tr("Error"),
-                         'conflict': ExchangeTexts.tr("Error")}.get(row.status, label)
+            level,label=self.row_state(row)
             try:date=datetime_text(datetime.fromisoformat(row.exported_at).astimezone(), with_year=False)
             except ValueError:date='–'
             filing=row.result or row.message if row.status=='imported' else ExchangeTexts.tr("waiting for “File results”") if row.status=='ready' else row.message if row.status in {'error','conflict'} else ''
             for column,value in enumerate((row.name,date,label,filing)):
                 item=QTableWidgetItem(value);item.setToolTip('\n'.join((row.source,row.message)));self.table.setItem(index,column,item)
-                if column==2:item.setData(STATE_ROLE,'ready' if row.status=='ready' else 'warning')
                 if column==2:item.setData(STATE_ROLE,level)
         from .theme import interactive_table
         interactive_table(self.table,fill=3,key='external-ocr-open-files')
@@ -533,31 +553,39 @@ class ExchangePanel(QWidget):
         self.status.setText(completion_summary(all_rows,self.auto_file.isChecked()));self.refresh()
         from PySide6.QtCore import QTimer
         QTimer.singleShot(0,self,self.fit_table)
+    def import_permissions(self,ready,replace_source):
+        """Asks before originals are replaced or their protection is lost.
+
+        Returns the permissions per original, None if the user cancels."""
+        from .ocr_decision import ocr_decision, permissions_for, protected_file
+        protected = tuple(row.original for row in ready if row.original and protected_file(row.original))
+        if not protected and not replace_source:
+            return {}
+        attached = [row for row in ready if row.original and row.original.attachments]
+        text = ExchangeTexts.tr("Replace %Ln original(s)? The originals are kept in the recycle bin or as a .bak backup next to the file.", "", len(ready)) if replace_source else ''
+        decision = ocr_decision(self, protected=protected, confirmation=text, accept=ExchangeTexts.tr("File results"),
+                                attachment_files=len(attached), replacing=replace_source)
+        accepted = decision.exec() == decision.DialogCode.Accepted
+        values = decision.values()
+        decision.deleteLater()
+        if not accepted:
+            return None
+        permissions = {}
+        for source in protected:
+            permissions[source.path] = {key: value for key, value in permissions_for(source, values).items()
+                                        if key.startswith('allow_') or key == 'skip_reason'}
+        if replace_source:
+            for row in attached:
+                permissions.setdefault(row.source, {})['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
+        values.clear()
+        return permissions
+
     def import_results(self):
         ready=[row for row in self.rows if row.status=='ready']
         if not ready or self.placement.error.text():return
-        replace_source=bool(self.destination.currentData());recycle=True;permissions={}
-        from .ocr_decision import ocr_decision, permissions_for, protected_file
-        protected = tuple(row.original for row in ready if row.original and protected_file(row.original))
-        if protected or replace_source:
-            text = ExchangeTexts.tr("Replace %Ln original(s)? The originals are kept in the recycle bin or as a .bak backup next to the file.", "", len(ready)) if replace_source else ''
-            decision = ocr_decision(self, protected=protected, confirmation=text, accept=ExchangeTexts.tr("File results"),
-                                    attachment_files=sum(bool(row.original and row.original.attachments) for row in ready),
-                                    replacing=replace_source)
-            accepted = decision.exec() == decision.DialogCode.Accepted
-            values = decision.values()
-            decision.deleteLater()
-            if not accepted:
-                return
-            for source in protected:
-                options = permissions_for(source, values)
-                permissions[source.path] = {key: value for key, value in options.items()
-                                            if key.startswith('allow_') or key == 'skip_reason'}
-            if replace_source:
-                for row in ready:
-                    if row.original and row.original.attachments:
-                        permissions.setdefault(row.source, {})['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
-            values.clear()
+        replace_source=bool(self.destination.currentData())
+        permissions=self.import_permissions(ready,replace_source)
+        if permissions is None:return
         identifiers=tuple(dict.fromkeys(row.job for row in ready))
         _account, check_write = self.write_scope()
         placement = self.placement.config()
@@ -565,7 +593,7 @@ class ExchangePanel(QWidget):
             results=[]
             for identifier in identifiers:
                 def received(result):results.append(result);progress(len(results),len(ready),result)
-                store.import_results(identifier,event,replace_source=replace_source,recycle_original=recycle,permissions=permissions,placement=placement,on_result=received,check_write=check_write)
+                store.import_results(identifier,event,replace_source=replace_source,recycle_original=True,permissions=permissions,placement=placement,on_result=received,check_write=check_write)
             return results,store.jobs()
         def done(value):
             results,jobs=value
