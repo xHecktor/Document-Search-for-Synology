@@ -1213,6 +1213,7 @@ collapsing
 collecting
 collector
 collects
+colon
 colorspace
 combobox
 combofield
