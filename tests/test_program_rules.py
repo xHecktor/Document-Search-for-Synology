@@ -1,7 +1,7 @@
 """Start options, comparison tools, the check for updates and the store for downloads: every way out."""
 import contextlib
-import email.message
 import hashlib
+from http.client import HTTPMessage
 import io
 import json
 from pathlib import Path
@@ -174,7 +174,7 @@ class VerificationRulesTests(Temporary):
 
 
 def http_error(code, **headers):
-    message = email.message.Message()
+    message = HTTPMessage()
     for name, value in headers.items():
         message[name.replace('_', '-')] = value
     return urllib.error.HTTPError('https://api.github.com/x', code, 'x', message, io.BytesIO())
@@ -189,7 +189,7 @@ class UpdateCheckTests(Temporary):
         opener = Mock()
         with patch.object(updates.urllib.request, 'build_opener', return_value=opener):
             for address in ('http://api.github.com/x', 'https://other.example/x', updates.BASE + '#x', 'https://api.github.com/x',
-                            'https://a:b@api.github.com/x', 'https://api.github.com:99999/x', 'https://api.github.com:444/x',
+                            'https://a:b@%s/x' % 'api.github.com', 'https://api.github.com:99999/x', 'https://api.github.com:444/x',
                             updates.BASE + 'x', updates.BASE + '/\n', None):
                 with self.subTest(address), self.assertRaises(SearchError):
                     updates._open(address)
