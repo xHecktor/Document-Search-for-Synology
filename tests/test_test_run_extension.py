@@ -426,6 +426,21 @@ class ExtendedUiTests(unittest.TestCase):
 
 
 class ValidationTests(unittest.TestCase):
+    def test_every_step_of_the_table_names_a_function_with_its_arguments(self):
+        import inspect
+
+        from document_search.test_run_actions import OWN_STEPS, STEPS, step_function
+        from document_search.test_run import TestRun
+        self.assertFalse(set(STEPS) & set(OWN_STEPS))
+        for action, (_, _, arguments) in STEPS.items():
+            with self.subTest(action):
+                names = [name for name in arguments.split() if name != 'quiet']
+                self.assertLessEqual(set(names), {'runner', 'step', 'action'})
+                inspect.signature(step_function(action)).bind(*names)
+        for action, method in OWN_STEPS.items():
+            with self.subTest(action):
+                inspect.signature(getattr(TestRun, method)).bind(None, {})
+
     def test_complete_example_contains_every_new_step_and_validates(self):
         from document_search.test_run import load_plan
         root = Path(__file__).resolve().parents[1]
