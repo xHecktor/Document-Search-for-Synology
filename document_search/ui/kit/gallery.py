@@ -20,9 +20,10 @@ from . import icons, tokens
 from .layout import Banner, DragFrame, EmptyState, Form, MatrixForm, PaneHeader, Section, Splitter, StepCard
 from .style import protect_layouts, set_theme
 from .table import CHIPS_ROLE, GROUP_ROLE, STATE_ROLE, TITLE_ROLE, ActionDelegate, ChipDelegate, RadioDelegate, Table, TableWidget, TreeWidget
-from .widgets import (Button, CheckBox, Chip, Choice, Link, SplitButton, StatusButton, DateField, DateTimeField, DecimalField, NumberField, SizeField, TextField,
-                      ExampleBox, Heading, Hint, IconButton, PathLabel, SegmentedGroup, StatusDot, StatusLine, Swatch,
-                      ToolGroup)
+from .buttons import Button, Link, SplitButton, StatusButton, IconButton, SegmentedGroup, ToolGroup
+from .fields import CheckBox, Choice, DateField, DateTimeField, DecimalField, NumberField, SizeField, TextField
+from .marks import Chip, Swatch
+from .texts import ExampleBox, Heading, Hint, PathLabel, StatusDot, StatusLine
 
 LONG_PATH = r'C:\Users\example\Downloads\Invoices and receipts\2019\Household\Repairs\sample-invoice-2019-03_final.pdf'
 
@@ -126,7 +127,7 @@ def build(mode='light'):
     form_section.add(form)
     column.addWidget(form_section)
 
-    from .widgets import LimitField
+    from .fields import LimitField
     limits = Section('Size limits', actions=[Button('Restore defaults')])
     matrix = MatrixForm(('Home network', 'Away'))
     matrix.add_group('Automatic preview up to')
@@ -277,10 +278,10 @@ def _additions_section(mode):
     section.add(_row(Hint('Link:', wrap=False), Link('Programs and updates'), _disabled(Button('Save', primary=True)),
                      StatusButton('ready', 'Connected'), StatusButton('warning', 'Checking')))
     section.add(_row(*[_labelled(sw, text) for sw, text in zip(swatches, ('Red', 'Orange', 'Blue', 'no colour'))]))
-    from .widgets import AccountButton, ColorChoice
+    from .marks import AccountButton, ColorChoice
     section.add(_row(AccountButton('Private', 'blue'), AccountButton('Office', 'orange', 'warning'),
                      ColorChoice('green', taken=('blue', 'orange'))))
-    from .widgets import Chip, Rating
+    from .marks import Chip, Rating
     section.add(_row(Rating(4), Rating(2, editable=True), Chip('probably', removable=False, tone='warning'),
                      Chip('from the name', removable=False, tone='warning'), Chip('Holiday 2026', removable=False)))
     from PySide6.QtWidgets import QMenu
@@ -436,7 +437,8 @@ def _step_one_b_section():
 def _formula_section():
     """Formula in the line of words (own separators, two lines with "…") and
     kinds of marks in the search field."""
-    from .widgets import SearchField, WordLine
+    from .search_field import SearchField
+    from .word_line import WordLine
     section = Section('Formula and marks')
     formula = WordLine(separator=None, max_lines=2)
     syntax = lambda text: {'text': text, 'kind': 'syntax'}
@@ -460,7 +462,9 @@ def _formula_section():
 
 def _function_section():
     """Functions, messages, box at the cursor."""
-    from .widgets import Hint, SearchField, WordLine
+    from .search_field import SearchField
+    from .texts import Hint
+    from .word_line import WordLine
     section = Section('Functions, messages, box')
     syntax = lambda text: {'text': text, 'kind': 'syntax'}
     function = lambda text: {'text': text, 'kind': 'function'}

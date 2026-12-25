@@ -181,7 +181,7 @@ def _capture(states, folder, inspect, own):
     from .ocr import capacity, timing
     from .ui import credential_panel, deferred, message_dialog, settings_diagnosis, settings_dictionaries
     from .ui import settings_nas
-    from .ui.kit import widgets as kit_widgets
+    from .ui.kit import texts as kit_texts
     from .updates import ROOT
 
     # Paths below the snapshot folder read the same on every system ("[path]/logs").
@@ -227,7 +227,7 @@ def _capture(states, folder, inspect, own):
         stack.enter_context(_swap(settings_nas, "NasSettings", _NasStub))
         stack.enter_context(_swap(credential_panel, "CredentialPanel", _CredentialStub))
         # Long temporary folders (Windows) would be shortened in the middle; paths are shown whole.
-        stack.enter_context(_swap(kit_widgets, "middle_path", lambda value, metrics, width: value))
+        stack.enter_context(_swap(kit_texts, "middle_path", lambda value, metrics, width: value))
         try:
             with _owned(own, window):
                 window.setFixedSize(1200, 800)

@@ -5,7 +5,7 @@ Forbidden outside the kit:
 - ``hex``: hex colors in strings (``#1d6a8a``)
 - ``stylesheet``: calls of ``setStyleSheet``
 - ``glyph``: text symbols ``● ○ ◀ ▶ ▲ ▼`` (use line icons from ``kit.icons``) and characters
-  without a glyph in Segoe UI (``kit.widgets.FALLBACK_GLYPHS``, plus ``◌``; around 400 ms on
+  without a glyph in Segoe UI (``kit.menus.FALLBACK_GLYPHS``, plus ``◌``; around 400 ms on
   Windows at first use); docstrings do not count
 - ``table``: ``QTableWidget``/``QTableView`` created or subclassed directly
   (use ``kit.Table``/``kit.TableWidget`` or ``kit.configure_table``)
