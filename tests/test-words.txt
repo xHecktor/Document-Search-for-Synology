@@ -4186,6 +4186,7 @@ namenszusatz
 nan
 napp
 narrower
+narrowing
 naschip
 nasszelle
 nativ
@@ -4898,8 +4899,8 @@ prototype
 prove
 provide
 provided
-provisioning
 provides
+provisioning
 prozent
 prozess
 prozessbaums

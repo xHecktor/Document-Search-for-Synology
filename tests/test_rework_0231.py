@@ -478,8 +478,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertEqual(grouped.cacheKey(),merged.cacheKey())
         self.assertEqual(w.model.index(0,0).data(LABEL_COLORS_ROLE), ('#808080',))
         self.assertIsNone(w.proxy.headerData(0,Qt.Orientation.Horizontal,Qt.ItemDataRole.ToolTipRole))
-        with patch('document_search.ui.icons.glyph_icon', side_effect=AssertionError('no text symbols')):
-            self.assertFalse(w.model.index(0,0).data(Qt.ItemDataRole.DecorationRole).isNull())
+        self.assertFalse(w.model.index(0,0).data(Qt.ItemDataRole.DecorationRole).isNull())
 
 
 class LabelControlTests(unittest.TestCase):

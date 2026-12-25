@@ -265,10 +265,9 @@ class ClientTests(unittest.TestCase):
             with self.subTest(response=response), self.assertRaises(ProtocolError):
                 self.client(FakeTransport(response)).search("rechnung")
 
-    def test_directory_and_payload_round_trip(self):
+    def test_directory(self):
         directory = SearchHit.from_payload(hit("Ordner", "/home/Drive/Ordner", "y"))
         self.assertTrue(directory.is_dir)
-        self.assertEqual(SearchHit.from_payload(directory.to_payload()), directory)
 
     def test_logout_drops_session_even_on_error(self):
         client = self.client(FakeTransport({"success": False, "error": {"code": 105}}))

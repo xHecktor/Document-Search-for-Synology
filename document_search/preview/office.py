@@ -211,11 +211,3 @@ def _convert_pdf(data, extension, executable, cancelled, *, reuse_profile=True, 
                 temporary=cache/(key+'.tmp');temporary.write_bytes(pdf);temporary.replace(cache/(key+'.pdf'));prune_cache(cache)
         return pdf
     finally:diagnostics.event('office_convert',**timings)
-
-
-def install_office(cancelled):
-    """Compatibility entry point sharing the catalog's explicit install backend."""
-    from ..config.settings import Config
-    from ..external_tools import OfficeProvider
-    provider=OfficeProvider(Config())
-    return provider.execute(provider.prepare(cancelled),cancelled).validated

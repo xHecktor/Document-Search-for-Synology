@@ -190,10 +190,10 @@ class SmbOwnerTests(unittest.TestCase):
         self.assertTrue(smb_owner_step()['windows_user_ignored'])
 
     def test_ambiguous_or_unreadable_home_is_unknown(self):
-        from document_search.drive.smb_owner import match_owner
-        self.assertIsNone(match_owner(None, {'a': frozenset()}))
-        self.assertIsNone(match_owner(frozenset(), {'a': frozenset(), 'b': frozenset()}))
-        self.assertEqual(match_owner(frozenset({'x'}), {'a': frozenset({'x'}), 'b': None}), 'a')
+        from document_search.drive.smb_owner import owner_match
+        self.assertIsNone(owner_match(None, {'a': frozenset()})[0])
+        self.assertIsNone(owner_match(frozenset(), {'a': frozenset(), 'b': frozenset()})[0])
+        self.assertEqual(owner_match(frozenset({'x'}), {'a': frozenset({'x'}), 'b': None})[0], 'a')
 
 
 class StorageSwitchTests(unittest.TestCase):

@@ -11,7 +11,7 @@ from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, Na
 
 from document_search.pdf_audit.analyzer import analyze
 from document_search.pdf_audit.comparison import custom_encoding
-from document_search.pdf_audit.readability import is_unreadable, unusable_fraction
+from document_search.pdf_audit.readability import MIN_TEXT_CHARACTERS, UNREADABLE_FRACTION, unusable_fraction
 
 
 def glyph_name_pdf(lines):
@@ -42,6 +42,12 @@ def glyph_name_pdf(lines):
 
 
 LINES = ['Montage- und Gebrauchsanweisung', 'Bei gleichzeitigem Betrieb von Dunstabzugshaube'] * 4
+
+
+def is_unreadable(text):
+    """The rule of the PDF check for a page."""
+    count, fraction = unusable_fraction(text)
+    return count >= MIN_TEXT_CHARACTERS and fraction > UNREADABLE_FRACTION
 
 
 class GlyphNameTests(unittest.TestCase):

@@ -2,69 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de" sourcelanguage="en">
 <context>
-    <name>AbbyyBatchTexts</name>
-    <message>
-        <source>ABBYY task not ready: %1</source>
-        <translation>ABBYY-Aufgabe nicht einsatzbereit: %1</translation>
-    </message>
-    <message>
-        <source>No valid task selected</source>
-        <translation>Keine gültige Aufgabe gewählt</translation>
-    </message>
-    <message>
-        <source>The ABBYY task changed since the confirmation. Check and confirm it again before a new job.</source>
-        <translation>ABBYY-Aufgabe seit der Bestätigung geändert. Vor einem neuen Auftrag erneut prüfen und bestätigen.</translation>
-    </message>
-    <message>
-        <source>The ABBYY task changed since the preparation. No handoff.</source>
-        <translation>ABBYY-Aufgabe seit der Vorbereitung geändert. Keine Übergabe.</translation>
-    </message>
-    <message>
-        <source>Unexpected name collision. No foreign file was overwritten.</source>
-        <translation>Unerwartete Namenskollision. Keine fremde Datei überschrieben.</translation>
-    </message>
-    <message>
-        <source>Handed over to ABBYY, waiting for the next cycle (up to 1 min)</source>
-        <translation>An ABBYY übergeben, wartet auf den nächsten Takt (bis zu 1 min)</translation>
-    </message>
-    <message>
-        <source>Cancellation requested. A job ABBYY has already read finishes outside the app; late results are discarded.</source>
-        <translation>Abbruch angefordert. Ein bereits von ABBYY gelesener Auftrag wird extern beendet; späte Ergebnisse werden verworfen.</translation>
-    </message>
-    <message>
-        <source>The ABBYY output has the unexpected suffix (2). Not taken over.</source>
-        <translation>ABBYY-Ausgabe hat den unerwarteten Zusatz (2). Keine Übernahme.</translation>
-    </message>
-    <message>
-        <source>The ABBYY output exceeds the size limit.</source>
-        <translation>ABBYY-Ausgabe überschreitet das Größenlimit.</translation>
-    </message>
-    <message>
-        <source>The ABBYY output is not completely readable, has a different page count or no text layer.</source>
-        <translation>ABBYY-Ausgabe ist nicht vollständig lesbar, hat eine andere Seitenzahl oder keine Textebene.</translation>
-    </message>
-    <message>
-        <source>The file handed over to ABBYY was changed. Not taken over.</source>
-        <translation>Die übergebene ABBYY-Datei wurde verändert. Keine Übernahme.</translation>
-    </message>
-    <message>
-        <source>Hot Folder did not pick up the file. Is the task %1 started?</source>
-        <translation>Hot Folder hat die Datei nicht abgeholt. Ist die Aufgabe %1 gestartet?</translation>
-    </message>
-    <message>
-        <source>ABBYY time limit reached.</source>
-        <translation>ABBYY-Zeitlimit erreicht.</translation>
-    </message>
-    <message>
-        <source>In progress</source>
-        <translation>In Bearbeitung</translation>
-    </message>
-    <message>
-        <source>ABBYY usage is not clearly confirmed by the log. Reserved pages stay counted as a precaution.</source>
-        <translation>ABBYY-Verbrauch aus dem Log nicht eindeutig bestätigt. Reservierte Seiten bleiben vorsorglich angerechnet.</translation>
-    </message>
-</context>
-<context>
     <name>AbbyyTaskFormTexts</name>
     <message>
         <source>Format</source>
@@ -17710,10 +17647,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <extracomment>%1 server name, %2 account or “another user”.</extracomment>
         <translation>Windows erlaubt je Servername nur eine Anmeldung; „%1“ ist schon als %2 verbunden.</translation>
     </message>
-    <message>
-        <source>This connection belongs to another NAS.</source>
-        <translation>Diese Verbindung gehört zu einer anderen NAS.</translation>
-    </message>
 </context>
 <context>
     <name>WorkerTexts</name>
@@ -22866,18 +22799,6 @@ Installiert am %3</translation>
 </context>
 <context>
     <name>InstallationScopeTexts</name>
-    <message>
-        <source>For this user only</source>
-        <translation>Nur für diesen Benutzer</translation>
-    </message>
-    <message>
-        <source>For all users, administrator rights may be required</source>
-        <translation>Für alle Benutzer, Administratorrechte können erforderlich sein</translation>
-    </message>
-    <message>
-        <source>Not clearly assigned; no additional installation</source>
-        <translation>Nicht eindeutig zugeordnet; keine zusätzliche Installation</translation>
-    </message>
     <message>
         <source>This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. </source>
         <translation>Diese Installation gilt für alle Benutzer. Das Update benötigt Administratorrechte und kann eine Windows-UAC-Abfrage auslösen. </translation>

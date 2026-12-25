@@ -4,7 +4,7 @@ from dataclasses import replace
 from document_search.search.query import compile_query, positive_terms
 from document_search.search.criteria import encode
 from document_search.search.filters import Filters
-from document_search.search.highlights import START, END, snippet_html
+from document_search.search.highlights import START, END, snippet_parts
 from document_search.search.models import SearchHit
 from document_search.api.client import DsmClient, Session
 from document_search.errors import ConfigurationError, ProtocolError, SessionExpired
@@ -71,20 +71,11 @@ class AdvancedSearchTests(unittest.TestCase):
         self.assertTrue(Filters(match_source='content').matches(result.hits[2], None))
         self.assertFalse(Filters(match_source='content').matches(result.hits[0], None))
 
-    def test_snippet_html_only_preserves_known_highlight_markers(self):
-        from document_search.ui.kit import tokens
-        palette=tokens.LIGHT
-        html = snippet_html(f'<script>alert(1)</script>{START}Müller & Urlaub{END}<a href="https://evil.invalid">link</a>',mark=palette.mark,mark_text=palette.mark_text)
-        self.assertNotIn('<script', html); self.assertNotIn('<a ', html)
-        self.assertIn('Müller &amp; Urlaub', html); self.assertIn('background-color', html)
-        self.assertIn('background-color', snippet_html('<em>Urlaub</em>',mark=palette.mark,mark_text=palette.mark_text))
-
-    def test_snippet_uses_the_callers_light_and_dark_tokens(self):
-        from document_search.ui.kit import tokens
-        for palette in (tokens.LIGHT,tokens.DARK):
-            html=snippet_html('<em>Urlaub</em>',mark=palette.mark,mark_text=palette.mark_text)
-            self.assertIn('background-color:'+palette.mark,html)
-            self.assertIn('color:'+palette.mark_text,html)
+    def test_snippet_parts_only_preserve_known_highlight_markers(self):
+        parts = snippet_parts(f'<script>alert(1)</script>{START}Müller & Urlaub{END}<a href="https://evil.invalid">link</a>')
+        self.assertIn(('Müller & Urlaub', True), parts)
+        self.assertFalse(any('<' in text for text, _ in parts))
+        self.assertEqual(snippet_parts('<em>Urlaub</em>'), (('Urlaub', True),))
 
     def test_highlight_uses_physical_path_and_runtime_encoding(self):
         api = 'SYNO.Finder.FileIndexing.Highlight'

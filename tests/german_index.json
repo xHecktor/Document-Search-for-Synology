@@ -163,12 +163,8 @@
  "document_search/external_tools.py": [
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" office:version=\"1.2\"><office:body><office:text><text:p>Synthetische Vorschauprüfung</text:p></office:text></office:body></office:document-content>"
  ],
- "document_search/ocr/abbyy.py": [
-  "MRC (an|aus), JPEG (100|[1-9]?\\d)"
- ],
- "document_search/ocr/abbyy_batch.py": [
-  "^\\s*(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4},\\s*\\d{1,2}:\\d{2}:\\d{2}\\s+)?((?:Fehler|Error)\\b(?!\\s*/).*)$",
-  "^\\s*Verarbeitete Seiten:\\s*(\\d+)\\.?\\s*$"
+ "document_search/ocr/abbyy_log.py": [
+  "^\\s*(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4},\\s*\\d{1,2}:\\d{2}:\\d{2}\\s+)?((?:Fehler|Error)\\b(?!\\s*/).*)$"
  ],
  "document_search/ocr/language_names.py": [
   "dar"

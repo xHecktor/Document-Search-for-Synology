@@ -11,7 +11,7 @@ from document_search.errors import ConfigurationError
 from document_search.search.criteria import encode, compile_criteria, complement, group_exclusion_reason
 from document_search.search.criteria_migration import unified
 from document_search.search.filters import Filters
-from document_search.search.local_match import condition_predicate, local_filter
+from document_search.search.local_match import condition_predicate
 from document_search.search.nas_query import NasQuery
 from document_search.search.negation import FIELDS
 from document_search.search.result_filters import ResultFilters
@@ -95,7 +95,7 @@ class NegationEncoderTests(unittest.TestCase):
             for value in ("0", "4294967295"):
                 self.assertEqual(encode(condition(field, value))["value"], "* && !" + value)
             self.assertIsNone(condition_predicate(condition(field, "1034")))
-        self.assertIsNone(local_filter([condition()]))
+        self.assertIsNone(condition_predicate(condition()))
         self.assertIsNone(condition_predicate({"group": [PDF, DOCX], "negated": True}))
 
     def test_session_and_permission_errors_for_compiled_search_and_count_are_not_empty_results(self):

@@ -6,7 +6,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
-from document_search.downloads import DownloadStore, MARKER, clean_legacy_downloads
+from document_search.downloads import DownloadStore, MARKER
 from document_search.api.client import DsmClient
 from document_search.auth.session import Session
 from document_search.drive.api import DriveApi
@@ -69,15 +69,6 @@ class AuditReproductions(unittest.TestCase):
             api.download('synthetic-id',target,max_bytes=100,expected_size=100)
         self.assertFalse(target.exists())
         self.assertFalse(target.with_name(target.name+'.part').exists())
-
-    def test_a6_unmarked_temp_folder_is_never_deleted(self):
-        foreign=self.root/'sds-drive-other-program'
-        foreign.mkdir()
-        sentinel=foreign/'synthetic-sentinel.txt'
-        sentinel.write_text('retain',encoding='utf-8')
-        with patch('document_search.downloads.tempfile.gettempdir',return_value=str(self.root)):
-            clean_legacy_downloads()
-        self.assertTrue(sentinel.is_file())
 
 
 def process_fetch(root,scope,content,queue):

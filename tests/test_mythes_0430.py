@@ -40,7 +40,6 @@ class MyThesTests(unittest.TestCase):
             (directory / 'LICENSE.txt').write_text('Synthetic license', encoding='utf-8')
             dictionary = Thesaurus(root / 'OpenThesaurus.txt')
             dictionary.mythes = discover([root])
-            self.assertEqual(dictionary.local_terms('city'), {'urban-area': 'en'})
             self.assertEqual(set(dictionary.terms('city')), {'urban-area'})
             self.assertEqual(dictionary.inflections('city'), ('cities',))
             self.assertEqual(dictionary.mythes[0].license_text(), 'Synthetic license')

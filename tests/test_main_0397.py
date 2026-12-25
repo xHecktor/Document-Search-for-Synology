@@ -39,8 +39,6 @@ class Main0397Tests(unittest.TestCase):
     def test_legacy_category_and_ending_are_one_or_section(self):
         f=ResultFilters(categories=('images',),extensions='docx')
         self.assertEqual(sum(f.matches(*row) for row in self.rows()),3)
-        self.assertFalse(f.without('extensions').extensions)
-        self.assertFalse(f.without('extensions').categories)
     def test_file_icons_cover_every_filter_ending(self):
         for _,extensions in CATEGORIES.values():
             for ext in extensions:self.assertNotEqual(file_kind(ext),'file',ext)

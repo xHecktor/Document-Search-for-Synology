@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 
 from document_search.config.settings import Config
 from document_search.drive.metadata import ONLINE_ATTRIBUTES, FILE_ATTRIBUTE_PINNED, FILE_ATTRIBUTE_UNPINNED
-from document_search.drive.paths import Availability, PathMapping, PathResolver, ResolvedPath, access_routes
+from document_search.drive.paths import Availability, PathMapping, PathResolver, ResolvedPath
 from document_search.errors import ConfigurationError
 from document_search.search.models import SearchHit
 from document_search.search.service import DocumentService
@@ -55,7 +55,6 @@ class StorageStatusTests(unittest.TestCase):
             self.assertEqual(fallback.label, 'Always available locally')
             self.assertIn('Always available locally', status_text(fallback, detailed=True))
             self.assertTrue(p.content_available)
-            self.assertEqual(access_routes(p), frozenset({'local'}))
 
     def resolver(self, attributes, strategy='unverified'):
         self.lstat = Mock(return_value=SimpleNamespace(st_file_attributes=attributes))

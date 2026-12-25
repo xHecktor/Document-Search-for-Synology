@@ -17,7 +17,8 @@ from document_search.config.settings import Config
 from document_search.ocr.discovery import probe
 from document_search.ocr.engine import file_timeout, process_pdf
 from document_search.pdf_audit.analyzer import PdfResult, analyze
-from document_search.pdf_audit.readability import is_unreadable, unusable_character
+from document_search.pdf_audit.readability import (MIN_TEXT_CHARACTERS, UNREADABLE_FRACTION, unusable_character,
+                                                    unusable_fraction)
 from document_search.test_run_pdf_fixtures import add_invoice_attachment, graphics_examples, special_examples, unreadable_pdf
 from document_search.ui.pdf_audit_marks import default_pages
 from document_search.ui.ocr_decision import ocr_decision, permissions_for
@@ -34,6 +35,12 @@ def audit_state(dialog):
             f'pending results={None if pending is None else len(pending)}, '
             f'results active={dialog.run_results.active()}, rows={len(dialog.run_results.rows)}, '
             f'status={dialog.status.text()}')
+
+
+def is_unreadable(text):
+    """The rule of the PDF check for a page."""
+    count, fraction = unusable_fraction(text)
+    return count >= MIN_TEXT_CHARACTERS and fraction > UNREADABLE_FRACTION
 
 
 class ReadabilityTests(TestCase):
@@ -557,9 +564,9 @@ class ReadabilityTests(TestCase):
                 self.assertTrue(dialog.accept_files((str(source),)))
                 wait_for(lambda: dialog.worker is None, state=lambda: audit_state(dialog))
                 self.assertFalse(dialog.ocr_button.isEnabled())
-                self.assertEqual(dialog.ocr_button.toolTip(), 'Alle markierten PDFs sind bereits durchsuchbar')
+                self.assertEqual(dialog.ocr_button.toolTip(), 'All marked PDFs are already searchable')
                 dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('redo'))
-                self.assertEqual(dialog.ocr_button.text(), 'OCR starten (1 PDF, 1 Seite)')
+                self.assertEqual(dialog.ocr_button.text(), 'Start OCR (1 PDF(s), 1 page(s))')
                 self.assertTrue(dialog.ocr_button.isEnabled())
                 dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('auto'))
 
@@ -574,7 +581,7 @@ class ReadabilityTests(TestCase):
                     decision.assert_called_once()
                 selected = dialog.run_results.selected()
                 self.assertIsNotNone(selected)
-                self.assertEqual(dialog.run_results.table.item(0, 1).text(), 'Unlesbaren Text überlagert (1 Seite) · Tesseract')
+                self.assertEqual(dialog.run_results.table.item(0, 1).text(), 'Unreadable text overlaid (1 page(s)) · Tesseract')
                 self.assertTrue(dialog.sections[1].expanded)
                 preview = dialog.page_preview
                 self.assertEqual(preview.path, selected.output)

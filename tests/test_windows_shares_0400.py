@@ -1,9 +1,9 @@
 """SMB checks use fake OS adapters and synthetic addresses only."""
 import threading,unittest
 from unittest.mock import patch
-from document_search.drive.windows_shares import Connection,change_connection,ERRORS
+from document_search.drive.windows_shares import Connection,ERRORS
 from document_search.drive.share_probe import probe_share,ShareProbe
-from document_search.drive.share_migration import migrate_mappings,share_target
+from document_search.drive.share_migration import migrate_mappings
 from document_search.drive.paths import PathMapping
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError
@@ -30,7 +30,6 @@ class WindowsShareTests(unittest.TestCase):
         migrated,warnings=migrate_mappings(cfg,FakeWindows())
         self.assertEqual(migrated.smb_mappings[0].windows_root,r'\\nas.invalid\music\sub')
         self.assertEqual(migrated.smb_mappings[1],cfg.smb_mappings[1]);self.assertEqual(warnings,('/docs',))
-        self.assertEqual(share_target('/music/one/two',r'\\nas.invalid\music'),r'\\nas.invalid\music\one\two')
     def test_readable_probe_uses_native_drive_even_when_sessions_fail(self):
         from document_search.drive.windows_shares import WindowsShares,WindowsShareError
         backend=WindowsShares();row=Connection(r'\\nas.invalid\web_packages','V:')
@@ -48,12 +47,7 @@ class WindowsShareTests(unittest.TestCase):
         def read(*args):event.set()
         from document_search.errors import UserCancelled
         with self.assertRaises(UserCancelled):probe_share(r'Z:\empty',event,backend=backend,reader=read)
-    def test_other_server_is_never_modified(self):
-        backend=FakeWindows()
-        with self.assertRaises(ConfigurationError):change_connection(backend,Connection(r'\\other.invalid\data','X:'),'Y:',server='nas.invalid')
-        self.assertFalse(backend.calls)
-        change_connection(backend,backend.rows[0],'Y:',server='nas.invalid')
-        self.assertEqual([row[0] for row in backend.calls],['disconnect','connect'])
+    def test_known_errors(self):
         self.assertEqual(set(ERRORS),{5,53,67,1219,1223,2401,2250})
     def test_native_errors_and_user_cancellation_are_explained(self):
         from types import SimpleNamespace

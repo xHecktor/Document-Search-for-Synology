@@ -31,8 +31,3 @@ def unusable_fraction(text):
     unusable = placeholders + sum(not character.isalnum() and not character.isspace() and unusable_character(character)
                                   for character in text)
     return nonspace, unusable / nonspace if nonspace else 0.0
-
-
-def is_unreadable(text):
-    count, fraction = unusable_fraction(text)
-    return count >= MIN_TEXT_CHARACTERS and fraction > UNREADABLE_FRACTION

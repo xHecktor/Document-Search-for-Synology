@@ -1,6 +1,5 @@
 """Safe marked snippets; NAS markup is converted to escaped local presentation."""
 
-from html import escape
 from html.parser import HTMLParser
 import re
 
@@ -37,16 +36,3 @@ def snippet_parts(text):
             if clean:
                 parts.append((clean, marked))
     return tuple(parts)
-
-
-def snippet_html(text, *, mark, mark_text):
-    # Preserve only server highlight boundaries, never arbitrary HTML or links.
-    text = text.replace("<em>", START).replace("</em>", END)
-    pieces = text.split(START)
-    rendered = escape(plain_snippet(pieces[0]))
-    for piece in pieces[1:]:
-        marked, separator, rest = piece.partition(END)
-        rendered += '<span style="background-color:' + escape(mark, quote=True) + ';color:' + escape(mark_text, quote=True) + ';font-weight:600">' + escape(plain_snippet(marked)) + "</span>"
-        if separator:
-            rendered += escape(plain_snippet(rest))
-    return rendered

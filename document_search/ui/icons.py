@@ -2,7 +2,7 @@
 
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap, QIcon, QPainter, QPalette
+from PySide6.QtGui import QPixmap, QIcon, QPainter
 
 
 _SECTION_ICONS = {}
@@ -14,18 +14,6 @@ def section_icon(name):
         from .kit import icons
         _SECTION_ICONS[name] = icons.icon(name)
     return _SECTION_ICONS[name]
-
-
-def glyph_icon(text, widget):
-    image = QPixmap(32, 32)
-    image.fill(Qt.GlobalColor.transparent)
-    with QPainter(image) as painter:
-        painter.setPen(widget.palette().color(QPalette.ColorRole.WindowText))
-        from .theme import glyph_font
-        font = glyph_font(widget,image.height())
-        painter.setFont(font)
-        painter.drawText(image.rect(), Qt.AlignmentFlag.AlignCenter, text)
-    return QIcon(image)
 
 
 def color_dot(color):

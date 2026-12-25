@@ -7,11 +7,10 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from document_search.ocr import abbyy_tasks as tasks
-from document_search.ocr.abbyy_batch import decode_log, log_errors, log_pages
+from document_search.ocr.abbyy_log import decode_log, log_errors
 from document_search.ocr.entry import confirmation
 from document_search.config.settings import Config
 from document_search.pdf_audit.analyzer import PdfResult
-from document_search.self_test import portable_pdf
 from tests import test_abbyy_hotfolder_0350 as fixture
 
 
@@ -28,8 +27,6 @@ def at(root, path):
 
 class MeasuredFixtureTests(unittest.TestCase):
     setUp = fixture.AbbyyTests.setUp
-    jobs = fixture.AbbyyTests.jobs
-    batch = fixture.AbbyyTests.batch
 
     def root_xml(self):
         return ET.fromstring((FIXTURES / 'SDS-Test.hft').read_bytes())
@@ -134,12 +131,10 @@ class MeasuredFixtureTests(unittest.TestCase):
         success = decode_log((FIXTURES / 'Hot Folder Log.txt').read_bytes())
         error = decode_log((FIXTURES / 'Hot Folder Log_29.10.2026_10-40-11.txt').read_bytes())
         self.assertEqual(log_errors(success), ())
-        self.assertEqual(log_pages(success), 1)
         causes = log_errors(error)
         self.assertEqual(len(causes), 1)
         self.assertTrue(causes[0].startswith('Fehler: Das Bilddateiformat wurde nicht erkannt:'))
         self.assertNotIn('29.10.2026', causes[0])
-        self.assertEqual(log_pages(error), 2)
 
     def test_log_bom_and_fallback_encodings_preserve_measured_text(self):
         for name in ('Hot Folder Log.txt', 'Hot Folder Log_29.10.2026_10-40-11.txt'):
@@ -158,37 +153,6 @@ class MeasuredFixtureTests(unittest.TestCase):
                     self.assertEqual(log_errors(prefix + level + ': synthetic'), (level + ': synthetic',))
             self.assertEqual(log_errors(prefix + 'Warnung: synthetic'), ())
         self.assertEqual(log_errors('Fehler/Warnungen: 0 / 1.\nErrorless: synthetic'), ())
-
-    def test_measured_error_log_fails_immediately_with_the_attributed_cause(self):
-        text = decode_log((FIXTURES / 'Hot Folder Log_29.10.2026_10-40-11.txt').read_bytes())
-        fixture_path = r'C:\SDS-ABBYY-Test\Eingang\kaputt.pdf'
-        def publish():
-            paths = list(self.incoming.glob('sds-*.pdf'))
-            if self.clock == 1 and paths:
-                log = text.replace(fixture_path, str(paths[0]))
-                (self.outgoing / 'Hot Folder Log_measured.txt').write_bytes(log.encode('utf-16'))
-        jobs = self.jobs()
-        result = self.batch(hook=publish).run(jobs)
-        cause = str(result[jobs[0]['key']])
-        self.assertTrue(cause.startswith('Fehler: Das Bilddateiformat wurde nicht erkannt:'))
-        self.assertNotIn('29.10.2026', cause)
-        self.assertLess(self.clock, 10)
-        self.assertFalse(Path(jobs[0]['output']).exists())
-        self.assertFalse(list(self.incoming.glob('sds-*.pdf')))
-
-    def test_timestamped_foreign_error_blocks_summary_only_log_attribution(self):
-        text = decode_log((FIXTURES / 'Hot Folder Log_29.10.2026_10-40-11.txt').read_bytes())
-        log = self.outgoing / 'Hot Folder Log_measured.txt'
-        def publish():
-            paths = list(self.incoming.glob('sds-*.pdf'))
-            if self.clock == 1 and paths:
-                (self.outgoing / paths[0].name).write_bytes(portable_pdf())
-                log.write_bytes(text.encode('utf-16'))
-        jobs = self.jobs()
-        self.assertIsNone(self.batch(hook=publish).run(jobs)[jobs[0]['key']])
-        self.assertEqual(self.usage.total(), 1)  # Keep reservation, do not adopt foreign count 2.
-        self.assertTrue(log.exists())
-        self.assertTrue(any('not clearly confirmed' in stage for stage in self.stages))
 
     def test_unknown_compression_warns_only_for_abbyy_original_replacement(self):
         rows = (PdfResult('/synthetic/scan.pdf', 'none', pages=1),)

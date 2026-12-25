@@ -62,7 +62,7 @@ def copy_pdf(source,destination,event):
 
 
 def abbyy_errors(directory, created):
-    from .abbyy_batch import decode_log, log_errors, logs
+    from .abbyy_log import decode_log, log_errors, logs
 
     try:
         since = datetime.fromisoformat(created).timestamp()

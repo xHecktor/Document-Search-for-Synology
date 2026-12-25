@@ -177,11 +177,6 @@ def fixed_font(widget):
     return font
 
 
-def glyph_font(widget,extent):
-    font=widget.font();font.setPixelSize(round(extent*.78))
-    return font
-
-
 def set_spacing(layout, compact=False,compound=False):
     mode='zero' if compact else 'compound' if compound else 'normal'
     layout.setProperty('spacingMode',mode)

@@ -45,10 +45,6 @@ def scope_arguments(scope):
     return ('--scope',scope) if scope in {'user','machine'} else ()
 
 
-def scope_text(scope):
-    return {'user':InstallationScopeTexts.tr("For this user only"),'machine':InstallationScopeTexts.tr("For all users, administrator rights may be required")}.get(scope,InstallationScopeTexts.tr("Not clearly assigned; no additional installation"))
-
-
 def update_notice():
     return (InstallationScopeTexts.tr("This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. ") if application_scope()=='machine' else '')
 

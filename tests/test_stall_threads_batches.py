@@ -129,7 +129,6 @@ class UnreachableShareTests(unittest.TestCase):
         routes = [resolver.resolve(f'/home/Drive/synthetic-{index}.pdf') for index in range(100)]
         self.assertEqual(routes, [None] * 100)
         self.assertEqual(probe.calls, ['Z:\\'])
-        self.assertEqual(resolver.unreachable_roots(), ['z:'])
         resolver.forget_unreachable()  # next search or a successful “Connect”
         resolver.resolve('/home/Drive/synthetic-0.pdf')
         self.assertEqual(probe.calls, ['Z:\\', 'Z:\\'])

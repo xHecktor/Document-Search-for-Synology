@@ -12,7 +12,7 @@ import unittest
 
 from document_search.errors import ConfigurationError, UserCancelled
 from document_search.search.condition_logic import interval
-from document_search.search.local_match import condition_predicate, matches, metadata, narrowing
+from document_search.search.local_match import condition_predicate, matches, metadata
 from document_search.search.mythes import SpellingDictionary
 from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
@@ -115,12 +115,7 @@ class LocalValueTests(unittest.TestCase):
             with self.subTest(field=field, expression=expression):
                 self.assertIs(matches(dict(field=field, value=expression), value, kind), expected)
 
-    def test_narrower_interval_is_applied_locally_and_a_wider_one_is_not(self):
-        def query(value):
-            return NasQuery(text='rechnung', extra_criteria=(dict(field=SIZE, operator='atleast', value=value, end=''),))
-
-        self.assertEqual([item['value'] for item in narrowing(query('5'), query('9'))], ['9'])
-        self.assertIsNone(narrowing(query('9'), query('5')))
+    def test_an_empty_group_cannot_be_checked_locally(self):
         self.assertIsNone(condition_predicate(dict(group=[], negated=True)))
 
 

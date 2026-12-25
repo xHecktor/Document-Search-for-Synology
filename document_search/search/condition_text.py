@@ -285,11 +285,6 @@ def _plain(text):
     return text.replace(": ", " ", 1)
 
 
-def describe_conditions(conditions, directory=None):
-    """Filters only, AND-joined: "A, B and (C or D)"."""
-    return _join([condition_sentence(dict(c), directory) for c in conditions])
-
-
 def reading_words():
     return {"and": ConditionTexts.tr("and"), "or": ConditionTexts.tr("or"),
             "not": ConditionTexts.tr("without"), "required": ""}
