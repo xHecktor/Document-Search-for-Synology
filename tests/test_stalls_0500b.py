@@ -411,7 +411,8 @@ class FirstSearchTests(unittest.TestCase):
         gui_thread = threading.get_ident()
         with patch('document_search.ui.network_location.QUIET_START_MS', 100), patch(
                 'document_search.ui.main.search_preload.import_module',
-                side_effect=lambda name: calls.append((name, threading.get_ident()))):
+                side_effect=lambda name: calls.append((name, threading.get_ident()))), patch(
+                'document_search.ui.main.search_preload.preload_settings'):  # follows and would join the list
             composition(self)
             _wait(lambda: len(calls) == len(SEARCH_PREVIEW_MODULES), 5, 'Vorladung fehlt.')
         self.assertEqual(tuple(name for name, _ in calls), SEARCH_PREVIEW_MODULES)

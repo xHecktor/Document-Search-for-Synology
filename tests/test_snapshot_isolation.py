@@ -142,6 +142,8 @@ class SnapshotIsolationCase(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
         cls.folder = TemporaryDirectory()
         cls.used = used_application(Path(cls.folder.name))
+        # Prepared after 11 s, the PDF check would read its jobs and log while a snapshot watches the profile.
+        cls.used.tools.prepare_pdf_audit_in_idle = lambda: None
 
     @classmethod
     def tearDownClass(cls):
