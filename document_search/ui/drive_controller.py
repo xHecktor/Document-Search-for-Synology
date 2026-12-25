@@ -527,7 +527,6 @@ class DriveController(QObject):
         row = SpecialConditionRow(dict(special="labels", labels=base.labels, label_match=base.label_match), removable=False)
         section=content_section(layout,DriveControllerTexts.tr("Labels"),expand=True);section.add(row,1)
         dialog.label_list, dialog.label_match = row.value.listing, row.operator
-        dialog.label_selection = row.value
         buttons = StandardButtons(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(DriveControllerTexts.tr("Apply"))
         buttons.button(QDialogButtonBox.StandardButton.Ok).setDefault(True)

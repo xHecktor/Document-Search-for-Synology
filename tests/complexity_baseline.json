@@ -95,77 +95,11 @@
  "document_search/tool_processes.py:native_run": {
   "max": 21
  },
- "document_search/ui/abbyy_task_form.py:AbbyyTaskForm._present": {
-  "max": 25
- },
- "document_search/ui/batch_actions.py:BatchActions.completed": {
-  "max": 41
- },
- "document_search/ui/batch_actions.py:BatchActions.start": {
-  "max": 29
- },
- "document_search/ui/close_coordinator.py:CloseCoordinator.wait": {
-  "max": 25
- },
- "document_search/ui/component_table.py:ComponentTable._build": {
-  "max": 30
- },
- "document_search/ui/component_table.py:ComponentTable.management_details": {
-  "max": 37
- },
- "document_search/ui/component_table.py:ComponentTable.refresh": {
-  "max": 44
- },
- "document_search/ui/component_table.py:ComponentTable.refresh_details": {
-  "max": 36
- },
- "document_search/ui/component_table.py:ComponentTable.spelling_details": {
-  "max": 26
- },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
-  "max": 37
- },
- "document_search/ui/condition_value.py:ConditionValue.__init__": {
-  "max": 48
- },
- "document_search/ui/condition_value.py:ConditionValue.text": {
-  "max": 26
- },
- "document_search/ui/credential_panel.py:CredentialPanel.refresh_actions": {
-  "max": 22
- },
- "document_search/ui/credential_panel.py:CredentialPanel.refresh_other": {
-  "max": 29
- },
- "document_search/ui/credential_panel.py:CredentialPanel.remove": {
-  "max": 22
- },
- "document_search/ui/dialogs.py:SettingsDialog.refresh_ocr_options": {
-  "max": 33
- },
- "document_search/ui/download_history.py:DownloadHistory.remove": {
-  "max": 23
- },
- "document_search/ui/facet_choices.py:FacetChoices.refresh_visibility": {
-  "max": 25
- },
- "document_search/ui/facet_choices.py:FacetChoices.sync": {
-  "max": 22
- },
- "document_search/ui/file_actions.py:FileActions.act": {
-  "max": 79
+  "max": 24
  },
  "document_search/ui/file_actions.py:FileActions.perform": {
-  "max": 47
- },
- "document_search/ui/file_actions.py:FileActions.update_path": {
-  "max": 27
- },
- "document_search/ui/filter_picker.py:FilterPicker.narrow": {
   "max": 26
- },
- "document_search/ui/folder_choices.py:FolderChoices.update_states": {
-  "max": 22
  },
  "document_search/ui/kit/file_icons.py:_draw": {
   "max": 27
@@ -185,280 +119,25 @@
  "document_search/ui/kit/word_line.py:WordLine._place": {
   "max": 54
  },
- "document_search/ui/latency.py:StallWatchdog.watch": {
-  "max": 27
- },
- "document_search/ui/main/auxiliary_windows.py:AuxiliaryWindows.open_setup_assistant": {
-  "max": 23
- },
- "document_search/ui/main/connection.py:ConnectionController.poll_session": {
-  "max": 30
- },
- "document_search/ui/main/preview_control.py:PreviewController.completed": {
-  "max": 23
- },
- "document_search/ui/main/query_bar.py:QueryBarController.refresh_suggestions": {
-  "max": 37
- },
- "document_search/ui/main/query_bar.py:QueryBarController.update_slow_query_notice": {
-  "max": 30
- },
- "document_search/ui/main/related_flow.py:RelatedFlow.preview_related": {
-  "max": 44
- },
- "document_search/ui/main/related_flow.py:RelatedFlow.toggle_related_terms": {
-  "max": 43
- },
- "document_search/ui/main/results.py:ResultsController.result_context_menu": {
-  "max": 23
- },
- "document_search/ui/main/search_actions.py:SearchActions.complete_action": {
-  "max": 25
- },
- "document_search/ui/main/search_actions.py:SearchActions.fail_action": {
-  "max": 28
- },
- "document_search/ui/main/search_content_spellings.py:ContentSpellings.content_spellings_done": {
-  "max": 29
- },
- "document_search/ui/main/search_content_spellings.py:run_word": {
-  "max": 37
- },
- "document_search/ui/main/search_flow.py:SearchFlow.execute_query": {
-  "max": 22
- },
- "document_search/ui/main/search_meant.py:MeantWords.apply_meant_menu": {
-  "max": 25
- },
- "document_search/ui/main/search_paging.py:SearchPaging.completed": {
-  "max": 44
- },
- "document_search/ui/main/search_presentation.py:SearchPresentation.count_presentation": {
-  "max": 86
- },
- "document_search/ui/main/search_presentation.py:SearchPresentation.update_load_controls": {
-  "max": 96
- },
- "document_search/ui/main/settings_flow.py:SettingsFlow.finish_settings": {
-  "max": 59
- },
- "document_search/ui/main/settings_flow.py:SettingsFlow.prepare_settings": {
-  "max": 23
- },
- "document_search/ui/main_window.py:MainWindow.__init__": {
-  "max": 36
- },
- "document_search/ui/mapping_dialog.py:MappingDialog.completed": {
-  "max": 24
- },
- "document_search/ui/mapping_dialog.py:MappingDialog.prefill": {
-  "max": 38
- },
- "document_search/ui/nas_folder_dialog.py:NasFolderDialog.completed": {
-  "max": 32
- },
- "document_search/ui/nas_folder_tree.py:NasFolderTree.present_connections": {
-  "max": 21
- },
- "document_search/ui/navigation.py:build_menus": {
-  "max": 26
- },
- "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.completed": {
-  "max": 46
- },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.connect_share": {
   "max": 25
  },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.present": {
-  "max": 56
+  "max": 23
  },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
  },
- "document_search/ui/ocr_decision.py:ocr_decision": {
-  "max": 38
- },
- "document_search/ui/open_confirmation.py:confirm_remote_open": {
-  "max": 33
- },
- "document_search/ui/pdf_audit_build.py:build": {
-  "max": 26
- },
- "document_search/ui/pdf_audit_dialog.py:PdfAuditDialog.show_details": {
-  "max": 41
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.export": {
-  "max": 22
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.import_results": {
-  "max": 29
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.refresh": {
-  "max": 27
- },
- "document_search/ui/pdf_audit_exchange.py:ExchangePanel.show_rows": {
-  "max": 22
- },
- "document_search/ui/pdf_audit_model.py:AuditModel.data": {
-  "max": 27
- },
- "document_search/ui/pdf_audit_model.py:AuditProxy.filterAcceptsRow": {
-  "max": 26
- },
- "document_search/ui/pdf_audit_ocr.py:AuditOcr.begin_ocr": {
-  "max": 34
- },
- "document_search/ui/pdf_audit_ocr.py:AuditOcr.confirm_start": {
-  "max": 52
- },
- "document_search/ui/pdf_audit_workers.py:OcrThread.run": {
-  "max": 52
- },
- "document_search/ui/pdf_viewer.py:PdfViewer.paintEvent": {
-  "max": 35
- },
- "document_search/ui/pdf_viewer.py:PdfViewer.paint_page_image": {
-  "max": 28
- },
- "document_search/ui/pdf_viewer.py:PdfViewer.relayout": {
-  "max": 40
- },
- "document_search/ui/photo_map.py:PhotoMap.reply": {
-  "max": 30
- },
- "document_search/ui/photo_map.py:PhotoMap.update_points": {
-  "max": 21
- },
- "document_search/ui/preview/details.py:PreviewDetails.populate_metadata": {
-  "max": 24
- },
- "document_search/ui/preview/toolbar.py:PreviewToolbar._build": {
-  "max": 32
- },
- "document_search/ui/preview/wrap_toolbar.py:WrapToolbar.eventFilter": {
-  "max": 27
- },
- "document_search/ui/preview_input.py:PreviewInput.eventFilter": {
-  "max": 33
- },
- "document_search/ui/processing_tasks.py:ProcessingTasks.refresh": {
-  "max": 24
- },
- "document_search/ui/related_terms_panel.py:RelatedTermsPanel.present": {
-  "max": 36
- },
- "document_search/ui/related_terms_panel.py:RelatedTermsPanel.update_rows": {
-  "max": 50
- },
  "document_search/ui/result_cell_formatting.py:ResultCellFormatting.format_cell": {
   "max": 38
  },
- "document_search/ui/result_delegate.py:snippet_lines": {
-  "max": 46
- },
  "document_search/ui/result_facet_view.py:ResultFacetView.set_facets": {
-  "max": 43
- },
- "document_search/ui/result_filter_chips.py:update_chips": {
-  "max": 37
- },
- "document_search/ui/result_filter_panel.py:ResultFilterPanel.restore": {
-  "max": 23
- },
- "document_search/ui/result_filter_panel.py:ResultFilterPanel.sync_list": {
-  "max": 24
- },
- "document_search/ui/result_merging.py:append_merged_rows": {
-  "max": 22
- },
- "document_search/ui/result_merging.py:merge_rows": {
-  "max": 26
+  "max": 27
  },
  "document_search/ui/results_model.py:ResultsModel.row_data": {
   "max": 25
  },
- "document_search/ui/results_model.py:ResultsProxy.set_sections": {
-  "max": 23
- },
- "document_search/ui/search_bar.py:SearchBar.show_interpretation": {
-  "max": 47
- },
- "document_search/ui/searches_page.py:SearchesPage.refresh": {
-  "max": 44
- },
- "document_search/ui/settings_accounts.py:AccountSettings.select": {
-  "max": 29
- },
- "document_search/ui/settings_diagnosis.py:attach_steps": {
-  "max": 35
- },
- "document_search/ui/settings_diagnosis.py:share_context": {
-  "max": 23
- },
- "document_search/ui/settings_dictionaries.py:search_options": {
-  "max": 35
- },
- "document_search/ui/settings_pages.py:advance_page": {
-  "max": 22
- },
- "document_search/ui/settings_pages.py:collect_values": {
-  "max": 36
- },
- "document_search/ui/settings_pages.py:schedule_page": {
-  "max": 21
- },
- "document_search/ui/settings_processing.py:build": {
-  "max": 23
- },
- "document_search/ui/settings_programs.py:ProgramSettings.refresh": {
-  "max": 24
- },
- "document_search/ui/settings_session.py:reload_values": {
-  "max": 27
- },
- "document_search/ui/settings_storage_accounts.py:StorageAccounts.present_access": {
-  "max": 46
- },
- "document_search/ui/setup_assistant.py:SetupAssistant.refresh": {
-  "max": 41
- },
- "document_search/ui/share_autostart.py:connected": {
-  "max": 22
- },
- "document_search/ui/startup_updates.py:StartupUpdates.present": {
-  "max": 21
- },
- "document_search/ui/storage_mappings.py:StorageMappings._apply_inventory": {
-  "max": 23
- },
- "document_search/ui/storage_refresh.py:StorageRefresh.refresh": {
-  "max": 44
- },
- "document_search/ui/suggestion_popup.py:SuggestionCompleter.eventFilter": {
-  "max": 26
- },
- "document_search/ui/suggestion_popup.py:SuggestionCompleter.update": {
-  "max": 22
- },
- "document_search/ui/terms_dialog.py:DictionaryModel.filter_rows": {
-  "max": 21
- },
- "document_search/ui/terms_dialog.py:TermsDialog.select": {
-  "max": 29
- },
  "document_search/ui/tiles.py:TileController.refresh": {
-  "max": 50
- },
- "document_search/ui/tiles.py:TileController.set_mode": {
-  "max": 21
- },
- "document_search/ui/tool_updates.py:ToolUpdates.completed": {
-  "max": 72
- },
- "document_search/ui/transfers.py:Downloads.refresh": {
-  "max": 61
- },
- "document_search/ui/transfers.py:Downloads.request": {
-  "max": 59
+  "max": 22
  }
 }

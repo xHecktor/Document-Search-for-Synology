@@ -32,6 +32,16 @@ class OcrSettingsTests(unittest.TestCase):
             self.assertTrue(dialog.ocr_pdfa.isEnabled())
             dialog.ocr_pdfa.setChecked(True);self.assertTrue(dialog.collect().ocr_pdfa)
         finally:dialog.close()
+    def test_checked_but_unsaved_ghostscript_decides_about_pdfa(self):
+        w=self.window;dialog=SettingsDialog(w.config,w);dialog.tabs.set_page('processing');dialog.show();self.app.processEvents()
+        try:
+            self.assertFalse(dialog.ocr_pdfa.isEnabled())
+            dialog.draft_program_states['ghostscript']=(dialog.processing_config(),ToolInfo('ghostscript',True,functional=True))
+            dialog.refresh_ocr_options();self.assertTrue(dialog.ocr_pdfa.isEnabled())
+            other=replace(dialog.processing_config(),ghostscript_executable='C:/Synthetisch/gs.exe')
+            dialog.draft_program_states['ghostscript']=(other,ToolInfo('ghostscript',True,functional=True))
+            dialog.refresh_ocr_options();self.assertFalse(dialog.ocr_pdfa.isEnabled())
+        finally:dialog.close()
     def test_automatic_model_folder_shows_actual_reported_path_and_custom_changes_recheck(self):
         w=self.window;dialog=SettingsDialog(w.config,w)
         try:

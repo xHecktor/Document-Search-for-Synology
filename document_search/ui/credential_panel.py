@@ -32,9 +32,24 @@ KINDS = {
 APP_KINDS = frozenset({'session', 'device', 'password'})
 
 
+def saved_at(item):
+    stamp=item.created or item.changed
+    try:return stamp_text(datetime.fromisoformat(stamp).astimezone()) if stamp else ''
+    except ValueError:return ''
+
+
 def kind_text(kind):
     text = KINDS.get(kind)
     return text() if text else str(kind)
+
+
+def sign_out(nas,user):
+    """Sign out the saved session of any account, on a worker."""
+    from ..search.service import DocumentService
+    from ..config.settings import Config
+    service=DocumentService(Config(dsm_url=nas,username=user))
+    try:return service.logout()
+    finally:service.close()
 
 
 class _Reply(QObject):
@@ -174,6 +189,13 @@ class CredentialPanel(QWidget):
     def showEvent(self,event):
         super().showEvent(event)
         if not self.loaded:self.reload()
+    def state_text(self,kind,active):
+        if kind!='session':return CredentialPanelTexts.tr("yes") if active else CredentialPanelTexts.tr("no")
+        manager=self.owner.service.sessions() if self.owner and hasattr(getattr(self.owner,'service',None),'sessions') else None
+        if active and manager and manager.state=='connected':
+            return confirmed_session_text(manager)
+        return CredentialPanelTexts.tr("none")
+
     def refresh_actions(self):
         native=(os.name=='nt' or self.factory is not WindowsMetadataStore) and self.owner is not None and hasattr(self.owner,'jobs')
         current=getattr(self.owner,'config',None)
@@ -181,14 +203,7 @@ class CredentialPanel(QWidget):
         for kind,button in self.actions.items():
             entries=[item for item in self.entries if item.kind==kind and item.target.startswith(scope)]
             active=bool(entries)
-            text=CredentialPanelTexts.tr("yes") if active else CredentialPanelTexts.tr("no")
-            if kind=='session':
-                text=CredentialPanelTexts.tr("none")
-                manager=self.owner.service.sessions() if self.owner and hasattr(getattr(self.owner,'service',None),'sessions') else None
-                # The session layer reports its state as the German wire value (see ui.main.connection).
-                if active and manager and manager.state=='connected':
-                    text=confirmed_session_text(manager)
-            self.states[kind].setText(text)
+            self.states[kind].setText(self.state_text(kind,active))
             set_enabled(button,native and self.active is None and active,
                         CredentialPanelTexts.tr("No saved sign-in.") if not active else
                         CredentialPanelTexts.tr("An action is running.") if self.active else
@@ -216,7 +231,8 @@ class CredentialPanel(QWidget):
 
     def show_entries(self,entries):
         self.entries=tuple(entries);self.loaded=True;self.status.setText('');self.refresh_actions();self.refresh_other()
-    def refresh_other(self):
+    def other_items(self):
+        """Every sign-in once, without those of the entered account or, in the list of leftovers, of any account."""
         scope=namespace(self.dialog.url.text(),self.dialog.username.text())+'/'
         items=list({(item.target,item.credential_type):item for item in self.entries if allowed(item.target) and not (not item.legacy and item.target in {scope+'session',scope+'device'})}.values())
         if self.orphan_only:
@@ -227,7 +243,10 @@ class CredentialPanel(QWidget):
             items = [item for item in items if item.kind in APP_KINDS or item.legacy]
             items = [item for item in items if not item.target.startswith(prefixes) and
                      not any((item.nas, item.user) == (account.dsm_url, account.username) for account in accounts)]
+        return items
 
+    def refresh_other(self):
+        items=self.other_items()
         self.other_groups=[((item.nas,item.user),[item]) for item in items]
         self.other_table.setRowCount(len(items))
         self.empty.setText(CredentialPanelTexts.tr("No other sign-ins of this app saved."))
@@ -238,10 +257,7 @@ class CredentialPanel(QWidget):
         unknown=CredentialPanelTexts.tr("Unknown")
         unassigned=CredentialPanelTexts.tr("Not assigned")
         for row,item in enumerate(items):
-            stamp=item.created or item.changed
-            try:stamp=stamp_text(datetime.fromisoformat(stamp).astimezone()) if stamp else unknown
-            except ValueError:stamp=unknown
-            values=(item.nas or unassigned,item.user or unassigned,kind_text(item.kind),stamp,
+            values=(item.nas or unassigned,item.user or unassigned,kind_text(item.kind),saved_at(item) or unknown,
                     CredentialPanelTexts.tr("Use") if item.nas and item.user else '',CredentialPanelTexts.tr("Remove"))
             for column,value in enumerate(values):
                 cell=QTableWidgetItem(value);cell.setFlags(Qt.ItemFlag.ItemIsSelectable|Qt.ItemFlag.ItemIsEnabled);self.other_table.setItem(row,column,cell)
@@ -260,35 +276,31 @@ class CredentialPanel(QWidget):
         if column==4:self.dialog.url.setText(nas);self.dialog.username.setText(user);self.refresh_other()
         elif column==5:
             if MessageBox.question(self,CredentialPanelTexts.tr("Remove sign-in"),CredentialPanelTexts.tr("Remove the saved sign-in for this account?"),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
-            def logout(address,account):
-                from ..search.service import DocumentService
-                from ..config.settings import Config
-                service=DocumentService(Config(dsm_url=address,username=account))
-                try:service.logout()
-                finally:service.close()
-            self.active=submit(self.owner,lambda event:remove_entries(items,self.factory(),logout,event),self.mark_unloaded,self.failed,self.finished,receiver=self)
+            self.active=submit(self.owner,lambda event:remove_entries(items,self.factory(),sign_out,event),self.mark_unloaded,self.failed,self.finished,receiver=self)
     def mark_unloaded(self,result):self.loaded=False
     def failed(self,message):self.status.setText(message)
     def finished(self):
         self.active=None;self.refresh_actions()
         if not self.loaded:self.reload()
+    def entries_to_remove(self,all_entries,kind):
+        if not all_entries:
+            scope=namespace(self.owner.config.dsm_url,self.owner.config.username)+'/'
+            return tuple(item for item in self.entries if item.kind==kind and item.target.startswith(scope))
+        if self.orphan_only:
+            return tuple(item for item in self.entries if item.kind in APP_KINDS or item.legacy)
+        return self.entries
+
     def remove(self,all_entries,kind=None):
         if self.active is not None:return
-        current=self.owner.config;scope=namespace(current.dsm_url,current.username)+'/'
-        selected=self.entries if all_entries else tuple(item for item in self.entries if item.kind==kind and item.target.startswith(scope))
-        if self.orphan_only and all_entries:
-            selected = tuple(item for item in selected if item.kind in APP_KINDS or item.legacy)
+        current=self.owner.config
+        selected=self.entries_to_remove(all_entries,kind)
         if not selected:return
         if (all_entries or kind!='session') and MessageBox.question(self,CredentialPanelTexts.tr("Forget sign-in"),CredentialPanelTexts.tr("Remove saved sign-ins? Assigned sessions are signed out on the NAS first."),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
         owner=self.owner
         if any(item.kind=='session' for item in selected):owner.cancel_search();owner.transfers.cancel()
         def logout(nas,user):
             if (nas,user)==(current.dsm_url,current.username):return owner.service.logout()
-            from ..search.service import DocumentService
-            from ..config.settings import Config
-            service=DocumentService(Config(dsm_url=nas,username=user))
-            try:return service.logout()
-            finally:service.close()
+            return sign_out(nas,user)
         def signed_out(result):
             # Main window: also when the settings window has been closed meanwhile.
             if any(item.kind=='session' and (item.nas,item.user)==(current.dsm_url,current.username) for item in selected):owner.set_connection_status('logged_out')

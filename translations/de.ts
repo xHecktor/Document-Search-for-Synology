@@ -1017,14 +1017,6 @@
         <translation>Dieses NAS-Konto ist bereits eingerichtet.</translation>
     </message>
     <message>
-        <source>Assign default profile</source>
-        <translation>Standardprofil zuordnen</translation>
-    </message>
-    <message>
-        <source>Assign the default profile to this account? Then sign in to DSM again in the browser.</source>
-        <translation>Standardprofil diesem Konto zuordnen? Danach im Browser erneut bei DSM anmelden.</translation>
-    </message>
-    <message>
         <source>The last NAS account cannot be removed.</source>
         <translation>Das letzte NAS-Konto kann nicht entfernt werden.</translation>
     </message>
@@ -2416,14 +2408,6 @@
             <numerusform>Für die %Ln sichtbaren Treffer laden</numerusform>
         </translation>
     </message>
-    <message>
-        <source>all currently displayed results (local result filters applied)</source>
-        <translation>alle derzeit angezeigten Treffer (lokale Ergebnisfilter berücksichtigt)</translation>
-    </message>
-    <message>
-        <source>the selected results</source>
-        <translation>die markierten Treffer</translation>
-    </message>
     <message numerus="yes">
         <source>%v / %n file(s) checked</source>
         <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
@@ -2455,13 +2439,6 @@
     <message>
         <source>The folder has no mapped drive, so it was opened in File Station.</source>
         <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln file(s) saved</source>
-        <translation>
-            <numerusform>%Ln Datei gespeichert</numerusform>
-            <numerusform>%Ln Dateien gespeichert</numerusform>
-        </translation>
     </message>
     <message>
         <source>%1 of %2 processed · %3 failed. Processing the next file …</source>
@@ -6710,6 +6687,37 @@ Bekannte Dateigröße: %3
     <message>
         <source>Place: %1</source>
         <translation>Ort: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ModeSelectorTexts</name>
+    <message>
+        <source>Filename + document content</source>
+        <translation>Dateiname + Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Filename only</source>
+        <translation>Nur Dateiname</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Document content only</source>
+        <translation>Nur Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <source>Search mode and options</source>
+        <translation>Suchmodus und Optionen</translation>
+    </message>
+    <message>
+        <source>Name + content</source>
+        <translation>Name + Inhalt</translation>
     </message>
 </context>
 <context>
@@ -11444,6 +11452,57 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>PhotosSearchTexts</name>
+    <message>
+        <source>in progress</source>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>No matching photos in accessible areas.</source>
+        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
+    </message>
+    <message>
+        <source>Loading failed</source>
+        <translation>Abruf fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
+        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
+    </message>
+    <message>
+        <source>This account lacks read permission for the Photos area.</source>
+        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
+    </message>
+    <message>
+        <source>Sign in to DSM again for Synology Photos.</source>
+        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Could not read Synology Photos.</source>
+        <translation>Synology Photos konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>incomplete · %1</source>
+        <translation>unvollständig · %1</translation>
+    </message>
+    <message>
+        <source>Result limit reached.</source>
+        <translation>Treffergrenze erreicht.</translation>
+    </message>
+</context>
+<context>
     <name>PlacementTexts</name>
     <message>
         <source>Choose folder …</source>
@@ -13198,18 +13257,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
 <context>
     <name>SearchActionsTexts</name>
     <message>
-        <source>Current API session confirmed.</source>
-        <translation>Aktuelle API-Sitzung bestätigt.</translation>
-    </message>
-    <message>
-        <source>DSM version retrieved for automatic session monitoring.</source>
-        <translation>DSM-Version für die automatische Sitzungsbeobachtung gelesen.</translation>
-    </message>
-    <message>
-        <source>Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed.</source>
-        <translation>Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.</translation>
-    </message>
-    <message>
         <source>Signed in. You can start searching.</source>
         <translation>Angemeldet. Die Suche kann gestartet werden.</translation>
     </message>
@@ -13250,10 +13297,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
     </message>
     <message>
-        <source>LibreOffice is being checked or set up.</source>
-        <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
-    </message>
-    <message>
         <source>Local session removed; DSM sign-out could not be confirmed.</source>
         <translation>Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.</translation>
     </message>
@@ -13272,34 +13315,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>term</source>
         <comment>placeholder for an alternative word</comment>
         <translation>Begriff</translation>
-    </message>
-    <message>
-        <source>Filename + document content</source>
-        <translation>Dateiname + Dokumentinhalt</translation>
-    </message>
-    <message>
-        <source>Filename only</source>
-        <translation>Nur Dateiname</translation>
-    </message>
-    <message>
-        <source>Filename</source>
-        <translation>Dateiname</translation>
-    </message>
-    <message>
-        <source>Document content only</source>
-        <translation>Nur Dokumentinhalt</translation>
-    </message>
-    <message>
-        <source>Content</source>
-        <translation>Inhalt</translation>
-    </message>
-    <message>
-        <source>Search mode and options</source>
-        <translation>Suchmodus und Optionen</translation>
-    </message>
-    <message>
-        <source>Name + content</source>
-        <translation>Name + Inhalt</translation>
     </message>
     <message>
         <source>Enter search terms, e.g. vacation (Beispielland OR Musterland)</source>
@@ -13876,54 +13891,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <source>in progress</source>
-        <translation>läuft</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>nicht verfügbar</translation>
-    </message>
-    <message>
-        <source>canceled</source>
-        <translation>abgebrochen</translation>
-    </message>
-    <message>
-        <source>complete</source>
-        <translation>vollständig</translation>
-    </message>
-    <message>
-        <source>No matching photos in accessible areas.</source>
-        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
-    </message>
-    <message>
-        <source>Loading failed</source>
-        <translation>Abruf fehlgeschlagen</translation>
-    </message>
-    <message>
-        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
-        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
-    </message>
-    <message>
-        <source>This account lacks read permission for the Photos area.</source>
-        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
-    </message>
-    <message>
-        <source>Sign in to DSM again for Synology Photos.</source>
-        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
-    </message>
-    <message>
-        <source>Could not read Synology Photos.</source>
-        <translation>Synology Photos konnte nicht gelesen werden.</translation>
-    </message>
-    <message>
-        <source>incomplete · %1</source>
-        <translation>unvollständig · %1</translation>
-    </message>
-    <message>
-        <source>Result limit reached.</source>
-        <translation>Treffergrenze erreicht.</translation>
-    </message>
-    <message>
         <source>Double-click to open a result. Sorting applies to loaded results within search groups.</source>
         <translation>Doppelklick öffnet einen Treffer. Sortierung betrifft geladene Treffer innerhalb der Suchgruppen.</translation>
     </message>
@@ -14449,10 +14416,6 @@ Lokale Ergebnisfilter
 </context>
 <context>
     <name>SettingsFlowTexts</name>
-    <message>
-        <source>Save connection changes first.</source>
-        <translation>Verbindungsänderungen zuerst speichern.</translation>
-    </message>
     <message>
         <source>Unavailable on this NAS</source>
         <translation>Auf dieser NAS nicht verfügbar</translation>
@@ -15850,10 +15813,6 @@ Lokale Ergebnisfilter
         <translation>Pfeiltasten · Enter · Esc</translation>
     </message>
     <message>
-        <source>Did you mean</source>
-        <translation>Meinten Sie</translation>
-    </message>
-    <message>
         <source>Recently searched</source>
         <translation>Zuletzt gesucht</translation>
     </message>
@@ -15864,10 +15823,6 @@ Lokale Ergebnisfilter
     <message>
         <source>Search with filters only</source>
         <translation>Suche nur mit Filtern</translation>
-    </message>
-    <message>
-        <source>Enter: search for this</source>
-        <translation>Enter: danach suchen</translation>
     </message>
     <message>
         <source>saved</source>
@@ -16362,10 +16317,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Reset column widths</source>
         <translation>Spaltenbreiten zurücksetzen</translation>
-    </message>
-    <message>
-        <source>Step %1</source>
-        <translation>Schritt %1</translation>
     </message>
     <message>
         <source>Check not possible</source>
@@ -17274,14 +17225,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>ToolsTexts</name>
     <message>
-        <source>Checking OCR programs and language models …</source>
-        <translation>OCR-Programme und Sprachmodelle werden geprüft …</translation>
-    </message>
-    <message>
-        <source>Finish the PDF or OCR job first.</source>
-        <translation>PDF-/OCR-Auftrag zuerst beenden.</translation>
-    </message>
-    <message>
         <source>Update to version %1 available (installed: %2).</source>
         <translation>Update auf Version %1 verfügbar (installiert: %2).</translation>
     </message>
@@ -17342,36 +17285,12 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Version %1 · %2 · %3</translation>
     </message>
     <message>
-        <source>Unsaved settings</source>
-        <translation>Ungespeicherte Einstellungen</translation>
-    </message>
-    <message>
-        <source>Save or discard changes first. Then set up LibreOffice in the updates section.</source>
-        <translation>Änderungen zuerst speichern oder verwerfen. Danach LibreOffice im Updatebereich einrichten.</translation>
-    </message>
-    <message>
-        <source>Check settings</source>
-        <translation>Einstellungen prüfen</translation>
-    </message>
-    <message>
-        <source>Save or discard changes first.</source>
-        <translation>Änderungen zuerst speichern oder verwerfen.</translation>
-    </message>
-    <message>
         <source>Could not start the installer.</source>
         <translation>Installer konnte nicht gestartet werden.</translation>
     </message>
     <message>
         <source>GitHub access updated in Windows Credential Manager.</source>
         <translation>GitHub-Zugriff im Windows Credential Manager aktualisiert.</translation>
-    </message>
-    <message>
-        <source>LibreOffice is available. Office layout preview is ready.</source>
-        <translation>LibreOffice ist verfügbar. Die Office-Layoutvorschau ist bereit.</translation>
-    </message>
-    <message>
-        <source>LibreOffice was not found. To use layout preview, install it or select the program path.</source>
-        <translation>LibreOffice wurde nicht gefunden. Für die Layoutvorschau installieren oder den Programmpfad auswählen.</translation>
     </message>
 </context>
 <context>
@@ -18319,11 +18238,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Verwerfen und fortfahren</translation>
     </message>
     <message>
-        <source>Set by the Hot Folder task.</source>
-        <extracomment>%1 is the OCR mode &quot;Renew OCR text layer&quot;.</extracomment>
-        <translation>Legt die Hot-Folder-Aufgabe fest.</translation>
-    </message>
-    <message>
         <source>The mode “%1” corrects no skew.</source>
         <translation>Im Modus „%1“ wird keine Schräglage korrigiert.</translation>
     </message>
@@ -18338,10 +18252,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Programs and updates</source>
         <translation>Programme und Updates</translation>
-    </message>
-    <message>
-        <source>Set by the Hot Folder task</source>
-        <translation>Legt die Hot-Folder-Aufgabe fest</translation>
     </message>
     <message>
         <source>Ghostscript not function-checked</source>

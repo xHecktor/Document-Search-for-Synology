@@ -17,12 +17,8 @@ def choose_folder_caption():
     return SettingsProcessingTexts.tr("Choose folder …")
 
 
-def build(dialog):
+def build_recognition(dialog, layout):
     config = dialog.config
-    host = dialog._page_hosts['processing'].widget()
-    layout = host.layout()
-    layout.setContentsMargins(16, 16, 16, 16)
-    layout.setSpacing(12)
     text = Section(SettingsProcessingTexts.tr("Text recognition")); layout.addWidget(text)
     form = Form(); text.add(form)
     from ..ocr.engines import CHOICES
@@ -95,14 +91,21 @@ def build(dialog):
     if window is not None and hasattr(window, 'tool_updates'): window.tool_updates.changed.connect(dialog.refresh_ocr_options)
     mode_changed()
     yield
+
+
+def build_placement(dialog, layout):
     placement = Section(SettingsProcessingTexts.tr("Storage of OCR results")); layout.addWidget(placement)
     placement.add(Hint(SettingsProcessingTexts.tr("Applies to “In this app”, ABBYY and other programs. In the OCR window the storage can be changed per job and reset to this default.")))
     from .ocr_placement import PlacementForm
-    dialog.placement = PlacementForm(config, deferred=True)
+    dialog.placement = PlacementForm(dialog.config, deferred=True)
     placement.add(dialog.placement)
     for _ in dialog.placement.build_steps(): yield
     dialog.placement.changed.connect(dialog.update_dirty)
     yield
+
+
+def build_external(dialog, layout):
+    config = dialog.config
     external = Section(SettingsProcessingTexts.tr("External OCR")); layout.addWidget(external)
     dialog.abbyy_page_reserve = dialog.number(config.abbyy_page_reserve, 1, 5000)
     from .processing_tasks import ProcessingTasks
@@ -137,9 +140,13 @@ def build(dialog):
     dialog.external_ocr_recursive = CheckBox(SettingsProcessingTexts.tr("Also search subfolders of the return folder")); dialog.external_ocr_recursive.setChecked(config.external_ocr_recursive)
     external.add(dialog.external_ocr_recursive); external.add(Hint(SettingsProcessingTexts.tr("Default for new jobs; can be changed per job in the PDF check, step 3.")))
     yield
+
+
+def build_saved_checks(dialog, layout):
+    window = dialog.parentWidget()
     cache_section = Section(SettingsProcessingTexts.tr("Saved PDF checks")); layout.addWidget(cache_section)
     cache_form = Form(); cache_section.add(cache_form)
-    dialog.pdf_audit_cache_limit = dialog.number(config.pdf_audit_cache_limit, 100, 100000)
+    dialog.pdf_audit_cache_limit = dialog.number(dialog.config.pdf_audit_cache_limit, 100, 100000)
     cache_form.add_row(SettingsProcessingTexts.tr("At most files"), dialog.pdf_audit_cache_limit)
     dialog.audit_cache_status = Hint(SettingsProcessingTexts.tr("Being checked …"))
     clear = Button(SettingsProcessingTexts.tr("Clear …")); cache_form.add_row(SettingsProcessingTexts.tr("Stock"), dialog.audit_cache_status, clear)
@@ -166,6 +173,17 @@ def build(dialog):
         finally: cache.close()
     submit(dialog, 'audit_cache_statistics', statistics, lambda result: cache_result(dialog, result),
         lambda text:dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("The stock could not be checked. Check the diagnostics log.")))
+
+
+def build(dialog):
+    host = dialog._page_hosts['processing'].widget()
+    layout = host.layout()
+    layout.setContentsMargins(16, 16, 16, 16)
+    layout.setSpacing(12)
+    yield from build_recognition(dialog, layout)
+    yield from build_placement(dialog, layout)
+    yield from build_external(dialog, layout)
+    build_saved_checks(dialog, layout)
     layout.addStretch()
     yield
 

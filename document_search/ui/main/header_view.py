@@ -17,7 +17,6 @@ class HeaderViewTexts(QObject):
 class HeaderActions:
     edit_settings: Callable
     login: Callable
-    open_nas_check: Callable
     open_pdf_audit: Callable
     open_update_dialog: Callable
     refresh_connection_information: Callable
@@ -39,7 +38,7 @@ class HeaderWidgets:
     update_notice: Any = None
 
 
-def header_widgets(parent,runtime,preview_position,preview_visible,compact_controls,demo,actions):
+def header_widgets(parent,runtime,preview_position,preview_visible,demo,actions):
     view=HeaderWidgets()
     view.settings_button = Button(HeaderViewTexts.tr("Settings"))
     view.login_button = Button(HeaderViewTexts.tr("Sign in"))

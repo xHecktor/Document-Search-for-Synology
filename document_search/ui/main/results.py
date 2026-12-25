@@ -226,70 +226,77 @@ class ResultsController(QObject):
         menu.exec(view.viewport().mapToGlobal(position))
 
     def result_context_menu(self, hit, path):
-        from ..file_actions import browser_supported
         menu = QMenu(self.controls.dialog_parent)
         menu.setToolTipsVisible(True)
         if hit is None:
             return menu
-        multiple = len(self.selected_rows()) > 1
+        selected = self.selected_rows()
         from ..file_menu import populate
-        populate(self.file_commands, menu, self.selected_rows() or ((hit, path),))
+        populate(self.file_commands, menu, selected or ((hit, path),))
         menu.addSeparator()
-        if not multiple:
-            for raw, _ in photo_companions(self.controls.model, hit):
-                menu.addAction(ResultsTexts.tr("Open DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'open')).setData("open_dng")
-                menu.addAction(ResultsTexts.tr("Download DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'download')).setData("download_dng")
-            if not hit.is_dir and (path is None or not path.content_available):
-                size = file_size(hit.size)
-                preview_action = menu.addAction(ResultsTexts.tr("Load preview (%1)").replace("%1", size), self.request_full_preview_from_menu)
-                preview_action.setData("preview")
-                set_enabled(preview_action, not self.runtime.demo or path is not None, ResultsTexts.tr("No usable preview is confirmed for this result."))
-                try:
-                    from ...preview.policy import preview_acquisition_limit
-                    limit=preview_acquisition_limit(hit.name)
-                    if hit.size is not None and hit.size > limit:
-                        set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
-                        preview_action.setToolTip(ResultsTexts.tr("The file exceeds the technical preview limit."))
-                except SearchError as error:
-                    set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
-                    preview_action.setToolTip(str(error))
-            browser = menu.addAction(ResultsTexts.tr("View in browser"), lambda: self.services.files.act(hit, 'local_browser'))
-            browser.setObjectName('local_browser')
-            set_enabled(browser, browser_supported(hit))
-            if not browser_supported(hit):
-                browser.setToolTip(ResultsTexts.tr("The browser cannot display this file type"))
-        if multiple:
+        if len(selected) > 1:
             menu.addAction(ResultsTexts.tr("Load previews for selection"), lambda: self.services.batch.start('preview'))
-        if not multiple:
-            item=menu.addAction(ResultsTexts.tr("Show in File Station"),lambda:self.services.drive.file_station(hit))
-            item.setData("file_station")
-            item.setObjectName('file_station')
-            station_available=hit.source!='drive'
-            set_enabled(item,station_available,ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
-            item.setToolTip(self.services.drive.browser_session_notice(ResultsTexts.tr("File Station"), hit) if station_available else ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
-            drive_action=menu.addAction(ResultsTexts.tr("Open in Synology Drive"),lambda:self.services.drive.browser(hit))
-            drive_action.setData("drive")
-            drive_action.setObjectName('drive_browser')
-            drive_available=hit.source=='drive' or hit.share_path.startswith('/home/')
-            set_enabled(drive_action,drive_available,ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
-            drive_action.setToolTip(self.services.drive.browser_session_notice(ResultsTexts.tr("Synology Drive"), hit) if drive_available else ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
-            if self.services.drive.can_open_photos(hit):
-                photos_action = menu.addAction(ResultsTexts.tr("Open in Synology Photos"), lambda: self.services.drive.photos_browser(hit))
-                photos_action.setData("open_photos")
-                photos_action.setToolTip(ResultsTexts.tr("Sign in to Synology Photos in the browser first."))
-            if hit.photo_coordinates:
-                from ..photo_map import embedded_map_available, show_on_map
-
-                if embedded_map_available():
-                    menu.addAction(ResultsTexts.tr("Show on map"),
-                                   lambda: show_on_map(self.controls.dialog_parent, hit.photo_coordinates))
-            menu.addSeparator()
-        if multiple:
             menu.addAction(ResultsTexts.tr("Clear selection"), self.controls.table.clearSelection)
-        elif path is None:
-            menu.addAction(ResultsTexts.tr("Check path mapping"), lambda: self.edit_storage_settings(getattr(hit, 'account_id', None)))
+        else:
+            self.add_file_actions(menu, hit, path)
+            self.add_nas_actions(menu, hit)
+            menu.addSeparator()
+            if path is None:
+                menu.addAction(ResultsTexts.tr("Check path mapping"), lambda: self.edit_storage_settings(getattr(hit, 'account_id', None)))
         menu.action_refs = menu.actions()
         return menu
+
+    def add_file_actions(self, menu, hit, path):
+        """DNG of a photo, preview and local browser for one result."""
+        from ..file_actions import browser_supported
+        for raw, _ in photo_companions(self.controls.model, hit):
+            menu.addAction(ResultsTexts.tr("Open DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'open')).setData("open_dng")
+            menu.addAction(ResultsTexts.tr("Download DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'download')).setData("download_dng")
+        if not hit.is_dir and (path is None or not path.content_available):
+            size = file_size(hit.size)
+            preview_action = menu.addAction(ResultsTexts.tr("Load preview (%1)").replace("%1", size), self.request_full_preview_from_menu)
+            preview_action.setData("preview")
+            set_enabled(preview_action, not self.runtime.demo or path is not None, ResultsTexts.tr("No usable preview is confirmed for this result."))
+            try:
+                from ...preview.policy import preview_acquisition_limit
+                limit=preview_acquisition_limit(hit.name)
+                if hit.size is not None and hit.size > limit:
+                    set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
+                    preview_action.setToolTip(ResultsTexts.tr("The file exceeds the technical preview limit."))
+            except SearchError as error:
+                set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
+                preview_action.setToolTip(str(error))
+        browser = menu.addAction(ResultsTexts.tr("View in browser"), lambda: self.services.files.act(hit, 'local_browser'))
+        browser.setObjectName('local_browser')
+        set_enabled(browser, browser_supported(hit))
+        if not browser_supported(hit):
+            browser.setToolTip(ResultsTexts.tr("The browser cannot display this file type"))
+
+    def add_nas_actions(self, menu, hit):
+        """File Station, Synology Drive, Synology Photos and the map for one result."""
+        drive = self.services.drive
+        item=menu.addAction(ResultsTexts.tr("Show in File Station"),lambda:self.services.drive.file_station(hit))
+        item.setData("file_station")
+        item.setObjectName('file_station')
+        station_available=hit.source!='drive'
+        set_enabled(item,station_available,ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
+        item.setToolTip(drive.browser_session_notice(ResultsTexts.tr("File Station"), hit) if station_available else ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
+        drive_action=menu.addAction(ResultsTexts.tr("Open in Synology Drive"),lambda:self.services.drive.browser(hit))
+        drive_action.setData("drive")
+        drive_action.setObjectName('drive_browser')
+        drive_available=hit.source=='drive' or hit.share_path.startswith('/home/')
+        set_enabled(drive_action,drive_available,ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
+        drive_action.setToolTip(drive.browser_session_notice(ResultsTexts.tr("Synology Drive"), hit) if drive_available else ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
+        if drive.can_open_photos(hit):
+            photos_action = menu.addAction(ResultsTexts.tr("Open in Synology Photos"), lambda: self.services.drive.photos_browser(hit))
+            photos_action.setData("open_photos")
+            photos_action.setToolTip(ResultsTexts.tr("Sign in to Synology Photos in the browser first."))
+        if hit.photo_coordinates:
+            from ..photo_map import embedded_map_available, show_on_map
+
+            if embedded_map_available():
+                menu.addAction(ResultsTexts.tr("Show on map"),
+                               lambda: show_on_map(self.controls.dialog_parent, hit.photo_coordinates))
 
     def ocr_selected(self, fallback=None):
         from ...ocr.entry import eligible

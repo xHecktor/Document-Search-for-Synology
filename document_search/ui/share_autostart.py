@@ -62,7 +62,6 @@ def start(window):
     passwords = account_passwords(window, config)
 
     def done(summary):
-        window.share_autoconnect_summary = summary
         if summary.get('connected'):
             connected(window)
         # Open windows show the new state (storage locations, network shares).
@@ -74,17 +73,21 @@ def start(window):
                   lambda event: share_autoconnect.run(config, backend, event, passwords=passwords), done)
 
 
+def forget_unreachable(window, runtime):
+    services = [getattr(window, 'service', None), *getattr(runtime, 'account_services', {}).values()]
+    for service in services:
+        forget = getattr(getattr(service, 'resolver', None), 'forget_unreachable', None)
+        if callable(forget):
+            forget()
+
+
 def connected(window):
     """After a successful "Connect", forget unreachable shares and determine the routes of the loaded
     results again in the background. Returns the task (or ``None``)."""
     if window is None or getattr(window, 'closing', False):
         return None
     runtime = getattr(window, '_runtime', None)
-    services = [getattr(window, 'service', None), *getattr(runtime, 'account_services', {}).values()]
-    for service in services:
-        forget = getattr(getattr(service, 'resolver', None), 'forget_unreachable', None)
-        if callable(forget):
-            forget()
+    forget_unreachable(window, runtime)
     model, drive = getattr(window, 'model', None), getattr(window, 'drive', None)
     rows = list(getattr(model, 'rows', ()) or ())
     if not rows or drive is None or not hasattr(window, 'files'):

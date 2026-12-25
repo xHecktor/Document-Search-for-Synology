@@ -97,6 +97,37 @@ def bind_dirty_steps(dialog,host):
             if signal is not None:signal.connect(dialog.update_dirty);widget.setProperty('dirtyBound',True);break
         yield
 
+
+def show_finished_page(host):
+    body=host.widget();body.show()
+    layout=body.layout()
+    layout.setContentsMargins(*([tokens.SPACE_XL]*4));layout.setSpacing(tokens.SPACE_L)
+    layout.setProperty('marginMode','kit');layout.setProperty('spacingMode','inherited')
+    spacers=[layout.takeAt(i) for i in reversed(range(layout.count())) if layout.itemAt(i).spacerItem() is not None]
+    for item in reversed(spacers):layout.addItem(item)
+    loading=host.__dict__.get('_loading')
+    if loading:loading.hide()
+    from .splitter_metrics import watch_splitters
+    watch_splitters(host)
+    from PySide6.QtWidgets import QApplication
+    routing=getattr(QApplication.instance(),'_sds_wheel_routing',None)
+    if routing:routing.register_tree(host)
+
+
+def show_failed_page(host):
+    loading=host.__dict__.get('_loading')
+    if loading:
+        loading.setText(SettingsLanguageTexts.tr("This page could not be loaded. Close the settings and open them again."))
+        loading.set_tone('error');loading.show()
+
+
+def current_step(builder):
+    """Function and line where a page builder waits, for the log."""
+    while getattr(builder,'gi_yieldfrom',None) is not None:builder=builder.gi_yieldfrom
+    frame=getattr(builder,'gi_frame',None)
+    return frame.f_code.co_name+':'+str(frame.f_lineno) if frame else 'complete'
+
+
 def advance_page(dialog,key):
     import inspect,time
     from .latency import _opening
@@ -116,30 +147,14 @@ def advance_page(dialog,key):
         try:next(dialog._page_builders[key])
         except StopIteration:
             complete=True;dialog._built_pages.add(key)
-            host=dialog._page_hosts[key];body=host.widget();body.show()
-            layout=body.layout()
-            layout.setContentsMargins(*([tokens.SPACE_XL]*4));layout.setSpacing(tokens.SPACE_L)
-            layout.setProperty('marginMode','kit');layout.setProperty('spacingMode','inherited')
-            spacers=[layout.takeAt(i) for i in reversed(range(layout.count())) if layout.itemAt(i).spacerItem() is not None]
-            for item in reversed(spacers):layout.addItem(item)
-            loading=host.__dict__.get('_loading')
-            if loading:loading.hide()
-            from .splitter_metrics import watch_splitters
-            watch_splitters(host)
-            from PySide6.QtWidgets import QApplication
-            routing=getattr(QApplication.instance(),'_sds_wheel_routing',None)
-            if routing:routing.register_tree(host)
+            show_finished_page(dialog._page_hosts[key])
             dialog.page_ready.emit(key)
     except Exception as error:
         dialog._built_pages.discard(key)
         dialog._page_errors[key]=error
         from ..diagnostics import failure
         failure('settings_page',error,name=key)
-        host=dialog._page_hosts[key]
-        loading=host.__dict__.get('_loading')
-        if loading:
-            loading.setText(SettingsLanguageTexts.tr("This page could not be loaded. Close the settings and open them again."))
-            loading.set_tone('error');loading.show()
+        show_failed_page(dialog._page_hosts[key])
         raise
     finally:
         _opening.reset(token);dialog._building_page=previous;dialog._dirty_ready=ready
@@ -150,10 +165,7 @@ def advance_page(dialog,key):
             for meter in (measurement,page_measurement):
                 if meter and not meter.reported:meter.track(task)
         if complete and measurement:measurement.done('page:'+key)
-        builder=dialog._page_builders.get(key)
-        while getattr(builder,'gi_yieldfrom',None) is not None:builder=builder.gi_yieldfrom
-        frame=getattr(builder,'gi_frame',None)
-        phase=(frame.f_code.co_name+':'+str(frame.f_lineno)) if frame else 'complete'
+        phase=current_step(dialog._page_builders.get(key))
         elapsed=round((time.perf_counter()-started)*1000,2)
         # Keep acceptance reports and the rotating log available for real errors.
         if elapsed>50:event('ui_prepare',name=key,phase=phase,elapsed_ms=elapsed)
@@ -209,6 +221,14 @@ def build_visible(dialog,key):
     else:QTimer.singleShot(0,dialog,tick)
 
 
+def window_busy(owner):
+    """The main window works on a search or the user is typing."""
+    import time
+    activity=getattr(owner,'activity',None)
+    return bool(getattr(owner,'jobs',None) or getattr(owner,'prefetch_pending',False)
+                or activity is not None and time.monotonic()-activity.last_input_at<.35)
+
+
 def schedule_page(dialog,key,*,track_opening=True):
     if key in dialog._built_pages or key in dialog._page_pending:return
     from PySide6.QtCore import QTimer
@@ -222,10 +242,8 @@ def schedule_page(dialog,key,*,track_opening=True):
         owner=dialog.parentWidget()
         if getattr(owner,'closing',False):return
         if key in dialog._built_pages or key in dialog._page_errors:return
-        activity=getattr(owner,'activity',None)
         visible_search = key == 'search' and dialog.isVisible() and dialog.tabs.stack.currentWidget() is dialog._page_hosts[key]
-        if not visible_search and (getattr(owner,'jobs',None) or getattr(owner,'prefetch_pending',False)
-                or activity is not None and time.monotonic()-activity.last_input_at<.35):
+        if not visible_search and window_busy(owner):
             dialog._page_pending.add(key);QTimer.singleShot(50,dialog,tick);return
         # Positive timer intervals leave native input and debounce timers time
         # to run. Batch tiny bookkeeping yields within a short idle slice.
@@ -689,24 +707,40 @@ def build_diagnosis(dialog):
     from .settings_diagnosis import attach_steps
     yield from attach_steps(dialog,dialog._page_hosts['diagnosis'].widget())
 
-def collect_values(dialog):
-    values=dialog.config.to_settings()
-    if "network_servers" in dialog.__dict__ or "network_not_this_nas" in dialog.__dict__:values["network_shares"]={"servers":list(getattr(dialog,"network_servers",dialog.config.network_servers)),"not_this_nas":list(getattr(dialog,"network_not_this_nas",dialog.config.network_not_this_nas))}
+def field_value(widget,unknown):
+    if hasattr(widget,'isChecked'):return widget.isChecked()
+    if hasattr(widget,'currentData'):return widget.currentData()
+    if isinstance(widget, LimitField):return widget.limit()
+    if hasattr(widget,'value') and callable(widget.value):return widget.value()
+    if hasattr(widget,'text') and callable(widget.text):return widget.text()
+    return unknown
+
+
+def write_photo_choices(values,photo_boxes):
+    for account in values.get('accounts', ()):
+        boxes = photo_boxes.get(account['account_storage_id'])
+        if boxes is not None:
+            account['photos_personal'], account['photos_shared'] = (box.isChecked() for box in boxes)
+
+
+def write_field_values(dialog,values,managed):
+    """Values of the built pages; the managed list of devices has its own address fields."""
     aliases={'url':'dsm_url','timeout':'timeout_seconds','ca':'ca_bundle','office':'office_executable','logging_enabled':'diagnostic_logging'}
-    fields={name:aliases.get(name,name) for name in ATTRIBUTE_PAGES}
-    nas = dialog.__dict__.get('nas_devices')
-    managed = bool(nas and nas.devices)
-    for field,key in fields.items():
+    for field,page in ATTRIBUTE_PAGES.items():
+        key=aliases.get(field,field)
         if managed and field in {'url', 'ca', 'timeout', 'drive_web_url'}:
             continue
         if key not in values or field not in dialog.__dict__:continue
-        if ATTRIBUTE_PAGES.get(field)=='processing' and 'processing' not in dialog._built_pages:continue
-        widget=dialog.__dict__[field]
-        if hasattr(widget,'isChecked'):values[key]=widget.isChecked()
-        elif hasattr(widget,'currentData'):values[key]=widget.currentData()
-        elif isinstance(widget, LimitField):values[key]=widget.limit()
-        elif hasattr(widget,'value') and callable(widget.value):values[key]=widget.value()
-        elif hasattr(widget,'text') and callable(widget.text):values[key]=widget.text()
+        if page=='processing' and 'processing' not in dialog._built_pages:continue
+        values[key]=field_value(dialog.__dict__[field],values[key])
+
+
+def collect_values(dialog):
+    values=dialog.config.to_settings()
+    if "network_servers" in dialog.__dict__ or "network_not_this_nas" in dialog.__dict__:values["network_shares"]={"servers":list(getattr(dialog,"network_servers",dialog.config.network_servers)),"not_this_nas":list(getattr(dialog,"network_not_this_nas",dialog.config.network_not_this_nas))}
+    nas = dialog.__dict__.get('nas_devices')
+    managed = bool(nas and nas.devices)
+    write_field_values(dialog,values,managed)
     if 'processing' in dialog._built_pages and 'placement' in dialog.__dict__:values.update(dialog.placement.values())
     if 'processing_tasks' in dialog.__dict__:values['abbyy_task_name']=dialog.processing_tasks.default_name
     if 'storage' in dialog._built_pages:
@@ -733,11 +767,7 @@ def collect_values(dialog):
         if changes:
             config = Config.from_settings(values)
             values = apply_device_settings(config, changes).to_settings()
-    photo_boxes = dialog.__dict__.get('photo_account_boxes', {})
-    for account in values.get('accounts', ()):
-        boxes = photo_boxes.get(account['account_storage_id'])
-        if boxes is not None:
-            account['photos_personal'], account['photos_shared'] = (box.isChecked() for box in boxes)
+    write_photo_choices(values, dialog.__dict__.get('photo_account_boxes', {}))
     account_form = dialog.__dict__.get('account_settings')
     if account_form is not None and (account_form.drafts or account_form.standard_profile is not None):
         from ..config.settings import Config

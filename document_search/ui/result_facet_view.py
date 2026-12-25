@@ -35,77 +35,80 @@ class ResultFacetView:
             return
         observations.count('result_filters_rebuilt')
         self._presented_facets = signature
-        previous_selection = previous[1] if previous else None
+        previous_values, previous_selection = previous[:2] if previous else (None, None)
         old_categories, old_extensions, old_shares = self.category_counts, self.extension_counts, self.share_counts
+        old_owners = self.owner_counts, self.owner_names
+        old_labels = self.drive_label_counts
         area = scroll_parent(self)
         position = area.verticalScrollBar().value() if area else None
         recycle = str(values.get('recycle', 0))
         if self.recycle_count.text() != recycle:
             self.recycle_count.setText(recycle)
             self.update_recycle_tooltip()
-        account_counts = values.get('accounts', {})
-        if (previous_selection is None or previous_selection.account_id != self.current.account_id
-                or account_counts != self.account_counts):
-            self.account_counts = account_counts
-            self.set_account_selection(self.current.account_id)
-        source_counts = values.get('sources', {})
-        if (previous_selection is None or previous_selection.match_source != self.current.match_source
-                or source_counts != self.source_counts):
-            self.source_counts = source_counts
-            self.set_match_sources(self.match_source.checked_values())
+        self.show_account_and_source_counts(values, previous_selection)
         availability = values.get('availability', {})
-        if previous is None or availability != previous[0].get('availability', {}):
+        if previous_values is None or availability != previous_values.get('availability', {}):
             self.availability.update_counts(availability)
-        self.category_counts = retain_counts(self.category_counts, values["categories"])
-        previous_endings = set(self.extension_counts)
-        self.extension_counts = retain_counts(self.extension_counts, values["extensions"])
-        self.share_counts = retain_counts(self.share_counts, values["shares"])
-        old_folders = self.known.get("folders", {})
-        self.known["folders"] = retain_counts(old_folders, values.get("folders", {}))
-        if (old_folders != self.known["folders"] or previous_selection is None
-                or previous_selection.folders != self.current.folders
-                or previous_selection.excluded_folders != self.current.excluded_folders):
-            self.shares.set_folders(self.known["folders"], self.current.folders, self.current.excluded_folders)
-        incoming_photos = values.get('photos', {})
-        old_owners = self.owner_counts, self.owner_names
-        old_labels = self.drive_label_counts
-        self.owner_counts = values.get('owners', {})
-        self.drive_label_counts = values.get('drive_labels', {})
-        self.owner_names = values.get('owner_names', {})
-        previous_photos = getattr(self, 'photo_counts', {})
-        self.photo_counts = {field: retain_counts(previous_photos.get(field, {}), incoming_photos.get(field, {}))
-                             for field in photo_fields()}
+        self.remember_counts(values, previous_selection)
         self.restoring = True
         try:
-            if (previous_selection is None or previous_selection.owners != self.current.owners
-                    or old_owners != (self.owner_counts, self.owner_names)):
+            if self.selection_changed(previous_selection, 'owners') or old_owners != (self.owner_counts, self.owner_names):
                 self.sync_owners()
-            if (previous_selection is None or previous_selection.drive_labels != self.current.drive_labels
-                    or old_labels != self.drive_label_counts):
+            if self.selection_changed(previous_selection, 'drive_labels') or old_labels != self.drive_label_counts:
                 self.sync_drive_labels()
             self.sync_photo_facets()
-            if (previous_selection is None or previous_selection.categories != self.current.categories
-                    or old_categories != self.category_counts):
+            if self.selection_changed(previous_selection, 'categories') or old_categories != self.category_counts:
                 self.sync_list(self.categories, self.category_counts, self.current.categories, "category")
-            if (previous_selection is None or previous_selection.extensions != self.current.extensions
-                    or old_extensions != self.extension_counts):
+            if self.selection_changed(previous_selection, 'extensions') or old_extensions != self.extension_counts:
                 # While typing, keep selections already made since the last facet job.
                 endings = (self.extension_choices.checked_values() if self.extension_timer.isActive()
                            else self.current.extensions.split(","))
                 self.sync_list(self.extension_choices, self.extension_counts,
                                tuple(ending.strip() for ending in endings if ending.strip()), "extension")
-            if (previous_selection is None or previous_selection.shares != self.current.shares
-                    or old_shares != self.share_counts):
+            if self.selection_changed(previous_selection, 'shares') or old_shares != self.share_counts:
                 self.sync_list(self.shares, self.share_counts, self.current.shares, "share")
         finally:
             self.restoring = False
         if any(self.photo_terms.values()) and self.translate_photo_terms(self.current) != self.current:
             # Stored tag/place/person words, once matching entries are loaded.
             QTimer.singleShot(0, self, lambda: self.restore(self.translate_photo_terms(self.current)))
-        if self.current.extensions and previous_endings != set(self.extension_counts):
+        if self.current.extensions and set(old_extensions) != set(self.extension_counts):
             self.update_chips()
         if area and area.verticalScrollBar().value() != position:
             area.verticalScrollBar().setValue(position)
+
+    def selection_changed(self, previous, *fields):
+        """Has the user's choice for one of ``fields`` changed since the last counts (or are there none yet)?"""
+        return previous is None or any(getattr(previous, field) != getattr(self.current, field) for field in fields)
+
+    def show_account_and_source_counts(self, values, previous_selection):
+        account_counts = values.get('accounts', {})
+        if self.selection_changed(previous_selection, 'account_id') or account_counts != self.account_counts:
+            self.account_counts = account_counts
+            self.set_account_selection(self.current.account_id)
+        source_counts = values.get('sources', {})
+        if self.selection_changed(previous_selection, 'match_source') or source_counts != self.source_counts:
+            self.source_counts = source_counts
+            self.set_match_sources(self.match_source.checked_values())
+
+    def remember_counts(self, values, previous_selection):
+        """Values seen before stay in the lists with 0 while the same search loads more results."""
+        from .photo_filters import photo_fields
+
+        self.category_counts = retain_counts(self.category_counts, values["categories"])
+        self.extension_counts = retain_counts(self.extension_counts, values["extensions"])
+        self.share_counts = retain_counts(self.share_counts, values["shares"])
+        old_folders = self.known.get("folders", {})
+        self.known["folders"] = retain_counts(old_folders, values.get("folders", {}))
+        if old_folders != self.known["folders"] or self.selection_changed(previous_selection, 'folders', 'excluded_folders'):
+            self.shares.set_folders(self.known["folders"], self.current.folders, self.current.excluded_folders)
+        self.owner_counts = values.get('owners', {})
+        self.drive_label_counts = values.get('drive_labels', {})
+        self.owner_names = values.get('owner_names', {})
+        incoming_photos = values.get('photos', {})
+        previous_photos = getattr(self, 'photo_counts', {})
+        self.photo_counts = {field: retain_counts(previous_photos.get(field, {}), incoming_photos.get(field, {}))
+                             for field in photo_fields()}
 
     def sync_owners(self):
         selected = self.current.owners

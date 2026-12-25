@@ -22,6 +22,10 @@ class ResultFilterTexts(QObject):
     pass
 
 
+def category_of(ending):
+    return next((key for key, (_, endings) in CATEGORIES.items() if ending in endings), "other")
+
+
 class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
     changed = Signal(object)
     nas_requested = Signal(object)
@@ -309,7 +313,7 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         for widget in (self.kind, self.availability):
             widget.currentIndexChanged.connect(self.notify)
         for widget in (self.min_bytes, self.max_bytes):
-            widget.changed.connect(lambda widget=widget: self.size_changed(widget))
+            widget.changed.connect(self.notify)
         for widget in (
             self.dates_enabled,
             self.created_enabled,
@@ -317,10 +321,6 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
             self.include_recycle,
         ):
             widget.toggled.connect(self.notify)
-
-    def size_changed(self,widget):
-        if self.restoring:return
-        self.notify()
 
     def choose_locations(self):
         if self.restoring:return
@@ -550,6 +550,12 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         for widget in (self.created_from, self.created_to):
             set_enabled(widget, self.created_enabled.isChecked(), reason)
 
+    def with_group_endings(self, filters):
+        """File type groups become their endings; a group without endings stays."""
+        endings={v.strip().casefold().lstrip('.') for v in filters.extensions.split(',') if v.strip()}
+        for key in filters.categories:endings.update(self.group_members(key))
+        return replace(filters,extensions=', '.join(sorted(endings)),categories=tuple(key for key in filters.categories if not self.group_members(key)))
+
     def restore(self, filters):
         if isinstance(filters, Filters):
             filters = ResultFilters.from_dict(
@@ -566,9 +572,7 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         self.complete()
         filters=self.translate_photo_terms(filters)
         self.photo_terms={name:getattr(filters,name) for name,_ in PHOTO_TERMS}
-        endings={v.strip().casefold().lstrip('.') for v in filters.extensions.split(',') if v.strip()}
-        for key in filters.categories:endings.update(self.group_members(key))
-        filters=replace(filters,extensions=', '.join(sorted(endings)),categories=tuple(key for key in filters.categories if not self.group_members(key)))
+        filters=self.with_group_endings(filters)
         self.extension_timer.stop()
         self._typed_endings=set()
         self.restoring = True
@@ -626,42 +630,34 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
             self.restoring = False
         self.notify()
 
+    def sync_extensions(self, counts, selected, *, update_entry=False):
+        selected = tuple(key.strip().lstrip(".").casefold() for key in selected)
+        for category, group in self.extension_groups.items():
+            subset = {key: value for key, value in counts.items() if category_of(key) == category}
+            chosen = tuple(key for key in selected if category_of(key) == category)
+            labels = {key: extension_label(key) for key in set(subset) | set(chosen)}
+            group.sync(subset, chosen, labels)
+            if any(not subset.get(key) for key in chosen):
+                self.types_section.set_expanded(True)
+                self.categories.entries[category].layout().itemAt(0).widget().set_expanded(True)
+        self.update_group_states(set(selected))
+        # The free entry only contains endings absent from the visible list.
+        shown=set(self.extension_choices.checkboxes)
+        free=set(selected)-shown
+        typed={v.strip().lstrip('.').casefold() for v in self.extensions.text().split(',') if v.strip().lstrip('.')}
+        if update_entry and free!=typed:
+            self.extensions.blockSignals(True);self.extensions.setText(', '.join(sorted(free)));self.extensions.blockSignals(False)
+
     def sync_list(self, widget, counts, selected, dimension, *, update_entry=False):
         if dimension == "extension":
-            selected = tuple(key.strip().lstrip(".").casefold() for key in selected)
-            for category, group in self.extension_groups.items():
-                accepts = (
-                    lambda key: next(
-                        (c for c, (_, exts) in CATEGORIES.items() if key in exts),
-                        "other",
-                    )
-                    == category
-                )
-                subset = {key: value for key, value in counts.items() if accepts(key)}
-                chosen = tuple(key for key in selected if accepts(key))
-                labels = {key: extension_label(key) for key in set(subset) | set(chosen)}
-                group.sync(subset, chosen, labels)
-                if any(not subset.get(key) for key in chosen):
-                    self.types_section.set_expanded(True)
-                    self.categories.entries[category].layout().itemAt(0).widget().set_expanded(True)
-            self.update_group_states(set(selected))
-            # The free entry only contains endings absent from the visible list.
-            shown=set(self.extension_choices.checkboxes)
-            free=set(selected)-shown
-            typed={v.strip().lstrip('.').casefold() for v in self.extensions.text().split(',') if v.strip().lstrip('.')}
-            if update_entry and free!=typed:
-                self.extensions.blockSignals(True);self.extensions.setText(', '.join(sorted(free)));self.extensions.blockSignals(False)
+            self.sync_extensions(counts, selected, update_entry=update_entry)
+            return
+        if dimension=="category":
+            endings={v.strip() for v in self.current.extensions.split(",") if v.strip()}
+            selected=tuple(set(selected)|{key for key in CATEGORIES if self.group_members(key) & endings})
+            widget.sync(counts, selected, category_labels(), list(CATEGORIES))
         else:
-            if dimension=="category":
-                endings={v.strip() for v in self.current.extensions.split(",") if v.strip()}
-                selected=tuple(set(selected)|{key for key in CATEGORIES if self.group_members(key) & endings})
-            labels = category_labels() if dimension == "category" else None
-            widget.sync(
-                counts,
-                selected,
-                labels,
-                list(CATEGORIES) if dimension == "category" else None,
-            )
+            widget.sync(counts, selected)
 
     def show_more(self, *args):
         self.shares.refresh_visibility()

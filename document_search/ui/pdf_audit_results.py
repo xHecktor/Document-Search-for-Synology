@@ -1,5 +1,4 @@
-"""AuditResults: fixed inputs for one application task group."""
-"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
+"""Result table of the PDF check: marks, menus and opening files."""
 
 
 from .theme import set_enabled

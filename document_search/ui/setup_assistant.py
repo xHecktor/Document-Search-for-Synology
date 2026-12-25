@@ -251,38 +251,50 @@ class SetupAssistant(WorkspaceDialog):
         installed = sum(program['installed'] for program in programs.values())
         errors = any(program['failed'] for program in programs.values())
         selected_programs = any(program['selected'] for program in programs.values())
-        states = (
-            'warning' if self.connection_failed else 'done' if self.connection_checked else 'open',
-            'warning' if self.login_failed else 'done' if self.logged_in else 'open',
-            'warning' if 'error' in mapped else 'done' if 'ready' in mapped else 'open',
-            'warning' if errors else 'done' if installed else 'open',
-            'done' if self.connection_checked and self.logged_in else 'open',
-        )
+        states = self.step_states(mapped, installed, errors)
         for number, state in enumerate(states):
             self.navigation.set_state(number, state)
             self.navigation.set_optional(number, number == 2 and not mapped or
                                          number == 3 and not (installed or selected_programs or errors))
             enabled = not busy and (number <= self.reached or self.connection_checked and self.logged_in)
             self.navigation.set_step_enabled(number, enabled)
+        self.refresh_buttons(index, busy)
+        self.footer.note.setText(SetupAssistantTexts.tr("Required for search") if index<2 else SetupAssistantTexts.tr("Optional, later under Settings") if index<4 else '')
+        self.refresh_summary(states, installed)
+
+    def step_states(self, mapped, installed, errors):
+        return (
+            'warning' if self.connection_failed else 'done' if self.connection_checked else 'open',
+            'warning' if self.login_failed else 'done' if self.logged_in else 'open',
+            'warning' if 'error' in mapped else 'done' if 'ready' in mapped else 'open',
+            'warning' if errors else 'done' if installed else 'open',
+            'done' if self.connection_checked and self.logged_in else 'open',
+        )
+
+    def refresh_buttons(self, index, busy):
         self.back_button.setVisible(index>0);self.skip_button.setVisible(index in (2,3))
         running = SetupAssistantTexts.tr("An operation is running.")
         self.next_button.setText(SetupAssistantTexts.tr("Start search") if index==4 else SetupAssistantTexts.tr("Next"))
-        allowed=(self.connection_checked if index==0 else self.logged_in if index in (1,4) else True)
-        set_enabled(self.next_button,allowed and not busy,SetupAssistantTexts.tr("Check the connection first.") if index==0 else SetupAssistantTexts.tr("Sign in to DSM first.") if index in (1,4) else running)
+        if index==0:allowed,reason=self.connection_checked,SetupAssistantTexts.tr("Check the connection first.")
+        elif index in (1,4):allowed,reason=self.logged_in,SetupAssistantTexts.tr("Sign in to DSM first.")
+        else:allowed,reason=True,running
+        set_enabled(self.next_button,allowed and not busy,reason)
         set_enabled(self.check_button,not busy,running)
         set_enabled(self.login_button,(not busy or self.challenge is not None),running)
         set_enabled(self.back_button,not busy,running);set_enabled(self.skip_button,not busy,running)
         for field in (self.url,self.username):set_enabled(field,not busy and not self.existing_identity,SetupAssistantTexts.tr("Edit the address and user in the account."))
-        self.footer.note.setText(SetupAssistantTexts.tr("Required for search") if index<2 else SetupAssistantTexts.tr("Optional, later under Settings") if index<4 else '')
-        lines=self.summary_lines
-        lines[0].set_state('ready' if self.connection_checked else 'neutral',SetupAssistantTexts.tr("Reachable") if self.connection_checked else SetupAssistantTexts.tr("Open"),self.url.text())
-        lines[1].set_state('ready' if self.logged_in else 'neutral',SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Open"),self.username.text())
+
+    def refresh_summary(self, states, installed):
+        """Overview on the last page."""
+        connection,login,storage,programs=self.summary_lines[:4]
+        connection.set_state('ready' if self.connection_checked else 'neutral',SetupAssistantTexts.tr("Reachable") if self.connection_checked else SetupAssistantTexts.tr("Open"),self.url.text())
+        login.set_state('ready' if self.logged_in else 'neutral',SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Open"),self.username.text())
         count=sum(bool(self.storage_page.mapping_root(i)) for i in range(self.storage_page.mappings.rowCount()))
-        lines[2].set_state(STEP_TONES[states[2]], SetupAssistantTexts.tr("%n folder(s) assigned", '', count))
+        storage.set_state(STEP_TONES[states[2]], SetupAssistantTexts.tr("%n folder(s) assigned", '', count))
         selected=[NAMES[k] for k,b in self.boxes.items() if b.isChecked()]
         #: %1 counts the programs present, %2 those selected for installation.
         summary = SetupAssistantTexts.tr("%1 present · %2 selected for installation").replace('%1', str(installed)).replace('%2', str(len(selected)))
-        lines[3].set_state(STEP_TONES[states[3]],summary, ', '.join(selected))
+        programs.set_state(STEP_TONES[states[3]],summary, ', '.join(selected))
 
     def refresh_programs(self):
         for key,line in self.program_status.items():

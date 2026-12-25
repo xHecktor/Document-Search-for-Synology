@@ -1,4 +1,4 @@
-"""Draft NAS filters behind the chip row; replaces the hidden NasSearchPanel.
+"""Draft NAS filters behind the chip row.
 
 Pure state with a change signal. Search words live only in the search field;
 this object holds hit type, conditions and the fields older saved searches
@@ -126,6 +126,3 @@ class NasFilterState(QObject):
         self.base = replace(self.base, photos=True, **filters)
         self.changed.emit()
 
-    def set_exact_terms(self, terms):
-        self.base = replace(self.base, exact_terms=tuple(terms))
-        self.changed.emit()

@@ -6,7 +6,7 @@ from .theme import set_enabled
 from document_search import external
 from dataclasses import replace
 from pathlib import Path
-from PySide6.QtCore import QObject, QThreadPool, Signal
+from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal
 
 from ..errors import ConfigurationError, SearchError
 from ..drive.paths import Availability, ResolvedPath
@@ -128,6 +128,11 @@ class FileActions(QObject):
         if len(self.pending_actions) >= w.transfers.manager.maximum:
             w.drive.show_error(FileActionTexts.tr("Too many file tasks. Finish or cancel running transfers first."))
             return
+        self.start_action(hit, operation, service, key)
+
+    def start_action(self, hit, operation, service, key):
+        """Check route, size and free space on a worker, then decide in the GUI thread how to go on."""
+        w = self.window
         token = object()
         self.pending_actions[key] = token
         handed_over = [False]
@@ -136,106 +141,25 @@ class FileActions(QObject):
                 self.pending_actions.pop(key, None)
         generation = w.query_generation
         if operation == 'preview':
-            w.preview_button.setChecked(True)
-            w.preview_timer.stop()
-            previous = w.jobs.get(w.preview_id)
-            if previous:
-                previous.cancelled.set()
-            w.preview_id = None
-        from .activity import row_key
-        if operation=='preview':
-            w.preview.set_state('loading')
-            w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='checking_route')
+            self.announce_preview(hit)
         set_enabled(w.cancel_button, True)
         w.status.setText(FileActionTexts.tr("Checking file and access path …"))
         w.status.show()
+        def outdated():
+            return w.closing or task.cancelled.is_set() or self.service_for(hit) is not service
         def prepared(value):
             # completed can enter a modal loop before the worker's finished signal.
             handed_over[0]=True;performed=False
             try:
                 if w.action_id == task.identifier:
                     w.action_id = None
-                if w.closing or task.cancelled.is_set() or self.service_for(hit) is not service or operation == 'preview' and generation != w.query_generation:
+                if outdated():
                     return
                 if operation == 'preview':
-                    if w.preview_id != task.identifier:
-                        return
-                    current, _ = w.selected()
-                    if not current or current.source != hit.source or current.share_path != hit.share_path:
+                    if not self.preview_expected(hit, task, generation):
                         return
                     w.preview_id = None
-                route, size, needs_loading, space = value
-                if operation=='preview':
-                    w.activity.record('preview_route',row_key=row_key(hit),source=hit.source,state=route.availability.value if route else 'download')
-                if operation == 'preview':
-                    from ..preview.policy import preview_acquisition_limit
-                    try:
-                        limit = preview_acquisition_limit(hit.name)
-                        if size is not None and size > limit:
-                            self.reject_preview(FileActionTexts.tr("The file exceeds the technical preview limit."), operation)
-                            return
-                    except ConfigurationError as error:
-                        self.reject_preview(str(error),operation)
-                        return
-                if operation == 'folder':
-                    if route is None:
-                        import posixpath
-                        parent=posixpath.dirname(hit.share_path)
-                        w.drive.file_station(replace(hit,share_path=parent,name=posixpath.basename(parent),is_dir=True))
-                        w.statusBar().clearMessage();w.status.setText(FileActionTexts.tr("Folder is not connected as a drive; opened in File Station."));w.status.show()
-                        return
-                    needs_loading = False
-                access = storage_route(route)
-                confirmed = getattr(service, 'preview_confirmed', lambda _: False)(hit)
-                opening = operation in ('open', 'local_browser') and access != 'local' and not confirmed
-                make_space = space is not None and space.needs_confirmation
-                if opening or make_space:
-                    from .open_confirmation import confirm_remote_open
-                    self.confirming = True
-                    try:
-                        choice = confirm_remote_open(
-                            w, (hit,), size or 0, int(size is None),
-                            file_station=access == 'online' and hit.source != 'drive',
-                            groups={access: (size or 0, int(size is None))},
-                            space=space, preview=not opening,
-                        )
-                    finally:
-                        self.confirming = False
-                    if w.closing or task.cancelled.is_set() or self.service_for(hit) is not service:
-                        return
-                    if choice == 'file_station':
-                        w.drive.file_station(hit)
-                        w.status.setText(FileActionTexts.tr("File opened in File Station."))
-                        w.status.show()
-                        return
-                    if choice == 'cancel':
-                        w.status.setText(FileActionTexts.tr("File action canceled."))
-                        w.status.show()
-                        if operation == 'preview':
-                            w.preview.show_message(FileActionTexts.tr("Preview not loaded."))
-                            w.preview.set_online(True)
-                        return
-                if needs_loading and size is not None and size > MAX_DOWNLOAD_BYTES:
-                    self.reject_preview(FileActionTexts.tr("The file exceeds the download limit."), operation)
-                    return
-                if needs_loading and not self.confirm(hit, size):
-                    self.reject_preview(FileActionTexts.tr("Preview or provisioning canceled."), operation)
-                    return
-                if w.closing or task.cancelled.is_set() or self.service_for(hit) is not service:
-                    return
-                if operation == 'preview' and (generation != w.query_generation or w.selected()[0] != hit):
-                    return
-                if operation == 'preview' and not w.demo and hasattr(service, 'confirm_preview'):
-                    service.confirm_preview(hit)
-                max_bytes = None
-                if opening:
-                    from ..config.settings import MEGABYTE
-                    limit = open_limit(w.config, access, home=getattr(service, 'network_home', False))
-                    if size is not None and limit is not None:
-                        max_bytes = max(size, limit * MEGABYTE)
-                self.perform(hit, operation, route, finished=release, make_space=make_space,
-                             expected_access=access, max_bytes=max_bytes)
-                performed=True
+                performed=self.continue_action(hit, operation, service, generation, value, outdated, release)
             except (SearchError,OSError) as error:
                 self.reject_preview(str(error),operation)
             finally:
@@ -252,6 +176,121 @@ class FileActions(QObject):
         if operation == 'preview':
             w.preview_id = task.identifier
             w.preview.set_online(True,busy=True)
+
+    def announce_preview(self, hit):
+        from .activity import row_key
+        w = self.window
+        w.preview_button.setChecked(True)
+        w.preview_timer.stop()
+        previous = w.jobs.get(w.preview_id)
+        if previous:
+            previous.cancelled.set()
+        w.preview_id = None
+        w.preview.set_state('loading')
+        w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='checking_route')
+
+    def preview_expected(self, hit, task, generation):
+        """Is the preview still about this search, this task and the selected row?"""
+        w = self.window
+        if generation != w.query_generation or w.preview_id != task.identifier:
+            return False
+        current, _ = w.selected()
+        return bool(current and current.source == hit.source and current.share_path == hit.share_path)
+
+    def continue_action(self, hit, operation, service, generation, value, outdated, release):
+        """``True`` as soon as the action has been handed to ``perform``, which then calls ``release``."""
+        w = self.window
+        route, size, needs_loading, space = value
+        if operation == 'preview' and not self.preview_allowed(hit, route, size):
+            return False
+        if operation == 'folder':
+            if route is None:
+                self.show_parent_in_file_station(hit)
+                return False
+            needs_loading = False
+        access = storage_route(route)
+        confirmed = getattr(service, 'preview_confirmed', lambda _: False)(hit)
+        opening = operation in ('open', 'local_browser') and access != 'local' and not confirmed
+        make_space = space is not None and space.needs_confirmation
+        if (opening or make_space) and not self.ask_to_open(hit, operation, access, size, space, opening, outdated):
+            return False
+        if needs_loading and not self.loading_allowed(hit, operation, size) or outdated():
+            return False
+        if operation == 'preview':
+            if generation != w.query_generation or w.selected()[0] != hit:
+                return False
+            if not w.demo and hasattr(service, 'confirm_preview'):
+                service.confirm_preview(hit)
+        max_bytes = self.largest_size(service, access, size) if opening else None
+        self.perform(hit, operation, route, finished=release, make_space=make_space,
+                     expected_access=access, max_bytes=max_bytes)
+        return True
+
+    def largest_size(self, service, access, size):
+        """The file may grow up to the limit for opening without asking again."""
+        from ..config.settings import MEGABYTE
+        limit = open_limit(self.window.config, access, home=getattr(service, 'network_home', False))
+        return None if size is None or limit is None else max(size, limit * MEGABYTE)
+
+    def preview_allowed(self, hit, route, size):
+        from .activity import row_key
+        from ..preview.policy import preview_acquisition_limit
+        self.window.activity.record('preview_route',row_key=row_key(hit),source=hit.source,state=route.availability.value if route else 'download')
+        try:
+            limit = preview_acquisition_limit(hit.name)
+        except ConfigurationError as error:
+            self.reject_preview(str(error),'preview')
+            return False
+        if size is not None and size > limit:
+            self.reject_preview(FileActionTexts.tr("The file exceeds the technical preview limit."), 'preview')
+            return False
+        return True
+
+    def loading_allowed(self, hit, operation, size):
+        if size is not None and size > MAX_DOWNLOAD_BYTES:
+            self.reject_preview(FileActionTexts.tr("The file exceeds the download limit."), operation)
+            return False
+        if not self.confirm(hit, size):
+            self.reject_preview(FileActionTexts.tr("Preview or provisioning canceled."), operation)
+            return False
+        return True
+
+    def show_parent_in_file_station(self, hit):
+        import posixpath
+        w = self.window
+        parent=posixpath.dirname(hit.share_path)
+        w.drive.file_station(replace(hit,share_path=parent,name=posixpath.basename(parent),is_dir=True))
+        w.statusBar().clearMessage();w.status.setText(FileActionTexts.tr("Folder is not connected as a drive; opened in File Station."));w.status.show()
+
+    def ask_to_open(self, hit, operation, access, size, space, opening, outdated):
+        """Ask before opening through the network or freeing cache space; ``True`` means go on."""
+        from .open_confirmation import confirm_remote_open
+        w = self.window
+        self.confirming = True
+        try:
+            choice = confirm_remote_open(
+                w, (hit,), size or 0, int(size is None),
+                file_station=access == 'online' and hit.source != 'drive',
+                groups={access: (size or 0, int(size is None))},
+                space=space, preview=not opening,
+            )
+        finally:
+            self.confirming = False
+        if outdated():
+            return False
+        if choice == 'file_station':
+            w.drive.file_station(hit)
+            w.status.setText(FileActionTexts.tr("File opened in File Station."))
+            w.status.show()
+            return False
+        if choice == 'cancel':
+            w.status.setText(FileActionTexts.tr("File action canceled."))
+            w.status.show()
+            if operation == 'preview':
+                w.preview.show_message(FileActionTexts.tr("Preview not loaded."))
+                w.preview.set_online(True)
+            return False
+        return True
 
     def open_folder(self,hit,containing_folder=False):
         """Keep filesystem validation on the worker; missing bindings use File Station."""
@@ -284,75 +323,38 @@ class FileActions(QObject):
             w.preview.set_state('loading')
             w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='reading_content')
         generation = w.query_generation
+        options = {'make_space': True} if make_space else {}
+        if expected_access is not None and hasattr(service, 'preview_confirmed'):
+            options['expected_access'] = expected_access
+        if prepared_route and prepared_route.availability == Availability.ONLINE:
+            options['provider'] = True
         def run(cancelled):
-            from ..preview.policy import preview_acquisition_limit
-            options = {'make_space': True} if make_space else {}
-            if expected_access is not None and hasattr(service, 'preview_confirmed'):
-                options['expected_access'] = expected_access
-            if prepared_route and prepared_route.availability == Availability.ONLINE:
-                options['provider'] = True
-
-            if operation == 'folder':
-                route = prepared_route
-            elif w.demo:
-                route = prepared_route or service.obtain_file(hit,cancelled)
-            elif operation == 'preview':
-                route = service.obtain_file(hit, cancelled, max_bytes=preview_acquisition_limit(hit.name), **options)
-            else:
-                if max_bytes is not None:
-                    options['max_bytes'] = max_bytes
-                route = service.obtain_file(hit, cancelled, **options)
+            from ..errors import UserCancelled
+            route = self.obtain_route(hit, operation, service, prepared_route, max_bytes, options, cancelled)
             if route is None:
                 raise ConfigurationError(lambda: FileActionTexts.tr("No checked access path available."))
             if cancelled.is_set() or self.service_for(hit) is not service:
-                from ..errors import UserCancelled
                 raise UserCancelled()
+            result = None
             if operation == 'preview':
-                if route.availability == Availability.ONLINE:
-                    request = service.prepare_full_preview(hit,cancelled)
-                    preview = service.preview_full(hit,request,cancelled)
-                else:
-                    from ..preview.reader import read_preview
-                    from ..transfers import measure_speed
-                    with measure_speed(getattr(service, 'transfer_manager', None), 'smb' if not route.is_local else None):
-                        preview = read_preview(route.path, cancelled, office_executable=w.config.office_executable,
-                                               max_bytes=preview_acquisition_limit(hit.name),
-                                               text_ready=lambda preview: self.office_text_ready.emit(
-                                                   (service, generation, hit, route, task.identifier, preview)))
-                if hasattr(service, 'touch_cached'):
-                    service.touch_cached(hit, route)
-                return route,preview
-            if operation == 'download':
+                result = self.read_preview(hit, service, route, cancelled, lambda preview: self.office_text_ready.emit(
+                    (service, generation, hit, route, task.identifier, preview)))
+            elif operation == 'download':
                 # Copy the already acquired route: do not request the same original twice.
                 from ..downloads import copy_to_downloads, destination_folder
-                destination = destination_folder(w.config)
-                return route,copy_to_downloads(route.path,destination,hit.name,cancelled)
-            if operation == 'folder':
+                return route,copy_to_downloads(route.path,destination_folder(w.config),hit.name,cancelled)
+            elif operation == 'folder':
                 external.reveal((route.path,), service.reveal_files)
+                return route,None
             elif operation == 'local_browser':
-                if route.availability == Availability.ONLINE:
-                    # Explicit browser action permits bounded hydration on this worker.
-                    from ..preview.policy import MAX_DOWNLOAD_BYTES
-                    limit = MAX_DOWNLOAD_BYTES
-                    count = 0
-                    with Path(route.path).open('rb') as stream:
-                        while block := stream.read(65536):
-                            if cancelled.is_set():
-                                from ..errors import UserCancelled
-                                raise UserCancelled()
-                            count += len(block)
-                            if count > limit:
-                                raise ConfigurationError(lambda: FileActionTexts.tr("The file exceeds the download limit."))
-                from ..drive.windows_files import open_in_browser
-                open_in_browser(route.path)
+                self.open_in_browser(route, cancelled)
+            elif w.demo and prepared_route is not None and route.availability != Availability.CACHED:
+                service.open(hit)
             else:
-                if w.demo and prepared_route is not None and route.availability != Availability.CACHED:
-                    service.open(hit)
-                else:
-                    external.open_file(route.path, service.startfile)
-            if operation != 'folder' and hasattr(service, 'touch_cached'):
+                external.open_file(route.path, service.startfile)
+            if hasattr(service, 'touch_cached'):
                 service.touch_cached(hit, route)
-            return route,None
+            return route,result
         def ready(value):
             if task.cancelled.is_set() or self.service_for(hit) is not service:
                 return
@@ -361,35 +363,86 @@ class FileActions(QObject):
             route,result = value
             self.update_path(hit,route,keep_visible=True)
             if operation == 'preview':
-                current, _ = w.selected()
-                from .selection_keeper import hit_identity
-                if current and hit_identity(current) == hit_identity(hit) and generation == w.query_generation:
-                    w.preview_id = None
-                    w.preview_button.setChecked(True)
-                    w.preview_timer.stop()
-                    w.preview.show_details(hit,route,w.search_input.text())
-                    w.preview.show_preview(result,hit.name)
-                    w.preview.set_online(False)
+                if generation == w.query_generation:
+                    self.present_preview(hit, route, result)
             elif operation == 'download':
-                self.last_download = Path(result)
-                #: %1 file name.
-                w.status.setText(FileActionTexts.tr("Saved in Downloads: %1").replace('%1', self.last_download.name))
-                self.show_folder.show()
+                self.present_download(Path(result))
             else:
-                if operation == 'open' and route.availability != Availability.CACHED:
-                    w.open_preview.opened(task.identifier)
-                notice = (FileActionTexts.tr("Copy from the NAS. Changes are not transferred back.")
-                          if route.availability == Availability.CACHED else '')
-                #: %1 an optional note on the opened copy (may be empty).
-                w.status.setText(FileActionTexts.tr("File opened. %1").replace('%1', notice))
-                if operation!='folder' and (operation!='open' or w.open_preview.hit is None):
-                    self.refresh_route(hit,service=service)
+                self.present_opened(hit, operation, service, route, task.identifier)
         task = w.drive.action('file_'+operation,run,ready,pool=self.pool,finished=finished)
         if operation == 'open':
             w.open_preview.remember(task.identifier,hit)
         if operation == 'preview':
             w.preview_id = task.identifier
             w.preview.set_online(True,busy=True)
+
+    def obtain_route(self, hit, operation, service, prepared_route, max_bytes, options, cancelled):
+        if operation == 'folder':
+            return prepared_route
+        if self.window.demo:
+            return prepared_route or service.obtain_file(hit,cancelled)
+        if operation == 'preview':
+            from ..preview.policy import preview_acquisition_limit
+            return service.obtain_file(hit, cancelled, max_bytes=preview_acquisition_limit(hit.name), **options)
+        if max_bytes is not None:
+            options = {**options, 'max_bytes': max_bytes}
+        return service.obtain_file(hit, cancelled, **options)
+
+    def read_preview(self, hit, service, route, cancelled, text_ready):
+        """Runs on a worker; a file that is only online is read by the NAS."""
+        if route.availability == Availability.ONLINE:
+            return service.preview_full(hit,service.prepare_full_preview(hit,cancelled),cancelled)
+        from ..preview.policy import preview_acquisition_limit
+        from ..preview.reader import read_preview
+        from ..transfers import measure_speed
+        with measure_speed(getattr(service, 'transfer_manager', None), 'smb' if not route.is_local else None):
+            return read_preview(route.path, cancelled, office_executable=self.window.config.office_executable,
+                                max_bytes=preview_acquisition_limit(hit.name), text_ready=text_ready)
+
+    @staticmethod
+    def open_in_browser(route, cancelled):
+        from ..drive.windows_files import open_in_browser
+        from ..errors import UserCancelled
+        if route.availability == Availability.ONLINE:
+            # Explicit browser action permits bounded hydration on this worker.
+            count = 0
+            with Path(route.path).open('rb') as stream:
+                while block := stream.read(65536):
+                    if cancelled.is_set():
+                        raise UserCancelled()
+                    count += len(block)
+                    if count > MAX_DOWNLOAD_BYTES:
+                        raise ConfigurationError(lambda: FileActionTexts.tr("The file exceeds the download limit."))
+        open_in_browser(route.path)
+
+    def present_download(self, path):
+        self.last_download = path
+        #: %1 file name.
+        self.window.status.setText(FileActionTexts.tr("Saved in Downloads: %1").replace('%1', path.name))
+        self.show_folder.show()
+
+    def present_opened(self, hit, operation, service, route, identifier):
+        w = self.window
+        cached = route.availability == Availability.CACHED
+        if operation == 'open' and not cached:
+            w.open_preview.opened(identifier)
+        notice = FileActionTexts.tr("Copy from the NAS. Changes are not transferred back.") if cached else ''
+        #: %1 an optional note on the opened copy (may be empty).
+        w.status.setText(FileActionTexts.tr("File opened. %1").replace('%1', notice))
+        if operation!='folder' and (operation!='open' or w.open_preview.hit is None):
+            self.refresh_route(hit,service=service)
+
+    def present_preview(self, hit, route, preview):
+        from .selection_keeper import hit_identity
+        w = self.window
+        current, _ = w.selected()
+        if current and hit_identity(current) == hit_identity(hit):
+            w.preview_id = None
+            w.preview_button.setChecked(True)
+            w.preview_timer.stop()
+            w.preview.show_details(hit,route,w.search_input.text())
+            w.preview.show_preview(preview,hit.name)
+            w.preview.set_online(False)
 
     def refresh_route(self,hit,*,service=None):
         """Only metadata/cache validation on the existing I/O worker pool."""
@@ -415,56 +468,50 @@ class FileActions(QObject):
 
         w = self.window
         identity = hit_identity(hit)
+        def same_file(candidate):
+            return hit_identity(candidate) == identity and candidate.account_id == hit.account_id and candidate.source == hit.source
         current, _ = w.selected()
         generation=w.query_generation
-        follow = bool(keep_visible and current and hit_identity(current) == identity)
-        for row,(candidate,_) in enumerate(self.window.model.rows):
-            if (hit_identity(candidate) == identity and candidate.account_id == hit.account_id
-                    and candidate.source == hit.source):
-                self.window.model.rows[row] = candidate,route
-                cache = getattr(self.window.model,'cache',None)
+        for row,(candidate,_) in enumerate(w.model.rows):
+            if same_file(candidate):
+                w.model.rows[row] = candidate,route
+                cache = getattr(w.model,'cache',None)
                 if cache is not None and row < len(cache.rows) and hit_identity(cache.rows[row][0]) == identity:
                     cache.rows[row] = candidate,route
-                self.window.model.dataChanged.emit(self.window.model.index(row,0),self.window.model.index(row,self.window.model.columnCount()-1))
-        selected, _ = self.window.selected()
-        preview_hit=getattr(self.window.preview,'storage_hit',None)
-        if (selected and preview_hit
-                and hit_identity(selected) == identity and hit_identity(preview_hit) == identity
-                and selected.account_id == hit.account_id and preview_hit.account_id == hit.account_id
-                and selected.source == hit.source and preview_hit.source == hit.source):
-            self.window.preview.update_availability(route)
-        from PySide6.QtCore import QTimer
+                w.model.dataChanged.emit(w.model.index(row,0),w.model.index(row,w.model.columnCount()-1))
+        selected, _ = w.selected()
+        preview_hit=getattr(w.preview,'storage_hit',None)
+        if selected and preview_hit and same_file(selected) and same_file(preview_hit):
+            w.preview.update_availability(route)
         def status_changed():
             if w.closing or generation!=w.query_generation:return
             w.update_load_controls()
             w.refresh_facets()
         QTimer.singleShot(0,w,status_changed)
-        if follow:
-            # A status-column sort can move the opened hit from row 150 to
-            # row 1. Preserve its current selection and on-screen position.
-            from PySide6.QtCore import QTimer, QItemSelectionModel
-            from PySide6.QtWidgets import QAbstractItemView
+        if keep_visible and current and hit_identity(current) == identity:
+            QTimer.singleShot(0, w, lambda: self.follow_result(identity, current.variant_index))
 
-            def follow_result():
-                if w.closing:
-                    return
-                selected_row = None
-                for row,(candidate,_) in enumerate(w.model.rows):
-                    if (hit_identity(candidate) == identity
-                            and candidate.variant_index == current.variant_index):
-                        selected_row = row
-                        break
-                if selected_row is None:
-                    return
-                index = w.proxy.mapFromSource(w.model.index(selected_row,0))
-                if not index.isValid():
-                    return  # An explicit active filter can exclude this state.
-                selection = w.table.selectionModel()
-                selection.select(index, QItemSelectionModel.SelectionFlag.Select | QItemSelectionModel.SelectionFlag.Rows)
-                selection.setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
-                w.table.scrollTo(index, QAbstractItemView.ScrollHint.PositionAtCenter)
+    def follow_result(self, identity, variant_index):
+        """A status-column sort can move the opened hit from row 150 to
+        row 1. Preserve its current selection and on-screen position."""
+        from .selection_keeper import hit_identity
+        from PySide6.QtCore import QItemSelectionModel
+        from PySide6.QtWidgets import QAbstractItemView
 
-            QTimer.singleShot(0, w, follow_result)
+        w = self.window
+        if w.closing:
+            return
+        row = next((row for row,(candidate,_) in enumerate(w.model.rows)
+                    if hit_identity(candidate) == identity and candidate.variant_index == variant_index), None)
+        if row is None:
+            return
+        index = w.proxy.mapFromSource(w.model.index(row,0))
+        if not index.isValid():
+            return  # An explicit active filter can exclude this state.
+        selection = w.table.selectionModel()
+        selection.select(index, QItemSelectionModel.SelectionFlag.Select | QItemSelectionModel.SelectionFlag.Rows)
+        selection.setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
+        w.table.scrollTo(index, QAbstractItemView.ScrollHint.PositionAtCenter)
 
 
     def reveal_download(self):

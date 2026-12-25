@@ -1,11 +1,10 @@
-from dataclasses import replace
-"""Search generations, paging, counts and task lifecycle orchestration."""
+"""Start and stop the main search; connects paging, presentation, related terms and actions."""
+from dataclasses import dataclass, fields, replace
 from ..theme import set_enabled
 from PySide6.QtCore import QTimer, QObject, Signal
 from PySide6.QtWidgets import QWidget
 from ...errors import SearchError
 from ...config.accounts import account_id
-from dataclasses import dataclass
 from ..workers import Task
 from typing import Any
 from .search_context import SearchContext
@@ -51,6 +50,11 @@ class SearchFlowControls:
     reconnect_button: Any
     connection_notice: Any
 
+def part_controls(control_type, controls):
+    """The controls that one part of the search flow needs."""
+    return control_type(**{field.name: getattr(controls, field.name) for field in fields(control_type)})
+
+
 class SearchFlow(QObject):
     dictionary_changed=Signal()
     login_requested=Signal()
@@ -71,7 +75,6 @@ class SearchFlow(QObject):
 
     set_connection_status_requested=Signal(object)
 
-    start_requested=Signal(object)
 
     cancel_full_preview_requested=Signal(object)
 
@@ -107,16 +110,16 @@ class SearchFlow(QObject):
         self.related.interpretation_changed.connect(self.update_interpretation)
         self.related.schedule_requested.connect(self.schedule_fetch)
         from .search_presentation import SearchPresentation, SearchPresentationControls, SearchPresentationActions
-        self.search_presentation = SearchPresentation(SearchPresentationControls.from_controls(controls), context,
-            SearchPresentationActions(entry_count_presentation=callback(self, 'count_presentation'), entry_filter_scope_sentence=callback(self, 'filter_scope_sentence'), entry_universal_count=callback(self, 'universal_count'), entry_update_results_heading=callback(self, 'update_results_heading'), maybe_probe_related=callback(self, 'maybe_probe_related'), restore_results_workspace=callback(self, 'restore_results_workspace'), search_running=callback(self, 'search_running'), show_offline=callback(self, 'show_offline'), is_offline=lambda: self.offline), related=self.related)
+        self.search_presentation = SearchPresentation(part_controls(SearchPresentationControls, controls), context,
+            SearchPresentationActions(entry_count_presentation=callback(self, 'count_presentation'), entry_filter_scope_sentence=callback(self, 'filter_scope_sentence'), entry_update_results_heading=callback(self, 'update_results_heading'), maybe_probe_related=callback(self, 'maybe_probe_related'), restore_results_workspace=callback(self, 'restore_results_workspace'), search_running=callback(self, 'search_running'), show_offline=callback(self, 'show_offline'), is_offline=lambda: self.offline), related=self.related)
         from .search_actions import SearchActions, SearchActionsControls, SearchActionsActions
-        self.search_actions = SearchActions(SearchActionsControls.from_controls(controls), context,
+        self.search_actions = SearchActions(part_controls(SearchActionsControls, controls), context,
             SearchActionsActions(busy=callback(self, 'busy'), clear_preview=callback(self, 'clear_preview'), connection_checked=self.connection_checked, observe_connection_error=callback(self, 'observe_connection_error'), resume_loading=callback(self, 'resume_loading'), session_expired=callback(self, 'session_expired'), set_connection_status=callback(self, 'set_connection_status'), show_offline=callback(self, 'show_offline'), start=callback(self, 'start'), is_offline=lambda: self.offline))
 
         from .search_paging import SearchPaging, SearchPagingControls, SearchPagingActions
         self.related.spelling_search_requested.connect(self.start_search)
-        self.paging = SearchPaging(SearchPagingControls.from_controls(controls), context,
-            SearchPagingActions(entry_advance_variant=callback(self, 'advance_variant'), entry_continue_after_count=callback(self, 'continue_after_count'), entry_fetch_results=callback(self, 'fetch_results'), entry_request_native_counts=callback(self, 'request_native_counts'), entry_resume_loading=callback(self, 'resume_loading'), entry_schedule_fetch=callback(self, 'schedule_fetch'), entry_scheduled_fetch=callback(self, 'scheduled_fetch'), entry_show_results=callback(self, 'show_results'), busy=callback(self, 'busy'), complete_related=callback(self, 'complete_related'), connection_confirmed=self.connection_confirmed, refresh_facets=callback(self, 'refresh_facets'), universal_count=callback(self, 'universal_count'), update_load_controls=callback(self, 'update_load_controls'), load_all=lambda: self.force_load_all), self.related)
+        self.paging = SearchPaging(part_controls(SearchPagingControls, controls), context,
+            SearchPagingActions(entry_advance_variant=callback(self, 'advance_variant'), entry_continue_after_count=callback(self, 'continue_after_count'), entry_fetch_results=callback(self, 'fetch_results'), entry_request_native_counts=callback(self, 'request_native_counts'), entry_resume_loading=callback(self, 'resume_loading'), entry_schedule_fetch=callback(self, 'schedule_fetch'), entry_scheduled_fetch=callback(self, 'scheduled_fetch'), entry_show_results=callback(self, 'show_results'), busy=callback(self, 'busy'), complete_related=callback(self, 'complete_related'), connection_confirmed=self.connection_confirmed, refresh_facets=callback(self, 'refresh_facets'), update_load_controls=callback(self, 'update_load_controls'), load_all=lambda: self.force_load_all), self.related)
 
     loaded_completely = forward('search_presentation', 'loaded_completely')
     count_presentation = forward('search_presentation', 'count_presentation')
@@ -260,10 +263,6 @@ class SearchFlow(QObject):
             batch.generation = self.search_progress.query_generation
         self.search_progress.search_aborted = True
         self.search_progress.expansion_waiting = False
-        confirming = self.tasks.jobs.get(optional(self.search_progress, 'confirm_id', None))
-        if confirming is not None:
-            confirming.cancelled.set()
-        self.search_progress.confirm_id = None
         # With loaded results nothing is lost: the footer shows "Loading stopped" and the buttons to
         # continue. Before the first page it stays "Search canceled".
         self.search_progress.load_halted = bool(self.controls.model.rows)
@@ -332,6 +331,18 @@ class SearchFlow(QObject):
         self.update_load_controls()
         self.update_results_heading()
 
+    def apply_waiting_filters(self):
+        """Filters of a history entry take effect with its search; a map selection belongs to the old results."""
+        if optional(self.query_state, 'history_filters_pending', False):
+            self.controls.proxy.set_filters(self.filter_state.pending_filters)
+            self.controls.search_state.set_filters(self.filter_state.pending_filters)
+            self.query_state.history_filters_pending = False
+        if self.controls.filters.current.map_group:
+            filters = replace(self.controls.filters.current, map_group=())
+            self.controls.filters.restore(filters)
+            self.controls.proxy.set_filters(filters)
+            self.controls.search_state.set_filters(filters)
+
     def execute_query(self, query, *, record_history=True):
         """Run an already prepared search using the normal result pipeline."""
         self.controls.status.hide()
@@ -343,15 +354,7 @@ class SearchFlow(QObject):
         connection = account_id(config.dsm_url, config.username) if config.dsm_url and config.username else ""
         self.last_search_scope = (config.account_id, connection, self.runtime.search_all_accounts, shared)
         self.controls.search_state.prepare(query)
-        if optional(self.query_state, 'history_filters_pending', False):
-            self.controls.proxy.set_filters(self.filter_state.pending_filters)
-            self.controls.search_state.set_filters(self.filter_state.pending_filters)
-            self.query_state.history_filters_pending = False
-        if self.controls.filters.current.map_group:
-            filters = replace(self.controls.filters.current, map_group=())
-            self.controls.filters.restore(filters)
-            self.controls.proxy.set_filters(filters)
-            self.controls.search_state.set_filters(filters)
+        self.apply_waiting_filters()
         active = self.controls.search_state.execute()
         self.search_progress.search_aborted = False
         self.search_progress.saved_count_recorded=False
@@ -360,10 +363,6 @@ class SearchFlow(QObject):
             try:self.controls.saved_store.record_use(name)
             except (OSError,SearchError):pass
         self.search_progress.universal_error = ''
-        confirming = self.tasks.jobs.get(optional(self.search_progress, 'confirm_id', None))
-        if confirming:
-            confirming.cancelled.set()
-        self.search_progress.confirm_id = None
         self.controls.nas_filters.instant = set()
         self.controls.proxy.set_nas_predicate(None)
         self.query_state._history_pending_identity = None
@@ -380,18 +379,8 @@ class SearchFlow(QObject):
         self.show_query_summary(query)
         self.stop_loading()
         self.related.prepare(query)
-        self.search_progress.stalled_offset = None
-        self.search_progress.server_warning = False
         self.search_progress.reported_total = None
-        self.search_progress.native_counts = None
-        self.search_progress.count_id = None
-        self.search_progress.count_state = 'not_requested'
-        self.search_progress.count_error = ''
-        self.search_progress.count_canceled = False
-        self.search_progress.count_resume = None
-        self.search_progress.end_state = 'not_observed'
-        self.search_progress.empty_probe = None
-        self.search_progress.last_results = None
+        self.search_progress.forget_results()
         self.search_progress.first_visible_page_at = None
         self.controls.start_panel.hide()
         self.restore_results_workspace()
@@ -401,7 +390,7 @@ class SearchFlow(QObject):
         self.controls.filters.reset_facets()
         self.clear_preview()
         self.controls.total.setToolTip('')
-        self.search_progress.keyword, self.search_progress.search_mode = (query.text, query.mode)
+        self.search_progress.keyword = query.text
         self.search_progress.query_filters = query
         self.search_progress.query_context_id = active.context_id
         self.search_progress.query_context_serial = 0
@@ -496,7 +485,7 @@ class SearchFlow(QObject):
             if kind=='session_check':self.set_connection_status('checking')
             self.tasks.pool.start(task);return
         self.busy(True)
-        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'office_install', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, SearchFlowTexts.tr("No cancellable job is running."))
+        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, SearchFlowTexts.tr("No cancellable job is running."))
         if kind == 'session_check':
             self.set_connection_status('checking')
         self.controls.status.setText(SearchFlowTexts.tr("Action in progress …"))
@@ -513,7 +502,6 @@ class SearchFlow(QObject):
         self.preview_state.preview_id = None
         self.preview_state.highlight_id = None
         self.filter_state.directory_id = None
-        self.tool_state.ocr_probe_id = None
         self.filter_state.facet_id = None
         self.tool_state.update_id = None
         if self.dialogs.settings_dialog:

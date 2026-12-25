@@ -16,7 +16,7 @@ class PlacementTexts(QObject):
 class PlacementForm(QWidget):
  changed=Signal()
  def __init__(self,config,parent=None,*,job=False,deferred=False):
-  super().__init__(parent);self.defaults=config;self.source=Path(PlacementTexts.tr("Invoice", "example file name")+'.pdf');self.roots=();self.job=job;self.syncing=False;self.names={};self.reading=set();self.wanted_folder=None
+  super().__init__(parent);self.defaults=config;self.source=Path(PlacementTexts.tr("Invoice", "example file name")+'.pdf');self.roots=();self.job=job;self.names={};self.reading=set();self.wanted_folder=None
   layout=QVBoxLayout(self);set_margins(layout,'flat');self.choices=RadioGroup(modes(),details_follow=True);layout.addWidget(self.choices);self.group=self.choices.group;self.buttons=self.choices.buttons;self.forms={};self.suffixes=[]
   self._steps=self._build()
   if not deferred:

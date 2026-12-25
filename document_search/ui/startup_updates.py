@@ -15,6 +15,18 @@ class StartupUpdateTexts(QObject):
 
 
 
+def update_text(available,app_version):
+    """At most three programs by name; a new version of the app comes first."""
+    tools=['<b>'+html.escape(NAMES[key]+' '+available[key])+'</b>' for key in NAMES if key in available]
+    extra=len(tools)-3;tools=tools[:3]
+    if extra>0:tools.append(StartupUpdateTexts.tr("and %n more",'',extra))
+    text=StartupUpdateTexts.tr("Updates available: %1").replace('%1',', '.join(tools))
+    if app_version:
+        text=StartupUpdateTexts.tr("%1 is available.").replace('%1','<b>Document Search for Synology '+html.escape(app_version)+'</b>')
+        if tools:text+=' '+StartupUpdateTexts.tr("Also: %1").replace('%1',', '.join(tools))
+    return text
+
+
 class StartupUpdates(QObject):
     def __init__(self,parent,settings,open_programs):
         super().__init__(parent);self.settings=settings;self.shown={};self.closed_versions={};self.signature=None
@@ -48,11 +60,4 @@ class StartupUpdates(QObject):
         signature=tuple(available.items())
         if signature==self.signature:return
         self.signature=signature;self.shown=available;self.never.setChecked(False)
-        tools=['<b>'+html.escape(NAMES[key]+' '+available[key])+'</b>' for key in NAMES if key in available]
-        extra=len(tools)-3;tools=tools[:3]
-        if extra>0:tools.append(StartupUpdateTexts.tr("and %n more",'',extra))
-        text=StartupUpdateTexts.tr("Updates available: %1").replace('%1',', '.join(tools))
-        if app_version:
-            text=StartupUpdateTexts.tr("%1 is available.").replace('%1','<b>Document Search for Synology '+html.escape(app_version)+'</b>')
-            if tools:text+=' '+StartupUpdateTexts.tr("Also: %1").replace('%1',', '.join(tools))
-        self.banner.set_text(INFO,text);self.banner.show()
+        self.banner.set_text(INFO,update_text(available,app_version));self.banner.show()

@@ -1,4 +1,4 @@
-"""WindowStatus: fixed inputs for one application task group."""
+"""States of the main window: buttons while busy, operators of this NAS and window layout."""
 
 
 from ..theme import set_enabled
@@ -19,7 +19,6 @@ class WindowStatusControls:
     cancel_button: Any
     connection: Any
     connection_button: Any
-    dialog_parent: Any
     filter_scroll: Any
     filters: Any
     login_button: Any

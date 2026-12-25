@@ -3,6 +3,8 @@
 from PySide6.QtCore import QObject, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
+from .shortcut_catalog import matches
+
 
 class PreviewInput(QObject):
     def __init__(self, pane):
@@ -47,42 +49,35 @@ class PreviewInput(QObject):
         in_popup = popup is not None and (obj is popup or popup.isAncestorOf(obj))
         if obj is not self.pane and not self.pane.isAncestorOf(obj) and not in_popup:
             return False
-        from .shortcut_catalog import matches
-        toolbar=self.pane.tools.toolbar
-        if getattr(toolbar,"customizing",False) and matches("escape",event):
-            event.accept()
-            if event.type()==QEvent.Type.KeyPress:toolbar.set_customizing(False)
-            return True
-        key = event.key()
-        pdf = self.pane.stack.currentWidget() is self.pane.pdf
-        image = self.pane.stack.currentWidget() is self.pane.image_view
-        search_enter=key in (Qt.Key.Key_Return,Qt.Key.Key_Enter) and obj in (self.pane.local_search,getattr(self.pane,"popup_query",None))
-        handled = (
-            search_enter
-            or
-            matches('find',event)
-            or any(matches(name,event) for name in ('next_match','previous_match','escape'))
-            or (
-                (pdf or image)
-                and any(matches(name,event) for name in ("zoom_in","zoom_out","fit"))
-            )
-        )
-        if not handled:
+        action = self.action(obj, event)
+        if action is None:
             return False
         event.accept()
-        if event.type() == QEvent.Type.ShortcutOverride:
-            return True
-        if matches('find',event):
-            self.pane.focus_document_search()
-        elif matches('next_match',event) or matches('previous_match',event) or search_enter:
-            self.pane.move_match(
-                -1 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1
-            )
-        elif matches('escape',event):
-            self.pane.escape_document_search()
-        elif matches('fit',event):
-            if image:self.pane.image_view.fit()
-            else:self.pane.pdf.setZoomMode(self.pane.pdf.ZoomMode.FitInView)
-        else:
-            self.pane.change_zoom(1/1.1 if key==Qt.Key.Key_Minus else 1.1)
+        if event.type() == QEvent.Type.KeyPress:
+            action()
         return True
+
+    def action(self, obj, event):
+        """What the key does in the preview; None leaves it to the focused widget."""
+        pane = self.pane
+        toolbar = pane.tools.toolbar
+        if getattr(toolbar, "customizing", False) and matches("escape", event):
+            return lambda: toolbar.set_customizing(False)
+        if matches('find', event):
+            return pane.focus_document_search
+        search_enter = (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                        and obj in (pane.local_search, getattr(pane, "popup_query", None)))
+        if search_enter or matches('next_match', event) or matches('previous_match', event):
+            return lambda: pane.move_match(-1 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1)
+        if matches('escape', event):
+            return pane.escape_document_search
+        shown = pane.stack.currentWidget()
+        if shown is not pane.pdf and shown is not pane.image_view:
+            return None
+        if matches('fit', event):
+            if shown is pane.image_view:
+                return pane.image_view.fit
+            return lambda: pane.pdf.setZoomMode(pane.pdf.ZoomMode.FitInView)
+        if matches('zoom_in', event) or matches('zoom_out', event):
+            return lambda: pane.change_zoom(1/1.1 if event.key() == Qt.Key.Key_Minus else 1.1)
+        return None

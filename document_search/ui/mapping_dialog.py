@@ -46,7 +46,8 @@ class MappingDialog(DeferredContents,QDialog):
         self.controller = scoped(base, settings, window)
         self.identifier = None
         self.checked = False
-        self._network_rows=getattr(settings,"windows_connections",());self._start=(prefix,root,kind);self._chosen_kind=None;self._manual_roots={};self.existing_row=None
+        self._network_rows=getattr(settings,"windows_connections",());self._start=(prefix,root,kind);self._chosen_kind=None;self._manual_roots={}
+        self.existing_row=None  # row of the settings page being edited; the test tool reads it
         self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if root else MappingDialogTexts.tr("Add storage location"))
         self.resize(1000,460)
         from .window_state import track_window
@@ -319,54 +320,73 @@ class MappingDialog(DeferredContents,QDialog):
     def prefill(self):
         from ..drive.mapping_candidates import candidates
         from ..config.settings import Config
-        from PySide6.QtCore import QSignalBlocker
         config = self.controller.config if self.controller is not None else getattr(self.settings, 'config', Config())
-        local=list(config.local_mappings);table=self.settings.__dict__.get('mappings');exact=None
+        local=list(config.local_mappings);exact=self.existing_row=None
+        for row,(nas,root,kind) in enumerate(self.listed_mappings()):
+            if nas==self.prefix.text() and root:exact=(root,kind);self.existing_row=row
+            if kind=='local' and root:
+                try:local.append(PathMapping(nas,root))
+                except SearchError:pass
+        self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
+        editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
+        self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if editing else MappingDialogTexts.tr("Add storage location"))
+        other_drive_user=self.other_drive_user(config)
+        selected='SMB' if other_drive_user else self.preferred_kind(exact,editing)
+        self.show_kinds(selected,other_drive_user)
+        target=self._manual_roots.get(selected,self._candidates[selected][0])
+        if exact and selected==exact[1]:target=exact[0]
+        elif editing and not exact and selected==self._start[2]:target=self._start[1]
+        self.root.setText(drive_root(target));self.sync_kind()
+        self.show_connection()
+        self.fit_content()
+
+    def listed_mappings(self):
+        """(NAS path, Windows path, kind) of the rows on the settings page."""
+        table=self.settings.__dict__.get('mappings')
+        if table is None:return
+        for row in range(table.rowCount()):
+            yield table.item(row,0).text(),self.settings.mapping_root(row),self.settings.mapping_kind(row)
+
+    def other_drive_user(self,config):
+        """User the Drive Client is signed in with if this is not the account of the app."""
         accounts = self.settings.__dict__.get('storage_accounts')
         binding = accounts.windows_bindings.get(config.dsm_url) if accounts is not None else None
         drive_user = binding.drive_user if binding else ''
-        drive_blocked = bool(drive_user and drive_user.casefold() != config.username.casefold())
-        if table is not None:
-            for row in range(table.rowCount()):
-                nas=table.item(row,0).text();root=self.settings.mapping_root(row);kind=self.settings.mapping_kind(row)
-                if nas==self.prefix.text() and root:exact=(row,root,kind)
-                if kind=='local' and root:
-                    try:local.append(PathMapping(nas,root))
-                    except SearchError:pass
-        self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
-        self.existing_row=exact[0] if exact else None
-        editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
-        self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if editing else MappingDialogTexts.tr("Add storage location"))
-        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'local' if self._candidates['local'][0] else 'SMB' if self._candidates['SMB'][0] else 'local')
-        if drive_blocked:
-            selected = 'SMB'
+        return drive_user if drive_user and drive_user.casefold() != config.username.casefold() else ''
+
+    def preferred_kind(self,exact,editing):
+        if self._chosen_kind:return self._chosen_kind
+        if exact:return exact[1]
+        if editing:return self._start[2]
+        return 'SMB' if self._candidates['SMB'][0] and not self._candidates['local'][0] else 'local'
+
+    def show_kinds(self,selected,other_drive_user):
+        from PySide6.QtCore import QSignalBlocker
         with QSignalBlocker(self.kind):
             self.kind.clear()
             for label,key in ((MappingDialogTexts.tr("Synology Drive"),'local'),(MappingDialogTexts.tr("Network share"),'SMB')):
-                target,display=self._candidates[key];self.kind.addItem(label+(' · '+display if display else ''),key)
-            if drive_blocked:
+                display=self._candidates[key][1];self.kind.addItem(label+(' · '+display if display else ''),key)
+            if other_drive_user:
                 #: %1 Windows user the Drive Client is signed in with.
-                self.kind.set_option_enabled('local', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
+                self.kind.set_option_enabled('local', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', other_drive_user))
             self.kind.setCurrentIndex(max(0,self.kind.findData(selected)))
-        target=self._manual_roots.get(selected,self._candidates[selected][0])
-        if exact and selected==exact[2]:target=exact[1]
-        elif editing and not exact and selected==self._start[2]:target=self._start[1]
-        self.root.setText(drive_root(target));self.sync_kind()
-        connected=bool(self._candidates['SMB'][0])
+
+    def show_connection(self):
+        """Button, state and account of the network connection."""
+        connected=bool(self._candidates['SMB'][0]);share=self.kind.currentData()=='SMB'
         letter=getattr(self,'_free_letter','')
         #: %1 free drive letter.
         self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='local' else
                                     MappingDialogTexts.tr("Network shares …") if connected else MappingDialogTexts.tr("Connect (drive %1) …").replace('%1',letter) if letter else MappingDialogTexts.tr("Connect …"))
         # With Synology Drive, "Choose folder …" is already next to the Windows path; only one button.
-        self.connect_button.setVisible(not connected and self.kind.currentData()=='SMB')
+        self.connect_button.setVisible(not connected and share)
         #: %1 drive letter or network path.
         self.connection_state.set_state('ready' if connected else 'neutral',MappingDialogTexts.tr("Connected through %1").replace('%1',self._candidates['SMB'][1]) if connected else MappingDialogTexts.tr("Not connected"))
         from .account_line import current_account
         account=current_account(self.settings)
         self.show_derived()
         #: %1 account name.
-        self.derived_note.setText(MappingDialogTexts.tr("signed in as %1").replace('%1',account.name) if account and self.kind.currentData()=='SMB' else '')
-        self.fit_content()
+        self.derived_note.setText(MappingDialogTexts.tr("signed in as %1").replace('%1',account.name) if account and share else '')
 
     def refresh_connection(self):
         # Query even without a chosen path, so "In Windows" in the tree shows the connections.
@@ -399,8 +419,6 @@ class MappingDialog(DeferredContents,QDialog):
     def update_apply(self, *args):
         set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Apply), self.checked or self.manual.isChecked(), MappingDialogTexts.tr("Check the mapping first or confirm it explicitly by hand."))
 
-    def browse_nas(self):
-        self.tree.setFocus()
 
     def browse_windows(self):
         if self.kind.currentData()=='SMB':
@@ -448,46 +466,11 @@ class MappingDialog(DeferredContents,QDialog):
         self.identifier = self.controller.run("mapping_wizard", lambda cancelled: path_available(mapping.windows_root, cancelled), self)
 
     def completed(self, identifier, kind, value):
-        if kind == 'mapping_connect':
-            if identifier != self.connection_identifier:return
-            self.connection_identifier=None
-            remote,letter,note=value
-            self._chosen_kind='SMB';self._manual_roots['SMB']=remote
-            from ..drive.windows_shares import text_of
-            #: %1 drive letter, %2 note on the server name used (may be empty).
-            self.set_note((MappingDialogTexts.tr("Connected through %1. %2").replace('%1',letter) if letter else
-                           MappingDialogTexts.tr("Connected. %2")).replace('%2',text_of(note)))
-            owner=self.settings.parentWidget()
-            if owner is not None and hasattr(owner,'storage'):owner.storage.read_windows()
-            self.refresh_connection();self.prefill();self.check()
-            return
-        if kind in ('mapping_connections','mapping_sessions'):
+        if kind in ('mapping_connect','mapping_connections','mapping_sessions'):
             if identifier!=self.connection_identifier:return
             self.connection_identifier=None
-            prefix,rows,*rest=value
-            if prefix!=self.prefix.text():return
-            if rest and rest[0]:self.owners=dict(rest[0])
-            self._network_rows=tuple(rows);self.tree.present_connections(rows,foreign=self.foreign());self.windows_loading.hide();self.windows_progress.hide()
-            self.connections_checked+=1
-            self.prefill()
-            if self.root.text():self.check()
-            if kind=='mapping_connections' and self.controller:
-                from ..drive.windows_shares import WindowsShares,known_servers,server_of
-                config = self.controller.config
-                backend=getattr(self.settings,'share_backend',None) or WindowsShares()
-                services=self.controller.nas_services(config) if hasattr(self.controller,'nas_services') else {}
-                services=services if isinstance(services,dict) else {}
-                def sessions(event):
-                    allowed=known_servers(config.dsm_url, config.network_servers)
-                    rows=tuple(r for r in backend.connections('',event) if server_of(r.remote) in allowed)
-                    # Compare the owners of the sign-ins here (like NetworkSharesDialog) instead of relying on the
-                    # state of the settings page (empty there as long as the page has not read them).
-                    owners={}
-                    if services:
-                        from ..drive.smb_owner import resolve_owners
-                        owners=resolve_owners({server_of(r.remote) for r in rows if r.connected},services,event)
-                    return prefix,rows,owners
-                self.connection_identifier=self.controller.run('mapping_sessions',sessions,self)
+            if kind=='mapping_connect':self.share_connected(*value)
+            else:self.connections_read(value,read_sessions=kind=='mapping_connections')
             return
         if identifier != self.identifier:
             return
@@ -495,6 +478,45 @@ class MappingDialog(DeferredContents,QDialog):
         self.checked = bool(value)
         self.set_note(MappingDialogTexts.tr("Windows path reachable. Please confirm the NAS path mapping yourself.") if value else MappingDialogTexts.tr("Windows path not reachable. Check the path, share and access rights."))
         self.update_apply()
+
+    def share_connected(self,remote,letter,note):
+        self._chosen_kind='SMB';self._manual_roots['SMB']=remote
+        from ..drive.windows_shares import text_of
+        #: %1 drive letter, %2 note on the server name used (may be empty).
+        self.set_note((MappingDialogTexts.tr("Connected through %1. %2").replace('%1',letter) if letter else
+                       MappingDialogTexts.tr("Connected. %2")).replace('%2',text_of(note)))
+        owner=self.settings.parentWidget()
+        if owner is not None and hasattr(owner,'storage'):owner.storage.read_windows()
+        self.refresh_connection();self.prefill();self.check()
+
+    def connections_read(self,value,*,read_sessions):
+        """The connections in Windows come first, their owners only from the second reading."""
+        prefix,rows,*rest=value
+        if prefix!=self.prefix.text():return
+        if rest and rest[0]:self.owners=dict(rest[0])
+        self._network_rows=tuple(rows);self.tree.present_connections(rows,foreign=self.foreign());self.windows_loading.hide();self.windows_progress.hide()
+        self.connections_checked+=1
+        self.prefill()
+        if self.root.text():self.check()
+        if read_sessions and self.controller:self.read_sessions(prefix)
+
+    def read_sessions(self,prefix):
+        from ..drive.windows_shares import WindowsShares,known_servers,server_of
+        config = self.controller.config
+        backend=getattr(self.settings,'share_backend',None) or WindowsShares()
+        services=self.controller.nas_services(config) if hasattr(self.controller,'nas_services') else {}
+        services=services if isinstance(services,dict) else {}
+        def sessions(event):
+            allowed=known_servers(config.dsm_url, config.network_servers)
+            rows=tuple(r for r in backend.connections('',event) if server_of(r.remote) in allowed)
+            # Compare the owners of the sign-ins here (like NetworkSharesDialog) instead of relying on the
+            # state of the settings page (empty there as long as the page has not read them).
+            owners={}
+            if services:
+                from ..drive.smb_owner import resolve_owners
+                owners=resolve_owners({server_of(r.remote) for r in rows if r.connected},services,event)
+            return prefix,rows,owners
+        self.connection_identifier=self.controller.run('mapping_sessions',sessions,self)
 
     def failed(self, identifier, kind, text, expired):
         if kind=='mapping_connect' and identifier==self.connection_identifier:

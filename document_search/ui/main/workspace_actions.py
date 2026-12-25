@@ -1,4 +1,4 @@
-"""WorkspaceActions: fixed inputs for one application task group."""
+"""Keyboard focus, Esc, preview details and layout reset of the main window."""
 
 
 from PySide6.QtWidgets import QApplication
@@ -30,9 +30,6 @@ class WorkspaceActions:
         self.controls = controls
         self.preview_state = preview_state
 
-    def focus_filters(self):
-        self.controls.filter_button.setChecked(True)
-        self.controls.filters.text.setFocus()
 
     def cycle_focus(self):
         current = QApplication.focusWidget()

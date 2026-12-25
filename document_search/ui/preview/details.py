@@ -1,3 +1,4 @@
+"""Matches and metadata beside the preview."""
 from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel, QTableWidgetItem
 from ...config.legacy_names import MATCH_EXPANDED_KEY
@@ -229,11 +230,7 @@ class PreviewDetails(QObject):
             self.file_icon_label.show()
         self.title.setToolTip(hit.name)
 
-    def populate_metadata(self, hit, path, *, label_names=None, mapping_confirmed=False, companions=()):
-        self._metadata_loading = False
-        self.label_names = dict(label_names or {})
-        self.mapping_confirmed = mapping_confirmed
-        self.photo_files = None
+    def metadata_rows(self, hit, path):
         from ...storage_status import details_status_text
         size = preview_size(hit.size)
         modified = modified_datetime(hit.modified)
@@ -272,6 +269,14 @@ class PreviewDetails(QObject):
             rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Width", "Height"} else "")))
         captured=next((row for row in rows if row[0]==metadata_label('Taken')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
+        return rows
+
+    def populate_metadata(self, hit, path, *, label_names=None, mapping_confirmed=False, companions=()):
+        self._metadata_loading = False
+        self.label_names = dict(label_names or {})
+        self.mapping_confirmed = mapping_confirmed
+        self.photo_files = None
+        rows = self.metadata_rows(hit, path)
         self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}
         self.metadata.setRowCount(len(rows))
         for row, (label, value) in enumerate(rows):

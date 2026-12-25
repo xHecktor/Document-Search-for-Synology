@@ -1,3 +1,4 @@
+"""PDF pages in the preview: loading, page, zoom, text search and form fields."""
 from dataclasses import dataclass
 from PySide6.QtCore import QObject,Qt,Signal,QBuffer,QByteArray,QIODevice
 from PySide6.QtPdf import QPdfDocument
@@ -143,7 +144,6 @@ class PdfView(QObject):
         self.zoom.blockSignals(False)
 
 
-    def manual_zoom_percent(self,value):self.pdf.setZoomFactor(value/100)
 
     def set_layout(self,key,checked):
         self.pdf.set_layout(**{key:checked})

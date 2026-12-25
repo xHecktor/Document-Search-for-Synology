@@ -46,7 +46,7 @@ ALLOWED = {
     ('ui/main/search_content_spellings.py', 'german_known'): (1, GERMAN_RULES + ' (umlauts)'),
     ('ui/settings_dictionaries.py', 'german_status'): (2, 'row “German dictionary”'),
     ('ui/settings_dictionaries.py', 'offered_languages'): (1, OPEN_THESAURUS),
-    ('ui/settings_dictionaries.py', 'search_options.refresh_locks'): (1, WIKDICT),
+    ('ui/settings_dictionaries.py', 'refresh_language_locks'): (1, WIKDICT),
     ('ui/terms_dialog.py', 'DictionaryModel.language_codes'): (1, OPEN_THESAURUS),
     ('ui/terms_dialog.py', 'DictionaryModel.refilter'): (1, OPEN_THESAURUS),
     ('ui/terms_dialog.py', 'DictionaryModel.summary'): (2, WIKDICT),

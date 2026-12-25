@@ -46,11 +46,11 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.key=key
         dialog_layout(self)
         self.finished.connect(self.restore_focus)
-        self.start_contents(self._build_contents(window,key,parent))
+        self.start_contents(self._build_contents(window,key))
 
     _content_fields=frozenset(['action_delegate', 'close_button', 'empty', 'filter', 'foundations', 'install', 'loading', 'model', 'package_details', 'package_languages', 'plain_delegate', 'proxy', 'search', 'selection_details', 'status', 'status_banner', 'table', 'tabs'])
 
-    def _build_contents(self,window,key,parent=None):
+    def _build_contents(self,window,key):
         fm=self.fontMetrics()
         layout = self.layout()
         hint = Hint(OcrModelsTexts.tr("Install, check and remove models here. Choose default languages under Settings › Document processing, and per job in the PDF check."))
@@ -222,7 +222,6 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.package_details.setPlainText(', '.join(name for code,name in selected.languages) if expanded else '')
     def refilter(self,*args):
         self.proxy.set_filter(self.search.text(),self.filter.currentData());self.update_empty()
-    def reload_inventory(self):self._signature=None;self.refresh()
     def selected(self):return [self.model.rows[self.proxy.mapToSource(index).row()] for index in self.table.selectionModel().selectedRows()]
     def row_action(self,index):
         if index.column()!=self.model.action_column or self._pending or self.key in self.window.tool_updates.active:return
@@ -256,10 +255,6 @@ class OcrModelsDialog(DeferredContents,QDialog):
         if MessageBox.question(self,OcrModelsTexts.tr("Remove package") if row.shared else OcrModelsTexts.tr("Remove language model"),text,
                 MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes:
             self.window.tool_updates.remove_language(self.key,row.family if row.shared else row.code)
-    def check_selected(self):
-        rows=[r for r in self.selected() if r.installed]
-        if not rows:return
-        self.window.tool_updates.check_languages(self.key,list(dict.fromkeys(code for row in rows for code,name in (row.languages or ((row.code,row.name),)))))
 
     def schedule_proof(self,rows):
         if self.key!='tesseract':return

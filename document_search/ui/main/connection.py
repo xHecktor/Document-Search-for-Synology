@@ -150,43 +150,56 @@ class ConnectionController(QObject):
 
     def poll_session(self,*,jobs_active=False,prefetch_pending=False,loading=False,closing=False,session_check_pending=False):
         manager=self.runtime.service.sessions()
+        code = session_code(manager)
+        if self.recover_session(manager, code, blocked=session_check_pending or closing):
+            return
+        keep = self.runtime.config.keep_connection
+        if keep and not self._keep_enabled:
+            manager.retry_keepalive()
+        self._keep_enabled = keep
+        interval = manager.keepalive_interval(enabled=keep)
+        if not (jobs_active or prefetch_pending or loading or closing):
+            self.keep_session_alive(manager, interval)
+            self.keep_peers_alive()
+        if code in {'connected', 'checking_session', 'expired', 'reauthenticating', 'offline'}:
+            self.set_connection_status(code)
+
+    def recover_session(self, manager, code, *, blocked):
+        """Check an unreachable NAS again after 3, 10 and 30 seconds; ``True`` if a check was started."""
         now = time.monotonic()
         if manager is not self._recovery_manager:
             self._recovery_manager = manager
             self._recovery_started = None
-        code = session_code(manager)
-        if code == 'offline':
-            if self._recovery_started is None:
-                self._recovery_started = now
-                self._recovery_delays = (3, 10, 30)
-            if (self._recovery_delays and not session_check_pending and not closing
-                    and now - self._recovery_started >= self._recovery_delays[0]):
-                self._recovery_delays = self._recovery_delays[1:]
-                service = self.runtime.service
-                self.request_started.emit('session_check', service.check_session)
-                return
-        elif code != 'checking_session':
-            self._recovery_started = None
-        if self.runtime.config.keep_connection and not self._keep_enabled:manager.retry_keepalive()
-        self._keep_enabled=self.runtime.config.keep_connection
-        interval=manager.keepalive_interval(enabled=self.runtime.config.keep_connection)
-        if (interval and not jobs_active and not prefetch_pending and not loading and not closing
-                and time.monotonic()-self.keepalive_last>=interval
+        if code != 'offline':
+            if code != 'checking_session':
+                self._recovery_started = None
+            return False
+        if self._recovery_started is None:
+            self._recovery_started = now
+            self._recovery_delays = (3, 10, 30)
+        if blocked or not self._recovery_delays or now - self._recovery_started < self._recovery_delays[0]:
+            return False
+        self._recovery_delays = self._recovery_delays[1:]
+        self.request_started.emit('session_check', self.runtime.service.check_session)
+        return True
+
+    def keep_session_alive(self, manager, interval):
+        if (interval and time.monotonic()-self.keepalive_last>=interval
                 and time.time()-(manager.last_activity or time.time())>=interval):
             self.keepalive_last=time.monotonic();manager.last_keepalive_at=time.time()
             service=self.runtime.service
             self.request_started.emit('session_check',lambda event:service.check_session(event))
-        if not jobs_active and not prefetch_pending and not loading and not closing:
-            now = time.time()
-            for peer in self.runtime.keepalive_peers():
-                session = peer.sessions()
-                interval = session.keepalive_interval(enabled=peer.config.keep_connection)
-                if interval and now - (session.last_activity or now) >= interval and (
-                        session.last_keepalive_at is None or now - session.last_keepalive_at >= interval):
-                    session.last_keepalive_at = now
-                    self.request_started.emit('account_keepalive', peer.check_session)
-        if code in {'connected', 'checking_session', 'expired', 'reauthenticating', 'offline'}:
-            self.set_connection_status(code)
+
+    def keep_peers_alive(self):
+        """The other accounts of "all accounts" have their own sessions."""
+        now = time.time()
+        for peer in self.runtime.keepalive_peers():
+            session = peer.sessions()
+            interval = session.keepalive_interval(enabled=peer.config.keep_connection)
+            if interval and now - (session.last_activity or now) >= interval and (
+                    session.last_keepalive_at is None or now - session.last_keepalive_at >= interval):
+                session.last_keepalive_at = now
+                self.request_started.emit('account_keepalive', peer.check_session)
 
     def refresh_connection_information(self):
         parts=urlsplit(self.runtime.config.dsm_url)

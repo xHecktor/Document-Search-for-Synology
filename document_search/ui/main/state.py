@@ -84,7 +84,6 @@ class SearchProgress:
     last_successful_at: float | None = None
     saved_count_recorded: bool = False
     excluded_variants: set[int] = field(default_factory=set)
-    confirm_id: int | None | Unset = UNSET
     count_error: str = ''
     count_canceled: bool = False
     count_id: int | None = None
@@ -122,7 +121,6 @@ class SearchProgress:
     memory: Any = None
     memory_full: bool = False
     nas_end: int | None = None
-    search_mode: str | Unset = UNSET
     fetched_variants: set[int] = field(default_factory=set)
     search_variants: tuple[SearchVariant, ...] = ()
     seen_batches: set[tuple[int, frozenset[tuple[str, str, str]]]] = field(default_factory=set)
@@ -132,6 +130,20 @@ class SearchProgress:
     universal_error: str = ''
     variant_count: int = 0
     variant_index: int = 0
+
+    def forget_results(self):
+        """Counts and position of the previous search; its result list is cleared separately."""
+        self.stalled_offset = None
+        self.server_warning = False
+        self.native_counts = None
+        self.count_id = None
+        self.count_state = 'not_requested'
+        self.count_error = ''
+        self.count_canceled = False
+        self.count_resume = None
+        self.end_state = 'not_observed'
+        self.empty_probe = None
+        self.last_results = None
 
 
 @dataclass

@@ -119,9 +119,8 @@ class SearchHelpPopup(QFrame):
                 self.operator_languages_note.setObjectName('operatorLanguages')
             else:
                 for pattern,meaning,note in slow_rows():self.add_row(pattern,meaning,note,None,None)
-        dates=date_rows();self.date_patterns=[example for example,label in dates]
         self.scroll.add_section(SearchHelpTexts.tr('Date (English terms)'))
-        for example,label in dates:self.add_row(example,label,'',example,example)
+        for example,label in date_rows():self.add_row(example,label,'',example,example)
         #: The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.
         self.scroll.add_note(SearchHelpTexts.tr('“last week” and non-English words such as “gestern” are not recognized. In quotation marks and in wildcard patterns a date stays search text.'))
         self.scroll.add_section(SearchHelpTexts.tr('Size limits'))

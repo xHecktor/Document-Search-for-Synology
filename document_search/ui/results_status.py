@@ -15,10 +15,6 @@ class ResultsStatusTexts(QObject):
     pass
 
 
-class CountHeading(ElidedLabel):
-    """Compact heading can shrink without forcing the window beyond its screen."""
-    def minimumSizeHint(self):
-        return QSize(0, self.fontMetrics().lineSpacing())
 
 
 class FooterSlot(QWidget):
@@ -134,7 +130,7 @@ class SearchResultsStatus(QWidget):
         self.extra = ""
 
     def side_widgets(self):
-        """State text and load buttons, which used to stand on the right of the footer."""
+        """State text and load buttons."""
         return tuple(widget for widget in (self.state, *self.load_buttons) if widget is not None)
 
     def side_width(self):

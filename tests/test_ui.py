@@ -1124,7 +1124,7 @@ class UiTests(unittest.TestCase):
                     },
                 )()
                 with patch(
-                    "document_search.ui.main_window.QApplication.primaryScreen",
+                    "document_search.ui.main.start_layout.QApplication.primaryScreen",
                     return_value=screen,
                 ):
                     path = (
@@ -1187,7 +1187,7 @@ class UiTests(unittest.TestCase):
             self.app.setFont(large_font)
             for demo in (False, True):
                 with patch(
-                    "document_search.ui.main_window.QApplication.primaryScreen",
+                    "document_search.ui.main.start_layout.QApplication.primaryScreen",
                     return_value=screen,
                 ):
                     window = MainWindow(

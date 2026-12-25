@@ -129,63 +129,67 @@ class CloseCoordinator(QObject):
 
     def start(self):
         threading.Thread(target=self.wait,name='shutdown',daemon=True).start()
+    def wait_pools(self):
+        # All cancel signals are set (``cancel_close_tasks``); open read accesses close their
+        # connection at once. Only writing operations are still waited for (downloads, settings,
+        # Office); open read accesses no longer cause a forced exit.
+        # The watchdogs (8 s, 12 s, Windows 14 s) stay unchanged.
+        deadline=time.monotonic()+3
+        self.wait_reads()
+        for thread in self.threads:
+            if thread and not thread.wait(max(0,int((deadline-time.monotonic())*1000))):return False
+        while self.window.transfers.manager.busy:
+            remaining=deadline-time.monotonic()
+            if remaining<=0:return False
+            threading.Event().wait(min(.01,remaining))
+        cleanup=threading.Thread(target=lambda:step('session',self.close_session),name='session-shutdown',daemon=True)
+        cleanup.start();cleanup.join(max(0,deadline-time.monotonic()))
+        return not cleanup.is_alive()
+
+    def wait_reads(self):
+        from ..api.transport import abort_reads
+        aborted=abort_reads()
+        read_deadline=time.monotonic()+READ_GRACE_S
+        open_reads=0
+        for pool in self.pools:
+            from shiboken6 import isValid
+            if isValid(pool) and not pool.waitForDone(max(0,int((read_deadline-time.monotonic())*1000))):
+                open_reads+=pool.activeThreadCount()
+        diagnostics.event('close_step',step='reads',aborted=aborted,open_reads=open_reads,
+                          elapsed_ms=round((time.monotonic()-read_deadline+READ_GRACE_S)*1000,2))
+
+    def close_session(self):
+        from ..errors import SearchError
+
+        config = self.window.config
+        runtime = getattr(self.window, '_runtime', None)
+        services = [self.window.service]
+        logout = config.logout_on_exit and not self.window.demo
+        if runtime is not None:
+            services.extend(runtime.account_services.values())
+            if logout:
+                services.extend(runtime.service_for_account(account.id) for account in config.accounts
+                                if account.id != config.account_id and account.id not in runtime.account_services)
+        for current in {id(current): current for current in services}.values():  # equal means the same object
+            try:
+                if logout:
+                    current.logout()
+            except (SearchError, OSError):
+                diagnostics.event('account_logout', state='error')
+            finally:
+                if hasattr(current, 'close'):
+                    current.close()
+        # After signing out, close all connections that were kept open.
+        from ..api.transport import close_connections
+        diagnostics.event('close_step', step='connections', count=close_connections())
+
     def wait(self):
         from ..preview.office_service import shutdown
         office=threading.Thread(target=self.office_stop or shutdown,name='office-shutdown',daemon=True)
         started=time.monotonic();office.start();office.join(2)
         if office.is_alive():diagnostics.event('close_timeout',step='office_service');flush()
         diagnostics.event('close_step',step='office_service',elapsed_ms=round((time.monotonic()-started)*1000,2))
-        def wait_pools():
-            # All cancel signals are set (``cancel_close_tasks``); open read accesses close their
-            # connection at once. Only writing operations are still waited for (downloads, settings,
-            # Office); open read accesses no longer cause a forced exit.
-            # The watchdogs (8 s, 12 s, Windows 14 s) stay unchanged.
-            from ..api.transport import abort_reads
-            deadline=time.monotonic()+3
-            aborted=abort_reads()
-            read_deadline=time.monotonic()+READ_GRACE_S
-            open_reads=0
-            for pool in self.pools:
-                from shiboken6 import isValid
-                if isValid(pool) and not pool.waitForDone(max(0,int((read_deadline-time.monotonic())*1000))):
-                    open_reads+=pool.activeThreadCount()
-            diagnostics.event('close_step',step='reads',aborted=aborted,open_reads=open_reads,
-                              elapsed_ms=round((time.monotonic()-read_deadline+READ_GRACE_S)*1000,2))
-            for thread in self.threads:
-                if thread and not thread.wait(max(0,int((deadline-time.monotonic())*1000))):return False
-            while self.window.transfers.manager.busy:
-                remaining=deadline-time.monotonic()
-                if remaining<=0:return False
-                threading.Event().wait(min(.01,remaining))
-            service=self.window.service
-            def close_session():
-                from ..errors import SearchError
-
-                config = self.window.config
-                runtime = getattr(self.window, '_runtime', None)
-                services = [service]
-                logout = config.logout_on_exit and not self.window.demo
-                if runtime is not None:
-                    services.extend(runtime.account_services.values())
-                    if logout:
-                        services.extend(runtime.service_for_account(account.id) for account in config.accounts
-                                        if account.id != config.account_id and account.id not in runtime.account_services)
-                for current in {id(current): current for current in services}.values():  # equal means the same object
-                    try:
-                        if logout:
-                            current.logout()
-                    except (SearchError, OSError):
-                        diagnostics.event('account_logout', state='error')
-                    finally:
-                        if hasattr(current, 'close'):
-                            current.close()
-                # After signing out, close all connections that were kept open.
-                from ..api.transport import close_connections
-                diagnostics.event('close_step', step='connections', count=close_connections())
-            cleanup=threading.Thread(target=lambda:step('session',close_session),name='session-shutdown',daemon=True)
-            cleanup.start();cleanup.join(max(0,deadline-time.monotonic()))
-            return not cleanup.is_alive()
-        if not step('pools',wait_pools):self.exit_process('pools');return
+        if not step('pools',self.wait_pools):self.exit_process('pools');return
         if office.is_alive():self.exit_process('office_service');return
         try:self.ready.emit()
         except RuntimeError:pass  # Parent destruction already cancelled the guards.

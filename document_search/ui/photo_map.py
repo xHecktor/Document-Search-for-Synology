@@ -55,6 +55,10 @@ def embedded_map_available():
     return os.name == 'nt'
 
 
+def on_earth(lat, lon):
+    return math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180
+
+
 def show_on_map(window, coordinates):
     photo_map = getattr(window.tiles, 'photo_map', None)
     if photo_map is None or photo_map.detached is None:
@@ -548,6 +552,7 @@ class PhotoMap(QWidget):
                 self.run('photoMap.fitIfUntouched()')
 
     def reply(self, key, value):
+        """Answer of the web page to a script; ``events`` holds what the user did there."""
         if key == 'acceptance' and isinstance(value, dict):
             self.acceptance_result = value
         elif key == 'bounds' and isinstance(value, list):
@@ -558,41 +563,33 @@ class PhotoMap(QWidget):
             self.web_labels['empty_shown'] = value.get('empty_shown') is True
         elif key == 'events' and isinstance(value, list):
             for event in value:
-                if not isinstance(event, dict):
-                    continue
-                kind = event.get('type')
-                if kind == 'error':
-                    problem = event.get('kind')
-                    if problem in {'script', 'promise'}:
-                        diagnostics.event('photo_map_error', phase='javascript', kind=problem)
-                elif kind == 'select':
-                    self.select_points(event.get('ids', ()), bool(event.get('toggle')))
-                elif kind == 'viewport':
-                    self.set_bounds(event.get('bounds'))
-                elif kind == 'group':
-                    self.set_group(event.get('ids', ()))
-                elif kind == 'photo':
-                    self.choose_photo(event.get('ids', ()))
-                elif kind == 'fit':
-                    self.fit()
-                elif kind == 'clear_group':
-                    self.clear_group()
-                elif kind == 'without_location':
-                    self.show_without_location()
-                elif kind == 'follow':
-                    self.set_follow(bool(event.get('enabled')))
-                elif kind == 'crop':
-                    self.couple(bool(event.get('enabled')))
-                elif kind == 'position' and self.detached is None:
-                    self.set_position(event.get('value'))
-                elif kind == 'list_mode':
-                    self.set_list_mode(event.get('value'))
-                elif kind == 'detach':
-                    self.toggle_detached()
-                elif kind == 'tile_settings':
-                    self.show_tile_settings()
-                elif kind == 'menu':
-                    self.show_menu(event.get('right'), event.get('bottom'))
+                if isinstance(event, dict):
+                    self.handle_event(event)
+
+    def handle_event(self, event):
+        kind = event.get('type')
+        if kind == 'error' and event.get('kind') in {'script', 'promise'}:
+            diagnostics.event('photo_map_error', phase='javascript', kind=event.get('kind'))
+        if kind == 'position' and self.detached is not None:
+            return
+        action = {
+            'select': lambda: self.select_points(event.get('ids', ()), bool(event.get('toggle'))),
+            'viewport': lambda: self.set_bounds(event.get('bounds')),
+            'group': lambda: self.set_group(event.get('ids', ())),
+            'photo': lambda: self.choose_photo(event.get('ids', ())),
+            'fit': self.fit,
+            'clear_group': self.clear_group,
+            'without_location': self.show_without_location,
+            'follow': lambda: self.set_follow(bool(event.get('enabled'))),
+            'crop': lambda: self.couple(bool(event.get('enabled'))),
+            'position': lambda: self.set_position(event.get('value')),
+            'list_mode': lambda: self.set_list_mode(event.get('value')),
+            'detach': self.toggle_detached,
+            'tile_settings': self.show_tile_settings,
+            'menu': lambda: self.show_menu(event.get('right'), event.get('bottom')),
+        }.get(kind)
+        if action is not None:
+            action()
 
     @staticmethod
     def token(hit):
@@ -713,11 +710,9 @@ class PhotoMap(QWidget):
         runtime = self.main_window._runtime
         services = {}
         for hit, route in rows:
-            if not hit.photo_coordinates:
+            if not hit.photo_coordinates or not on_earth(*hit.photo_coordinates):
                 continue
             lat, lon = hit.photo_coordinates
-            if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
-                continue
             token = self.token(hit)
             points.append({'id': token, 'lat': lat, 'lon': lon, 'name': hit.name, 'inferred': hit.photo_place_inferred})
             if hit.account_id not in services:

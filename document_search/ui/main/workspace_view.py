@@ -151,7 +151,7 @@ def discard_narrow_filter_state(settings):
     return invalid
 
 
-def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layout_settings,preview_button,preview_position,preview_position_combo,saved_store,set_preview_position,table):
+def workspace_widgets(parent,config,detach_preview,fill_example,layout_settings,preview_button,preview_position,preview_position_combo,saved_store,set_preview_position,table):
     """The containers are created first, each inside its own container, and are filled afterwards.
 
     Moving a finished area into another container makes Qt style and measure all widgets in it again."""

@@ -141,6 +141,19 @@ class FieldButton(Button):
             painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.suffix)
 
 
+def matching_fields(needle, fields, group, names, german):
+    """(field, matching other name) for each filter that ``needle`` finds; without a needle all of them."""
+    matches = []
+    for field in fields:
+        words = names[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
+        extra = german.get(field, ())
+        if not needle or needle in normalized(words) or any(needle in normalized(word) for word in extra):
+            aliases = (*synonyms(field), *(word for word in extra if word != names[field]))
+            alias = next((word for word in aliases if needle and needle in normalized(word)), '')
+            matches.append((field, alias))
+    return matches
+
+
 class FilterPicker(QFrame):
     field_chosen = Signal(str)
     all_requested = Signal()
@@ -185,6 +198,36 @@ class FilterPicker(QFrame):
         allowed = self.available_specials() if self.available_specials else {'kind', 'labels'}
         return [(group, tuple(f for f in fields if f not in {'kind', 'labels', 'photos'} or f in allowed)) for group, fields in GROUPS]
 
+    def add_group(self, content, group, matches):
+        """One heading with a button for each matching filter."""
+        box = QWidget(self.container)
+        rows = QVBoxLayout(box)
+        set_margins(rows, 'flat')
+        set_spacing(rows, compact=True)
+        heading = QLabel(group, box)
+        font = self.font()
+        font.setBold(True)
+        heading.setFont(font)
+        heading.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+        rows.addWidget(heading)
+        heading.show()
+        self.headings.append(heading)
+        flow = QVBoxLayout()
+        set_margins(flow, 'flat')
+        set_spacing(flow, compact=True)
+        rows.addLayout(flow)
+        for field, alias in matches:
+            button = FieldButton(field, alias, box)
+            button.setFont(self.font())
+            button.clicked.connect(lambda checked=False, f=field: self.choose(f))
+            button.installEventFilter(self)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
+            flow.addWidget(button)
+            button.show()
+            self.options.append(button)
+        content.addWidget(box)
+        box.show()
+
     def narrow(self, text):
         needle = normalized(text.strip())
         for widget in (self.search, self.all_button):
@@ -210,43 +253,10 @@ class FilterPicker(QFrame):
         german = german_words(valid) if needle else {}
         for key, fields in groups:
             group = headings.get(key, key)
-            matches = []
-            for field in fields:
-                words = names[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
-                extra = german.get(field, {}).get(key, german.get(field, {}).get('recent', ()))
-                if not needle or needle in normalized(words) or any(needle in normalized(word) for word in extra):
-                    aliases = (*synonyms(field), *(word for word in extra if word != names[field]))
-                    alias = next((word for word in aliases if needle and needle in normalized(word)), '')
-                    matches.append((field, alias))
-            if not matches:
-                continue
-            box = QWidget(self.container)
-            rows = QVBoxLayout(box)
-            set_margins(rows, 'flat')
-            set_spacing(rows, compact=True)
-            heading = QLabel(group, box)
-            font = self.font()
-            font.setBold(True)
-            heading.setFont(font)
-            heading.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
-            rows.addWidget(heading)
-            heading.show()
-            self.headings.append(heading)
-            flow = QVBoxLayout()
-            set_margins(flow, 'flat')
-            set_spacing(flow, compact=True)
-            rows.addLayout(flow)
-            for field, alias in matches:
-                button = FieldButton(field, alias, box)
-                button.setFont(self.font())
-                button.clicked.connect(lambda checked=False, f=field: self.choose(f))
-                button.installEventFilter(self)
-                button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
-                flow.addWidget(button)
-                button.show()
-                self.options.append(button)
-            content.addWidget(box)
-            box.show()
+            matches = matching_fields(needle, fields, group, names,
+                                      {field: words.get(key, words.get('recent', ())) for field, words in german.items()})
+            if matches:
+                self.add_group(content, group, matches)
         self.empty = QLabel(FilterPickerTexts.tr('No filter found'), self.container)
         content.addWidget(self.empty)
         self.empty.setVisible(not self.options)

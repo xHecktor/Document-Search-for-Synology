@@ -1,8 +1,8 @@
-"""Topic-based settings pages; move existing controls without losing values."""
+"""Program and sign-in states on the settings pages."""
 from PySide6.QtCore import QObject
 
 from ..formatting import datetime_text, number
-from .kit import Form, tokens
+from .kit import tokens
 from .theme import set_enabled
 
 
@@ -10,15 +10,6 @@ class SettingsStructureTexts(QObject):
     pass
 
 
-def move_field(control, destination):
-    """Take the complete form row, including a composite field and its label."""
-    node=control.parentWidget()
-    while node is not None:
-        if isinstance(node,Form):
-            row=node.row_of(control)
-            if row is not None:return node.move_row(row,destination)
-        node=node.parentWidget()
-    raise ValueError('settings field without a form row')
 
 
 def refresh_programs(dialog):

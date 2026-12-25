@@ -43,6 +43,26 @@ def more_text():
 
 
 
+def store_word_choices(related, context, state):
+    """Own word and "Remember selection" from the menu of a word."""
+    typed, word = context['typed'], context['word']
+    own_key = 'own:' + typed
+    if own_key in state:
+        own = {value.casefold() for value in related.own_words}
+        if state[own_key] and typed.casefold() not in own:
+            related.add_word(typed)
+        elif not state[own_key] and typed.casefold() in own:
+            related.remove_word(typed)
+    if not state.get('remember:' + typed):
+        return
+    for key, value in state.items():
+        if key.startswith('term:') and key[5:].casefold() != typed.casefold():
+            related.choose(typed, key[5:], value, notify=False)
+    if context['candidates']:
+        for value in (*context['candidates'], typed):
+            related.choose(typed, value, value.casefold() == word.casefold(), notify=False)
+
+
 class MeantWords:
     """Mixin for ``RelatedFlow`` (state per search field, not saved)."""
 
@@ -86,7 +106,7 @@ class MeantWords:
 
         A word restored with Backspace or Ctrl+Z is not decided: it keeps its wavy line and its menu
         ("as typed" preselected) and is only not replaced automatically again
-        (``reverted_words``, ``protected``)."""
+        (``protected``)."""
         return word.casefold() in self.meant_state()['as_typed']
 
     def remembered_as_typed(self, word):
@@ -98,11 +118,6 @@ class MeantWords:
         except Exception:
             return False
 
-    def reverted_words(self):
-        """Replaced in this search and restored again (Backspace, Ctrl+Z)."""
-        state = self.meant_state()
-        present = {typed.casefold() for typed in self.replaced_map().values()}
-        return state['reverted'] | {key for key in state['replaced'] if key not in present}
 
     def protected(self, word):
         """Never replaced automatically: own words, the related-terms store, remembered "as typed" earlier,
@@ -381,7 +396,7 @@ class MeantWords:
                 menu.addSection(SearchMeantTexts.tr("Related terms")).setData("word_related")
                 menu.add_caption(SearchMeantTexts.tr("First select the intended meaning above.")).setData("choose_meaning")
             else:
-                self.fill_related_part(menu, context, base, checked)
+                self.fill_related_part(menu, base, checked)
         menu.addSeparator()
         own = {value.casefold() for value in (self.runtime.related.own_words if self.runtime.related is not None else ())}
         if context['candidates'] and not replaced or typed.casefold() in own:
@@ -412,7 +427,7 @@ class MeantWords:
             len(terms) for _, terms, kind in shown if kind != "own")
         return shown, hidden
 
-    def fill_related_part(self, menu, context, base, checked):
+    def fill_related_part(self, menu, base, checked):
         spelled = self.planned_spelling(base)
         menu.addSection(SearchMeantTexts.tr("Related terms for “%1”").replace("%1", spelled)).setData(("word_related", spelled))
         planned = self.first_meaning(base)
@@ -450,7 +465,7 @@ class MeantWords:
         context = menu._meant
         match = self.context_match(context)
         if match is not None:
-            self.add_word_term(context['text'], match.start(), match.end(), match[0], base)
+            self.add_word_term(context['text'], match[0], base)
 
     def context_match(self, context):
         text = self.controls.search_input.text().strip()
@@ -525,22 +540,9 @@ class MeantWords:
         if text != context['text']:
             return
         typed, word = context['typed'], context['word']
-        related = self.runtime.related
-        own_key = 'own:' + typed
-        if own_key in state and related is not None:
-            own = {value.casefold() for value in related.own_words}
-            if state[own_key] and typed.casefold() not in own:
-                related.add_word(typed)
-            elif not state[own_key] and typed.casefold() in own and hasattr(related, 'remove_word'):
-                related.remove_word(typed)
+        if self.runtime.related is not None:
+            store_word_choices(self.runtime.related, context, state)
         chosen = [key[5:] for key, value in state.items() if value and key.startswith('term:')]
-        if state.get('remember:' + typed) and related is not None:
-            for key, value in state.items():
-                if key.startswith('term:') and key[5:].casefold() != typed.casefold():
-                    related.choose(typed, key[5:], value, notify=False)
-            if context['candidates']:
-                for value in (*context['candidates'], typed):
-                    related.choose(typed, value, value.casefold() == word.casefold(), notify=False)
         terms, info = state_for(self.controls.search_bar, text)
         bar = self.controls.search_bar
         if context['replaced'] and ('term:' + typed) in state:
@@ -572,7 +574,7 @@ class MeantWords:
         result = []
         for match in TOKEN.finditer(text):
             if eligible(match[0]):
-                state = self.word_state(text, match, corrections, terms, info, auto)
+                state = self.word_state(match, corrections, terms, info, auto)
                 # A word with a "Use as typed" offer is not unclear; otherwise "Did you mean" would offer
                 # the correction that finds nothing.
                 if state[1] == 'typo' and not (hasattr(self, 'typed_offer') and self.typed_offer(state[5])):
@@ -607,18 +609,6 @@ class MeantWords:
         offers = self.typed_offers() if hasattr(self, 'typed_offers') else []
         return ('typed', offers[:1]) if offers else ('', [])
 
-    def choose_from_notice(self, word, value):
-        """Click in "Did you mean" of the empty area: chooses like the word menu and searches again."""
-        from .search_words import TOKEN
-
-        text = self.controls.search_input.text().strip()
-        for match in TOKEN.finditer(text):
-            if match[0] == word:
-                context = self.meant_context(text, match)
-                if self.choose_meant(context, value):
-                    self.spelling_search_requested.emit()
-                return True
-        return False
 
     def choose_all_from_notice(self, words):
         changed = False

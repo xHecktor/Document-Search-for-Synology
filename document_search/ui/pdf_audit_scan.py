@@ -1,5 +1,4 @@
-"""AuditScan: fixed inputs for one application task group."""
-"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
+"""PDF check: choose folders, scan, load the last result and export."""
 
 
 from .theme import set_enabled
@@ -16,6 +15,12 @@ from .pdf_audit_workers import AuditThread, FileAuditThread, OcrThread, RestoreT
 
 class AuditScanTexts(QObject):
     pass
+
+
+def job_controls(controls):
+    """The controls locked while a check or OCR runs."""
+    return (controls.start, controls.clear, controls.add, controls.remove, controls.smb, controls.csv,
+            controls.ocr_button, controls.ocr_probe, controls.ocr_language)
 
 
 def busy_reason():
@@ -43,17 +48,14 @@ class AuditScanControls:
     dialog_parent: Any
     exchange: Any
     filters: Any
-    fit_steps: Any
     model: Any
     ocr_button: Any
     ocr_controls: Any
     ocr_destination: Any
     ocr_language: Any
     ocr_probe: Any
-    ocr_route: Any
     open_section: Any
     tool_updates: Any
-    placement: Any
     present_results: Any
     progress: Any
     proxy: Any
@@ -230,7 +232,7 @@ class AuditScan:
         self.audit_state.worker.stage.connect(self.show_message)
         self.audit_state.worker.ended.connect(self.show_message)
         self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
-        for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
+        for widget in job_controls(self.controls):
             set_enabled(widget, False, busy_reason())
         self.controls.cancel.show()
         set_enabled(self.controls.cancel, True, no_job_reason())
@@ -289,7 +291,7 @@ class AuditScan:
                 self.controls.status.setText(AuditScanTexts.tr("%1 checked. %2 skipped: protected or not readable. OCR has not started yet.")
                                              .replace('%2', AuditScanTexts.tr("%Ln file(s)", "", self.audit_state.source_skipped))
                                              .replace('%1', AuditScanTexts.tr("%Ln selected PDF(s)", "", self.controls.model.rowCount())))
-        for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
+        for widget in job_controls(self.controls):
             set_enabled(widget, True, busy_reason())
         set_enabled(self.controls.cancel, False, no_job_reason())
         self.controls.cancel.hide()
@@ -313,7 +315,7 @@ class AuditScan:
             self.audit_state.worker = AuditThread(self.controls.cache_path, [], False, self.controls.dialog_parent, export=(path, *csv_report(self.controls.model.rows)))
             self.audit_state.worker.ended.connect(self.show_message)
             self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
-            for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
+            for widget in job_controls(self.controls):
                 set_enabled(widget, False, busy_reason())
             set_enabled(self.controls.cancel, False, no_job_reason())
             set_enabled(self.controls.ocr_controls, False, busy_reason())

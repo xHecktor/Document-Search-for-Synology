@@ -1,7 +1,7 @@
+"""Search widget construction with explicit configuration and callback inputs."""
 from ..kit import Section, tokens
 from ..kit import Button
 from ..shortcut_catalog import key as shortcut_key
-"""Search widget construction with explicit configuration and callback inputs."""
 from dataclasses import dataclass
 from typing import Any,Callable
 from PySide6.QtCore import QObject
@@ -26,9 +26,7 @@ class QueryActions:
     fill_saved_menu: Callable
     focus_storage: Callable
     group_chips: Callable
-    manage_saved_searches: Callable
     remove_chip: Callable
-    save_current_search: Callable
     search_help: Callable
     prepare_query: Callable
     update_saved_search: Callable
@@ -41,7 +39,6 @@ class QueryWidgets:
     chip_bar: Any = None
     expand_check: Any = None
     few_notice: Any = None
-    filter_row_label: Any = None
     mode: Any = None
     nas_filters: Any = None
     refine_button: Any = None
@@ -78,7 +75,7 @@ def query_widgets(parent,config,layout_settings,actions):
     view.nas_filters = NasFilterState(parent)
     from ..chip_bar import ChipBar
     view.chip_bar = ChipBar(parent, settings=layout_settings)
-    view.filter_row_label = view.chip_bar.title;view.chip_bar.title.hide()
+    view.chip_bar.title.hide()
     view.refine_button = view.chip_bar.add_button
     view.chip_bar.field_requested.connect(actions.add_filter)
     view.chip_bar.field_menu.storage_requested.connect(actions.focus_storage)

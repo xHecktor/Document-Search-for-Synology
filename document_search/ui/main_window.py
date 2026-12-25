@@ -1,13 +1,15 @@
+"""The main window: builds its parts and connects their signals."""
 from .main.window_exports import window_exports
 from .main.search_preload import schedule_initial_window_tasks
+from .main.start_layout import StartLayout
 
 from .theme import apply_theme, set_margins, set_spacing
 
 from .activity import timed_ui
 from .latency import record_first_paint
-from PySide6.QtCore import Qt, QThreadPool, QTimer, QSettings, QModelIndex, QObject
+from PySide6.QtCore import Qt, QThreadPool, QTimer, QModelIndex, QObject
 from PySide6.QtGui import QShortcut
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QVBoxLayout, QWidget, QStyle, QSizePolicy
+from PySide6.QtWidgets import QLabel, QMainWindow, QVBoxLayout, QWidget, QStyle, QSizePolicy
 
 from ..search.service import DocumentService
 from .. import updates
@@ -22,8 +24,13 @@ class MainWindowTexts(QObject):
     pass
 
 
+def answer(requested, action):
+    """Answer the request signal of a part with ``action()``; the action is looked up for every request."""
+    requested.connect(lambda request: request.evaluate(lambda: action()(*request.args, **request.kwargs)))
+
+
 @window_exports
-class MainWindow(QMainWindow):
+class MainWindow(StartLayout, QMainWindow):
 
     def __init__(
         self,
@@ -74,49 +81,53 @@ class MainWindow(QMainWindow):
             ((MainWindowTexts.tr("Document Search for Synology %1 · Demo")
              if demo else MainWindowTexts.tr("Document Search for Synology %1")).replace("%1", __version__))
         )
-        screen = QApplication.primaryScreen()
-        available = initial_screen_area if initial_screen_area is not None else (screen.availableGeometry() if screen else None)
-        wide_screen = bool(available and available.width() >= 1500)
-        self.resize(
-            min(1440, int(available.width() * 0.9)) if available else 1440,
-            min(900, int(available.height() * 0.9)) if available else 900,
-        )
-        self._default_window_size = self.size()
-        self.preview_position_actions = {}
-        self.pool.setMaxThreadCount(4)
-        self.reauth_pending = False
-        self.layout_settings = layout_settings if layout_settings is not None else QSettings(
-            str(settings_store.path.with_name("layout.ini")), QSettings.Format.IniFormat
-        )
-        from .layout_migration import initialize_layout
-        initialize_layout(self.layout_settings)
-        from dataclasses import replace
-        self.config=replace(self.config,directories_first=self.layout_settings.value('directories_first',config.directories_first,type=bool))
-        self.service.config=self.config
-        geometry = self.layout_settings.value("geometry")
-        if geometry:
-            self.restoreGeometry(geometry)
-        default_position, default_visible = self.initial_preview_layout(self.width(), self.height())
-        self.preview_position = self.layout_settings.value("preview_position", config.preview_default if config.preview_default != "auto" else default_position)
-        if self.preview_position not in {"bottom", "right"}:
-            self.preview_position = default_position
-        preview_visible = self.layout_settings.value("preview_visible", default_visible, type=bool)
-        self._initial_preview_pending = True
-        self._initial_preview_position_auto = config.preview_default == "auto" and not self.layout_settings.contains("preview_position")
-        self._initial_preview_visibility_auto = not self.layout_settings.contains("preview_visible")
-        self._initial_preview_position = self.preview_position
-        self._initial_preview_visible = preview_visible
-        self.compact_controls = self.width() < 1100
+        preview_visible, restored = self._restore_layout(config, settings_store, layout_settings, initial_screen_area)
+        self._build_header(preview_visible)
+        self._build_search_area(config)
+        self._create_result_list(config)
+        self._create_suggestions(config, settings_store)
+        self._build_workspace(config)
+        self._connect_widgets(config)
+        self._create_parts()
+        self._connect_parts()
+        self._finish_controls()
+        self._create_services()
+        self._build_status_bar()
+        self._create_tools(tool_catalog, demo)
+        self._create_task_groups()
+        self.prepare_query()
+        self.set_result_view(self.layout_settings.value('result_view',config.result_view),save=False)
+        self.load_operator_status()
+        self.keepalive_timer = QTimer(self)
+        self.keepalive_timer.setInterval(1000)
+        self.keepalive_timer.timeout.connect(self.poll_session)
+        self.keepalive_last = 0
+        from .main.shutdown import Shutdown, ShutdownControls
+        self.shutdown = Shutdown(self._controls(ShutdownControls), preview_state=self._preview_state, services=self._legacy_services, tasks=self._tasks, dialogs=self._dialogs)
+        if not demo:
+            self.keepalive_timer.start()
+        if check_session_on_start and not demo:
+            if config.dsm_url:
+                QTimer.singleShot(0, self, self.account_controls.startup)
+            else:
+                QTimer.singleShot(0,self,lambda:self.open_setup_assistant() if not self.closing else None)
+        self.tool_updates.changed.connect(self.refresh_update_banner)
+        self._startup_checks=(auto_check_updates and config.check_updates_on_start and not demo,auto_check_tools and not demo)
+        if restored:
+            from .window_geometry import repair_restored_geometry
+            repair_restored_geometry(self, self._default_window_size)
+
+    def _build_header(self, preview_visible):
+        demo = self._runtime.demo
         central = QWidget()
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
         set_spacing(layout, compact=False)
         set_margins(layout, 'row')
         from .main.header_view import header_widgets,HeaderActions,HeaderWidgets
-        header=header_widgets(self,self._runtime,self.preview_position,preview_visible,self.compact_controls,demo,HeaderActions(
+        header=header_widgets(self,self._runtime,self.preview_position,preview_visible,demo,HeaderActions(
             edit_settings=self.edit_settings,
             login=self.login,
-            open_nas_check=self.open_nas_check,
             manage_related_terms=self.manage_related_terms,
             open_pdf_audit=self.open_pdf_audit,
             open_update_dialog=self.open_update_dialog,
@@ -134,6 +145,9 @@ class MainWindow(QMainWindow):
         self.set_connection_status('signed_out')
         self.connection_button.hide()
         self._help_popup = None
+
+    def _build_search_area(self, config):
+        layout = self.centralWidget().layout()
         from .main.query_view import query_widgets,QueryActions,QueryWidgets
         query_view=query_widgets(self,config,self.layout_settings,QueryActions(
             add_filter=self.add_filter,
@@ -144,9 +158,7 @@ class MainWindow(QMainWindow):
             fill_saved_menu=self.fill_saved_menu,
             focus_storage=self.focus_storage,
             group_chips=self.group_chips,
-            manage_saved_searches=self.manage_saved_searches,
             remove_chip=self.remove_chip,
-            save_current_search=self.save_current_search,
             search_help=self.search_help,
             prepare_query=self.prepare_query,
             update_saved_search=self.update_saved_search,
@@ -160,6 +172,8 @@ class MainWindow(QMainWindow):
         )
         self.status.setWordWrap(True)
         self.status.hide()
+
+    def _create_result_list(self, config):
         self.model = ResultsModel(self)
         self.model.pair_photos = config.photos_pair_raw
         self._runtime.office_warm_requested=False
@@ -169,6 +183,9 @@ class MainWindow(QMainWindow):
         self.proxy.setSortRole(SORT_ROLE)
         from .main.view import result_table
         self.table,self.result_columns=result_table(self,self.model,self.proxy,self.layout_settings,self.column_menu)
+
+    def _create_suggestions(self, config, settings_store):
+        """Earlier and saved searches of the account."""
         from ..search.suggestions import SearchHistory
         from .suggestion_popup import SuggestionCompleter
 
@@ -190,11 +207,15 @@ class MainWindow(QMainWindow):
         # Earlier searches only on request; typing opens no list and closes an open one.
         self.search_input.textEdited.connect(self.close_suggestions_on_typing)
         self.saved_store = SavedSearches(account_data / "saved-searches.json")
+
+    def _build_workspace(self, config):
+        """Filters, results and preview, with the footer below."""
+        layout = self.centralWidget().layout()
         from .scrolling import install_wheel_routing
 
         install_wheel_routing()
         from .main.workspace_view import workspace_widgets,WorkspaceWidgets
-        workspace_view=workspace_widgets(self,config,wide_screen,
+        workspace_view=workspace_widgets(self,config,
             detach_preview=self.detach_preview,
             fill_example=self.fill_example,
             layout_settings=self.layout_settings,
@@ -211,6 +232,8 @@ class MainWindow(QMainWindow):
         from .main.view import status_footer
         self.total,self.result_status,self.progress,self.load_state,self.next_button,self.more_button,self.status_bottom=status_footer(self,self.compact_controls)
         layout.addWidget(self.status)
+
+    def _connect_widgets(self, config):
         self.search_input.cancel_requested.connect(self.escape)
         self.search_button.clicked.connect(self.search_clicked)
         self.search_input.returnPressed.connect(lambda: self.search_flow_part.enter_search())
@@ -253,6 +276,9 @@ class MainWindow(QMainWindow):
         self.filter_timer.setInterval(120)
         self.filter_timer.timeout.connect(self.commit_filters)
         self.shortcuts = []
+
+    def _create_parts(self):
+        """Controllers of the main window; each gets the widgets and states it uses."""
         from .main.filters import FiltersController,FiltersControls
         self.filters_part=FiltersController(
             self._runtime, self._tasks, self._controls(FiltersControls),
@@ -287,39 +313,41 @@ class MainWindow(QMainWindow):
         self.expand_check.toggled.connect(self.search_flow_part.related_switch_changed)
         self.expand_check.toggled.connect(lambda checked:self.result_columns.set_visible(self.model.VARIANT_COLUMN,checked))
         self.result_columns.set_visible(self.model.VARIANT_COLUMN,self.expand_check.isChecked())
-        self.filters_part.prepare_query_requested.connect(lambda request:request.evaluate(lambda:self.prepare_query(*request.args,**request.kwargs)))
-        self.filters_part.prepared_query_requested.connect(lambda request:request.evaluate(lambda:self.prepared_query(*request.args,**request.kwargs)))
-        self.filters_part.queue_preview_requested.connect(lambda request:request.evaluate(lambda:self.queue_preview(*request.args,**request.kwargs)))
-        self.filters_part.refresh_saved_state_requested.connect(lambda request:request.evaluate(lambda:self.refresh_saved_state(*request.args,**request.kwargs)))
-        self.filters_part.selected_requested.connect(lambda request:request.evaluate(lambda:self.selected(*request.args,**request.kwargs)))
-        self.filters_part.update_load_controls_requested.connect(lambda request:request.evaluate(lambda:self.update_load_controls(*request.args,**request.kwargs)))
-        self.query_bar_part.add_filter_requested.connect(lambda request:request.evaluate(lambda:self.add_filter(*request.args,**request.kwargs)))
-        self.query_bar_part.commit_filters_requested.connect(lambda request:request.evaluate(lambda:self.commit_filters(*request.args,**request.kwargs)))
-        self.query_bar_part.edit_settings_requested.connect(lambda request:request.evaluate(lambda:self.edit_settings(*request.args,**request.kwargs)))
-        self.query_bar_part.search_running_requested.connect(lambda request:request.evaluate(lambda:self.search_running(*request.args,**request.kwargs)))
-        self.query_bar_part.show_query_summary_requested.connect(lambda request:request.evaluate(lambda:self.show_query_summary(*request.args,**request.kwargs)))
-        self.query_bar_part.start_search_requested.connect(lambda request:request.evaluate(lambda:self.start_search(*request.args,**request.kwargs)))
-        self.preview_control_part.selected_requested.connect(lambda request:request.evaluate(lambda:self.selected(*request.args,**request.kwargs)))
-        self.preview_control_part.selected_rows_requested.connect(lambda request:request.evaluate(lambda:self.selected_rows(*request.args,**request.kwargs)))
-        self.results_part.edit_storage_settings_requested.connect(lambda request:request.evaluate(lambda:self.edit_storage_settings(*request.args,**request.kwargs)))
-        self.results_part.open_pdf_audit_requested.connect(lambda request:request.evaluate(lambda:self.open_pdf_audit(*request.args,**request.kwargs)))
-        self.results_part.request_full_preview_from_menu_requested.connect(lambda request:request.evaluate(lambda:self.request_full_preview_from_menu(*request.args,**request.kwargs)))
-        self.search_flow_part.cancel_requested.connect(lambda request:request.evaluate(lambda:self.cancel(*request.args,**request.kwargs)))
-        self.search_flow_part.clear_preview_requested.connect(lambda request:request.evaluate(lambda:self.clear_preview(*request.args,**request.kwargs)))
-        self.search_flow_part.interpretation_requested.connect(lambda request:request.evaluate(lambda:self.interpretation(*request.args,**request.kwargs)))
-        self.search_flow_part.prepared_query_requested.connect(lambda request:request.evaluate(lambda:self.prepared_query(*request.args,**request.kwargs)))
-        self.search_flow_part.refresh_facets_requested.connect(lambda request:request.evaluate(lambda:self.refresh_facets(*request.args,**request.kwargs)))
-        self.search_flow_part.show_query_summary_requested.connect(lambda request:request.evaluate(lambda:self.show_query_summary(*request.args,**request.kwargs)))
-        self.search_flow_part.update_interpretation_requested.connect(lambda request:request.evaluate(lambda:self.update_interpretation(*request.args,**request.kwargs)))
-        self.search_flow_part.update_slow_query_notice_requested.connect(lambda request:request.evaluate(lambda:self.update_slow_query_notice(*request.args,**request.kwargs)))
+
+    def _connect_parts(self):
+        """The parts ask the window for actions of other parts."""
+        answer(self.filters_part.prepare_query_requested, lambda: self.prepare_query)
+        answer(self.filters_part.prepared_query_requested, lambda: self.prepared_query)
+        answer(self.filters_part.queue_preview_requested, lambda: self.queue_preview)
+        answer(self.filters_part.refresh_saved_state_requested, lambda: self.refresh_saved_state)
+        answer(self.filters_part.selected_requested, lambda: self.selected)
+        answer(self.filters_part.update_load_controls_requested, lambda: self.update_load_controls)
+        answer(self.query_bar_part.add_filter_requested, lambda: self.add_filter)
+        answer(self.query_bar_part.commit_filters_requested, lambda: self.commit_filters)
+        answer(self.query_bar_part.edit_settings_requested, lambda: self.edit_settings)
+        answer(self.query_bar_part.search_running_requested, lambda: self.search_running)
+        answer(self.query_bar_part.show_query_summary_requested, lambda: self.show_query_summary)
+        answer(self.query_bar_part.start_search_requested, lambda: self.start_search)
+        answer(self.preview_control_part.selected_requested, lambda: self.selected)
+        answer(self.preview_control_part.selected_rows_requested, lambda: self.selected_rows)
+        answer(self.results_part.edit_storage_settings_requested, lambda: self.edit_storage_settings)
+        answer(self.results_part.open_pdf_audit_requested, lambda: self.open_pdf_audit)
+        answer(self.results_part.request_full_preview_from_menu_requested, lambda: self.request_full_preview_from_menu)
+        answer(self.search_flow_part.cancel_requested, lambda: self.cancel)
+        answer(self.search_flow_part.clear_preview_requested, lambda: self.clear_preview)
+        answer(self.search_flow_part.interpretation_requested, lambda: self.interpretation)
+        answer(self.search_flow_part.prepared_query_requested, lambda: self.prepared_query)
+        answer(self.search_flow_part.refresh_facets_requested, lambda: self.refresh_facets)
+        answer(self.search_flow_part.show_query_summary_requested, lambda: self.show_query_summary)
+        answer(self.search_flow_part.update_interpretation_requested, lambda: self.update_interpretation)
+        answer(self.search_flow_part.update_slow_query_notice_requested, lambda: self.update_slow_query_notice)
         self.results_part.show_details_requested.connect(lambda request:request.evaluate(lambda:self.show_preview_details()))
-        self.search_flow_part.busy_requested.connect(lambda request:request.evaluate(lambda:self.busy(*request.args,**request.kwargs)))
-        self.search_flow_part.set_connection_status_requested.connect(lambda request:request.evaluate(lambda:self.set_connection_status(*request.args,**request.kwargs)))
-        self.search_flow_part.start_requested.connect(lambda request:request.evaluate(lambda:self.start(*request.args,**request.kwargs)))
+        answer(self.search_flow_part.busy_requested, lambda: self.busy)
+        answer(self.search_flow_part.set_connection_status_requested, lambda: self.set_connection_status)
         self.search_flow_part.connection_confirmed.connect(self.connection.confirm_success)
         self.search_flow_part.connection_checked.connect(self.connection.record_check)
         self.search_flow_part.session_expired_requested.connect(lambda request:request.evaluate(lambda:self.connection.session_expired(request.args[0],blocked=getattr(self,"test_run_active",False))))
-        self.search_flow_part.cancel_full_preview_requested.connect(lambda request:request.evaluate(lambda:self.cancel_full_preview(*request.args,**request.kwargs)))
+        answer(self.search_flow_part.cancel_full_preview_requested, lambda: self.cancel_full_preview)
         self.connection.state_changed.connect(
             lambda state, text: self.search_flow_part.connection_changed(state, text, self.connection.presentation.code))
         self.search_flow_part.reconnect_requested.connect(self.connection.reconnect)
@@ -327,6 +355,9 @@ class MainWindow(QMainWindow):
         self.query_bar_part.search_available_requested.connect(lambda request:request.evaluate(lambda:not self.search_flow_part.offline))
         presentation = self.connection.presentation
         self.search_flow_part.connection_changed(presentation.state, presentation.text, presentation.code)
+
+    def _finish_controls(self):
+        """Menus, shortcuts, icons and the compact form for narrow windows."""
         from .navigation import build_menus
         build_menus(self)
         from .shortcut_catalog import keys as shortcut_keys
@@ -360,6 +391,9 @@ class MainWindow(QMainWindow):
                                                         tokens.SPACE_S, tokens.SPACE_XL)
         apply_theme(self)
         self.ensurePolished();self.centralWidget().layout().activate();self.layout().activate()
+
+    def _create_services(self):
+        """Parts that work on the finished window."""
         self.table.setAlternatingRowColors(True)
         self.settings_dialog = None
         from .storage_controller import StorageController
@@ -381,6 +415,8 @@ class MainWindow(QMainWindow):
         self.files = FileActions(self)
         from .transfers import Downloads
         self.transfers = Downloads(self)
+
+    def _build_status_bar(self):
         # One responsive footer keeps count text readable on narrow screens.
         from .results_status import ResultsFooter
         from .network_location import NetworkLocation
@@ -401,6 +437,8 @@ class MainWindow(QMainWindow):
         for widget, was_hidden in zip(controls, hidden):
             widget.setVisible(not was_hidden)
         self.status_bottom.deleteLater()
+
+    def _create_tools(self, tool_catalog, demo):
         from .tool_updates import ToolUpdates
         self.tool_updates = ToolUpdates(self,tool_catalog)
         self.search_flow_part.dictionary_changed.connect(self.tool_updates.changed.emit)
@@ -417,7 +455,7 @@ class MainWindow(QMainWindow):
         from .selection_keeper import SelectionKeeper
         self.selection_keeper = SelectionKeeper(self)
         from .tiles import TileController
-        self.tiles = TileController(self,self.results_layout)
+        self.tiles = TileController(self)
         self.tiles.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
         from .tooltip_policy import ResultTooltipPolicy
         self.result_tooltips=ResultTooltipPolicy(self)
@@ -427,34 +465,16 @@ class MainWindow(QMainWindow):
             def cleanup(event):
                 self.service.storage().cleanup()
             QTimer.singleShot(0,self,lambda:None if self.closing else self.drive.action('downloads_cleanup',cleanup,lambda _:None))
+
+    def _create_task_groups(self):
         from .main.settings_flow import SettingsFlow, SettingsFlowControls
         self.settingsFlow = SettingsFlow(self._controls(SettingsFlowControls), dialogs=self._dialogs, preview_state=self._preview_state, progress=self._search_progress, query_state=self._query_state, runtime=self._runtime, services=self._legacy_services, tool_state=self._tool_state)
         from .main.auxiliary_windows import AuxiliaryWindows, AuxiliaryWindowsControls
         self.auxiliaryWindows = AuxiliaryWindows(self._controls(AuxiliaryWindowsControls), dialogs=self._dialogs, runtime=self._runtime, tasks=self._tasks)
         from .main.workspace_actions import WorkspaceActions, WorkspaceActionsControls
         self.workspaceActions = WorkspaceActions(self._controls(WorkspaceActionsControls), preview_state=self._preview_state)
+        from .main.window_status import WindowStatusControls
         self.windowStatus.controls = self._controls(WindowStatusControls)
-        self.prepare_query()
-        self.set_result_view(self.layout_settings.value('result_view',config.result_view),save=False)
-        self.load_operator_status()
-        self.keepalive_timer = QTimer(self)
-        self.keepalive_timer.setInterval(1000)
-        self.keepalive_timer.timeout.connect(self.poll_session)
-        self.keepalive_last = 0
-        from .main.shutdown import Shutdown, ShutdownControls
-        self.shutdown = Shutdown(self._controls(ShutdownControls), preview_state=self._preview_state, services=self._legacy_services, tasks=self._tasks, dialogs=self._dialogs)
-        if not demo:
-            self.keepalive_timer.start()
-        if check_session_on_start and not demo:
-            if config.dsm_url:
-                QTimer.singleShot(0, self, self.account_controls.startup)
-            else:
-                QTimer.singleShot(0,self,lambda:self.open_setup_assistant() if not self.closing else None)
-        self.tool_updates.changed.connect(self.refresh_update_banner)
-        self._startup_checks=(auto_check_updates and config.check_updates_on_start and not demo,auto_check_tools and not demo)
-        if geometry:
-            from .window_geometry import repair_restored_geometry
-            repair_restored_geometry(self, self._default_window_size)
 
     def search_help_popup(self):
         popup = self._help_popup
@@ -519,33 +539,6 @@ class MainWindow(QMainWindow):
             # Windows can constrain the geometry while mapping the native
             # window. Decide once after that first show, never on user resize.
             schedule_initial_window_tasks(self)
-
-    def finish_initial_preview_layout(self):
-        screen=QApplication.primaryScreen();available=screen.availableGeometry() if screen else None
-        constrained=(available is not None and (self.width()>available.width() or self.height()>available.height())
-                     and self.width()<=max(self._default_window_size.width(),self.minimumSizeHint().width()))
-        if (not self.layout_settings.contains('geometry')
-                and (self.size() == getattr(self,'_first_mapped_size',None) or constrained)):
-            self.status_footer.arrange()
-            self.layout().activate()
-            self.resize(self._default_window_size)
-        position, visible = self.initial_preview_layout(self.width(), self.height())
-        if (self._initial_preview_position_auto
-                and not self.layout_settings.contains("preview_position")
-                and self.preview_position == self._initial_preview_position):
-            self.set_preview_position(position)
-        if (self._initial_preview_visibility_auto
-                and self.preview_button.isChecked() == self._initial_preview_visible):
-            self.preview_button.setChecked(visible)
-        if not self.layout_settings.contains('splitters/workspace_view/workspace_widgets/view.splitter'):
-            self.splitter.setSizes([240,max(240,self.splitter.width()-246)])
-        if not self.layout_settings.contains('splitters/workspace_view/workspace_widgets/view.right_splitter') and self.preview_position=='right':
-            self.right_splitter.setSizes([max(120,self.right_splitter.width()-646),640])
-
-    @staticmethod
-    def initial_preview_layout(width, height):
-        """The three-column workspace exists before the first result arrives."""
-        return 'right',width>=1100
 
     @property
     def file_commands(self):

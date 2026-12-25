@@ -193,13 +193,6 @@
         </translation>
     </message>
     <message numerus="yes">
-        <source>%Ln file(s) saved</source>
-        <translation>
-            <numerusform>%Ln file saved</numerusform>
-            <numerusform>%Ln files saved</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %Ln duplicate(s).</source>
         <translation>
             <numerusform>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %Ln duplicate.</numerusform>

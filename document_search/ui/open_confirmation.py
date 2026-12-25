@@ -11,6 +11,53 @@ class OpenConfirmationTexts(QObject):
     pass
 
 
+def estimate(service, groups, unknown_sizes, home):
+    """Appended to the question; empty without a measured speed for every way."""
+    manager = getattr(service, 'transfer_manager', None)
+    if not manager or unknown_sizes:
+        return ''
+    seconds = [manager.estimate('nas' if route == 'online' else route, amount) for route, (amount, _) in groups.items()]
+    if not seconds or None in seconds:
+        return ''
+    #: Appended to the question: %1 estimated duration.
+    return (OpenConfirmationTexts.tr(", %1", "duration") if home
+            else OpenConfirmationTexts.tr(", external %1", "duration")).replace('%1', duration_label(sum(seconds)))
+
+
+def size_text(total_bytes, unknown_sizes):
+    if not unknown_sizes:
+        return file_size(total_bytes)
+    if total_bytes:
+        #: %1 known size; %n number of files of unknown size.
+        return OpenConfirmationTexts.tr("%1 known, %Ln size(s) unknown", "", unknown_sizes).replace(
+            '%1', file_size(total_bytes))
+    return OpenConfirmationTexts.tr("Size unknown")
+
+
+def question(hits, total_bytes, unknown_sizes, duration, *, smb):
+    several = len(hits) != 1
+    name = hits[0].name if not several else OpenConfirmationTexts.tr("%Ln selected file(s)", "", len(hits))
+    # %1 file name or number of files, %2 size, %3 the optional duration.
+    if smb:
+        text = (OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3.", "several files") if several
+                else OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3."))
+    else:
+        text = (OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3.", "several files") if several
+                else OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3."))
+    return text.replace('%1', name).replace('%2', size_text(total_bytes, unknown_sizes)).replace('%3', duration)
+
+
+def space_note(space):
+    if space.incoming is None:
+        return OpenConfirmationTexts.tr(
+            "The file size is unknown. If needed, the least recently used files are deleted.")
+    #: %1 used, %2 maximum size of the app cache, %3 size of the files to delete.
+    return OpenConfirmationTexts.tr(
+        "The cache is full (%1 of %2). The least recently used files are deleted for it (%3).").replace(
+        '%1', file_size(space.used)).replace('%2', file_size(space.maximum)).replace(
+        '%3', file_size(space.removable))
+
+
 def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_station=True,
                         groups=None, space=None, preview=False):
     """Return open/file_station/cancel without acquiring content."""
@@ -25,48 +72,9 @@ def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_stat
     if not confirm_size and not full:
         return 'open'
 
-    several = len(hits) != 1
-    name = hits[0].name if not several else OpenConfirmationTexts.tr("%Ln selected file(s)", "", len(hits))
-    if not unknown_sizes:
-        size = file_size(total_bytes)
-    elif total_bytes:
-        #: %1 known size; %n number of files of unknown size.
-        size = OpenConfirmationTexts.tr("%1 known, %Ln size(s) unknown", "", unknown_sizes).replace(
-            '%1', file_size(total_bytes))
-    else:
-        size = OpenConfirmationTexts.tr("Size unknown")
-    manager = getattr(service, 'transfer_manager', None)
-    seconds = []
-    if manager and not unknown_sizes:
-        for route, (amount, _) in groups.items():
-            seconds.append(manager.estimate('nas' if route == 'online' else route, amount))
-    duration = ''
-    if seconds and all(value is not None for value in seconds):
-        #: Appended to the question: %1 estimated duration.
-        duration = (OpenConfirmationTexts.tr(", %1", "duration") if home
-                    else OpenConfirmationTexts.tr(", external %1", "duration")).replace('%1', duration_label(sum(seconds)))
-
-    # %1 file name or number of files, %2 size, %3 the optional duration.
-    if set(groups) == {'smb'}:
-        text = (OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3.", "several files") if several
-                else OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3."))
-    else:
-        text = (OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3.", "several files") if several
-                else OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3."))
-    text = text.replace('%1', name).replace('%2', size).replace('%3', duration)
-    if full:
-        if space.incoming is None:
-            text += '\n' + OpenConfirmationTexts.tr(
-                "The file size is unknown. If needed, the least recently used files are deleted.")
-        else:
-            #: %1 used, %2 maximum size of the app cache, %3 size of the files to delete.
-            text += '\n' + OpenConfirmationTexts.tr(
-                "The cache is full (%1 of %2). The least recently used files are deleted for it (%3).").replace(
-                '%1', file_size(space.used)).replace('%2', file_size(space.maximum)).replace(
-                '%3', file_size(space.removable))
-    else:
-        text += ' ' + OpenConfirmationTexts.tr("Open?")
-
+    text = question(hits, total_bytes, unknown_sizes, estimate(service, groups, unknown_sizes, home),
+                    smb=set(groups) == {'smb'})
+    text += '\n' + space_note(space) if full else ' ' + OpenConfirmationTexts.tr("Open?")
     caption = (OpenConfirmationTexts.tr("Make space and load") if full
                else OpenConfirmationTexts.tr("Open") if set(groups) == {'smb'}
                else OpenConfirmationTexts.tr("Download and open"))

@@ -259,28 +259,19 @@ class StorageMappings:
         if probe and not snapshot.step:
             self.probe_mappings()
 
-    def _apply_inventory(self, snapshot):
-        self.inventory_snapshot = snapshot
-        if snapshot.failed:
-            for row in range(self.mappings.rowCount()):
-                self.set_mapping_status(row, "query_failed")
-        self.set_storage_loading(snapshot.step)
-        self.storage_error.set_text(kind='error',text=inventory_note(snapshot.note) if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
-        self.local_locations = snapshot.local
+    def apply_shares(self, shares):
+        """One row per detected share; an assigned folder is checked later."""
         existing = {
             self.mappings.item(row, 0).text(): row
             for row in range(self.mappings.rowCount())
         }
-        for entry in snapshot.shares:
+        for entry in shares:
             prefix = entry["path"]
             if any(part in {"#recycle", "@eaDir"} for part in prefix.split("/")):
                 continue
             if prefix not in existing:
                 self.add_mapping(prefix, "", "—")
                 index = self.mappings.rowCount() - 1
-                self.mappings.item(index, 0).setData(
-                    Qt.ItemDataRole.UserRole, "detected"
-                )
                 existing[prefix] = index
             index = existing[prefix]
             self.mappings.item(index,0).setData(Qt.ItemDataRole.UserRole,'detected')
@@ -293,14 +284,28 @@ class StorageMappings:
                 else entry["status"]
             )
             self.mappings.item(index, 0).setToolTip(source_text(entry.get("source", "")))
+
+    def settle_statuses(self, snapshot):
+        """After the last step no row keeps the state of a running check."""
+        states={entry['path']:entry['status'] for entry in snapshot.shares}
+        for row in range(self.mappings.rowCount()):
+            prefix=self.mappings.item(row,0).text()
+            if prefix in states and self.mapping_root(row).strip():
+                self.set_mapping_status(row,'query_failed' if snapshot.failed else 'not_checked')
+            elif self.mapping_status(row)=='checking':self.set_mapping_status(row,'visibility_unchecked')
+
+    def _apply_inventory(self, snapshot):
+        self.inventory_snapshot = snapshot
+        if snapshot.failed:
+            for row in range(self.mappings.rowCount()):
+                self.set_mapping_status(row, "query_failed")
+        self.set_storage_loading(snapshot.step)
+        self.storage_error.set_text(kind='error',text=inventory_note(snapshot.note) if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
+        self.local_locations = snapshot.local
+        self.apply_shares(snapshot.shares)
         self.suggestions_status.setText(hint_text())
         if not snapshot.step:
-            states={entry['path']:entry['status'] for entry in snapshot.shares}
-            for row in range(self.mappings.rowCount()):
-                prefix=self.mappings.item(row,0).text()
-                if prefix in states and self.mapping_root(row).strip():
-                    self.set_mapping_status(row,'query_failed' if snapshot.failed else 'not_checked')
-                elif self.mapping_status(row)=='checking':self.set_mapping_status(row,'visibility_unchecked')
+            self.settle_statuses(snapshot)
         self.refresh_mapping_columns()
         if not snapshot.step:
             self.order_mapping_rows()

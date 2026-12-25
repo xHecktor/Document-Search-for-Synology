@@ -204,10 +204,6 @@ class AccountControls(QObject):
 
         submit(self.window, 'account_session_check', service.check_session, lambda _: finish(True), lambda _: finish(False))
 
-    def set_browser_profile(self, identifier, standard):
-        current = self.runtime.config.with_account_settings()
-        target = identifier if standard else 'none' if current.browser_default_account_id == identifier else current.browser_default_account_id
-        self.save(replace(current, browser_default_account_id=target))
 
     def switch(self, identifier):
         if identifier == self.runtime.config.account_id:
@@ -333,13 +329,6 @@ class AccountControls(QObject):
     def make_main(self, identifier):
         self.save(replace(self.runtime.config.with_account_settings(), main_account_id=identifier))
 
-    def use_standard_profile(self, identifier):
-        if MessageBox.question(self.window, AccountsTexts.tr("Assign default profile"),
-                               AccountsTexts.tr("Assign the default profile to this account? Then sign in to DSM again in the browser."),
-                               MessageBox.StandardButton.Yes | MessageBox.StandardButton.No,
-                               MessageBox.StandardButton.No) == MessageBox.StandardButton.Yes:
-            self.save(replace(self.runtime.config.with_account_settings(),
-                              browser_default_account_id=identifier))
 
     def remove(self, identifier):
         window = self.window

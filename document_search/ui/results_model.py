@@ -1,6 +1,6 @@
+"""The hits as a table model, and the proxy that adds the sections; Qt only requests cells needed for display."""
 import posixpath
 from bisect import bisect_left, bisect_right
-"""In-memory metadata cache; Qt only requests cells needed for display."""
 from .theme import LABEL_FALLBACK_COLOR
 from .kit.table import GROUP_ROLE
 from .icons import result_icon_spec, section_icon
@@ -19,9 +19,7 @@ from .result_cell_formatting import ResultCellFormatting
 
 PATH_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 
-
 from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROLE
-
 
 SECTION_ROLE = PATH_ROLE + 1
 SPELLING_SECTION = 'spellings_in_names'
@@ -44,10 +42,11 @@ PROXY_ROLES = RESULT_ROLES | {Qt.ItemDataRole.FontRole, SECTION_ROLE, GROUP_ROLE
 
 
 class ResultsProxy(QAbstractProxyModel):
+    """Presentation rows map directly to real hits; headers never enter the cache."""
     photoProjectionChanging = Signal()
     photoProjectionChanged = Signal()
     presentationChanged = Signal()
-    """Presentation rows map directly to real hits; headers never enter the cache."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.inner = FilteredResultsProxy(self)
@@ -380,6 +379,28 @@ class ResultsProxy(QAbstractProxyModel):
             return section_visible(count, self.section_status.get(key))
         return bool(count) or key in self.open_sections
 
+    def update_section_headers(self, changed):
+        """Insert, remove or repaint single headers; the rows between them stay."""
+        headers = {self.entries[row]: row for row in self.header_positions}
+        sections = tuple(self.section_titles)
+        shift = 0
+        for index, key in enumerate(sections):
+            row = headers.get(key)
+            if row is not None:
+                row += shift
+            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
+            if wanted and row is None:
+                following = sections[index + 1:]
+                end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
+                self.insert_entries(end, [key])
+                shift += 1
+            elif not wanted and row is not None:
+                self.remove_section_header(key, row)
+                shift -= 1
+            elif row is not None and key in changed:
+                self.dataChanged.emit(self.index(row, 0), self.index(row, 0), [Qt.ItemDataRole.DisplayRole,
+                    Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ForegroundRole, Qt.ItemDataRole.BackgroundRole])
+
     @measure_load('sections')
     def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
@@ -398,25 +419,8 @@ class ResultsProxy(QAbstractProxyModel):
             return
         if not enabled:
             return
-        headers = {self.entries[row]: row for row in self.header_positions}
-        sections = tuple(self.section_titles)
-        shift = 0
-        for index, key in enumerate(sections):
-            row = headers.get(key)
-            if row is not None:
-                row += shift
-            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
-            if wanted and row is None:
-                following = sections[index + 1:]
-                end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
-                self.insert_entries(end, [key])
-                shift += 1
-            elif not wanted and row is not None:
-                self.remove_section_header(key, row)
-                shift -= 1
-            elif row is not None and (key in changed_titles or previous_statuses.get(key) != self.section_status.get(key)):
-                self.dataChanged.emit(self.index(row, 0), self.index(row, 0), [Qt.ItemDataRole.DisplayRole,
-                    Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ForegroundRole, Qt.ItemDataRole.BackgroundRole])
+        self.update_section_headers(changed_titles | {
+            key for key in self.section_titles if previous_statuses.get(key) != self.section_status.get(key)})
 
     def insert_section_headers(self):
         source = self.sourceModel()
@@ -552,8 +556,7 @@ class ResultsProxy(QAbstractProxyModel):
             font = QFont()
             font.setBold(True)
             return font
-        if role == Qt.ItemDataRole.ToolTipRole:
-            return None
+        return None
 
 
 class ResultsModel(ResultCellFormatting, QAbstractTableModel):
@@ -564,7 +567,6 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     COLUMNS = BASE_COLUMNS + EXTRA_FIELDS + ("variant", "account")
     VARIANT_COLUMN = COLUMNS.index("variant")
     ACCOUNT_COLUMN = COLUMNS.index("account")
-    related_enabled = False
     variant_names = {}
     NUMERIC = {"Year", "Duration (seconds)", "ISO", "Aperture", "Exposure time",
                    "Width", "Height", "Audio sample rate",
@@ -595,13 +597,11 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.sort_keys = ResultSortKeys(self)
         self._rows_by_name = {}
         self.dataChanged.connect(self.invalidate_cells)
-        self.modelAboutToBeReset.connect(self.clear_cell_values)
+        for signal in (self.modelAboutToBeReset, self.rowsAboutToBeMoved, self.columnsAboutToBeInserted,
+                       self.columnsAboutToBeRemoved, self.columnsAboutToBeMoved):
+            signal.connect(self.clear_cell_values)
         self.rowsAboutToBeInserted.connect(self.invalidate_shifted_rows)
         self.rowsAboutToBeRemoved.connect(self.invalidate_shifted_rows)
-        self.rowsAboutToBeMoved.connect(self.clear_cell_values)
-        self.columnsAboutToBeInserted.connect(self.clear_cell_values)
-        self.columnsAboutToBeRemoved.connect(self.clear_cell_values)
-        self.columnsAboutToBeMoved.connect(self.clear_cell_values)
         self._common_folders = {}
         self._names_with_multiple_folders = set()
 
@@ -730,7 +730,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
             spec = self._file_specs[row] = result_icon_spec(*self.rows[row])
         return spec
 
-    def file_icon(self, row, *, merged=False):
+    def file_icon(self, row):
         widget = self.parent()
         if widget is None:
             return None

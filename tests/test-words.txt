@@ -143,6 +143,8 @@ abzubrechen
 abzug
 abzweige
 acceptances
+accepting
+accepts
 accessed
 accessible
 accesstoken
@@ -151,6 +153,7 @@ according
 acd
 acec
 acht
+acquisition
 acquisitions
 acroform
 across
@@ -434,6 +437,7 @@ appid
 applicable
 applies
 appname
+appsfeatures
 ara
 arabic
 arabisch
@@ -1096,6 +1100,7 @@ briefe
 bring
 brings
 broad
+broaden
 brown
 browseranmeldungen
 browserfehler
@@ -1564,6 +1569,7 @@ differ
 different
 differently
 differenz
+differing
 differs
 digests
 digital
@@ -1641,6 +1647,7 @@ downloadübersicht
 dpapi
 dprofiler
 draft
+dragged
 dragging
 draw
 drehen
@@ -2083,6 +2090,7 @@ eslav
 especially
 esperanto
 est
+established
 estimated
 estnisch
 etwa
@@ -2395,6 +2403,7 @@ fotosuche
 fototreffer
 fotoverzeichnisses
 foundation
+fourth
 fpdi
 fra
 fracht
@@ -3161,6 +3170,7 @@ importe
 importiert
 importregeln
 impossible
+inbox
 inc
 include
 included
@@ -3677,6 +3687,7 @@ layoutvorschau
 layoutänderung
 lays
 lcnet
+leading
 leaf
 leaflet
 learning
@@ -4311,6 +4322,7 @@ nimmt
 nin
 nina
 nindex
+nine
 ninhalt
 ninstallationsquelle
 ninstallationsstatus
@@ -4799,6 +4811,7 @@ precedence
 precedes
 precheck
 predecessor
+prefer
 prefers
 prefetch
 prefilled
@@ -4885,6 +4898,7 @@ prototype
 prove
 provide
 provided
+provisioning
 provides
 prozent
 prozess
@@ -5048,6 +5062,7 @@ rang
 rangfolge
 ranking
 rapport
+rarely
 rasenmäher
 rasterize
 rat
@@ -5070,6 +5085,7 @@ realen
 really
 reboot
 rebuilding
+rebuilds
 rec
 receipt
 receipts
@@ -5210,6 +5226,7 @@ repeated
 reperatur
 repetition
 repetitions
+replaceable
 replaces
 replies
 repos
@@ -5696,6 +5713,7 @@ spannen
 spare
 spatialaudio
 specific
+specified
 specifier
 speicher
 speicherauswahl

@@ -155,17 +155,42 @@ class StallWatchdog(QObject):
                     values['thread_frames'] = others or other_threads
                 diagnostics.event('ui_stall', **values)
 
+    def watch_interval(self):
+        interval = WATCH_INTERVAL if self.stall_limit_ms >= 200 else self.stall_limit_ms / 4000
+        with self.lock:
+            due = (None if self.pause_depth or self.last is None or self.stall is not None
+                   else self.last + self.stall_threshold())
+        if due is not None:
+            # Wake up shortly after the limit; otherwise a stall just above it (about 203 ms)
+            # stays hidden from the watchdog and only ``beat`` sees it, without stacks.
+            interval = min(interval, max(.005, due - time.monotonic() + .003))
+        return interval
+
+    def check_stall(self, expected, late):
+        """Notice a stall and collect its stacks; returns what to report once it lasts 5 seconds."""
+        pending = None
+        with self.lock:
+            if (not self.pause_depth and self.last is not None and self.stall is None
+                    and time.monotonic() - self.last > self.stall_threshold()):
+                # The overdue watcher can regain the GIL before the GUI timer does.
+                delayed = late > GIL_WAIT_THRESHOLD and self.last <= expected
+                self.stall = self.sample_stall(self.last, delayed=delayed)
+            if self.stall is not None and not self.pause_depth:
+                started = self.stall[0]
+                elapsed = time.monotonic() - started
+                if elapsed >= OTHER_THREADS_AFTER and (self.other_threads is None or self.other_threads[0] != started):
+                    # Stacks of the other threads during the stall (without this one).
+                    self.other_threads = (started, startup_stacks(self.thread_id, skip=(threading.get_ident(),))[1])
+                if elapsed >= 5 and self.reported_stall != started:
+                    self.reported_stall = started
+                    others = startup_stacks(self.thread_id, skip=(threading.get_ident(),))
+                    pending = (elapsed, others[0] or stack_locations(self.thread_id), others[1])
+        return pending
+
     def watch(self):
         last_gil_wait = float('-inf')
         while True:
-            interval = WATCH_INTERVAL if self.stall_limit_ms >= 200 else self.stall_limit_ms / 4000
-            with self.lock:
-                due = (None if self.pause_depth or self.last is None or self.stall is not None
-                       else self.last + self.stall_threshold())
-            if due is not None:
-                # Wake up shortly after the limit; otherwise a stall just above it (about 203 ms)
-                # stays hidden from the watchdog and only ``beat`` sees it, without stacks.
-                interval = min(interval, max(.005, due - time.monotonic() + .003))
+            interval = self.watch_interval()
             expected = time.monotonic() + interval
             # The GUI can regain the GIL before this worker records its late wake.
             self.watch_expected_at = expected
@@ -182,23 +207,7 @@ class StallWatchdog(QObject):
                 # Sample as soon as the thread can run again, before acquiring the watchdog lock.
                 gil_wait = other_frame_locations(sys._current_frames(), self.thread_id, threading.get_ident())
                 last_gil_wait = now
-            pending = None
-            with self.lock:
-                if (not self.pause_depth and self.last is not None and self.stall is None
-                        and time.monotonic() - self.last > self.stall_threshold()):
-                    # The overdue watcher can regain the GIL before the GUI timer does.
-                    delayed = late > GIL_WAIT_THRESHOLD and self.last <= expected
-                    self.stall = self.sample_stall(self.last, delayed=delayed)
-                if self.stall is not None and not self.pause_depth:
-                    started = self.stall[0]
-                    elapsed = time.monotonic() - started
-                    if elapsed >= OTHER_THREADS_AFTER and (self.other_threads is None or self.other_threads[0] != started):
-                        # Stacks of the other threads during the stall (without this one).
-                        self.other_threads = (started, startup_stacks(self.thread_id, skip=(threading.get_ident(),))[1])
-                    if elapsed >= 5 and self.reported_stall != started:
-                        self.reported_stall = started
-                        others = startup_stacks(self.thread_id, skip=(threading.get_ident(),))
-                        pending = (elapsed, others[0] or stack_locations(self.thread_id), others[1])
+            pending = self.check_stall(expected, late)
             if gil_wait is not None:
                 diagnostics.event('gil_wait', elapsed_ms=round(late * 1000, 2), thread_frames=gil_wait)
             if pending is not None:

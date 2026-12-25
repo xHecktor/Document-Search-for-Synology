@@ -67,7 +67,7 @@ def hint_sentence(word, count, *, name=True, content=False):
     return start + SearchNameSpellingsTexts.tr("%Ln file(s) with a different spelling in the filename.", "", count)
 
 
-def run_one(service, word, variants, query, cancelled, gate):
+def run_one(service, variants, query, cancelled, gate):
     """Variant search for one word: the first page per account, only results whose filename contains one of
     the spellings. Returns ``dict(rows, query_id, duration_ms, delivered, full)``."""
     import secrets
@@ -136,7 +136,7 @@ def run_spellings(service, plans, cancelled):
     gate = threading.BoundedSemaphore(SPELLING_REQUESTS)
     results = {}
     with ThreadPoolExecutor(max_workers=SPELLING_REQUESTS) as pool:
-        futures = {plan['word']: pool.submit(copy_context().run, run_one, service, plan['word'], plan['variants'],
+        futures = {plan['word']: pool.submit(copy_context().run, run_one, service, plan['variants'],
                                              plan['query'], cancelled, gate) for plan in plans}
         for word, future in futures.items():
             try:
@@ -249,6 +249,17 @@ class NameSpellings:
             proxy.set_spellings(False)
         self.show_name_spellings()
 
+    def take_pending_spellings(self, state):
+        """The planned searches; None while closing or when the search field has changed since."""
+        pending, state['pending'] = state['pending'], None
+        if pending is None or getattr(self.tasks, 'closing', False):
+            return None
+        if self.controls.search_input.text().strip() != pending['text']:
+            state['status'] = ''
+            self.show_name_spellings(refresh_results=True)
+            return None
+        return pending
+
     def name_spellings_first_page(self):
         """The first page of the normal search has arrived: run the variant searches once per search start."""
         from ... import diagnostics
@@ -257,12 +268,8 @@ class NameSpellings:
         from ..deferred import lane, submit
 
         state = self.name_spelling_state()
-        pending, state['pending'] = state['pending'], None
-        if pending is None or getattr(self.tasks, 'closing', False):
-            return
-        if self.controls.search_input.text().strip() != pending['text']:
-            state['status'] = ''
-            self.show_name_spellings(refresh_results=True)
+        pending = self.take_pending_spellings(state)
+        if pending is None:
             return
         query = pending['query']
         plans = [dict(word=word, variants=variants, query=variant_query(query, word, variants))
@@ -281,7 +288,7 @@ class NameSpellings:
         diagnostics.event('name_spellings', state='start', count=len(plans))
 
         def publish(results, entry=entry, plans=plans):
-            self.name_spellings_done(entry, plans, results)
+            self.name_spellings_done(entry, results)
 
         def failed(text, entry=entry):
             entry['errors'].append(text[:200])
@@ -322,7 +329,7 @@ class NameSpellings:
                 self.show_name_spellings(refresh_results=True)
 
     # Result -----------------------------------------------------------------------------
-    def name_spellings_done(self, entry, plans, results):
+    def name_spellings_done(self, entry, results):
         """In the GUI thread (``submit``): take over results that the normal search does not have yet."""
         from ... import diagnostics
 

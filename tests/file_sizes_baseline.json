@@ -1,6 +1,1 @@
-{
-  "document_search/ui/pdf_viewer.py": {
-    "max_lines": 899,
-    "reason": "Bestehender PDF-Renderer; eigene spätere Aufteilung, keine Änderung in Auftrag 27."
-  }
-}
+{}

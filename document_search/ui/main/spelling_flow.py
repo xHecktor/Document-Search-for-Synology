@@ -217,7 +217,7 @@ class SpellingFlow:
 
         if not text or self.controls.search_input.text().strip() != text:
             return
-        self.present_spelling(NasQuery(text=text), self.corrections_for(text), self.search_progress.query_generation)
+        self.present_spelling(NasQuery(text=text), self.corrections_for(text))
 
     def start_spelling(self, query, *, check=True):
         """Search start (or preview): words already checked come from the cache; only words not yet checked
@@ -226,20 +226,16 @@ class SpellingFlow:
         if sum(char.isalpha() for char in query.text) < 4 or not self.spelling_ready(query.text):
             return
         self.spelling_pending = None
-        generation = self.search_progress.query_generation
-        if getattr(self, 'spelling_ignored_generation', None) != generation:
-            self.spelling_ignored_generation = generation
-            self.spelling_ignored = set()
         if check:
             self.check_words(query.text, [word for _, _, word in self.text_words(query.text)], trigger='search_start')
         self.spelling_task = self.word_checks()
-        self.present_spelling(query, self.corrections_for(query.text), generation)
+        self.present_spelling(query, self.corrections_for(query.text))
 
     def spelling_results(self):
         """Cache of the checks (per word)."""
         return self.word_results()
 
-    def present_spelling(self, query, result, generation):
+    def present_spelling(self, query, result):
         """Result into the "Searching for:" line (current search with this text) or into the suggestion list."""
         from time import perf_counter
         from ... import diagnostics
@@ -249,9 +245,6 @@ class SpellingFlow:
         started = perf_counter()
         active = self.controls.search_state.active
         if active is not None and active.query.text == query.text:
-            if getattr(self, 'spelling_dismissed_generation', None) == generation:
-                return
-            result = tuple(item for item in result if item[0] not in self.spelling_ignored)
             self.spelling_result = (query.text, result) if result else None
             self.show_spelling()
             if result and self.controls.search_bar.expand_check.isChecked():
@@ -275,20 +268,4 @@ class SpellingFlow:
             return
         self.start_spelling(pending)
 
-    def ignore_spelling(self, start, *, word=None):
-        if self.spelling_result is None:
-            return
-        if word is not None:
-            self.runtime.related.add_word(word)
-        query, corrections = self.spelling_result
-        ignored = {left for left, right, _ in corrections
-                   if left == start or (word is not None and query[left:right].casefold() == word.casefold())}
-        self.spelling_ignored.update(ignored)
-        remaining = tuple(correction for correction in corrections if correction[0] not in ignored)
-        self.spelling_result = (query, remaining) if remaining else None
-        self.show_spelling()
 
-    def dismiss_spelling(self):
-        self.spelling_dismissed_generation = self.search_progress.query_generation
-        self.spelling_result = None
-        self.show_spelling()
