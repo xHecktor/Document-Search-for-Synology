@@ -369,10 +369,10 @@ PICKER_TITLE = "Folder of the test package (with TESTMATRIX.json)"
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("paket", nargs="?", help="folder with TESTMATRIX.json")
+    parser.add_argument("package", nargs="?", help="folder with TESTMATRIX.json")
     parser.add_argument("--keep-mtimes", action="store_true", help="do not set the date of existing files")
     args = parser.parse_args(argv)
-    folder = args.paket
+    folder = args.package
     if not folder:
         try:
             from tkinter import Tk, filedialog
