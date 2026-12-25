@@ -479,6 +479,36 @@ class TermsDialog(QDialog):
  def show_word(self,word):
   """ "More terms and meanings …": show ``word`` on the right and select it on the left (also after loading)."""
   self.select(word);self._pending_selection=word;self.refresh()
+ def initially_selected(self,word,term,kind,data):
+  if kind=='unverified':
+   # Without a stated meaning never checked in advance; only the remembered choice counts.
+   return self.store.choice(word,term) is True
+  return kind not in ('meaning','translation') or self.dictionary.initially_checked(
+   word,term,self.store,translation=kind=='translation',data=data)
+ def fill_term_row(self,row,term,score,kind,state,selected):
+  for column,value in enumerate((term,score,STATE_LABELS[state]())):
+   cell=QTableWidgetItem(value);cell.setFlags(Qt.ItemFlag.ItemIsEnabled|Qt.ItemFlag.ItemIsSelectable)
+   if column==0:
+    cell.setFlags(cell.flags()|Qt.ItemFlag.ItemIsUserCheckable);cell.setCheckState(Qt.CheckState.Checked if selected else Qt.CheckState.Unchecked)
+    cell.setData(TERM_ROLE,term);cell.setData(KIND_ROLE,kind)
+    font=cell.font();font.setBold(kind=='own');font.setStrikeOut(not selected);cell.setFont(font)
+   if column==2:cell.setData(STATE_ROLE,STATES[state]);cell.setData(STATE_ID_ROLE,state)
+   self.table.setItem(row,column,cell)
+ def fill_terms(self,word,groups,excluded,searched,data):
+  """Fill the table and count the terms per state."""
+  counts={state:0 for state in STATES};row=0
+  for group in groups:
+   #: Number of terms and number of the meaning in a group row.
+   detail=(TermsDialogTexts.tr('%1 · Meaning %2').replace('%2',str(group.number)) if group.number else '%1').replace('%1',str(len(group.terms)))
+   self.table.set_group_row(row,group.title,detail).setData(KIND_ROLE,group.kind);row+=1
+   for term in group.terms:
+    selected=term.casefold() not in excluded and self.initially_selected(word,term,group.kind,data)
+    state='searched' if term.casefold() in searched else 'reserve' if term.casefold() not in excluded else 'excluded'
+    counts[state]+=1
+    score=str(self.store.score(word,term)) if self.store.has_score(word,term) else '–'
+    self.fill_term_row(row,term,score,group.kind,state,selected)
+    row+=1
+  return counts
  def select(self,word, *, vocabulary_prepared=False):
   if word and self.request_words and not vocabulary_prepared:
    def refresh_word():
@@ -496,31 +526,7 @@ class TermsDialog(QDialog):
   planned=SearchExpansionPlanner(store=self.store,dictionary=self.dictionary,management=True).plan(NasQuery(text=self.display_word(),expand=True)) if word else ()
   searched={variant.related_word.casefold() for variant in planned[1:] if not variant.excluded}
   self.table.clearContents();self.table.clearSpans();self.table.setRowCount(len(groups)+len(self.ordered_terms))
-  counts={state:0 for state in STATES};row=0
-  for group in groups:
-   #: Number of terms and number of the meaning in a group row.
-   detail=(TermsDialogTexts.tr('%1 · Meaning %2').replace('%2',str(group.number)) if group.number else '%1').replace('%1',str(len(group.terms)))
-   self.table.set_group_row(row,group.title,detail).setData(KIND_ROLE,group.kind);row+=1
-   for term in group.terms:
-    catalog=group.kind in ('meaning','translation')
-    if group.kind=='unverified':
-     # Without a stated meaning never checked in advance; only the remembered choice counts.
-     selected=term.casefold() not in excluded and self.store.choice(word,term) is True
-    else:
-     selected=term.casefold() not in excluded and (not catalog or self.dictionary.initially_checked(
-      word,term,self.store,translation=group.kind=='translation',data=data))
-    state='searched' if term.casefold() in searched else 'reserve' if term.casefold() not in excluded else 'excluded'
-    counts[state]+=1
-    score=str(self.store.score(word,term)) if self.store.has_score(word,term) else '–'
-    for column,value in enumerate((term,score,STATE_LABELS[state]())):
-     cell=QTableWidgetItem(value);cell.setFlags(Qt.ItemFlag.ItemIsEnabled|Qt.ItemFlag.ItemIsSelectable)
-     if column==0:
-      cell.setFlags(cell.flags()|Qt.ItemFlag.ItemIsUserCheckable);cell.setCheckState(Qt.CheckState.Checked if selected else Qt.CheckState.Unchecked)
-      cell.setData(TERM_ROLE,term);cell.setData(KIND_ROLE,group.kind)
-      font=cell.font();font.setBold(group.kind=='own');font.setStrikeOut(not selected);cell.setFont(font)
-     if column==2:cell.setData(STATE_ROLE,STATES[state]);cell.setData(STATE_ID_ROLE,state)
-     self.table.setItem(row,column,cell)
-    row+=1
+  counts=self.fill_terms(word,groups,excluded,searched,data)
   self.state.set_state('ready',TermsDialogTexts.tr('%n searched','',counts['searched']),
    #: %1 terms in reserve, %2 excluded terms.
    TermsDialogTexts.tr('%1 in reserve · %2 excluded').replace('%1',str(counts['reserve'])).replace('%2',str(counts['excluded'])))
