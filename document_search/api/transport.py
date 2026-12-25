@@ -370,6 +370,35 @@ class _PooledHTTPSHandler(_WatchedHTTPSHandler):
         super().__init__(context=context)
         self.pool = pool
 
+    def _connection(self, req, watch):
+        """A kept connection to the host of the request or a new one that is not connected yet."""
+        connection = self.pool.take(req.host)
+        if connection is None:
+            connection = _watched(CONNECTION_CLASS)(req.host, timeout=req.timeout, context=self._context)
+            connection.response_class = _PooledResponse
+            return connection, False
+        connection.timeout = req.timeout
+        connection.sock.settimeout(req.timeout)
+        current = getattr(connection.sock, '_current_watch', None)
+        if current is not None:
+            current.watch = watch
+        if watch is not None:
+            watch.attach(connection.sock)
+        return connection, True
+
+    @staticmethod
+    def _send_again(cause, sending, watch):
+        """Whether a request that failed on a kept connection goes out once more on a new one."""
+        if watch is not None and watch.aborted:
+            return False
+        if sending and _not_sent(cause):
+            event('nas_connection', state='stale', attempt=0, not_sent=True)
+            return True  # nothing sent: this holds for every request
+        if isinstance(cause, _STALE) and watch is not None and watch.repeatable:
+            event('nas_connection', state='stale', attempt=0)
+            return True  # already closed on reuse
+        return False
+
     def https_open(self, req):
         if req._tunnel_host or not req.host:
             return super().https_open(req)
@@ -380,19 +409,7 @@ class _PooledHTTPSHandler(_WatchedHTTPSHandler):
         watch = _ABORT.get()
         for attempt in (0, 1):
             started = perf_counter()
-            connection = self.pool.take(req.host)
-            reused = connection is not None
-            if reused:
-                connection.timeout = req.timeout
-                connection.sock.settimeout(req.timeout)
-                current = getattr(connection.sock, '_current_watch', None)
-                if current is not None:
-                    current.watch = watch
-                if watch is not None:
-                    watch.attach(connection.sock)
-            else:
-                connection = _watched(CONNECTION_CLASS)(req.host, timeout=req.timeout, context=self._context)
-                connection.response_class = _PooledResponse
+            connection, reused = self._connection(req, watch)
             sending = False
             try:
                 try:
@@ -407,15 +424,8 @@ class _PooledHTTPSHandler(_WatchedHTTPSHandler):
                 response = connection.getresponse()
             except BaseException as error:
                 connection.close()
-                cause = getattr(error, 'reason', error)
-                aborted = watch is not None and watch.aborted
-                if attempt == 0 and reused and sending and _not_sent(cause) and not aborted:
-                    event('nas_connection', state='stale', attempt=attempt, not_sent=True)
-                    continue  # nothing sent: every request once more with a new connection
-                if (attempt == 0 and reused and isinstance(cause, _STALE) and watch is not None
-                        and watch.repeatable and not aborted):
-                    event('nas_connection', state='stale', attempt=attempt)
-                    continue  # already closed on reuse: once more with a new connection
+                if attempt == 0 and reused and self._send_again(getattr(error, 'reason', error), sending, watch):
+                    continue
                 raise
             latency = round((connected - started) * 1000, 1)
             event('nas_connection', state='reused' if reused else 'new', attempt=attempt, latency_ms=latency)

@@ -1,12 +1,6 @@
 {
- "document_search/api/client.py:DsmClient.folders": {
-  "max": 26
- },
  "document_search/api/client.py:DsmClient.search": {
-  "max": 29
- },
- "document_search/api/transport.py:_PooledHTTPSHandler.https_open": {
-  "max": 27
+  "max": 21
  },
  "document_search/api_diagnostics/browser_observation.py:BrowserObservation.response": {
   "max": 22
