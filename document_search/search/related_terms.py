@@ -15,8 +15,9 @@ import zipfile
 from ..config.legacy_names import DICTIONARY_DATE
 from ..formatting import date_text
 from ..errors import ConfigurationError
+from ..local_files import replace_json
 from .document_languages import GERMAN, DocumentLanguages, base_code
-from .terms_store import DictionaryTexts, TermsStore, atomic_json  # noqa: F401 (TermsStore: used by other modules)
+from .terms_store import DictionaryTexts, TermsStore  # noqa: F401 (TermsStore: used by other modules)
 from .word_forms import (  # noqa: F401 (spelling_forms, word_forms: used by other modules)
     WORD_FORM_RULES, _dictionary_loaded, spelling_forms, valid_word, word_forms)
 
@@ -531,10 +532,11 @@ class Thesaurus:
                 if key not in indexes:
                     raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary could not be indexed."))
                 lookup, senses = OpenThesaurusWords(indexes[key]), {}
-            atomic_json(folder/'openthesaurus.json',{'source':DOWNLOAD_URL,'license':'LGPL','updated':datetime.now(timezone.utc).isoformat(),'source_date':source_date})
+            replace_json(folder/'openthesaurus.json',{'source':DOWNLOAD_URL,'license':'LGPL','updated':datetime.now(timezone.utc).isoformat(),'source_date':source_date},
+                         prefix='openthesaurus.json')
             # Only this pointer publishes a generation. Failure leaves the old
             # dictionary and license together, including after a restart.
-            atomic_json(self.pointer_path,{'generation':generation})
+            replace_json(self.pointer_path,{'generation':generation},prefix=self.pointer_path.name)
             committed = True
             if self.background:
                 available = iso_date(source_date)

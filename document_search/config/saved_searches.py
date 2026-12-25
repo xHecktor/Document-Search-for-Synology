@@ -1,11 +1,10 @@
 """Named searches in local AppData; only user-selected query and filter values."""
 
 import json
-import os
-import tempfile
 from pathlib import Path
 
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from ..search.expression_migration import EXPRESSION_VERSION, backup_expression_file, migrate_query
 from ..search.filters import Filters
 from PySide6.QtCore import QObject
@@ -112,17 +111,7 @@ class SavedSearches:
             raise ConfigurationError(
                 lambda: SavedSearchesTexts.tr("The saved searches exceed the size limit.")
             )
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporary = tempfile.mkstemp(
-            dir=self.path.parent, prefix="searches-", suffix=".tmp"
-        )
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as output:
-                output.write(encoded)
-            os.replace(temporary, self.path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+        replace_text(self.path, encoded, prefix="searches-")
 
     def save(self, name, keyword, mode, filters, *, replace=False):
         name, keyword = name.strip(), keyword.strip()
@@ -186,18 +175,8 @@ class SavedSearches:
             }
             changed = True
         if changed and original is not None:
-            backup071 = self.path.with_name(self.path.name + ".v071.bak")
-            try:
-                with backup071.open("xb") as output:
-                    output.write(original)
-            except FileExistsError:
-                pass
-            backup = self.path.with_name(self.path.name + ".v040.bak")
-            try:
-                with backup.open("xb") as output:
-                    output.write(original)
-            except FileExistsError:
-                pass
+            for version in ("v071", "v040"):
+                keep_original(self.path.with_name(f"{self.path.name}.{version}.bak"), original)
             self.write(migrated)
         return migrated
 

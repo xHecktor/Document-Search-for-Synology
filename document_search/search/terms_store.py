@@ -1,28 +1,17 @@
 """Own similar terms, exclusions and choices of the user, kept in one file."""
 import hashlib
 import json
-import os
 from pathlib import Path
-import tempfile
 
 from PySide6.QtCore import QObject, Signal
 
 from ..errors import ConfigurationError
+from ..local_files import replace_json
 from .word_forms import valid_word
 
 
 class DictionaryTexts(QObject):
     pass
-
-
-def atomic_json(path,value):
-    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    fd,name=tempfile.mkstemp(dir=path.parent,prefix=path.name,suffix='.tmp')
-    try:
-        with os.fdopen(fd,'w',encoding='utf-8') as output:json.dump(value,output,ensure_ascii=False)
-        os.replace(name,path)
-    finally:
-        if os.path.exists(name):os.unlink(name)
 
 
 def _pairs(group):
@@ -71,7 +60,7 @@ class TermsStore(QObject):
                     self.exclude(word, term, True, save=False)
 
     def save(self, *, notify=True):
-        atomic_json(self.path,{'schema':2,'entries':self.entries,'own_words':self.own_words,'offered':self.offered,'scores':self.scores,'choices':self.choices})
+        replace_json(self.path,{'schema':2,'entries':self.entries,'own_words':self.own_words,'offered':self.offered,'scores':self.scores,'choices':self.choices},prefix=self.path.name)
         if notify:self.changed.emit()
     def edited(self, languages):
         """Entries the user sees as edited; the supplied German terms alone count only with German chosen."""

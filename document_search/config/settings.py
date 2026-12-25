@@ -3,13 +3,13 @@
 import json
 import re
 import os
-import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
 from ..photos.map_tiles import DEFAULT_TILE_CONTACT, DEFAULT_TILE_URL, contact_address, tile_template
@@ -726,22 +726,13 @@ class SettingsStore:
             if target is not None and config.active_account_id != target.id:
                 config = config.for_account(target.id)
             if int(values.get("schema_version", 1)) < 2:
-                try:
-                    with self.path.with_name(self.path.name + ".v040.bak").open(
-                        "xb"
-                    ) as output:
-                        output.write(raw)
-                except FileExistsError:
-                    pass
+                keep_original(self.path.with_name(self.path.name + ".v040.bak"), raw)
             if os.name=='nt' and any(not mapping.windows_root.startswith('\\\\') for mapping in config.smb_mappings):
                 from ..drive.windows_shares import WindowsShares
                 from ..drive.share_migration import migrate_mappings
                 converted,warnings=migrate_mappings(config,WindowsShares())
                 if converted!=config:
-                    backup=self.path.with_name(self.path.name+'.v03910.bak')
-                    try:
-                        with backup.open('xb') as output:output.write(raw)
-                    except FileExistsError:pass
+                    keep_original(self.path.with_name(self.path.name + '.v03910.bak'), raw)
                     self.save(converted);config=converted
             if 'accounts' not in values and config.main_account_id:
                 self.migrate_account_data(config)
@@ -756,15 +747,5 @@ class SettingsStore:
         config = config.with_account_settings()
         if config.main_account_id and config.active_account_id not in ('', config.main_account_id):
             config = config.for_account(config.main_account_id)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd, name = tempfile.mkstemp(
-            prefix="settings-", suffix=".tmp", dir=self.path.parent
-        )
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as output:
-                json.dump(config.to_settings(), output, ensure_ascii=False, indent=2)
-                output.write("\n")
-            os.replace(name, self.path)
-        finally:
-            if os.path.exists(name):
-                os.unlink(name)
+        text = json.dumps(config.to_settings(), ensure_ascii=False, indent=2) + "\n"
+        replace_text(self.path, text, prefix="settings-")

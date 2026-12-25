@@ -23,6 +23,7 @@ offers refuted operators only to conditions that already use them.
 from PySide6.QtCore import QObject
 
 from ..config.legacy_names import OPERATOR_STATUSES, OPERATOR_UNKNOWN_VERSION, new_name
+from ..local_files import replace_json
 from .criteria import FIELDS, operators_for
 
 CONFIRMED = "confirmed"
@@ -324,8 +325,6 @@ def load_local(path, key, package_version=None):
 
 def save_local(path, key, table, *, date, dsm_version, package_version):
     import json
-    import os
-    import tempfile
     from pathlib import Path
 
     path = Path(path)
@@ -341,15 +340,7 @@ def save_local(path, key, table, *, date, dsm_version, package_version):
         package_version=_version(package_version),
         status={f"{field}|{operator}": value for (field, operator), value in table.items()},
     )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix="operator-status-", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as output:
-            json.dump(values, output, ensure_ascii=False, indent=1)
-        os.replace(temporary, path)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
+    replace_json(path, values, prefix="operator-status-", indent=1)
 
 
 def activate(entry):

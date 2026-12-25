@@ -2,13 +2,12 @@
 from dataclasses import asdict, fields, replace
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
-import tempfile
 import threading
 
 from . import __version__
+from .local_files import replace_json
 from .tool_states import check_value, state_key
 
 
@@ -124,14 +123,7 @@ class ProofStore:
             values[info.identifier]={'fingerprint':fingerprint(info,config) if info.functional else None,
                                      'models':language_fingerprints(info,config,info.ready_languages) if info.functional else {},
                                      'info':asdict(info)}
-            self.path.parent.mkdir(parents=True,exist_ok=True)
-            descriptor,name=tempfile.mkstemp(prefix='tool-proof-',suffix='.tmp',dir=self.path.parent)
-            try:
-                with os.fdopen(descriptor,'w',encoding='utf-8') as out:
-                    json.dump({'schema':1,'tools':values},out,ensure_ascii=False)
-                os.replace(name,self.path)
-            finally:
-                Path(name).unlink(missing_ok=True)
+            replace_json(self.path, {'schema': 1, 'tools': values}, prefix='tool-proof-')
 
     def invalidate(self, key, reason):
         info=self.latest().get(key)

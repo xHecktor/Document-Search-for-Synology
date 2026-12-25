@@ -1,14 +1,13 @@
 """Small reviewed German suggestions and opt-out local search history."""
 
 import json
-import os
 from pathlib import Path
 import re
-import tempfile
 from datetime import datetime,timezone,timedelta
 from .expansion import DEFAULT_GROUPS
 from .expression_migration import backup_expression_file, legacy_display, migrate_query, remove_expression_backups
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from PySide6.QtCore import QObject
 
 
@@ -268,23 +267,8 @@ class SearchHistory:
                 raise OSError("The search history was changed during the takeover.")
             backup_expression_file(self.path, original)
         if schema<3 and original is not None:
-            backup=self.path.with_name(self.path.name+'.v0351.bak')
-            try:
-                with backup.open('xb') as output:
-                    output.write(original);output.flush();os.fsync(output.fileno())
-            except FileExistsError:pass
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary = tempfile.mkstemp(
-            dir=self.path.parent, prefix="history-", suffix=".tmp"
-        )
-        try:
-            with os.fdopen(descriptor, "w", encoding="utf-8") as output:
-                output.write(encoded)
-                output.flush();os.fsync(output.fileno())
-            os.replace(temporary, self.path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+            keep_original(self.path.with_name(self.path.name+'.v0351.bak'), original, durable=True)
+        replace_text(self.path, encoded, prefix="history-", durable=True)
 
     def set_count(self,identity,count):
         if not self.enabled:return

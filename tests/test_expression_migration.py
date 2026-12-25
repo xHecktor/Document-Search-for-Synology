@@ -153,7 +153,7 @@ class OperatorMigrationTests(unittest.TestCase):
         path = self.saved.path
         raw = self.write_old(path, {'Alt': dict(schema=2, nas_query=old_query('ODER(test;rein)', 'simple'),
                                                 result_filters={})})
-        with patch('document_search.config.saved_searches.os.replace', side_effect=PermissionError):
+        with patch('document_search.local_files.os.replace', side_effect=PermissionError):
             with self.assertRaises(ConfigurationError):
                 self.saved.documents()
         self.assertEqual(path.read_bytes(), raw)
