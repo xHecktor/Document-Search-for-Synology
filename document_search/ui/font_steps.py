@@ -1,6 +1,7 @@
 """Read the installed font families of Windows one by one instead of all in one call of Qt."""
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from PySide6.QtGui import QFontDatabase
 
 _read = set()
 _warmed = set()
+_warming = threading.Event()  # set while a worker reads the files
 HEAD_BYTES = 256 * 1024
 
 
@@ -21,17 +23,21 @@ def warm_font_files(cancelled=None, *, folder=None, platform=sys.platform):
         files = sorted(folder.iterdir())
     except OSError:
         return
-    for file in files:
-        if cancelled is not None and cancelled.is_set():
-            return
-        if file in _warmed:
-            continue
-        _warmed.add(file)
-        try:
-            with file.open('rb') as stream:
-                stream.read(HEAD_BYTES)
-        except OSError:
-            continue  # only a preparation: Qt reads the file itself
+    _warming.set()
+    try:
+        for file in files:
+            if cancelled is not None and cancelled.is_set():
+                return
+            if file in _warmed:
+                continue
+            _warmed.add(file)
+            try:
+                with file.open('rb') as stream:
+                    stream.read(HEAD_BYTES)
+            except OSError:
+                continue  # only a preparation: Qt reads the file itself
+    finally:
+        _warming.clear()
 
 
 def read_font_families(platform=sys.platform):
@@ -79,11 +85,11 @@ class LateSigns(QObject):
             label.setText(text)
 
     def advance(self):
-        """One part per turn of the event loop, none while the user types."""
+        """One part per turn of the event loop, none while the user types or a worker reads the files."""
         if not self.waiting:
             return
         activity = getattr(self.page.window().parentWidget(), 'activity', None)
-        if activity is not None and time.monotonic() - activity.last_input_at < .35:
+        if _warming.is_set() or activity is not None and time.monotonic() - activity.last_input_at < .35:
             QTimer.singleShot(50, self, self.advance)
             return
         started = time.monotonic()
