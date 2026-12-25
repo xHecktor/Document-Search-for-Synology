@@ -112,7 +112,7 @@ def map_start_step(runner, *, verify_webview=True):
         runner.extra['webview2_uebersprungen'] = reason
         scenario.restore()
         return
-    deadline = monotonic() + 20
+    deadline = monotonic() + 35
     asked = [False]
 
     def ready():
@@ -138,7 +138,7 @@ def map_start_step(runner, *, verify_webview=True):
         scenario.restore()
         return True
 
-    runner.wait_for(ready, 25)
+    runner.wait_for(ready, 40)
 
 
 def map_during_search_step(runner):

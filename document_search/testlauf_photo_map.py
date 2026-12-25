@@ -88,7 +88,7 @@ def map_step(runner, *, verify_webview=True):
         view.service.tiles = SimpleNamespace(get_cached=lambda *_: (png, 60), close=lambda: None)
         view.service.thumbnail = None
 
-    deadline = monotonic() + 28
+    deadline = monotonic() + 38
     phase = 'opening'
 
     def check():
@@ -163,7 +163,7 @@ def map_step(runner, *, verify_webview=True):
             restore()
         return result
 
-    runner.wait_for(ready, 30)
+    runner.wait_for(ready, 40)
 
 
 def verify_map_surface(runner, view, saved_geometry):

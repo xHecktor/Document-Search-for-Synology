@@ -5,3 +5,4 @@
 - The log names what the interface was doing when Qt itself paused it: event type, kind of control and running timers, without texts or paths (task 50).
 - The window for a storage location keeps its height while its contents load (task 50).
 - With many dictionaries installed, the search first gets the word indexes for the languages of your documents; the others follow (task 50).
+- The map view gets more time for its first start on slow drives before the app reports that it could not be loaded (task 50).

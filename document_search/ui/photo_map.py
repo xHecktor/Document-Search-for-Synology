@@ -26,6 +26,8 @@ class PhotoMapTexts(QObject):
 
 # File of the map view; on Linux, tests use a QML file without WebView.
 MAP_QML = ASSETS / 'map.qml'
+# The first start of WebView2 after a start of the computer reads much from the drive; on slow drives 10 s were too short.
+LOAD_TIMEOUT_MS = 30_000
 
 
 class MapBridge(QObject):
@@ -268,7 +270,7 @@ class PhotoMap(QWidget):
             self.notice.setText(PhotoMapTexts.tr("WebView2 is not available."))
             return
         self.notice.setText(PhotoMapTexts.tr("Loading map …"))
-        self.load_timer.start(10_000)
+        self.load_timer.start(LOAD_TIMEOUT_MS)
         diagnostics.event('photo_map_load', state='starting')
         try:
             self.service = PhotoMapService()
