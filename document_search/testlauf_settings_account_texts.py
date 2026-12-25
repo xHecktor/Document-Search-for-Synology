@@ -1103,18 +1103,11 @@ def pseudo_defects(states):
     return missing
 
 
-def _settle(root, rounds=20):
-    """Wait until a text change has finished resizing the window."""
-    def sizes():
-        return tuple((widget.width(), widget.height()) for widget in (root, *root.findChildren(QWidget)))
+def _settle(root):
+    """Wait until a text change has finished resizing the window; other windows may work in between."""
+    from .testlauf_44_43_a import settle_layout
 
-    before = None
-    for _ in range(rounds):
-        wait_ms(25)
-        current = sizes()
-        if current == before:
-            return
-        before = current
+    settle_layout(root, quiet_steps=4)
 
 
 def measured_settings_accounts(*, own=None):

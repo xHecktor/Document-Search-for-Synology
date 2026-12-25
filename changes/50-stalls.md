@@ -1,4 +1,4 @@
-- The "PDF check" window is prepared without noticeable pauses: open jobs, folder names and modules are read in the background, and the sections are laid out in small steps (task 50).
+- The "PDF check" window is prepared without noticeable pauses: open jobs, folder names and modules are read in the background, and the sections are laid out in small steps. On Windows the installed fonts are read bit by bit; right after a start of the computer this stopped the interface for several seconds (task 50).
 - A settings page that is opened for the first time shows its frame at once; the contents follow in small steps. Large dictionaries no longer slow down the interface while their languages are read (task 50).
 - The main window appears faster. The hidden sections of the result filters are built after the first picture (task 50).
 - Sorted result lists take further pages much faster (task 50).
