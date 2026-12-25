@@ -27,44 +27,48 @@ def command_executable(command):
     return os.path.expandvars(next(filter(None, match.groups()))) if match else ''
 
 
+def _registered_program(registry, hive, path):
+    """Program named by a registry key; '' without a usable one. Aliases of the Microsoft Store do not count."""
+    try:
+        with registry.OpenKey(hive, path) as key:
+            program = command_executable(registry.QueryValueEx(key, '')[0])
+    except OSError:
+        return ''
+    executable = PureWindowsPath(program)
+    usable = executable.is_absolute() and 'windowsapps' not in map(str.casefold, executable.parts)
+    return program if usable else ''
+
+
 def installed_browsers(registry=None, *, local_data=None, exists=None):
     if registry is None:
         if os.name != 'nt':
             return {}
         import winreg as registry
     exists = exists or (lambda path: Path(path).is_file())
+    hives = registry.HKEY_CURRENT_USER, registry.HKEY_LOCAL_MACHINE
     found = {}
-    for hive in (registry.HKEY_CURRENT_USER, registry.HKEY_LOCAL_MACHINE):
+
+    def add(hive, path, kinds):
+        program = _registered_program(registry, hive, path)
+        kind = kinds.get(PureWindowsPath(program).name.casefold())
+        if kind and exists(program):
+            found.setdefault(kind, program)
+
+    for hive in hives:
         try:
             with registry.OpenKey(hive, CLIENTS) as root:
                 names = [registry.EnumKey(root, index) for index in range(registry.QueryInfoKey(root)[0])]
         except OSError:
             names = ()
         for name in names:
-            try:
-                with registry.OpenKey(hive, CLIENTS + '\\' + name + r'\shell\open\command') as key:
-                    path = command_executable(registry.QueryValueEx(key, '')[0])
-            except OSError:
-                continue
-            executable = PureWindowsPath(path)
-            if (executable.is_absolute() and 'windowsapps' not in map(str.casefold, executable.parts)
-                    and (kind := EXECUTABLES.get(executable.name.casefold())) and exists(path)):
-                found.setdefault(kind, path)
+            add(hive, CLIENTS + '\\' + name + r'\shell\open\command', EXECUTABLES)
     local_data = local_data if local_data is not None else os.environ.get('LOCALAPPDATA')
     if local_data:
         firefox_alias = str(Path(local_data) / 'Microsoft' / 'WindowsApps' / 'firefox.exe')
         if exists(firefox_alias):
             found.setdefault('firefox', firefox_alias)
-    for hive in (registry.HKEY_CURRENT_USER, registry.HKEY_LOCAL_MACHINE):
-        try:
-            with registry.OpenKey(hive, APP_PATHS + r'\firefox.exe') as key:
-                path = command_executable(registry.QueryValueEx(key, '')[0])
-        except OSError:
-            continue
-        executable = PureWindowsPath(path)
-        if (executable.is_absolute() and executable.name.casefold() == 'firefox.exe'
-                and 'windowsapps' not in map(str.casefold, executable.parts) and exists(path)):
-            found.setdefault('firefox', path)
+    for hive in hives:
+        add(hive, APP_PATHS + r'\firefox.exe', {'firefox.exe': 'firefox'})
     return found
 
 
