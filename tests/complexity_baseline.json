@@ -428,18 +428,6 @@
  "document_search/ui/component_table.py:ComponentTable._build": {
   "max": 30
  },
- "document_search/ui/component_table.py:ComponentTable.management_details": {
-  "max": 37
- },
- "document_search/ui/component_table.py:ComponentTable.refresh": {
-  "max": 44
- },
- "document_search/ui/component_table.py:ComponentTable.refresh_details": {
-  "max": 36
- },
- "document_search/ui/component_table.py:ComponentTable.spelling_details": {
-  "max": 26
- },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
   "max": 37
  },
