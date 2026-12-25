@@ -559,8 +559,8 @@ class MainWindow(QMainWindow):
         panel = getattr(self, "start_panel", None)
         if (
             panel is not None
-            and (watched is self.table.viewport() or hasattr(self,"tiles") and watched is self.tiles.view.viewport())
             and event.type() in (QEvent.Type.Resize, QEvent.Type.Show)
+            and (watched is self.table.viewport() or hasattr(self,"tiles") and watched is self.tiles.view.viewport())
         ):
             self.place_start_panel()
         return super().eventFilter(watched, event)

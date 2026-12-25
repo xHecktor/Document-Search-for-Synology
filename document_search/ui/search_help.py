@@ -171,7 +171,7 @@ class SearchHelpPopup(QFrame):
 
     def eventFilter(self,watched,event):
         from PySide6.QtCore import QEvent,QTimer
-        if watched is self.window() and event.type()==QEvent.Type.Resize and self._anchor is not None and self.isVisible():
+        if event.type()==QEvent.Type.Resize and watched is self.window() and self._anchor is not None and self.isVisible():
             QTimer.singleShot(0,self,lambda:self.place_below(self._anchor))
         return super().eventFilter(watched,event)
 
