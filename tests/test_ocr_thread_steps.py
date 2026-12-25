@@ -35,8 +35,14 @@ class OcrThreadTests(unittest.TestCase):
         return message if isinstance(message, str) else (message.key, message.values)
 
     def test_files_run_one_after_the_other_with_their_options(self):
-        self.engine.process.side_effect = [OcrResult('a.pdf', 'out.pdf', 'created'), OcrResult('b.pdf', message='Example error'),
-                                           OcrResult('c.pdf', status='skipped')]
+        results = iter((OcrResult('a.pdf', 'out.pdf', 'created'), OcrResult('b.pdf', message='Example error'),
+                        OcrResult('c.pdf', status='skipped')))
+
+        def process(path, *_args, **options):
+            options['authorize_write']('/folder of ' + path)
+            options['before_publish']('target of ' + path, 'digest')
+            return next(results)
+        self.engine.process.side_effect = process
         queue, lock, check = Mock(), Mock(), Mock()
         queue.published_output.side_effect = lambda path: 'done.pdf' if path == 'done.pdf' else None
         events = self.run_worker('done.pdf', 'a.pdf', 'b.pdf', 'c.pdf', queue=queue, queue_lock=lock, roots=['/example'],
@@ -57,10 +63,11 @@ class OcrThreadTests(unittest.TestCase):
         self.assertEqual(second['write_origin'], {'account_id': 'main'})
         self.assertNotIn('request_password', second)
         self.assertNotIn('origin', first)
-        first['authorize_write']('/folder')
-        check.assert_called_once_with('a.pdf', '/folder', self.worker.cancelled, {'account_id': 'other'})
-        first['before_publish']('target', 'digest')
-        queue.expect_output.assert_called_once_with('a.pdf', 'target', 'digest')
+        self.assertEqual([call.args for call in check.call_args_list],
+                         [(path, '/folder of ' + path, self.worker.cancelled, {'account_id': account})
+                          for path, account in (('a.pdf', 'other'), ('b.pdf', 'main'), ('c.pdf', 'main'))])
+        self.assertEqual([call.args for call in queue.expect_output.call_args_list],
+                         [(path, 'target of ' + path, 'digest') for path in ('a.pdf', 'b.pdf', 'c.pdf')])
         self.assertEqual([call.args[0] for call in queue.finish.call_args_list], ['done.pdf', 'a.pdf', 'b.pdf', 'c.pdf'])
         lock.unlock.assert_called_once_with()
         self.assertEqual(self.worker.options, {})
