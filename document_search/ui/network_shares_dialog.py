@@ -14,6 +14,8 @@ from ..errors import SearchError,UserCancelled,ConfigurationError
 from .account_scope import AccountScope  # shared with "Add storage location"
 from .network_share_state import ShareStateMixin
 
+ERROR_NOT_CONNECTED=2250  # Windows: there is no connection with this name
+
 
 class NetworkSharesTexts(QObject):
     pass
@@ -513,12 +515,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         self.nas_state.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Preferred)
     def present(self,rows,probe=None,occupied=None,access=None,allowed=None,*,confirm_addresses=True):
         self.allowed=set(allowed or self.allowed)
-        for row in rows:
-            server=server_of(row.remote)
-            if confirm_addresses and server not in self.allowed and server not in self.rejected_servers and server not in self.asked_servers and private_candidate(row,[item.data(0,Qt.ItemDataRole.UserRole) for item in self.tree.items()]):
-                self.asked_servers.add(server);answer=self.ask_address(server)
-                if answer=='yes':self.servers.add(server);self.allowed.add(server);self.persist_addresses()
-                elif answer=='no':self.rejected_servers.add(server);self.persist_addresses()
+        if confirm_addresses:self.ask_private_addresses(rows)
         self.rows=[row for row in rows if server_of(row.remote) in self.allowed and server_of(row.remote) not in self.rejected_servers]
         foreign_servers={key.casefold() for key in self.foreign_users()}
         for row in self.rows:
@@ -526,11 +523,40 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
             if server_of(row.remote) not in foreign_servers:self.tree.add_path('/'+'/'.join(row.remote.strip('\\').split('\\')[1:]),connection=True)
         #: %1 server names of the NAS.
         self.membership.setText(NetworkSharesTexts.tr("Connections through %1 count for the NAS. The arrow expands subfolders; read from the NAS.").replace('%1',', '.join(sorted(self.allowed))))
+        self.fill_addresses()
+        self.tree.present_connections(self.rows,foreign=self.foreign_users())
+        row=self.exact_connection()
+        if row and not self._address_chosen and not self.foreign_connection(row):
+            with QSignalBlocker(self.address):self.set_address(server_of(row.remote))
+            self.route.set_path(self.remote());self.update_address_note()
+            mapping=self.current_mapping()
+            if mapping:
+                with QSignalBlocker(self.use_app):self.use_app.setChecked(mapping[1].casefold()==self.remote().casefold())
+        self._occupied=occupied if occupied is not None else getattr(self,'_occupied',{})
+        self.fill_letters(None if self.foreign_connection(row) else row)
+        self.checked=True
+        self.show_app_state()
+        if access is not None:self.show_access(access)
+        self.show_windows_state(row,probe)
+        self.update_autostart(row)
+        # The yellow message only after connecting this connection has failed (button or start).
+        failed=bool(row and not row.connected and autoconnect.unreachable(row.remote,row.local))
+        if failed and not (self.notice.isVisible() and self.notice.kind=='error'):self.show_unreachable(row)
+        elif not failed and self.notice.kind=='warning':self.notice.hide()
+        self.update_actions()
+    def ask_private_addresses(self,rows):
+        """Ask once per private address whether it belongs to this NAS, and remember the answer."""
+        for row in rows:
+            server=server_of(row.remote)
+            if server not in self.allowed and server not in self.rejected_servers and server not in self.asked_servers and private_candidate(row,[item.data(0,Qt.ItemDataRole.UserRole) for item in self.tree.items()]):
+                self.asked_servers.add(server);answer=self.ask_address(server)
+                if answer=='yes':self.servers.add(server);self.allowed.add(server);self.persist_addresses()
+                elif answer=='no':self.rejected_servers.add(server);self.persist_addresses()
+    def fill_addresses(self):
+        """Each name with "· signed in as <account>" or "· free"; names of another account are disabled."""
         selected=self.address_value()
         with QSignalBlocker(self.address):
             self.address.clear()
-            # Each name with "· signed in as <account>" or "· free";
-            # names of another account are disabled.
             names=self.account_names();foreign=self.foreign_users();connected={server_of(row.remote) for row in self.rows}
             for name in dict.fromkeys([server_of(row.remote) for row in self.rows]+[self.server,*sorted(self.servers)]):
                 owner=self.owners.get(name)
@@ -548,39 +574,25 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
                 # account are disabled and never preselected.
                 choice=self.preferred_address(connected)
                 if choice>=0:self.address.setCurrentIndex(choice)
-        self.tree.present_connections(self.rows,foreign=self.foreign_users())
-        row=self.exact_connection()
-        if row and not self._address_chosen and not self.foreign_connection(row):
-            with QSignalBlocker(self.address):self.set_address(server_of(row.remote))
-            self.route.set_path(self.remote());self.update_address_note()
-            mapping=self.current_mapping()
-            if mapping:
-                with QSignalBlocker(self.use_app):self.use_app.setChecked(mapping[1].casefold()==self.remote().casefold())
-        occupied=occupied if occupied is not None else getattr(self,'_occupied',{});self._occupied=occupied;self.letter.setEnabled(True)
-        own=None if self.foreign_connection(row) else row
+    def fill_letters(self,own):
+        """Occupied drive letters are disabled, except the one of the account's ``own`` connection."""
+        occupied=self._occupied;self.letter.setEnabled(True)
         with QSignalBlocker(self.letter):
             for i in range(1,self.letter.count()):
                 value=self.letter.itemData(i);self.letter.set_option_enabled(value,value not in occupied or bool(own and value==own.local),occupied_text(occupied.get(value,'')))
             chosen=own.local if own else next((self.letter.itemData(i) for i in range(1,self.letter.count()) if self.letter.itemData(i) not in occupied),'')
             self.letter.setCurrentIndex(self.letter.findData(chosen))
-        self.checked=True
+    def show_app_state(self):
         mapping=self.effective_mapping()
-        if mapping:
-            self.app_state.set_state('warning' if self._app_pending else 'ready',NetworkSharesTexts.tr("In the app: effective after saving") if self._app_pending else self.app_text(mapping))
-        else:self.app_state.set_state('warning' if self._app_pending else 'neutral',NetworkSharesTexts.tr("In the app: effective after saving") if self._app_pending else NetworkSharesTexts.tr("In the app: not mapped"),NetworkSharesTexts.tr("No storage location") if self._app_pending else '')
-        if access is not None:self.show_access(access)
+        if self._app_pending:self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: effective after saving"),'' if mapping else NetworkSharesTexts.tr("No storage location"))
+        else:self.app_state.set_state('ready' if mapping else 'neutral',self.app_text(mapping))
+    def show_windows_state(self,row,probe):
         tone,word,detail=self.windows_text(row)
         self.status.set_state(tone,NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),probe.reason_text if probe and not probe.readable else detail)
         if self.foreign_connection(row):
             other=self.foreign_users().get(server_of(row.remote),next(iter(self.foreign_users().values()),''))
             #: %1 name of the other account.
             self.status.set_state('warning',NetworkSharesTexts.tr("In Windows: connected as %1").replace('%1',other),NetworkSharesTexts.tr("belongs to another account; “Connect” uses another name of the same NAS"))
-        self.update_autostart(row)
-        # The yellow message only after connecting this connection has failed (button or start).
-        failed=bool(row and not row.connected and autoconnect.unreachable(row.remote,row.local))
-        if failed and not (self.notice.isVisible() and self.notice.kind=='error'):self.show_unreachable(row)
-        elif not failed and self.notice.kind=='warning':self.notice.hide()
-        self.update_actions()
     def show_unreachable(self,row):
         #: %1 server name, %2 drive letter.
         text=NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects %2; the storage location follows.") if row.local else NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects the share; the storage location follows.")
@@ -589,12 +601,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         if self.closed:return
         if self.controller:
             success,value=value
-            if not success:
-                if identifier not in (self.pending,self.action_pending,self.access_pending):return
-                if identifier==self.access_pending:self.access_pending=None;self.show_access(dict(readable=False,error=str(value)));return
-                if identifier==self.pending:self.pending=None;self.set_windows_loading(False)
-                if identifier==self.action_pending:self.action_pending=None
-                self.operation_failed(kind,value);return
+            if not success:self.request_failed(identifier,kind,value);return
         if kind=='share_access':
             if identifier not in (-1,self.access_pending):return
             self.access_pending=None
@@ -607,50 +614,61 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
             if prefix!=self.prefix() or address!=self.address_value():return
             self.set_windows_loading(False);self.present(rows,probe,occupied,access,allowed,confirm_addresses=kind!='windows_shares_fast')
             if kind=='windows_shares_fast':self.refresh_details(prefix,self.address_value())
+            return
+        if identifier not in (-1,self.action_pending):return
+        self.action_pending=None
+        if kind=='share_disconnect':self.connection_removed(value)
         else:
-            if identifier not in (-1,self.action_pending):return
-            self.action_pending=None
-            if kind=='share_disconnect':
-                for i,p,path in reversed(self._disconnect_remove):
-                    if i>=0 and hasattr(self.settings,'mappings') and i<self.settings.mappings.rowCount() and self.settings.mappings.item(i,0).text()==p:self.settings.remove_mapping_row(i)
-                self._app_pending=self._app_pending or bool(self._disconnect_remove);self._disconnect_remove=[]
-                removed=self._removed;self._removed=None
-                if removed is not None:
-                    # Removed means: do not connect again at the next start.
-                    autoconnect.clear_failure(removed.remote,removed.local)
-                    key=autoconnect.key_of(removed.remote,removed.local)
-                    entries=tuple(entry for entry in self.autostart_entries() if autoconnect.key_of(*entry)!=key)
-                    if entries!=self.autostart_entries():self.persist_autostart(entries)
-                self.status.set_state('neutral',NetworkSharesTexts.tr("In Windows: not set up"))
-                #: %1 drive letter.
-                self.notice.set_text(kind='ready',text=NetworkSharesTexts.tr("No connection with this name; remembered connection removed.") if value==2250 else
-                                     (NetworkSharesTexts.tr("%1 removed from Windows.").replace('%1',removed.local) if removed is not None and removed.local else NetworkSharesTexts.tr("Connection removed from Windows.")));self.notice.show()
-            else:
-                remote,letter,*rest=value;self.result_remote=remote;note=rest[0] if rest else ''
-                if kind=='share_address':
-                    affected,oldroot,newroot=self._address_updates
-                    for i,p,path in affected:
-                        if i>=0 and hasattr(self.settings,'mappings'):self.settings.mappings.item(i,1).setText(newroot+path[len(oldroot):])
-                    self._app_pending=self._app_pending or bool(affected)
-                    if hasattr(self.settings,'update_dirty'):self.settings.update_dirty()
-                    self.servers.add(server_of(remote));self.persist_addresses()
-                    with QSignalBlocker(self.address):self.set_address(server_of(remote))
-                    self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: effective after saving"))
-                self.apply_mapping(remote)
-                autoconnect.clear_failure(remote,letter)
-                if self._connect_old is not None:autoconnect.clear_failure(self._connect_old.remote,self._connect_old.local)
-                # Share reachable again → determine the routes of the loaded results again.
-                from .share_autostart import connected
-                connected(self.window_owner if hasattr(self.window_owner,'model') else None)
-                #: %1 drive letter.
-                message=NetworkSharesTexts.tr("Connected through %1").replace('%1',letter) if letter else NetworkSharesTexts.tr("Connected without drive: in Explorer under “Network”, not under “This PC”.")
-                # The note of the connect task is translated here, in the GUI thread.
-                if note:message+=' '+text_of(note)
-                self.status.set_state('ready',NetworkSharesTexts.tr("In Windows: %1").replace('%1',message));self.notice.set_text(kind='ready',text=message);self.notice.show()
-                if self.return_to_mapping:self.accept();return
-            if hasattr(self.settings,'probe_mappings'):self.settings.probe_mappings()
-            self.refresh()
-            if self.controller and hasattr(self.controller,'read_windows'):self.controller.read_windows()
+            self.connection_made(kind,value)
+            if self.return_to_mapping:self.accept();return
+        if hasattr(self.settings,'probe_mappings'):self.settings.probe_mappings()
+        self.refresh()
+        if self.controller and hasattr(self.controller,'read_windows'):self.controller.read_windows()
+    def request_failed(self,identifier,kind,error):
+        if identifier not in (self.pending,self.action_pending,self.access_pending):return
+        if identifier==self.access_pending:self.access_pending=None;self.show_access(dict(readable=False,error=str(error)));return
+        if identifier==self.pending:self.pending=None;self.set_windows_loading(False)
+        if identifier==self.action_pending:self.action_pending=None
+        self.operation_failed(kind,error)
+    def connection_removed(self,code):
+        for i,p,path in reversed(self._disconnect_remove):
+            if i>=0 and hasattr(self.settings,'mappings') and i<self.settings.mappings.rowCount() and self.settings.mappings.item(i,0).text()==p:self.settings.remove_mapping_row(i)
+        self._app_pending=self._app_pending or bool(self._disconnect_remove);self._disconnect_remove=[]
+        removed=self._removed;self._removed=None
+        if removed is not None:
+            # Removed means: do not connect again at the next start.
+            autoconnect.clear_failure(removed.remote,removed.local)
+            key=autoconnect.key_of(removed.remote,removed.local)
+            entries=tuple(entry for entry in self.autostart_entries() if autoconnect.key_of(*entry)!=key)
+            if entries!=self.autostart_entries():self.persist_autostart(entries)
+        self.status.set_state('neutral',NetworkSharesTexts.tr("In Windows: not set up"))
+        #: %1 drive letter.
+        self.notice.set_text(kind='ready',text=NetworkSharesTexts.tr("No connection with this name; remembered connection removed.") if code==ERROR_NOT_CONNECTED else
+                             (NetworkSharesTexts.tr("%1 removed from Windows.").replace('%1',removed.local) if removed is not None and removed.local else NetworkSharesTexts.tr("Connection removed from Windows.")));self.notice.show()
+    def connection_made(self,kind,value):
+        remote,letter,*rest=value;self.result_remote=remote;note=rest[0] if rest else ''
+        if kind=='share_address':self.address_replaced(remote)
+        self.apply_mapping(remote)
+        autoconnect.clear_failure(remote,letter)
+        if self._connect_old is not None:autoconnect.clear_failure(self._connect_old.remote,self._connect_old.local)
+        # Share reachable again → determine the routes of the loaded results again.
+        from .share_autostart import connected
+        connected(self.window_owner if hasattr(self.window_owner,'model') else None)
+        #: %1 drive letter.
+        message=NetworkSharesTexts.tr("Connected through %1").replace('%1',letter) if letter else NetworkSharesTexts.tr("Connected without drive: in Explorer under “Network”, not under “This PC”.")
+        # The note of the connect task is translated here, in the GUI thread.
+        if note:message+=' '+text_of(note)
+        self.status.set_state('ready',NetworkSharesTexts.tr("In Windows: %1").replace('%1',message));self.notice.set_text(kind='ready',text=message);self.notice.show()
+    def address_replaced(self,remote):
+        """The storage locations of the app follow the new server name."""
+        affected,oldroot,newroot=self._address_updates
+        for i,p,path in affected:
+            if i>=0 and hasattr(self.settings,'mappings'):self.settings.mappings.item(i,1).setText(newroot+path[len(oldroot):])
+        self._app_pending=self._app_pending or bool(affected)
+        if hasattr(self.settings,'update_dirty'):self.settings.update_dirty()
+        self.servers.add(server_of(remote));self.persist_addresses()
+        with QSignalBlocker(self.address):self.set_address(server_of(remote))
+        self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: effective after saving"))
     def failed(self,identifier,kind,text,expired):
         if self.closed:return
         if identifier==self.pending:self.pending=None;self.checked=False;self.show_error(ConfigurationError(text))

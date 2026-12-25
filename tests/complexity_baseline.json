@@ -521,14 +521,11 @@
  "document_search/ui/navigation.py:build_menus": {
   "max": 26
  },
- "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.completed": {
-  "max": 46
- },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.connect_share": {
   "max": 25
  },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.present": {
-  "max": 56
+  "max": 23
  },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
