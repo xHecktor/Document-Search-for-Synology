@@ -144,13 +144,8 @@ class AccountSettings:
     def fit_table(self):
         fit_table_rows(self.table, self.table.rowCount())
 
-    def select(self, *_):
-        if self.refreshing:
-            return
-        row = self.table.currentRow()
-        account = self.accounts[row] if 0 <= row < len(self.accounts) else None
-        self.identifier = account.id if account else ''
-        config = self.config()
+    def show_form(self, account, config):
+        """Unsaved input comes first, then the stored values."""
         draft = self.drafts.get(self.identifier)
         address, username, name, color = draft or (
             (account.dsm_url, account.username, account.name, account.color) if account
@@ -169,14 +164,8 @@ class AccountSettings:
             self.username.setText(username)
             self.name.setText(name)
             self.color.set_value(color)
-        #: %1 is the account's display name.
-        self.profile.set_title(AccountSettingsTexts.tr("Account “%1”").replace('%1', name) if account else AccountSettingsTexts.tr("Account"))
-        self.main_badge.setVisible(bool(account and account.id == config.main_account_id))
-        #: %1 counts the local mappings, %2 is a text such as "2 network shares".
-        self.storage_summary.setText(AccountSettingsTexts.tr("%1 local · %2")
-                                     .replace('%2', AccountSettingsTexts.tr("%n network share(s)", "", len(account.smb_mappings)))
-                                     .replace('%1', str(len(account.local_mappings)))
-                                     if account else AccountSettingsTexts.tr("No storage locations"))
+
+    def enable_actions(self, account, config):
         managed = bool(self.controller)
         enabled = bool(managed and account and not account.account_disabled)
         for button, condition in (
@@ -188,6 +177,25 @@ class AccountSettings:
             (self.edit_nas, bool(account)), (self.storage_button, bool(account)),
         ):
             set_enabled(button, bool(condition), select_first())
+
+    def select(self, *_):
+        if self.refreshing:
+            return
+        row = self.table.currentRow()
+        account = self.accounts[row] if 0 <= row < len(self.accounts) else None
+        self.identifier = account.id if account else ''
+        config = self.config()
+        self.show_form(account, config)
+        #: %1 is the account's display name.
+        self.profile.set_title(AccountSettingsTexts.tr("Account “%1”").replace('%1', self.name.text()) if account else AccountSettingsTexts.tr("Account"))
+        self.main_badge.setVisible(bool(account and account.id == config.main_account_id))
+        #: %1 counts the local mappings, %2 is a text such as "2 network shares".
+        self.storage_summary.setText(AccountSettingsTexts.tr("%1 local · %2")
+                                     .replace('%2', AccountSettingsTexts.tr("%n network share(s)", "", len(account.smb_mappings)))
+                                     .replace('%1', str(len(account.local_mappings)))
+                                     if account else AccountSettingsTexts.tr("No storage locations"))
+        self.enable_actions(account, config)
+        managed = bool(self.controller)
         self.session_status.set_state('warning' if account and account.account_disabled else 'neutral',
                                       self.controller.account_connection(account).text if managed and account
                                       else AccountSettingsTexts.tr("Not signed in"))
