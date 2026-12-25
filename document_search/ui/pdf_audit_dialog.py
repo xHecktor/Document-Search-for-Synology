@@ -77,7 +77,7 @@ class PdfAuditDialog(WorkspaceDialog):
         self._build_complete=False;self._advancing=False
         self._build_scheduled = False
         self._shown_once = False
-        self._presenting = False
+        self._presenting = self._fit_missed = False
         self.setProperty('synchronousLayouts', True)
         self.cache_path,self.settings=cache_path,settings
         self.config=config or getattr(parent,'config',Config())
@@ -188,23 +188,23 @@ class PdfAuditDialog(WorkspaceDialog):
             self._results_presented = False
 
         def fit():
+            if self.isVisible():
+                self.refresh_ocr_recovery()
+                if not self.worker and (reopening or not self.model.rows):
+                    self.load_last_scan()
             self.layout().activate()
             self.fit_steps()
+            self._fit_missed = False
             # A turn of its own: Qt's layout of the new window fills this one.
-            size = self.size()
-            QTimer.singleShot(0, self, lambda: present(size))
+            QTimer.singleShot(0, self, present)
 
-        def present(fitted):
+        def present():
             self._presenting = False
-            if self.size() != fitted:
+            if self._fit_missed:
                 self.fit_steps()
             self.setUpdatesEnabled(True)
-            if not self.isVisible():
-                return
-            self.repaint()
-            self.refresh_ocr_recovery()
-            if not self.worker and (reopening or not self.model.rows):
-                self.load_last_scan()
+            if self.isVisible():
+                self.repaint()
 
         QTimer.singleShot(0, self, fit)
 
@@ -290,7 +290,9 @@ class PdfAuditDialog(WorkspaceDialog):
     @Slot()
     def fit_visible_steps(self):
         """Fitting lays out every section; a hidden dialog is fitted when it is shown."""
-        if self.isVisible() and not self._presenting:
+        if self._presenting:
+            self._fit_missed = True
+        elif self.isVisible():
             self.fit_steps()
 
     def fit_steps(self):

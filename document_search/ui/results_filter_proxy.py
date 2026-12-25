@@ -18,13 +18,16 @@ class ResultSortKeys:
         self.model = model
         self.columns = {}
         self.users = {}
+        self.rows = None  # the list of the model the keys belong to
 
     def for_column(self, column):
         """Keys for one more user of ``column``; ``release`` ends the use."""
         self.users[column] = self.users.get(column, 0) + 1
         keys = self.columns.get(column)
-        if keys is not None and column in self.LASTING:
+        rows = self.model.rows
+        if keys is not None and column in self.LASTING and self.rows is rows and len(keys) == len(rows):
             return keys
+        self.rows = rows
         keys = self.columns.setdefault(column, [])
         keys[:] = [self.key(row, column) for row in range(len(self.model.rows))]
         return keys

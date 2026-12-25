@@ -98,22 +98,24 @@ class AuditPreparationTests(StallTests):
         self.wait(lambda: dialog.settled)
         self.assertEqual(exchange.rows, ())
 
-    def test_opening_fits_once_and_reads_in_a_later_turn(self):
+    def test_opening_fits_once_and_paints_in_a_later_turn(self):
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
         window, order = self.window(), []
         dialog = self.prepared(window)
-        read, fit = PdfAuditDialog.load_last_scan, PdfAuditDialog.fit_steps
+        fit = PdfAuditDialog.fit_steps
 
         def fitted(part):
             order.append('fit')
             QTimer.singleShot(0, part, lambda: order.append('next'))
             fit(part)
 
-        with patch.object(PdfAuditDialog, 'load_last_scan', lambda part: (order.append('read'), read(part))), \
+        with patch.object(PdfAuditDialog, 'repaint', lambda part: order.append('picture'), create=True), \
                 patch.object(PdfAuditDialog, 'fit_steps', fitted):
             window.open_pdf_audit()
-            self.wait(lambda: 'read' in order)
-        self.assertEqual(order[:3], ['fit', 'next', 'read'])
+            self.wait(lambda: 'picture' in order)
+        self.assertLess(order.index('next'), order.index('picture'))
+        self.assertEqual(order[0], 'fit')
+        self.assertTrue(dialog.updatesEnabled())
 
     def test_resize_before_the_first_picture_is_fitted(self):
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
@@ -426,6 +428,17 @@ class ResultSortingTests(StallTests):
         proxy.setSourceModel(model)
         proxy.setSortRole(SORT_ROLE)
         return model, proxy
+
+    def test_keys_of_a_replaced_list_are_not_reused(self):
+        from types import SimpleNamespace
+        from document_search.ui.results_filter_proxy import ResultSortKeys
+        model = SimpleNamespace(rows=[(SimpleNamespace(variant_index=0), 'b')],
+                                format_cell=lambda hit, path, column, exact: path)
+        keys = ResultSortKeys(model)
+        first = keys.for_column(0)
+        self.assertIs(keys.for_column(0), first)
+        model.rows = [(SimpleNamespace(variant_index=0), name) for name in 'ca']
+        self.assertEqual([value for _, value in keys.for_column(0)], [b'\0c', b'\0a'])
 
     def test_only_the_sorted_column_keeps_keys(self):
         from document_search.ui.results_filter_proxy import ResultSortKeys
