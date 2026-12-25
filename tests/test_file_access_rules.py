@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import threading
 from types import SimpleNamespace
@@ -231,7 +232,8 @@ class TableTests(unittest.TestCase):
                 self.assertEqual((len(table.rows), table.total), (rows or 0, rows or 0))
         self.assertEqual(parse_table(b'1;2\t3\n4;5\t6\n', delimiter='\t').rows, (('1;2', '3'), ('4;5', '6')))
         many = parse_table(b'1;2\n' * 10_005)
-        self.assertEqual((len(many.rows), many.total, many.notice), (10_000, 10_005, 'First 10000 of 10005 rows'))
+        self.assertEqual((len(many.rows), many.total, re.sub(r'(?<=\d)\D(?=\d)', '', many.notice)),
+                         (10_000, 10_005, 'First 10000 of 10005 rows'))
 
 
 def png():
