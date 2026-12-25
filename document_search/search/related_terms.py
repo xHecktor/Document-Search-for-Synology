@@ -12,14 +12,20 @@ from threading import Lock
 import urllib.request
 import zipfile
 
+from PySide6.QtCore import QObject
+
 from ..config.legacy_names import DICTIONARY_DATE
 from ..formatting import date_text
 from ..errors import ConfigurationError
 from ..local_files import replace_json
 from .document_languages import GERMAN, DocumentLanguages, base_code
-from .terms_store import DictionaryTexts, TermsStore  # noqa: F401 (TermsStore: used by other modules)
+from .terms_store import TermsStore  # noqa: F401 (TermsStore: used by other modules)
 from .word_forms import (  # noqa: F401 (spelling_forms, word_forms: used by other modules)
     WORD_FORM_RULES, _dictionary_loaded, spelling_forms, valid_word, word_forms)
+
+
+class DictionaryTexts(QObject):
+    pass
 
 
 def iso_date(value):
