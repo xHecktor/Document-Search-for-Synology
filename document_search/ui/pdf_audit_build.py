@@ -16,55 +16,8 @@ class AuditBuildTexts(QObject):
     pass
 
 
-def build(self,cache_path,settings,parent,config):
-    # AuditState already exists when the shell is returned. Keep the same
-    # object if a caller assigns an operation before requesting a control.
-    self.setWindowTitle(AuditBuildTexts.tr("PDF check and OCR"))
-    yield
-    available = self.screen().availableGeometry()
-    yield
-    self.resize(min(1100, int(available.width() * .95)), min(780, int(available.height() * .95)))
-    yield
-    outer = QVBoxLayout(self)
-    yield
-    self.preview_menu_bar=QMenuBar(self);outer.setMenuBar(self.preview_menu_bar)
-    yield
-    from .kit import ScrollPane
-    self.workspace_scroll = ScrollPane()
-    # Keep the workspace width stable while showing and docking the preview.
-    self.workspace_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
-    yield
-    self.workspace_scroll.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-    yield
-    self.workspace = QWidget();content=QVBoxLayout(self.workspace)
-    yield
-    set_margins(content,'flat');content.setSpacing(tokens.SPACE_M)
-    yield
-    self.sections=[];pages=[];self._steps_initialized=False
-    yield
-    for index,title in enumerate((AuditBuildTexts.tr("Select and check PDF files"),AuditBuildTexts.tr("Select check results"),'OCR')):
-        section=StepCard(index+1,title,collapsible=True,expanded=True)
-        yield
-        self.sections.append(section);pages.append(section.content)
-        if index==1:
-            # Existing kit grip, confined to step 2; no splitter between steps.
-            self.result_height_splitter=Splitter(RESULT_HEIGHT_KEY,orientation=Qt.Orientation.Vertical,settings=self.settings)
-            self.result_height_splitter.addWidget(section)
-            rest=QWidget();rest.setFixedHeight(0);self.result_height_splitter.addWidget(rest)
-            self.result_height_splitter.setChildrenCollapsible(False)
-            yield
-            content.addWidget(self.result_height_splitter)
-        else:content.addWidget(section)
-        yield
-    yield
-    content.addStretch()
-    yield
-    self.workspace_scroll.setWidget(self.workspace);outer.addWidget(self.workspace_scroll,1)
-    yield
-    self._results_presented = False
-    yield
-    files, results, ocr = pages
-    yield
+def build_sources(self, settings, files):
+    """Step 1: folders to check."""
     from .flow_layout import FlowLayout
     hint = QLabel(AuditBuildTexts.tr("Choose folders for the PDF check. Online placeholders and linked folders are not read automatically."))
     yield
@@ -144,6 +97,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     files.addLayout(row)
     yield
+
+
+def build_results(self, results):
+    """Step 2: list of the checked files with its preview."""
+    from .kit import ScrollPane
     self.result_count = self.sections[1].summary_label
     yield
     self.result_count.setText(AuditBuildTexts.tr("No check results yet"))
@@ -254,6 +212,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     results.addWidget(self.result_splitter,1)
     yield
+
+
+def build_ocr(self, ocr):
+    """Step 3: options and start of the recognition; returns the layout of its fields and the filing card."""
+    from .flow_layout import FlowLayout
     # Attach the large OCR branch to its final stack before adding fields.
     from .theme import Section
     self.ocr_stack=OcrStack(ocr.parentWidget());ocr.addWidget(self.ocr_stack)
@@ -386,7 +349,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     ocr.addLayout(row)
     yield
+    return internal, card
 
+
+def build_file_actions(self):
+    """Actions that section headers and context menus show."""
     self.clear = Button(AuditBuildTexts.tr("Delete saved checks"))
     yield
     self.csv = Button(AuditBuildTexts.tr("Export CSV"))
@@ -412,6 +379,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.ocr_output.clicked.connect(self.open_ocr)
     yield
+
+
+def build_progress(self, outer):
+    """Progress of the running job below all steps."""
+    from .flow_layout import FlowLayout
     row=FlowLayout(spacing=6)
     yield
     self.cancel = Button(AuditBuildTexts.tr("Cancel job"))
@@ -440,16 +412,10 @@ def build(self,cache_path,settings,parent,config):
     yield
     outer.addWidget(self.status)
     yield
-    self.start.triggered.connect(self.begin)
-    yield
-    self.table.selectionModel().selectionChanged.connect(self.show_details)
-    yield
-    self.table.doubleClicked.connect(lambda index: self.open_selected(False) if index.column()!=MARK_COLUMN else None)
-    yield
-    self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-    yield
-    self.table.customContextMenuRequested.connect(self.context_menu)
-    yield
+
+
+def build_columns(self):
+    """Columns of the list; a saved arrangement wins."""
     header = self.table.horizontalHeader()
     yield
     header.setSectionsMovable(True)
@@ -480,6 +446,73 @@ def build(self,cache_path,settings,parent,config):
     yield
     header.customContextMenuRequested.connect(lambda point: self.column_menu().exec(header.mapToGlobal(point)))
     yield
+
+
+def build(self,cache_path,settings,parent,config):
+    # AuditState already exists when the shell is returned. Keep the same
+    # object if a caller assigns an operation before requesting a control.
+    self.setWindowTitle(AuditBuildTexts.tr("PDF check and OCR"))
+    yield
+    available = self.screen().availableGeometry()
+    yield
+    self.resize(min(1100, int(available.width() * .95)), min(780, int(available.height() * .95)))
+    yield
+    outer = QVBoxLayout(self)
+    yield
+    self.preview_menu_bar=QMenuBar(self);outer.setMenuBar(self.preview_menu_bar)
+    yield
+    from .kit import ScrollPane
+    self.workspace_scroll = ScrollPane()
+    # Keep the workspace width stable while showing and docking the preview.
+    self.workspace_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+    yield
+    self.workspace_scroll.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
+    yield
+    self.workspace = QWidget();content=QVBoxLayout(self.workspace)
+    yield
+    set_margins(content,'flat');content.setSpacing(tokens.SPACE_M)
+    yield
+    self.sections=[];pages=[];self._steps_initialized=False
+    yield
+    for index,title in enumerate((AuditBuildTexts.tr("Select and check PDF files"),AuditBuildTexts.tr("Select check results"),'OCR')):
+        section=StepCard(index+1,title,collapsible=True,expanded=True)
+        yield
+        self.sections.append(section);pages.append(section.content)
+        if index==1:
+            # Existing kit grip, confined to step 2; no splitter between steps.
+            self.result_height_splitter=Splitter(RESULT_HEIGHT_KEY,orientation=Qt.Orientation.Vertical,settings=self.settings)
+            self.result_height_splitter.addWidget(section)
+            rest=QWidget();rest.setFixedHeight(0);self.result_height_splitter.addWidget(rest)
+            self.result_height_splitter.setChildrenCollapsible(False)
+            yield
+            content.addWidget(self.result_height_splitter)
+        else:content.addWidget(section)
+        yield
+    yield
+    content.addStretch()
+    yield
+    self.workspace_scroll.setWidget(self.workspace);outer.addWidget(self.workspace_scroll,1)
+    yield
+    self._results_presented = False
+    yield
+    files, results, ocr = pages
+    yield
+    yield from build_sources(self, settings, files)
+    yield from build_results(self, results)
+    internal, card = yield from build_ocr(self, ocr)
+    yield from build_file_actions(self)
+    yield from build_progress(self, outer)
+    self.start.triggered.connect(self.begin)
+    yield
+    self.table.selectionModel().selectionChanged.connect(self.show_details)
+    yield
+    self.table.doubleClicked.connect(lambda index: self.open_selected(False) if index.column()!=MARK_COLUMN else None)
+    yield
+    self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+    yield
+    self.table.customContextMenuRequested.connect(self.context_menu)
+    yield
+    yield from build_columns(self)
     from .pdf_audit_filters import AuditFilters
     self.filters=AuditFilters(self);results.insertWidget(0,self.filters)
     yield
@@ -510,7 +543,6 @@ def build(self,cache_path,settings,parent,config):
     internal.addWidget(self.ocr_start_row)
     yield
 
-    from .theme import Section
     from .ocr_placement import PlacementForm
     self.placement=PlacementForm(self.config,parent=card.body,job=True,deferred=True)
     card.add(self.placement)
