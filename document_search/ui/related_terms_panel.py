@@ -1,5 +1,5 @@
 """Immediate local inclusion filters and explicit one-variant searches."""
-from PySide6.QtCore import QObject,Signal,Qt
+from PySide6.QtCore import QObject,QSignalBlocker,Signal,Qt
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSizePolicy
 from .kit import Section,Button,CheckRow,Link,TextField,Hint,tokens
 from .facet_choices import reserve_count_size
@@ -240,12 +240,7 @@ class RelatedTermsPanel(QWidget):
     def update_rows(self, rows, languages, metadata):
         sizes = Counter(metadata[index][0] for index, _ in rows.values()
                         if index is not None and metadata[index][0] is not None)
-        for key in self._cache.keys() - rows.keys():
-            line, *_ = self._cache.pop(key)
-            line.hide()
-            line.deleteLater()
-            for layout in (self.rows_layout, self.suggestions.content):
-                layout.removeWidget(line)
+        self.remove_rows(self._cache.keys() - rows.keys())
         self.checks = {}
         self.reloads = {}
         self.reserve_labels = []
@@ -253,38 +248,8 @@ class RelatedTermsPanel(QWidget):
         suggestions = []
         grouped = {}
         for key, (index, checked) in rows.items():
-            line, check, count, button = self._line(key)
-            line.variant_index = index
             meaning, fixed = metadata[index] if index is not None else (None, False)
-            caption = key[1]
-            if meaning is not None and sizes[meaning] == 1 and meaning.category == 'translation':
-                caption = translation_caption(meaning, caption)
-            elif languages.get(key) and sizes[meaning] < 2:
-                caption = with_language(caption, languages[key])
-            if index == 0:
-                #: The search word itself in the list of similar terms.
-                caption = RelatedTermsTexts.tr('%1 (search word)').replace('%1', caption)
-            if check.text() != caption:
-                check.setText(caption)
-            if check.isChecked() != checked:
-                blocked = check.blockSignals(True)
-                check.setChecked(checked)
-                check.blockSignals(blocked)
-            if check.isEnabled() != (index != 0):
-                check.setEnabled(index != 0)
-            tooltip = (meaning.description or caption) if meaning is not None and sizes[meaning] == 1 else caption
-            if check.toolTip() != tooltip:
-                check.setToolTip(tooltip)
-            if index is None or index == 0 and 0 in self.checks:
-                # Further search words: no number of their own; the result count of the
-                # original search is shown at the first search word.
-                button.hide()
-                count.clear()
-                if index is None:
-                    self.reserve_labels.append(check)
-            else:
-                self.checks[index] = (check, count)
-                self.reloads[index] = button
+            line = self.update_row(key, index, checked, meaning, sizes[meaning], languages.get(key))
             if meaning is not None:
                 grouped.setdefault(meaning, []).append((index, key[1], checked, line))
             elif checked or fixed:
@@ -292,44 +257,17 @@ class RelatedTermsPanel(QWidget):
             else:
                 suggestions.append((self._categories.get(key) == 'translation', line))
         suggestions.sort(key=lambda item: item[0])
-        layouts = [(self.rows_layout, selected),
-                   (self.suggestions.content, [line for _, line in suggestions])]
+        self.place_lines(self.rows_layout, selected)
+        self.place_lines(self.suggestions.content, [line for _, line in suggestions])
         ordered_groups = []
         for meaning, items in grouped.items():
             if len(items) == 1:
                 ordered_groups.append(items[0][3])
                 continue
-            group, header, _, children = self.meaning_group(meaning)
-            indices, terms, states, lines = zip(*items)
-            title = ', '.join(terms[:3])
-            if meaning.category == 'translation':
-                title = translation_caption(meaning, title)
-            elif self.document_languages.marked(meaning.language):
-                title = with_language(title, language_name(meaning.language))
-            if header.checkbox.text() != title:
-                header.checkbox.setText(title)
-            if header.checkbox.toolTip() != (meaning.description or title):
-                header.checkbox.setToolTip(meaning.description or title)
-            if header.count.text() != str(len(items)):
-                header.set_count(len(items))
-            if header.property('variant_indices') != indices:
-                header.setProperty('variant_indices', indices)
-            state = (Qt.CheckState.Checked if all(states) else
-                     Qt.CheckState.PartiallyChecked if any(states) else Qt.CheckState.Unchecked)
-            if header.checkbox.checkState() != state:
-                blocked = header.checkbox.blockSignals(True)
-                header.checkbox.setCheckState(state)
-                header.checkbox.blockSignals(blocked)
+            group, children = self.update_meaning_group(meaning, items)
             ordered_groups.append(group)
-            layouts.append((children, lines))
-        layouts.append((self.meaning_layout, ordered_groups))
-        for layout, lines in layouts:
-            for position, line in enumerate(lines):
-                if layout.itemAt(position) is None or layout.itemAt(position).widget() is not line:
-                    layout.removeWidget(line)
-                    layout.insertWidget(position, line)
-                if line.isHidden():
-                    line.show()
+            self.place_lines(children, [line for *_, line in items])
+        self.place_lines(self.meaning_layout, ordered_groups)
         for key in self.meanings.keys() - {meaning for meaning, size in sizes.items() if size > 1}:
             group, *_ = self.meanings.pop(key)
             self.meaning_layout.removeWidget(group)
@@ -337,6 +275,81 @@ class RelatedTermsPanel(QWidget):
             group.deleteLater()
         self.suggestions.set_title(RelatedTermsTexts.tr('More suggestions (%1)').replace('%1', str(len(suggestions))))
         self.row_changes += 1
+
+    def remove_rows(self, keys):
+        for key in keys:
+            line, *_ = self._cache.pop(key)
+            line.hide()
+            line.deleteLater()
+            for layout in (self.rows_layout, self.suggestions.content):
+                layout.removeWidget(line)
+
+    def update_row(self, key, index, checked, meaning, meaning_size, language):
+        """Row of one term; unchanged widgets are left alone, because every change repaints the panel."""
+        line, check, count, button = self._line(key)
+        line.variant_index = index
+        caption = key[1]
+        if meaning is not None and meaning_size == 1 and meaning.category == 'translation':
+            caption = translation_caption(meaning, caption)
+        elif language and meaning_size < 2:
+            caption = with_language(caption, language)
+        if index == 0:
+            #: The search word itself in the list of similar terms.
+            caption = RelatedTermsTexts.tr('%1 (search word)').replace('%1', caption)
+        if check.text() != caption:
+            check.setText(caption)
+        if check.isChecked() != checked:
+            with QSignalBlocker(check):
+                check.setChecked(checked)
+        if check.isEnabled() != (index != 0):
+            check.setEnabled(index != 0)
+        tooltip = (meaning.description or caption) if meaning is not None and meaning_size == 1 else caption
+        if check.toolTip() != tooltip:
+            check.setToolTip(tooltip)
+        if index is None or index == 0 and 0 in self.checks:
+            # Further search words: no number of their own; the result count of the
+            # original search is shown at the first search word.
+            button.hide()
+            count.clear()
+            if index is None:
+                self.reserve_labels.append(check)
+        else:
+            self.checks[index] = (check, count)
+            self.reloads[index] = button
+        return line
+
+    def update_meaning_group(self, meaning, items):
+        """Group row of a meaning with several terms: title, number of terms and common check mark."""
+        group, header, _, children = self.meaning_group(meaning)
+        indices, terms, states, _ = zip(*items)
+        title = ', '.join(terms[:3])
+        if meaning.category == 'translation':
+            title = translation_caption(meaning, title)
+        elif self.document_languages.marked(meaning.language):
+            title = with_language(title, language_name(meaning.language))
+        if header.checkbox.text() != title:
+            header.checkbox.setText(title)
+        if header.checkbox.toolTip() != (meaning.description or title):
+            header.checkbox.setToolTip(meaning.description or title)
+        if header.count.text() != str(len(items)):
+            header.set_count(len(items))
+        if header.property('variant_indices') != indices:
+            header.setProperty('variant_indices', indices)
+        state = (Qt.CheckState.Checked if all(states) else
+                 Qt.CheckState.PartiallyChecked if any(states) else Qt.CheckState.Unchecked)
+        if header.checkbox.checkState() != state:
+            with QSignalBlocker(header.checkbox):
+                header.checkbox.setCheckState(state)
+        return group, children
+
+    @staticmethod
+    def place_lines(layout, lines):
+        for position, line in enumerate(lines):
+            if layout.itemAt(position) is None or layout.itemAt(position).widget() is not line:
+                layout.removeWidget(line)
+                layout.insertWidget(position, line)
+            if line.isHidden():
+                line.show()
 
     def present_remembered(self,entries,variants=()):
         shown=set();self.remembered_rows=[]

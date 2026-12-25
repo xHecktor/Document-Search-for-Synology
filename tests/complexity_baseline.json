@@ -605,9 +605,6 @@
  "document_search/ui/related_terms_panel.py:RelatedTermsPanel.present": {
   "max": 36
  },
- "document_search/ui/related_terms_panel.py:RelatedTermsPanel.update_rows": {
-  "max": 50
- },
  "document_search/ui/result_cell_formatting.py:ResultCellFormatting.format_cell": {
   "max": 38
  },
@@ -637,9 +634,6 @@
  },
  "document_search/ui/results_model.py:ResultsProxy.set_sections": {
   "max": 23
- },
- "document_search/ui/search_bar.py:SearchBar.show_interpretation": {
-  "max": 47
  },
  "document_search/ui/searches_page.py:SearchesPage.refresh": {
   "max": 44
