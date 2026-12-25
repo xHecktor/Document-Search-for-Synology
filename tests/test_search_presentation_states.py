@@ -333,9 +333,9 @@ class LoadControlTests(PresentationCase):
         self.part.update_load_controls()
         shown = self.controls.result_status.present.call_args.kwargs
         self.assertEqual((shown['mismatch'], shown['files'], shown['total'], shown['loading']), (True, 1, 5, False))
-        self.assertEqual(self.controls.result_status.extra,
-                         '\nUniversal Search, error: reason\nSearch incomplete for first\nEnd of results observed from '
-                         'an empty page; native result count is evaluated independently.|details')
+        self.assertEqual(self.controls.result_status.extra.splitlines(), [
+            '', 'Universal Search, error: reason', 'Search incomplete for first',
+            'End of results observed from an empty page; native result count is evaluated independently.|details'])
         self.assertEqual(self.controls.status.text(), 'Search complete.')
         self.calls.maybe_probe_related.assert_called_once_with()
         self.controls.proxy.inner.excluded_variants = {0}
