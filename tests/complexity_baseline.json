@@ -2,12 +2,6 @@
  "document_search/api/client.py:DsmClient.search": {
   "max": 21
  },
- "document_search/api_diagnostics/browser_observation.py:BrowserObservation.response": {
-  "max": 22
- },
- "document_search/api_diagnostics/browser_observation.py:BrowserObservation.route": {
-  "max": 33
- },
  "document_search/api_diagnostics/filter_validation.py:FilterValidator.fetch_pages": {
   "max": 36
  },
@@ -47,32 +41,11 @@
  "document_search/api_diagnostics/reference_package.py:ReferenceValidator.prepare": {
   "max": 33
  },
- "document_search/api_diagnostics/reports.py:_validate_report": {
-  "max": 109
- },
- "document_search/api_diagnostics/reports.py:public_report": {
-  "max": 83
- },
- "document_search/api_diagnostics/reports.py:side_evidence": {
-  "max": 31
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.field": {
-  "max": 36
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.run": {
-  "max": 35
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.test": {
-  "max": 84
- },
  "document_search/api_diagnostics/session_trial.py:evidence": {
   "max": 25
  },
  "document_search/api_diagnostics/testpackage.py:build": {
   "max": 25
- },
- "document_search/api_diagnostics/transport.py:ObservedTransport._call": {
-  "max": 44
  },
  "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
