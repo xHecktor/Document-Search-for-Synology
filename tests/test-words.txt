@@ -2067,6 +2067,7 @@ eslav
 especially
 esperanto
 est
+estimated
 estnisch
 etwa
 etwas
@@ -2094,6 +2095,7 @@ excludes
 excluding
 exclusions
 executability
+executing
 execution
 executionpolicy
 exercise
@@ -2178,6 +2180,7 @@ fattura
 faulty
 favorit
 favoriten
+favorites
 fax
 fcfcfc
 fdb
@@ -6988,6 +6991,7 @@ whether
 who
 whoever
 whose
+why
 wichtig
 widerlegt
 widerrufen
