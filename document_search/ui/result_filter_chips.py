@@ -7,7 +7,7 @@ from PySide6.QtCore import QObject, Qt
 
 from ..formatting import date_text
 from ..search.facets import CATEGORIES
-from ..search.result_filters import PHOTO_FACETS, ResultFilters
+from ..search.result_filters import OWNER_UNKNOWN, PHOTO_FACETS, ResultFilters
 from ..storage_status import availability_text
 from .kit import Chip
 from .layout_items import take_widget
@@ -67,6 +67,25 @@ def update_chips(panel):
     while panel.chips.count():
         take_widget(panel.chips, 0, retire=True)
 
+    add_type_chip(panel)
+    add_location_chip(panel)
+    if panel.current.availability != 'all':
+        chip = Chip(fill(ResultFilterChipTexts.tr('Availability: %1'), availability_text(panel.current.availability)),
+                    removable=True)
+        chip.removed.connect(lambda: panel.remove_filter('availability'))
+        chip.clicked.connect(panel.focus_availability)
+        _add(panel, chip, 'availability')
+
+    defaults = ResultFilters().to_dict()
+    for key, value in panel.current.to_dict(save=False).items():
+        if key not in SPECIAL and value != defaults.get(key, ''):
+            add_value_chips(panel, key, value)
+
+    show_chip_count(panel, panel.chips.count())
+
+
+def add_type_chip(panel):
+    """One chip for all file types; a completely selected group counts as one type."""
     categories = category_labels()
     types = [categories[key] for key in panel.current.categories]
     remaining = set(panel.selected_endings())
@@ -82,79 +101,70 @@ def update_chips(panel):
         chip.clicked.connect(panel.focus_types)
         _add(panel, chip, 'types')
 
+
+def add_location_chip(panel):
     locations = (*panel.current.shares, *panel.current.folders)
-    if locations:
-        # Some subfolders of a chosen folder are excluded.
-        caption = (ResultFilterChipTexts.tr('NAS folders: %1 (partial)') if panel.current.excluded_folders
-                   else ResultFilterChipTexts.tr('NAS folders: %1'))
-        text = fill(caption, ', '.join(path.rstrip('/').rsplit('/', 1)[-1] for path in locations))
-        chip = Chip(panel.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, 310), removable=True)
-        chip.setMaximumWidth(360)
-        chip.setToolTip(fill(caption, ', '.join(locations)))
-        chip.label.setMinimumWidth(0)
-        chip.removed.connect(lambda: panel.restore(replace(panel.current, shares=(), folders=(), excluded_folders=())))
-        chip.clicked.connect(panel.focus_storage)
-        _add(panel, chip, 'locations')
+    if not locations:
+        return
+    # Some subfolders of a chosen folder are excluded.
+    caption = (ResultFilterChipTexts.tr('NAS folders: %1 (partial)') if panel.current.excluded_folders
+               else ResultFilterChipTexts.tr('NAS folders: %1'))
+    text = fill(caption, ', '.join(path.rstrip('/').rsplit('/', 1)[-1] for path in locations))
+    chip = Chip(panel.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, 310), removable=True)
+    chip.setMaximumWidth(360)
+    chip.setToolTip(fill(caption, ', '.join(locations)))
+    chip.label.setMinimumWidth(0)
+    chip.removed.connect(lambda: panel.restore(replace(panel.current, shares=(), folders=(), excluded_folders=())))
+    chip.clicked.connect(panel.focus_storage)
+    _add(panel, chip, 'locations')
 
-    if panel.current.availability != 'all':
-        chip = Chip(fill(ResultFilterChipTexts.tr('Availability: %1'), availability_text(panel.current.availability)),
-                    removable=True)
-        chip.removed.connect(lambda: panel.remove_filter('availability'))
-        chip.clicked.connect(panel.focus_availability)
-        _add(panel, chip, 'availability')
 
-    defaults = ResultFilters().to_dict()
-    labels = filter_labels()
-    values = value_labels()
-    for key, value in panel.current.to_dict(save=False).items():
-        if key in SPECIAL or value == defaults.get(key, ''):
-            continue
-        if key == 'map_group':
-            name = map_photo_name(panel, value[0]) if len(value) == 1 else ''
-            chip = Chip(fill(ResultFilterChipTexts.tr('Map photo: %1'), name) if name
-                        else ResultFilterChipTexts.tr('Map group: %Ln photo(s)', '', len(value)), removable=True)
-            chip.removed.connect(lambda: panel.remove_filter('map_group'))
-            _add(panel, chip, key, name)
-            continue
-        if key in MAP_KEYS:
-            chip = Chip(map_labels()[key], removable=True)
-            chip.removed.connect(lambda filter_key=key: panel.remove_filter(filter_key))
-            _add(panel, chip, key)
-            continue
-        members = value if isinstance(value, (tuple, list)) else (value,)
-        if key in PHOTO_FACETS and len(members) > 12:
-            chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2 selected'), labels[key], str(len(members))), removable=True)
-            chip.removed.connect(lambda filter_key=key: panel.remove_filter(filter_key))
-            _add(panel, chip, key)
-            continue
-        for member in members:
-            display = values.get(str(member), str(member))
-            if key in {'min_bytes', 'max_bytes'}:
-                display = getattr(panel, key).text()
-            elif key in DATE_KEYS:
-                try:
-                    display = date_text(date.fromisoformat(member))
-                except (TypeError, ValueError):
-                    pass
-            elif key == 'account_id':
-                account = panel.accounts.get(member)
-                display = account.name if account is not None else ResultFilterChipTexts.tr('Unknown account')
-            elif key == 'owners':
-                from ..search.result_filters import OWNER_UNKNOWN
-                display = ResultFilterChipTexts.tr('not specified') if member == OWNER_UNKNOWN else member
-            elif key == 'drive_labels':
-                display = panel.drive_label_name(member)
-            elif key == 'photos_only':
-                display = ResultFilterChipTexts.tr('Synology Photos')
-            elif key == 'exclude_recycle':
-                display = values['False'] if value else values['True']
-            caption = labels.get(key, ResultFilterChipTexts.tr('Show recycle bin') if key == 'exclude_recycle' else key)
-            chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2'), caption, display[:28]), removable=True)
-            chip.setToolTip(display)
-            chip.removed.connect(lambda filter_key=key, item=member: panel.remove_member(filter_key, item))
-            _add(panel, chip, key, str(member))
+def add_value_chips(panel, key, value):
+    """One chip per value; map filters and long photo selections have one chip in total."""
+    members = value if isinstance(value, (tuple, list)) else (value,)
+    whole, member = None, ''
+    if key == 'map_group':
+        member = map_photo_name(panel, value[0]) if len(value) == 1 else ''
+        whole = (fill(ResultFilterChipTexts.tr('Map photo: %1'), member) if member
+                 else ResultFilterChipTexts.tr('Map group: %Ln photo(s)', '', len(value)))
+    elif key in MAP_KEYS:
+        whole = map_labels()[key]
+    elif key in PHOTO_FACETS and len(members) > 12:
+        whole = fill(ResultFilterChipTexts.tr('%1: %2 selected'), filter_labels()[key], str(len(members)))
+    if whole is not None:
+        chip = Chip(whole, removable=True)
+        chip.removed.connect(lambda: panel.remove_filter(key))
+        _add(panel, chip, key, member)
+        return
+    caption = filter_labels().get(key, ResultFilterChipTexts.tr('Show recycle bin') if key == 'exclude_recycle' else key)
+    for member in members:
+        display = member_text(panel, key, member)
+        chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2'), caption, display[:28]), removable=True)
+        chip.setToolTip(display)
+        chip.removed.connect(lambda item=member: panel.remove_member(key, item))
+        _add(panel, chip, key, str(member))
 
-    show_chip_count(panel, panel.chips.count())
+
+def member_text(panel, key, member):
+    if key in {'min_bytes', 'max_bytes'}:
+        return getattr(panel, key).text()
+    if key in DATE_KEYS:
+        try:
+            return date_text(date.fromisoformat(member))
+        except (TypeError, ValueError):
+            pass
+    if key == 'account_id':
+        account = panel.accounts.get(member)
+        return account.name if account is not None else ResultFilterChipTexts.tr('Unknown account')
+    if key == 'owners':
+        return ResultFilterChipTexts.tr('not specified') if member == OWNER_UNKNOWN else member
+    if key == 'drive_labels':
+        return panel.drive_label_name(member)
+    if key == 'photos_only':
+        return ResultFilterChipTexts.tr('Synology Photos')
+    if key == 'exclude_recycle':
+        member = not member  # The chip is called "Show recycle bin".
+    return value_labels().get(str(member), str(member))
 
 
 def show_chip_count(panel, count):

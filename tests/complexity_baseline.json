@@ -434,9 +434,6 @@
  "document_search/ui/credential_panel.py:CredentialPanel.remove": {
   "max": 22
  },
- "document_search/ui/dialogs.py:SettingsDialog.refresh_ocr_options": {
-  "max": 33
- },
  "document_search/ui/download_history.py:DownloadHistory.remove": {
   "max": 23
  },
@@ -494,9 +491,6 @@
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.update_actions": {
   "max": 22
  },
- "document_search/ui/open_confirmation.py:confirm_remote_open": {
-  "max": 33
- },
  "document_search/ui/pdf_audit_build.py:build": {
   "max": 26
  },
@@ -533,9 +527,6 @@
  "document_search/ui/preview/wrap_toolbar.py:WrapToolbar.eventFilter": {
   "max": 27
  },
- "document_search/ui/preview_input.py:PreviewInput.eventFilter": {
-  "max": 33
- },
  "document_search/ui/processing_tasks.py:ProcessingTasks.refresh": {
   "max": 24
  },
@@ -544,9 +535,6 @@
  },
  "document_search/ui/result_facet_view.py:ResultFacetView.set_facets": {
   "max": 27
- },
- "document_search/ui/result_filter_chips.py:update_chips": {
-  "max": 37
  },
  "document_search/ui/result_filter_panel.py:ResultFilterPanel.restore": {
   "max": 23
@@ -568,12 +556,6 @@
  },
  "document_search/ui/settings_accounts.py:AccountSettings.select": {
   "max": 29
- },
- "document_search/ui/settings_diagnosis.py:attach_steps": {
-  "max": 35
- },
- "document_search/ui/settings_diagnosis.py:share_context": {
-  "max": 23
  },
  "document_search/ui/settings_dictionaries.py:search_options": {
   "max": 35
