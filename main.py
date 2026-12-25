@@ -184,7 +184,7 @@ def end_measured_start():
     os._exit(0)
 
 
-def main():
+def argument_parser():
     parser = argparse.ArgumentParser(
         description="Document Search for Synology – standalone Qt application"
     )
@@ -245,10 +245,18 @@ def main():
     parser.add_argument('--measure-start', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
     parser.add_argument('--setup-extras',type=parse_selection,help='offer optional programs in the visible assistant: libreoffice,tesseract,ocrmypdf,paddleocr')
-    args = parser.parse_args()
+    return parser
+
+
+def has_other_job(args):
+    return args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases
+
+
+def check_arguments(parser, args):
+    """End with a usage error if the options do not fit together."""
     if args.language_restart_probe and (not args.demo or not args.settings or args.measure_start):
         parser.error("--language-restart-probe needs the demo and separate settings")
-    if args.setup_extras and (args.demo or args.self_test or args.test_run or args.verify_dsm_cases or args.benchmark_dsm_cases):
+    if args.setup_extras and (has_other_job(args) or args.test_run):
         parser.error('start --setup-extras separately, without the demo or a check job')
     if args.report and not args.test_run:
         parser.error('--report needs --test-run')
@@ -256,38 +264,28 @@ def main():
         parser.error('--test-run-original-destination needs --test-run')
     if args.measure_start and (args.test_run or args.setup_extras or args.self_test or not args.settings):
         parser.error('--measure-start runs separately and only with --settings (own folder)')
-    if args.measure_start:
-        # Own process number first; on Windows the python.exe of the virtual
-        # environment starts the real Python as a separate process.
-        print_measurement(pid=os.getpid())
-        open_start_trace(args.settings)
-    if args.test_run and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
+
+
+def check_jobs(parser, args):
+    if args.test_run and has_other_job(args):
         parser.error('--test-run needs an existing real DSM session and runs separately')
     if args.benchmark_dsm_cases and (
-        not args.benchmark_dsm_report
-        or args.verify_dsm_cases
-        or args.demo
-        or args.self_test
+        not args.benchmark_dsm_report or args.verify_dsm_cases or args.demo or args.self_test
     ):
         parser.error(
             "the benchmark needs --benchmark-dsm-report and cannot be combined with the demo, self-test or verification"
         )
     if args.self_test and args.self_test_report is None:
         parser.error("--self-test-report is required")
-    if args.test_run:
-        from document_search.ui.result_paint_metrics import enable_measurement
-        enable_measurement()
-    window_import_started = perf_counter()
-    window_class = getattr(sys.modules[__name__], "MainWindow")
-    imports_elapsed = (IMPORTS_FINISHED_AT - STARTED_AT
-                       + perf_counter() - window_import_started)
+
+
+def create_application(*, test_run):
     from document_search.network_trust import configure_https
     configure_https()
-    application = application_class(test_run=args.test_run)
+    application = application_class(test_run=test_run)
     from document_search.ui.photo_map_web import initialize_webview
     initialize_webview()
     app = application(sys.argv[:1])
-    from document_search.i18n import install_translations, resolve_language
     from document_search.ui.theme import apply_application_style
 
     apply_application_style(app)
@@ -295,6 +293,141 @@ def main():
     app.setOrganizationName("SynologyDocumentSearch")
     app.setApplicationVersion(__version__)
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent / "Images/app.png")))
+    return app
+
+
+def remove_old_captures(folder):
+    """Encrypted raw captures of the removed developer window (until 0.17):
+    delete leftovers, they must not outlive their one-hour purpose."""
+    for capture in (folder / "api-diagnostics-private").glob("*.dpapi"):
+        try:
+            capture.unlink()
+        except OSError:
+            pass
+
+
+def take_over_old_data(app, settings, *, measured):
+    """Convert the data of earlier versions; False (after a message) if that failed."""
+    from document_search.data_migration import migrate
+    try:
+        migrate(settings)
+    except (SearchError, OSError, ValueError, sqlite3.Error):
+        from document_search.i18n import install_translations, resolve_language
+        install_translations(app, resolve_language())
+        closed = START.before_dialog()
+        if measured:
+            print_measurement(dialog='take over old data', dialog_at=perf_counter(), splash_closed=closed)
+        from document_search.ui.message_dialog import MessageBox as QMessageBox
+        QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
+            MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
+        return False
+    return True
+
+
+def run_benchmark(config, args):
+    from document_search.search.service import DocumentService
+    from document_search.search_benchmark import run
+
+    return run(
+        DocumentService(config),
+        args.benchmark_dsm_cases,
+        args.benchmark_dsm_report,
+        mode=args.benchmark_mode,
+        max_seconds=args.benchmark_max_seconds,
+        max_pages=args.benchmark_max_pages,
+        cancel_file=args.benchmark_cancel_file,
+    )
+
+
+def run_verification(config, args):
+    from document_search.search.service import DocumentService
+    from document_search.verification import run
+
+    return run(DocumentService(config), args.verify_dsm_cases, args.verify_dsm_report)
+
+
+def run_test_plans(app, config, store, args, imports_elapsed):
+    test_run_import_started = perf_counter()
+    from document_search.test_run import run_cli
+
+    imports_elapsed += perf_counter() - test_run_import_started
+    return run_cli(app,config,store,args.test_run,args.report,
+                   configured_download_destination=args.test_run_original_destination,
+                   started_at=STARTED_AT, imports_elapsed=imports_elapsed)
+
+
+def open_window(window_class, config, error, store, args, imports_elapsed):
+    """Show the main window; ``error`` is the reason why the settings could not be read."""
+    language_session = None
+    if args.restore_language_session:
+        from document_search import language_session as session_restore
+
+        language_session = session_restore.consume(store.path, args.restore_language_session)
+        if language_session is not None:
+            config = session_restore.account_config(config, language_session)
+    from PySide6.QtCore import QSettings
+    from document_search.ui.layout_migration import initialize_layout
+    initialize_layout(QSettings(str(store.path.with_name("layout.ini")),QSettings.Format.IniFormat))
+    START.step('window')
+    trace_mark('Building window')
+    window_started_at = perf_counter()
+    online = not args.demo and not args.measure_start
+    window = window_class(
+        config,
+        store,
+        service=DemoService(config) if args.demo else None,
+        demo=args.demo,
+        auto_check_updates=online and not args.setup_extras,
+        auto_check_tools=online,
+        check_session_on_start=online and not args.setup_extras,
+    )
+    if error is not None:
+        window.status.setText(str(error))
+        window.status.show()
+    if language_session is not None:
+        session_restore.restore(window, language_session)
+    window.show()
+    if args.language_restart_probe:
+        from document_search.test_run_44_43_a import run_restart_probe
+
+        run_restart_probe(window, args.language_restart_probe, bool(args.restore_language_session))
+    trace_mark('Window visible')
+    START.done()
+    # Start measurement (two events per start), then the start times for the next splash screen.
+    ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
+                                   window_started_at=window_started_at, splash=SPLASH is not None)
+    startup_clock.watch_search_ready(window.search_flow_part.connection_checked)
+    START.save(store.path.parent, __version__)
+    if args.measure_start:
+        print_measurement(done_at=START.done_at, steps=START.durations, app_ready=ready)
+        end_measured_start()
+    if not args.demo and not args.setup_extras and config.dsm_url:
+        from document_search.ui.credential_panel import offer_legacy_cleanup
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0,window,lambda:offer_legacy_cleanup(window))
+    if args.setup_extras:window.open_setup_extras(args.setup_extras)
+    return window
+
+
+def main():
+    parser = argument_parser()
+    args = parser.parse_args()
+    check_arguments(parser, args)
+    if args.measure_start:
+        # Own process number first; on Windows the python.exe of the virtual
+        # environment starts the real Python as a separate process.
+        print_measurement(pid=os.getpid())
+        open_start_trace(args.settings)
+    check_jobs(parser, args)
+    if args.test_run:
+        from document_search.ui.result_paint_metrics import enable_measurement
+        enable_measurement()
+    window_import_started = perf_counter()
+    window_class = getattr(sys.modules[__name__], "MainWindow")
+    imports_elapsed = (IMPORTS_FINISHED_AT - STARTED_AT
+                       + perf_counter() - window_import_started)
+    app = create_application(test_run=args.test_run)
+    from document_search.i18n import install_translations, resolve_language
     if args.self_test:
         install_translations(app, resolve_language())
         from document_search.self_test import run
@@ -305,46 +438,21 @@ def main():
             credential_target=args.credential_test_target,
             credential_mode=args.credential_test_mode,
         )
-    store = SettingsStore(
-        args.settings
-        or Path(
-            QStandardPaths.writableLocation(
-                QStandardPaths.StandardLocation.AppLocalDataLocation
-            )
-        )
-        / "settings.json"
-    )
-    # Encrypted raw captures of the removed developer window (until 0.17):
-    # delete leftovers, they must not outlive their one-hour purpose.
-    for capture in (store.path.parent / "api-diagnostics-private").glob("*.dpapi"):
-        try:
-            capture.unlink()
-        except OSError:
-            pass
-    error = None
+    default_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    store = SettingsStore(args.settings or Path(default_folder) / "settings.json")
+    remove_old_captures(store.path.parent)
     # "Taking over settings …" only if old data still has to be taken over.
     START.step('settings',
                'take_over' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
-    if not args.demo:
-        from document_search.data_migration import migrate
-        try:
-            migrate(store.path)
-        except (SearchError, OSError, ValueError, sqlite3.Error):
-            install_translations(app, resolve_language())
-            closed = START.before_dialog()
-            if args.measure_start:
-                print_measurement(dialog='take over old data', dialog_at=perf_counter(), splash_closed=closed)
-            from document_search.ui.message_dialog import MessageBox as QMessageBox
-            QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
-                MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
-            return 1
+    if not args.demo and not take_over_old_data(app, store.path, measured=args.measure_start):
+        return 1
+    error = None
     try:
         config = store.load() if not args.demo or args.restore_language_session or args.language_restart_probe else Config()
     except SearchError as exc:
         config, error = Config(), exc
     diagnostics.configure(store.path.parent / "logs", config.diagnostic_logging)
-    language = resolve_language(config.ui_language)
-    install_translations(app, language)
+    install_translations(app, resolve_language(config.ui_language))
     watchdog = getattr(app, 'ui_watchdog', None)
     # No native stack output (faulthandler ended the program);
     # ui_stall and ui_stall_ongoing write the stacks of all threads to the log.
@@ -358,82 +466,14 @@ def main():
     )
     try:
         if args.benchmark_dsm_cases:
-            from document_search.search.service import DocumentService
-            from document_search.search_benchmark import run
-
-            return run(
-                DocumentService(config),
-                args.benchmark_dsm_cases,
-                args.benchmark_dsm_report,
-                mode=args.benchmark_mode,
-                max_seconds=args.benchmark_max_seconds,
-                max_pages=args.benchmark_max_pages,
-                cancel_file=args.benchmark_cancel_file,
-            )
+            return run_benchmark(config, args)
         if args.verify_dsm_cases:
             if not args.verify_dsm_report:
                 parser.error("--verify-dsm-report is required")
-            from document_search.search.service import DocumentService
-            from document_search.verification import run
-
-            return run(
-                DocumentService(config), args.verify_dsm_cases, args.verify_dsm_report
-            )
+            return run_verification(config, args)
         if args.test_run:
-            test_run_import_started = perf_counter()
-            from document_search.test_run import run_cli
-
-            imports_elapsed += perf_counter() - test_run_import_started
-            return run_cli(app,config,store,args.test_run,args.report,
-                           configured_download_destination=args.test_run_original_destination,
-                           started_at=STARTED_AT, imports_elapsed=imports_elapsed)
-        language_session = None
-        if args.restore_language_session:
-            from document_search import language_session as session_restore
-
-            language_session = session_restore.consume(store.path, args.restore_language_session)
-            if language_session is not None:
-                config = session_restore.account_config(config, language_session)
-        from PySide6.QtCore import QSettings
-        from document_search.ui.layout_migration import initialize_layout
-        initialize_layout(QSettings(str(store.path.with_name("layout.ini")),QSettings.Format.IniFormat))
-        START.step('window')
-        trace_mark('Building window')
-        window_started_at = perf_counter()
-        window = window_class(
-            config,
-            store,
-            service=DemoService(config) if args.demo else None,
-            demo=args.demo,
-            auto_check_updates=not args.demo and not args.setup_extras and not args.measure_start,
-            auto_check_tools=not args.demo and not args.measure_start,
-            check_session_on_start=not args.demo and not args.setup_extras and not args.measure_start,
-        )
-        if error is not None:
-            window.status.setText(str(error))
-            window.status.show()
-        if language_session is not None:
-            session_restore.restore(window, language_session)
-        window.show()
-        if args.language_restart_probe:
-            from document_search.test_run_44_43_a import run_restart_probe
-
-            run_restart_probe(window, args.language_restart_probe, bool(args.restore_language_session))
-        trace_mark('Window visible')
-        START.done()
-        # Start measurement (two events per start), then the start times for the next splash screen.
-        ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
-                                       window_started_at=window_started_at, splash=SPLASH is not None)
-        startup_clock.watch_search_ready(window.search_flow_part.connection_checked)
-        START.save(store.path.parent, __version__)
-        if args.measure_start:
-            print_measurement(done_at=START.done_at, steps=START.durations, app_ready=ready)
-            end_measured_start()
-        if not args.demo and not args.setup_extras and config.dsm_url:
-            from document_search.ui.credential_panel import offer_legacy_cleanup
-            from PySide6.QtCore import QTimer
-            QTimer.singleShot(0,window,lambda:offer_legacy_cleanup(window))
-        if args.setup_extras:window.open_setup_extras(args.setup_extras)
+            return run_test_plans(app, config, store, args, imports_elapsed)
+        window = open_window(window_class, config, error, store, args, imports_elapsed)  # noqa: F841  (keeps it alive)
         return run_event_loop(app)
     finally:
         START.done()

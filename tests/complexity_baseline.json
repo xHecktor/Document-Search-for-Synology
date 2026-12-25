@@ -616,8 +616,5 @@
  },
  "document_search/ui/transfers.py:Downloads.request": {
   "max": 59
- },
- "main.py:main": {
-  "max": 68
  }
 }
