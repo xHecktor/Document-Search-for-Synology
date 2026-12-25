@@ -59,8 +59,7 @@ class CompletedTests(ActionCase):
         self.assertEqual(self.tasks.action_id, 7)
 
     def test_each_action_shows_its_result(self):
-        cases = (('forget_device', 'Local device trust', []),
-                 ('open', 'Windows open request sent.', []),
+        cases = (('open', 'Windows open request sent.', []),
                  ('connection', 'HTTPS connection', ['connection_status.setText', 'connection_checked.emit', 'start']),
                  ('shortcut', 'Desktop shortcut created.', ['update_status.setText']),
                  ('logs', 'Log folder opened.', ['update_status.setText']),
@@ -155,8 +154,7 @@ class FailedTests(ActionCase):
 
     def test_errors_appear_in_the_open_settings(self):
         cases = (('connection', ['connection_status.setText']), ('shortcut', ['update_status.setText']),
-                 ('logs', ['update_status.setText']), ('office_probe', ['office_status.setText']),
-                 ('office_install', ['office_status.setText']), ('login', []))
+                 ('logs', ['update_status.setText']), ('login', []))
         for kind, calls in cases:
             with self.subTest(kind=kind):
                 self.log.reset_mock()
@@ -164,7 +162,6 @@ class FailedTests(ActionCase):
                 self.part.fail_action(7, kind, 'reason', False)
                 self.assertEqual(self.names(), ['status.setText'] + calls + ['busy'])
                 self.assertEqual(self.status(), 'reason')
-        self.assertTrue(self.settings.office_install_button.isEnabled())
         self.tasks.action_id = 7
         self.part.fail_action(7, 'logs', LOG_FOLDER_PATH_ONLY, False)
         self.log.update_status.setText.assert_called_with('Open the log folder using the path shown.')

@@ -44,7 +44,6 @@ class SearchPagingControls:
     cancel_button: Any
     dialog_parent: Any
     model: Any
-    proxy: Any
     status: Any
     table: Any
 

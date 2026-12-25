@@ -28,7 +28,6 @@ LOG_FOLDER_PATH_ONLY = "log_folder_path_only"
 class ToolState:
     update_checker: Any = updates.check_update_details
     update_id: Any = None
-    ocr_probe_id: Any = None
     update_state: Any = None
     available_version: str = ''
     update_message: str = ''
@@ -61,22 +60,6 @@ class ToolsController(QObject):
     def programs_window(self):
         reply=DialogReply();self.programs_requested.emit(reply)
         return reply.value
-
-    def probe_ocr(self, config):
-        from ...ocr.discovery import probe
-        if self.state.ocr_probe_id is not None:
-            return
-        self.tasks.request_id += 1
-        identifier = self.tasks.request_id
-        self.state.ocr_probe_id = identifier
-        task = Task(identifier, 'ocr_probe', lambda event: probe(config, event))
-        task.signals.completed.connect(self.tasks.completed.emit)
-        task.signals.failed.connect(self.tasks.failed.emit)
-        task.signals.finished.connect(self.tasks.finished.emit)
-        self.tasks.jobs[identifier] = task
-        self.tasks.pool.start(task)
-        if self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.ocr_status.setText(ToolsTexts.tr("Checking OCR programs and language models …"))
 
     def prepare_pdf_audit_in_idle(self):
         """Prepare the window without a click: import its modules on a worker first, then build in small steps."""
@@ -131,21 +114,6 @@ class ToolsController(QObject):
             return dialog
         dialog = self.prepare_pdf_audit(layout_settings=layout_settings)
         return self.show_pdf_audit(dialog, started) if dialog is not None else None
-
-    def clear_audit_cache(self):
-        audit = getattr(self.dialogs, 'pdf_audit_dialog', None)
-        if audit and audit.worker:
-            self.controls.status.setText(ToolsTexts.tr("Finish the PDF or OCR job first."))
-            return
-
-        def clear(event):
-            from ...pdf_audit.cache import AuditCache
-            cache = AuditCache(self.runtime.settings_store.path.parent / 'pdf-audit.sqlite')
-            try:
-                cache.clear()
-            finally:
-                cache.close()
-        self.request_started.emit('audit_cache_clear', clear)
 
     def check_updates(self):
         if self.state.update_id is not None or self.tasks.closing or any((task.kind == 'installer_download' for task in self.tasks.jobs.values())):
@@ -298,28 +266,7 @@ class ToolsController(QObject):
                 dialog.show_program_path('libreoffice', info)
         self.updates.custom_office(executable, ready)
 
-    def install_office(self):
-        dialog = self.dialogs.settings_dialog
-        if dialog:
-            try:
-                if dialog.collect() != dialog.config:
-                    MessageBox.information(dialog, ToolsTexts.tr("Unsaved settings"), ToolsTexts.tr("Save or discard changes first. Then set up LibreOffice in the updates section."))
-                    return
-            except SearchError:
-                MessageBox.information(dialog, ToolsTexts.tr("Check settings"), ToolsTexts.tr("Save or discard changes first."))
-                return
-            dialog.requested_tool = 'libreoffice'
-            dialog.reject()
-            return
-        self.update_requested.emit()
-        self.updates.request('libreoffice')
-
     def completed(self,identifier,kind,value):
-        if kind=='ocr_probe':
-            if identifier==self.state.ocr_probe_id:
-                self.state.ocr_probe_id=None;self.controls.status.setText(value.message)
-                if self.dialogs.settings_dialog:self.dialogs.settings_dialog.ocr_status.setText(value.message)
-            return True
         if kind=='updates':
             if identifier==self.state.update_id:
                 self.state.update_id=None
@@ -327,7 +274,7 @@ class ToolsController(QObject):
                 self.show_update_state(state,version)
                 diagnostics.event('update_check',state=state,target_version=version)
             return True
-        if kind not in {'installer_download','github_token','office_probe','office_install'}:return False
+        if kind not in {'installer_download','github_token'}:return False
         if identifier!=self.tasks.action_id:return True
         self.tasks.action_id=None
         if kind=='installer_download':
@@ -337,26 +284,13 @@ class ToolsController(QObject):
                 self.controls.status.setText(ToolsTexts.tr("Could not start the installer."))
                 self.busy_requested.emit(False);return True
             self.tasks.closing=True;self.cancel_requested.emit();self.close_requested.emit()
-        elif kind=='github_token':
+        else:
             if self.dialogs.settings_dialog:
                 self.dialogs.settings_dialog.update_status.setText(ToolsTexts.tr("GitHub access updated in Windows Credential Manager."))
             self.busy_requested.emit(False);self.check_updates()
-        else:
-            message=(ToolsTexts.tr("LibreOffice is available. Office layout preview is ready.") if value else
-                     ToolsTexts.tr("LibreOffice was not found. To use layout preview, install it or select the program path."))
-            self.controls.status.setText(message)
-            if self.dialogs.settings_dialog:
-                self.dialogs.settings_dialog.office_status.setText(message)
-                set_enabled(self.dialogs.settings_dialog.office_install_button,True,ToolsTexts.tr("LibreOffice is being checked or set up."))
-            self.busy_requested.emit(False)
         return True
 
     def failed(self,identifier,kind,text,expired):
-        if kind=='ocr_probe':
-            if identifier==self.state.ocr_probe_id:
-                self.state.ocr_probe_id=None;self.controls.status.setText(text)
-                if self.dialogs.settings_dialog:self.dialogs.settings_dialog.ocr_status.setText(text)
-            return True
         if kind=='updates':
             if identifier==self.state.update_id:
                 self.state.update_id=None;self.show_update_state('offline')

@@ -19,7 +19,6 @@ class WindowStatusControls:
     cancel_button: Any
     connection: Any
     connection_button: Any
-    dialog_parent: Any
     filter_scroll: Any
     filters: Any
     login_button: Any

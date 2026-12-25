@@ -2457,14 +2457,6 @@
             <numerusform>Für die %Ln sichtbaren Treffer laden</numerusform>
         </translation>
     </message>
-    <message>
-        <source>all currently displayed results (local result filters applied)</source>
-        <translation>alle derzeit angezeigten Treffer (lokale Ergebnisfilter berücksichtigt)</translation>
-    </message>
-    <message>
-        <source>the selected results</source>
-        <translation>die markierten Treffer</translation>
-    </message>
     <message numerus="yes">
         <source>%v / %n file(s) checked</source>
         <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
@@ -13326,10 +13318,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
 <context>
     <name>SearchActionsTexts</name>
     <message>
-        <source>Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed.</source>
-        <translation>Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.</translation>
-    </message>
-    <message>
         <source>Signed in. You can start searching.</source>
         <translation>Angemeldet. Die Suche kann gestartet werden.</translation>
     </message>
@@ -13368,10 +13356,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <message>
         <source>Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position.</source>
         <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
-    </message>
-    <message>
-        <source>LibreOffice is being checked or set up.</source>
-        <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
         <source>Local session removed; DSM sign-out could not be confirmed.</source>
@@ -14493,10 +14477,6 @@ Lokale Ergebnisfilter
 </context>
 <context>
     <name>SettingsFlowTexts</name>
-    <message>
-        <source>Save connection changes first.</source>
-        <translation>Verbindungsänderungen zuerst speichern.</translation>
-    </message>
     <message>
         <source>Unavailable on this NAS</source>
         <translation>Auf dieser NAS nicht verfügbar</translation>
@@ -17306,14 +17286,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>ToolsTexts</name>
     <message>
-        <source>Checking OCR programs and language models …</source>
-        <translation>OCR-Programme und Sprachmodelle werden geprüft …</translation>
-    </message>
-    <message>
-        <source>Finish the PDF or OCR job first.</source>
-        <translation>PDF-/OCR-Auftrag zuerst beenden.</translation>
-    </message>
-    <message>
         <source>Update to version %1 available (installed: %2).</source>
         <translation>Update auf Version %1 verfügbar (installiert: %2).</translation>
     </message>
@@ -17374,36 +17346,12 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Version %1 · %2 · %3</translation>
     </message>
     <message>
-        <source>Unsaved settings</source>
-        <translation>Ungespeicherte Einstellungen</translation>
-    </message>
-    <message>
-        <source>Save or discard changes first. Then set up LibreOffice in the updates section.</source>
-        <translation>Änderungen zuerst speichern oder verwerfen. Danach LibreOffice im Updatebereich einrichten.</translation>
-    </message>
-    <message>
-        <source>Check settings</source>
-        <translation>Einstellungen prüfen</translation>
-    </message>
-    <message>
-        <source>Save or discard changes first.</source>
-        <translation>Änderungen zuerst speichern oder verwerfen.</translation>
-    </message>
-    <message>
         <source>Could not start the installer.</source>
         <translation>Installer konnte nicht gestartet werden.</translation>
     </message>
     <message>
         <source>GitHub access updated in Windows Credential Manager.</source>
         <translation>GitHub-Zugriff im Windows Credential Manager aktualisiert.</translation>
-    </message>
-    <message>
-        <source>LibreOffice is available. Office layout preview is ready.</source>
-        <translation>LibreOffice ist verfügbar. Die Office-Layoutvorschau ist bereit.</translation>
-    </message>
-    <message>
-        <source>LibreOffice was not found. To use layout preview, install it or select the program path.</source>
-        <translation>LibreOffice wurde nicht gefunden. Für die Layoutvorschau installieren oder den Programmpfad auswählen.</translation>
     </message>
 </context>
 <context>

@@ -71,7 +71,6 @@ class SearchFlow(QObject):
 
     set_connection_status_requested=Signal(object)
 
-    start_requested=Signal(object)
 
     cancel_full_preview_requested=Signal(object)
 
@@ -482,7 +481,7 @@ class SearchFlow(QObject):
             if kind=='session_check':self.set_connection_status('checking')
             self.tasks.pool.start(task);return
         self.busy(True)
-        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'office_install', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, SearchFlowTexts.tr("No cancellable job is running."))
+        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, SearchFlowTexts.tr("No cancellable job is running."))
         if kind == 'session_check':
             self.set_connection_status('checking')
         self.controls.status.setText(SearchFlowTexts.tr("Action in progress …"))
@@ -499,7 +498,6 @@ class SearchFlow(QObject):
         self.preview_state.preview_id = None
         self.preview_state.highlight_id = None
         self.filter_state.directory_id = None
-        self.tool_state.ocr_probe_id = None
         self.filter_state.facet_id = None
         self.tool_state.update_id = None
         if self.dialogs.settings_dialog:

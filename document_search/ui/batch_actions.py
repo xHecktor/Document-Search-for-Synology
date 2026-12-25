@@ -187,10 +187,6 @@ class BatchActions(QObject):
         self.token += 1
         self.generation = w.query_generation
         self.service = w.service
-        self.scope_label = (
-            BatchActionsTexts.tr("all currently displayed results (local result filters applied)")
-            if all_results else BatchActionsTexts.tr("the selected results")
-        )
         self.plan = None
         self.position = self.succeeded = self.errors = 0
         self.last_error = ""

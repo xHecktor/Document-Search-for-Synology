@@ -51,25 +51,17 @@ class SettingsFlowControls:
     entry_open_update_dialog: Any
     entry_prepare_settings: Any
     entry_programs_window: Any
-    entry_settings_forget_device: Any
     entry_test_mapping: Any
     busy: Any
-    cancel: Any
     check_updates: Any
-    clear_audit_cache: Any
-    clear_history: Any
     clear_preview: Any
     completer: Any
     create_shortcut: Any
     dialog_parent: Any
-    install_office: Any
-    login: Any
     model: Any
     open_logs: Any
     open_ocr_setup: Any
     preview: Any
-    probe_ocr: Any
-    probe_office: Any
     save_github_access: Any
     search_history: Any
     set_connection_status: Any
@@ -111,13 +103,6 @@ class SettingsFlow:
 
     def mapping_suggestions(self):
         self.services.storage.refresh()
-
-    def settings_forget_device(self):
-        if self.services.storage.matches_dialog():
-            self.controls.start('forget_device', lambda event: self.runtime.service.forget_device())
-        elif self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
-
 
     def edit_storage_settings(self, account_id=None):
         # The page opens with the account of the result or of the call.
@@ -220,19 +205,12 @@ class SettingsFlow:
                 QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog))
         dialog.tabs.page_changed.connect(storage_shown)
         dialog.page_ready.connect(lambda key: storage_shown(key) if dialog.isVisible() else None)
-        dialog.forget_device_requested.connect(self.controls.entry_settings_forget_device)
         dialog.update_requested.connect(self.controls.check_updates)
         dialog.mapping_suggestions_requested.connect(self.controls.entry_mapping_suggestions)
-        dialog.nas_folder_requested.connect(self.services.storage.browse)
         dialog.mapping_check_requested.connect(self.controls.entry_test_mapping)
         dialog.github_token_requested.connect(self.controls.save_github_access)
         dialog.shortcut_requested.connect(self.controls.create_shortcut)
         dialog.logs_requested.connect(self.controls.open_logs)
-        dialog.office_probe_requested.connect(self.controls.probe_office)
-        dialog.office_install_requested.connect(self.controls.install_office)
-        dialog.history_clear_requested.connect(self.controls.clear_history)
-        dialog.ocr_probe_requested.connect(self.controls.probe_ocr)
-        dialog.audit_cache_clear_requested.connect(self.controls.clear_audit_cache)
         dialog.connection_requested.connect(self.check_connection)
 
     def check_connection(self, config):

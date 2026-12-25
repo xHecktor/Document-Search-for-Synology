@@ -1,5 +1,4 @@
 """Results and errors of actions (sign-in, connection, opening …) and failed result pages."""
-from ..theme import set_enabled
 from ... import diagnostics
 from PySide6.QtCore import QTimer, QObject
 from dataclasses import dataclass
@@ -88,7 +87,6 @@ class SearchActions:
 
     def show_action_result(self, kind):
         text = {
-            'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."),
             'login': SearchActionsTexts.tr("Signed in. You can start searching."),
             'logout': SearchActionsTexts.tr("Signed out; local session removed."),
             'open': SearchActionsTexts.tr("Windows open request sent."),
@@ -177,10 +175,6 @@ class SearchActions:
         if kind == 'logs' and text == LOG_FOLDER_PATH_ONLY:
             text = SearchActionsTexts.tr("Open the log folder using the path shown.")
         self.controls.status.setText(text)
-        dialog = self.dialogs.settings_dialog
-        if kind in {'office_probe', 'office_install'} and dialog:
-            dialog.office_status.setText(text)
-            set_enabled(dialog.office_install_button, True, SearchActionsTexts.tr("LibreOffice is being checked or set up."))
         self.show_in_settings(kind, text)
         if kind == 'logout':
             self.search_progress.last_results = None

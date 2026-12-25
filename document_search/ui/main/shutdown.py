@@ -10,7 +10,6 @@ from typing import Any
 @dataclass
 class ShutdownControls:
     connection: Any
-    dialog_parent: Any
     dock_preview: Any
     filter_timer: Any
     findChildren: Any
