@@ -211,6 +211,47 @@ def language_name(code, *, detail=False):
     return MythesTexts.tr('%1, %2').replace('%1', name).replace('%2', code)
 
 
+def _split_flags(value, flag_mode):
+    if flag_mode == 'num':
+        return value.split(',')
+    if flag_mode == 'long':
+        return [value[i:i + 2] for i in range(0, len(value), 2)]
+    return list(value)
+
+
+def _affix_rules(rules):
+    """``(kind, flag, stripped, appended, condition, combines with the other kind)`` per rule."""
+    result = []
+    classes = {}
+    for line in rules:
+        parts = line.split()
+        if len(parts) == 4 and parts[0] in {'PFX', 'SFX'}:
+            classes[parts[0], parts[1]] = parts[2] == 'Y'
+        if len(parts) < 5 or parts[0] not in {'PFX', 'SFX'}:
+            continue
+        kind, flag, strip, append, condition = parts[:5]
+        append = append.split('/')[0]
+        pattern = '^' + condition if kind == 'PFX' else condition + '$'
+        result.append((kind, flag, '' if strip == '0' else strip.casefold(),
+                       '' if append == '0' else append.casefold(), pattern,
+                       classes.get((kind, flag), False)))
+    return tuple(result)
+
+
+def _restrictions(rules, flag_mode):
+    restrictions = dict(line.split()[:2] for line in rules
+                        if line.split() and line.split()[0] in {
+                            'NEEDAFFIX', 'FORBIDDENWORD', 'ONLYINCOMPOUND', 'COMPOUNDFLAG',
+                            'COMPOUNDBEGIN', 'COMPOUNDMIDDLE', 'COMPOUNDEND', 'COMPOUNDMIN',
+                            'COMPOUNDWORDMAX', 'COMPOUNDFORBIDFLAG', 'CHECKCOMPOUNDPATTERN'}
+                        and len(line.split()) >= 2)
+    compound_rules = [line.split()[1] for line in rules if line.startswith('COMPOUNDRULE ')]
+    if len(compound_rules) > 1:
+        restrictions['COMPOUNDRULE'] = compound_rules[1:]
+        restrictions['FLAG'] = flag_mode
+    return restrictions
+
+
 @dataclass(frozen=True)
 class SpellingDictionary:
     """Hunspell dictionary from LibreOffice. Checked with the real Hunspell (``hunspell.py``);
@@ -284,6 +325,7 @@ class SpellingDictionary:
         return stems, prefixes, suffixes, restrictions
 
     def parse_lexicon(self, *, spellings=None):
+        """``(words with their flags, affix rules, restrictions)``; empty if the files cannot be read."""
         try:
             if max(self.dictionary.stat().st_size, self.affix.stat().st_size) > MAX_INDEX:
                 return {}, (), {}
@@ -292,63 +334,40 @@ class SpellingDictionary:
             codec = encoding[1].decode('ascii') if encoding else 'utf-8'
             rules = affix.decode(codec).splitlines()
             flag_mode = next((line.split()[1] for line in rules if line.startswith('FLAG ')), '')
-            def flags(value):
-                if flag_mode == 'num':
-                    return value.split(',')
-                if flag_mode == 'long':
-                    return [value[i:i + 2] for i in range(0, len(value), 2)]
-                return list(value)
-            aliases = [flags(line.split()[1]) for line in rules
-                       if line.startswith('AF ') and len(line.split()) == 2][1:]
-            words = defaultdict(set)
-            unrestricted = set()
-            excluded = {line.split()[1] for line in rules if len(line.split()) >= 2 and
-                        line.split()[0] in {'FORBIDDENWORD', 'NEEDAFFIX', 'ONLYINCOMPOUND'}}
-            with self.dictionary.open(encoding=codec) as stream:
-                next(stream, '')
-                for line in stream:
-                    items = re.split(r'(?<!\\)/', line.strip().split(maxsplit=1)[0], maxsplit=1) if line.strip() else []
-                    if not items:
-                        continue
-                    spelling = items[0].replace(r'\/', '/')
-                    word = spelling.casefold()
-                    value = items[1] if len(items) > 1 else ''
-                    entry_flags = set(aliases[int(value) - 1] if aliases and value.isdecimal() and
-                                      0 < int(value) <= len(aliases) else flags(value)) if value else set()
-                    if not entry_flags & excluded:
-                        if spellings is not None:
-                            spellings.setdefault(word, set()).add(spelling)
-                        unrestricted.add(word)
-                    words[word].update(entry_flags)
-            for word in unrestricted:
-                words[word].difference_update(excluded)
-            transformed = []
-            classes = {}
-            for line in rules:
-                parts = line.split()
-                if len(parts) == 4 and parts[0] in {'PFX', 'SFX'}:
-                    classes[parts[0], parts[1]] = parts[2] == 'Y'
-                if len(parts) < 5 or parts[0] not in {'PFX', 'SFX'}:
-                    continue
-                kind, flag, strip, append, condition = parts[:5]
-                append = append.split('/')[0]
-                pattern = '^' + condition if kind == 'PFX' else condition + '$'
-                transformed.append((kind, flag, '' if strip == '0' else strip.casefold(),
-                                    '' if append == '0' else append.casefold(), pattern,
-                                    classes.get((kind, flag), False)))
-            restrictions = dict(line.split()[:2] for line in rules
-                                if line.split() and line.split()[0] in {
-                                    'NEEDAFFIX', 'FORBIDDENWORD', 'ONLYINCOMPOUND', 'COMPOUNDFLAG',
-                                    'COMPOUNDBEGIN', 'COMPOUNDMIDDLE', 'COMPOUNDEND', 'COMPOUNDMIN',
-                                    'COMPOUNDWORDMAX', 'COMPOUNDFORBIDFLAG', 'CHECKCOMPOUNDPATTERN'}
-                                and len(line.split()) >= 2)
-            compound_rules = [line.split()[1] for line in rules if line.startswith('COMPOUNDRULE ')]
-            if len(compound_rules) > 1:
-                restrictions['COMPOUNDRULE'] = compound_rules[1:]
-                restrictions['FLAG'] = flag_mode
-            return words, tuple(transformed), restrictions
+            words = self._read_words(codec, rules, flag_mode, spellings)
+            return words, _affix_rules(rules), _restrictions(rules, flag_mode)
         except (OSError, ValueError, LookupError):
             return {}, (), {}
+
+    def _read_words(self, codec, rules, flag_mode, spellings):
+        """Flags per word in lower case; ``spellings`` collects the written forms of the usable entries."""
+        aliases = [_split_flags(line.split()[1], flag_mode) for line in rules
+                   if line.startswith('AF ') and len(line.split()) == 2][1:]
+        excluded = {line.split()[1] for line in rules if len(line.split()) >= 2 and
+                    line.split()[0] in {'FORBIDDENWORD', 'NEEDAFFIX', 'ONLYINCOMPOUND'}}
+        words = defaultdict(set)
+        unrestricted = set()
+        with self.dictionary.open(encoding=codec) as stream:
+            next(stream, '')
+            for line in stream:
+                items = re.split(r'(?<!\\)/', line.strip().split(maxsplit=1)[0], maxsplit=1) if line.strip() else []
+                if not items:
+                    continue
+                spelling = items[0].replace(r'\/', '/')
+                word = spelling.casefold()
+                value = items[1] if len(items) > 1 else ''
+                if aliases and value.isdecimal() and 0 < int(value) <= len(aliases):
+                    entry_flags = set(aliases[int(value) - 1])
+                else:
+                    entry_flags = set(_split_flags(value, flag_mode)) if value else set()
+                if not entry_flags & excluded:
+                    if spellings is not None:
+                        spellings.setdefault(word, set()).add(spelling)
+                    unrestricted.add(word)
+                words[word].update(entry_flags)
+        for word in unrestricted:
+            words[word].difference_update(excluded)
+        return words
 
     def derives_suffix(self, word, form):
         stem, target = word.casefold(), form.casefold()
