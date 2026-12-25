@@ -240,8 +240,7 @@ def _scan(text, names, tokens, diagnostics, *, native, legacy):
             index += 1
             continue
         index += 1
-        value = ''
-        closed = True
+        value, closed = '', True
         if pair in ('&&', '||'):
             index += 1
             kind = SYMBOLS[pair]
@@ -267,26 +266,10 @@ def _scan(text, names, tokens, diagnostics, *, native, legacy):
             kind = 'COMMA'
         elif char in quotes:
             kind = 'PHRASE'
-            while index < len(text) and text[index] != quotes[char]:
-                index = _advance(text, index)
-            value = ESCAPED.sub(r'\1', text[start + 1:index])
-            closed = index < len(text)
-            if not value.strip():
-                _fail('empty_phrase', lambda: ExpressionTexts.tr("A search phrase is empty"), Span(start, index + closed))
-            if closed:
-                index += 1
-            else:
-                diagnostics.append(Diagnostic('quote_completed', lambda: ExpressionTexts.tr("Closing quotation mark added"),
-                                              Span(start, start + 1), False))
+            index, value, closed = _read_phrase(text, start, quotes[char], diagnostics)
         else:
-            index = start
-            while index < len(text):
-                char = text[index]
-                if (char.isspace() or char in '()' or char in quotes
-                        or text[index:index + 2] in ('&&', '||')
-                        or (groups and char == separator) or (calls and char == ',')):
-                    break
-                index = _advance(text, index)
+            delimiters = {'(', ')', *quotes, separator if groups else None, ',' if calls else None}
+            index = _word_end(text, start, delimiters)
             raw = text[start:index]
             value = ESCAPED.sub(r'\1', raw)
             meaning = names.get(raw)
@@ -295,6 +278,31 @@ def _scan(text, names, tokens, diagnostics, *, native, legacy):
             else:
                 kind = meaning or 'WORD'
         tokens.append(Token(kind, Span(start, index), text[start:index], value, closed))
+
+
+def _read_phrase(text, start, closing, diagnostics):
+    """End, value and whether the closing quotation mark is there, for the phrase opened at ``start``."""
+    index = start + 1
+    while index < len(text) and text[index] != closing:
+        index = _advance(text, index)
+    value = ESCAPED.sub(r'\1', text[start + 1:index])
+    closed = index < len(text)
+    if not value.strip():
+        _fail('empty_phrase', lambda: ExpressionTexts.tr("A search phrase is empty"), Span(start, index + closed))
+    if not closed:
+        diagnostics.append(Diagnostic('quote_completed', lambda: ExpressionTexts.tr("Closing quotation mark added"),
+                                      Span(start, start + 1), False))
+    return index + closed, value, closed
+
+
+def _word_end(text, start, delimiters):
+    index = start
+    while index < len(text):
+        char = text[index]
+        if char.isspace() or char in delimiters or text[index:index + 2] in ('&&', '||'):
+            break
+        index = _advance(text, index)
+    return index
 
 
 def _separator_outside_call(name, separator, span):
@@ -456,6 +464,14 @@ def _without_placeholders(node):
     return replace(node, arguments=arguments) if arguments != node.arguments else node
 
 
+def _blanked(text, spans):
+    """The text with spaces in place of the spans, so that all other positions stay."""
+    masked = list(text)
+    for span in spans:
+        masked[span.start:span.end] = ' ' * (span.end - span.start)
+    return ''.join(masked)
+
+
 def parse_expression(text, *, language=None, dates=False, now=None, native=False, legacy=False,
                      _masked=False):
     """Parse user input or an already compiled NAS keyword.
@@ -474,11 +490,10 @@ def parse_expression(text, *, language=None, dates=False, now=None, native=False
         _scan(text, names, tokens, diagnostics, native=native, legacy=legacy)
         root = _Parser(tokens, len(text), diagnostics).parse()
         if not native and root is not None:
-            pruned = _without_placeholders(root)
-            if pruned is None and not _masked:
+            root = _without_placeholders(root)
+            if root is None and not _masked:
                 first = next(token for token in tokens if token.kind == 'WORD' and is_placeholder(token.raw))
                 _fail('placeholder', lambda: ExpressionTexts.tr("Replace placeholders with search terms"), first.span)
-            root = pruned
     except ExpressionError as error:
         root = None
         diagnostics.append(error.diagnostic)
@@ -491,11 +506,7 @@ def parse_expression(text, *, language=None, dates=False, now=None, native=False
     found = tuple(expression_dates(text, now=now, legacy=legacy))
     if not found:
         return expression
-    masked = list(text)
-    for date in found:
-        start, end = date.span.start, date.span.end
-        masked[start:end] = ' ' * (end - start)
-    filtered = parse_expression(''.join(masked), language=language, legacy=legacy, _masked=True)
+    filtered = parse_expression(_blanked(text, [date.span for date in found]), language=language, legacy=legacy, _masked=True)
     if any(diagnostic.blocking for diagnostic in filtered.diagnostics):
         return expression
     return replace(filtered, dates=found)
