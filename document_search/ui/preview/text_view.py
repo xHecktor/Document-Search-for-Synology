@@ -1,3 +1,4 @@
+"""Text files in the preview."""
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QTextEdit

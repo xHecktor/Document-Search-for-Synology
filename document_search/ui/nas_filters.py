@@ -1,4 +1,4 @@
-"""Draft NAS filters behind the chip row; replaces the hidden NasSearchPanel.
+"""Draft NAS filters behind the chip row.
 
 Pure state with a change signal. Search words live only in the search field;
 this object holds hit type, conditions and the fields older saved searches

@@ -130,7 +130,7 @@ class SearchResultsStatus(QWidget):
         self.extra = ""
 
     def side_widgets(self):
-        """State text and load buttons, which used to stand on the right of the footer."""
+        """State text and load buttons."""
         return tuple(widget for widget in (self.state, *self.load_buttons) if widget is not None)
 
     def side_width(self):

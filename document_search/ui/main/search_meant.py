@@ -106,7 +106,7 @@ class MeantWords:
 
         A word restored with Backspace or Ctrl+Z is not decided: it keeps its wavy line and its menu
         ("as typed" preselected) and is only not replaced automatically again
-        (``reverted_words``, ``protected``)."""
+        (``protected``)."""
         return word.casefold() in self.meant_state()['as_typed']
 
     def remembered_as_typed(self, word):

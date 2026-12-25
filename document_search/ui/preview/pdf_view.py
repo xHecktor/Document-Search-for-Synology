@@ -1,3 +1,4 @@
+"""PDF pages in the preview: loading, page, zoom, text search and form fields."""
 from dataclasses import dataclass
 from PySide6.QtCore import QObject,Qt,Signal,QBuffer,QByteArray,QIODevice
 from PySide6.QtPdf import QPdfDocument

@@ -1,3 +1,4 @@
+"""Images in the preview."""
 from PySide6.QtCore import QObject,Signal
 from PySide6.QtGui import QPixmap
 from ..image_preview import ImagePreview

@@ -1,3 +1,4 @@
+"""The main window: builds its parts and connects their signals."""
 from .main.window_exports import window_exports
 from .main.search_preload import schedule_initial_window_tasks
 from .main.start_layout import StartLayout

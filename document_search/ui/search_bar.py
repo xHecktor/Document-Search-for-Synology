@@ -239,9 +239,7 @@ class SearchBar(SubmittedMarks, QWidget):
         row.addLayout(self.button_column)
         row.setAlignment(self.button_column,Qt.AlignmentFlag.AlignTop)
         self.sync_control_sizes()
-        # One line "Searching for:" with clickable words and a muted rest replaces the sentence
-        # (InterpretationLine) and the line "Search words". Like the sentence it stands at the end
-        # of the filter row.
+        # One line "Searching for:" with clickable words and a muted rest, at the end of the filter row.
         # Formula with its own separators, at most two lines, then "…" and the whole formula
         # in the tooltip (kit.WordLine).
         self.word_line = WordLine(SearchBarTexts.tr("Searching for:"), separator=None, max_lines=2)

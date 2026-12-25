@@ -1,3 +1,4 @@
+"""Toolbar of the preview; its groups depend on the kind of file."""
 from PySide6.QtCore import QObject,Qt,Signal,Slot,QSignalBlocker
 from PySide6.QtGui import QAction,QActionGroup
 from PySide6.QtWidgets import QHBoxLayout,QLabel,QFrame,QMenu,QToolButton

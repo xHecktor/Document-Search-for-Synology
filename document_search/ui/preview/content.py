@@ -1,3 +1,4 @@
+"""Passes prepared content to the part of the preview that shows its kind."""
 from ..kit import TextField
 from dataclasses import dataclass
 from PySide6.QtCore import QObject,Signal

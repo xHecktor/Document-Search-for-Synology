@@ -1,4 +1,4 @@
-"""In-memory metadata cache; Qt only requests cells needed for display."""
+"""The hits as a table model, and the proxy that adds the sections; Qt only requests cells needed for display."""
 import posixpath
 from bisect import bisect_left, bisect_right
 from .theme import LABEL_FALLBACK_COLOR

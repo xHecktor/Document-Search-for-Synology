@@ -1,3 +1,4 @@
+"""Matches and metadata beside the preview."""
 from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel, QTableWidgetItem
 from ...config.legacy_names import MATCH_EXPANDED_KEY

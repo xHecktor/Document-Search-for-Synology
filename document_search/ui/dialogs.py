@@ -1,3 +1,4 @@
+"""The sign-in dialog and the settings window."""
 from .kit import Button, CheckBox, Choice, NumberField, TextField
 from .kit import Form
 from .theme import Section, ButtonRow
