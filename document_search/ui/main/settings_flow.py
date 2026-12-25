@@ -392,7 +392,7 @@ class SettingsFlow:
             self.controls.status.show()
 
     def language_change_blocked(self):
-        """The locks of the settings: none while the app closes or a connection action runs."""
+        """Same locks as the settings: the app is closing or a connection action is running."""
         return self.tasks_closing() or self.controls.dialog_parent.account_controls.block_pending_action()
 
     def change_language(self, preference):
