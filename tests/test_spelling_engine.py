@@ -234,7 +234,7 @@ class WordlistTests(unittest.TestCase):
                                 [('de', SpellingDictionary('de-de', self.dictionary, self.affix))], download=download)
         setup.run()
         self.assertEqual(setup.states['de']['state'], 'error')
-        self.assertIn('nicht erreichbar', setup.states['de']['message'])
+        self.assertIn('not reachable', setup.states['de']['message'])
 
     def test_source_is_a_fixed_commit(self):
         url = wordlists.BASE_URL.format(code='de', name='de_full.txt')
