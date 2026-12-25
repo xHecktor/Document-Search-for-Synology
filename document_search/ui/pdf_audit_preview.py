@@ -389,5 +389,7 @@ class PageTrial(QThread):
                 self.ended.emit(AuditMessage('trial_done'))
         except UserCancelled:self.ended.emit(AuditMessage('trial_cancelled'))
         except ConfigurationError as error:self.ended.emit(worker_error(error))
-        except Exception:
+        except Exception as error:
+            from .. import diagnostics
+            diagnostics.failure('pdf_ocr_trial', error)
             self.ended.emit(AuditMessage('trial_failed'))

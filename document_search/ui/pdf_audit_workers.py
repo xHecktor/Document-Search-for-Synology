@@ -352,5 +352,6 @@ class RestoreThread(QThread):
             self.ended.emit(AuditMessage("restored", (str(backup),)))
         except UserCancelled:
             self.ended.emit(AuditMessage("restore_cancelled"))
-        except Exception:
+        except Exception as error:
+            diagnostics.failure('pdf_restore', error)
             self.ended.emit(AuditMessage("restore_failed"))

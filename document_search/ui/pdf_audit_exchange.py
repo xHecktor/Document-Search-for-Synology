@@ -2,8 +2,8 @@
 from ..formatting import datetime_text, number
 from .kit import Hint
 from .kit import Button, CheckBox, Choice, TextField
-from .theme import ButtonRow, LinkButton, StatusDot, relative_font
-from .kit import ExampleBox, StepCard, TableWidget, ProgressBar
+from .theme import ButtonRow, StatusDot, relative_font
+from .kit import Link as LinkButton, ExampleBox, StepCard, TableWidget, ProgressBar
 from datetime import datetime
 from pathlib import Path
 import threading

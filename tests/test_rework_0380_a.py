@@ -209,7 +209,7 @@ class AppDetailsReviewTests(unittest.TestCase):
   links=(dialog.release,dialog.desktop_button,dialog.repository_link,dialog.licenses_link)
   from document_search.ui.kit import ButtonRow,Form
   self.assertTrue(all(isinstance(link.parentWidget(),ButtonRow) and dialog.app_links.isAncestorOf(link) for link in links))
-  from document_search.ui.theme import LinkButton
+  from document_search.ui.kit import Link as LinkButton
   self.assertFalse(isinstance(dialog.desktop_button,LinkButton));self.assertFalse(isinstance(dialog.licenses_link,LinkButton))
   form=dialog.app_preferences.findChild(Form)
   self.assertIsNotNone(form.row_of(dialog.check_updates_on_start));self.assertIsNotNone(form.row_of(dialog.app_links))

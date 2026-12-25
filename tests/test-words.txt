@@ -1226,6 +1226,7 @@ compatibility
 compileall
 complaints
 completely
+complex
 composed
 compoundflag
 compoundmin
@@ -4725,6 +4726,7 @@ polling
 polls
 polnisch
 polys
+pooledhttpshandler
 population
 por
 ports
@@ -4939,6 +4941,7 @@ qtchartsqml
 qtdatavisualization
 qtgraphs
 qtquicktimelineplugin
+qtsvg
 qtvkbplugin
 qtwebengine
 qtwebenginecore
@@ -5532,6 +5535,7 @@ sigsegv
 silently
 silentlycontinue
 sim
+simpler
 simulation
 simulationsnachweis
 simuliert
