@@ -8,17 +8,12 @@ import xml.etree.ElementTree as ET
 
 from document_search.ocr import abbyy_tasks as tasks
 from document_search.ocr.abbyy_log import decode_log, log_errors
-from document_search.ocr.entry import confirmation
-from document_search.config.settings import Config
-from document_search.pdf_audit.analyzer import PdfResult
 from tests import test_abbyy_hotfolder_0350 as fixture
 
 
 FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'abbyy'
 SAVE = 'engineTask/saveStepsCollection/step'
 PDF = SAVE + '/exportOptions/pdfOptions'
-UNKNOWN_NOTICE = ('The image compression of this ABBYY task was not recognized; the page images '
-                  'may be recompressed lossily.')
 
 
 def at(root, path):
@@ -153,14 +148,3 @@ class MeasuredFixtureTests(unittest.TestCase):
                     self.assertEqual(log_errors(prefix + level + ': synthetic'), (level + ': synthetic',))
             self.assertEqual(log_errors(prefix + 'Warnung: synthetic'), ())
         self.assertEqual(log_errors('Fehler/Warnungen: 0 / 1.\nErrorless: synthetic'), ())
-
-    def test_unknown_compression_warns_only_for_abbyy_original_replacement(self):
-        rows = (PdfResult('/synthetic/scan.pdf', 'none', pages=1),)
-        args = dict(engine='ABBYY', language='Deutsch', mode='missing', mode_label='Fehlender Text',
-                    replace_source=True, compression_unknown=True)
-        for engine, replace_source, expected in (('abbyy', True, True), ('abbyy', False, False),
-                                                  ('tesseract', True, False)):
-            with self.subTest(engine=engine, replace_source=replace_source):
-                text = confirmation(rows, Config(ocr_engine=engine), **dict(args, replace_source=replace_source))
-                self.assertEqual(UNKNOWN_NOTICE in text, expected)
-

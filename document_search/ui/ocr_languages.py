@@ -14,10 +14,6 @@ class OcrLanguagesTexts(QObject):
     pass
 
 
-def abbyy_languages():
-    return OcrLanguagesTexts.tr("The Hot Folder task sets the languages")
-
-
 class OcrLanguages(QWidget):
     textChanged=Signal(str)
     proof_requested=Signal(str)
@@ -55,10 +51,9 @@ class OcrLanguages(QWidget):
         self.plain_host.setVisible(enabled);self.apply_plain()
     def apply_plain(self):
         if not self.plain:return
-        self.button.hide();self.list.hide();self.hint.hide();self.plain_summary.setText(abbyy_languages() if self.engine=='abbyy' else self.button.text());self.manage.setVisible(self.engine!='abbyy')
+        self.button.hide();self.list.hide();self.hint.hide();self.plain_summary.setText(self.button.text());self.manage.show()
 
     def expand(self,checked):
-        if self.engine=='abbyy':return
         self.list.setVisible(checked);self.hint.setVisible(checked)
 
     def text(self):return '+'.join(self._codes)
@@ -73,9 +68,6 @@ class OcrLanguages(QWidget):
         self.refresh()
 
     def refresh(self):
-        if self.engine=='abbyy':
-            self.button.hide();self.list.hide();self.manage.hide()
-            self.hint.setText(abbyy_languages());self.hint.show();self.apply_plain();return
         entries=languages(self.engine,self.states,self.text())
         signature=(self.engine,self.text(),tuple(entries))
         self.button.show();self.manage.show();self.list.setVisible(self.button.isChecked())

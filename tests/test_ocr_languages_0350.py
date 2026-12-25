@@ -127,4 +127,3 @@ class LanguageTests(unittest.TestCase):
         with self.assertRaises(ConfigurationError):command_options(cfg,replace(tools,ghostscript_ready=False),'missing')
         args,notes=command_options(replace(cfg,ocr_pdfa=False),replace(tools,orientation_ready=False),'missing')
         self.assertNotIn('--rotate-pages',args);self.assertIn('orientation model is missing',notes[0])
-        self.assertEqual(command_options(cfg,replace(tools,engine='abbyy'),'redo')[0],())

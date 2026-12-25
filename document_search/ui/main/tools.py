@@ -201,7 +201,7 @@ class ToolsController(QObject):
         if dialog is None:
             return
         self.dialogs.ocr_setup_dialog = dialog
-        key = self.runtime.config.ocr_engine if self.runtime.config.ocr_engine in {'tesseract', 'paddleocr', 'abbyy'} else 'tesseract'
+        key = self.runtime.config.ocr_engine if self.runtime.config.ocr_engine in {'tesseract', 'paddleocr'} else 'tesseract'
         dialog.extra_components.table.setCurrentCell(dialog.extra_components.keys.index(key), 0)
         dialog.show()
         dialog.raise_()

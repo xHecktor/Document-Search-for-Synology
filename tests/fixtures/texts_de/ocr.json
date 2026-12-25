@@ -1,11 +1,4 @@
 {
-  "decision_abbyy": {
-    "root.title": "OCR-Auftrag bestätigen",
-    "root/ButtonRow/Button~15592219114967492922.text": "Abbrechen",
-    "root/ButtonRow/Button~4700691435343889542.text": "OCR starten",
-    "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~11187261092328007716/Hint.text": "3 PDFs: scan-a.pdf, scan-b.pdf, text.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nBildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder können verlustbehaftet neu komprimiert werden.\nSignierte Dateien: Die Signatur wird ungültig.\n6 ABBYY-Seiten, verbleibende Reserve: 174 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.\n\n1 PDF: scan-a.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nABBYY komprimiert die Seitenbilder dieser Aufgabe verlustbehaftet neu.\nSignierte Dateien: Die Signatur wird ungültig.\n3 ABBYY-Seiten, verbleibende Reserve: 4.497 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.",
-    "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~2126179509491303326/QLabel.text": "OCR-Auftrag bestätigen"
-  },
   "decision_confirmation": {
     "root.title": "OCR-Auftrag bestätigen",
     "root/ButtonRow/Button~15592219114967492922.text": "Abbrechen",
@@ -130,12 +123,6 @@
     "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~8831385213362754612/DecisionSection~1551643003810551127/QWidget~16423000791012027127/QLabel.text": "Auftrag und Ablage",
     "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~8831385213362754612/Hint.text": "2 PDFs (5 Seiten) sehen richtig aus, ihr Text lässt sich aber nicht lesen. Die eingebetteten Schriften haben keine Zuordnung zu Buchstaben: Beim Auslesen entstehen nur Steuerzeichen. Die Suche (Universal Search und diese App) findet darin nichts, Kopieren liefert Zeichensalat. Die sichtbaren Buchstaben sind selbst der kaputte Text, deshalb lässt er sich nicht einfach austauschen.\n\n1 PDF (2 Seiten) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung). Die Suche findet die sichtbaren Wörter nicht.",
     "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~9382299444995413930/QLabel.text": "Text nicht lesbar"
-  },
-  "languages_abbyy": {
-    "root/OcrLanguages/QLabel.text": "Sprachen legt die Hot-Folder-Aufgabe fest"
-  },
-  "languages_abbyy_plain": {
-    "root/OcrLanguages/QWidget/QLabel.text": "Sprachen legt die Hot-Folder-Aufgabe fest"
   },
   "languages_auto": {
     "ListWidget.choice[deu].tooltip": "Deutsch (deu): Bereit mit Tesseract",
@@ -455,15 +442,12 @@
     "flow[unexpected]": "OCR fehlgeschlagen. Datei, Zielrechte und Installation prüfen. Vorhandene Sicherungen bleiben erhalten.",
     "flow[unreadable_output]": "OCR-Ausgabe ist nicht vollständig lesbar oder hat eine andere Seitenzahl.",
     "flow[weak]": "Kaum Text erkannt (Handschrift, sehr blasse oder grobe Vorlage?)",
-    "options.abbyy": "Bildverarbeitung legt die Hot-Folder-Aufgabe fest.",
     "options.mode[auto]": "Markierte Seiten ergänzen: Nur markierte Bildseiten ohne verwertbaren Text erkennen. Vorhandene digitale Texte bleiben erhalten. Vollständig durchsuchbare Dateien werden übersprungen.",
     "options.mode[missing]": "Fehlende Textebene ergänzen. Für teilweise durchsuchbare Dateien „Passend je Datei“ oder „Fehlende Textstellen ergänzen“ wählen.",
     "options.mode[mixed]": "Nur fehlende Texte auf Bildseiten ergänzen. Bestehende digitale Texte bleiben erhalten.",
     "options.mode[redo]": "Der schonende Redo-Modus erneuert vorhandene OCR. Digitale Texte und Vektoren werden nicht absichtlich gerastert. Ergebnis prüfen; bei Originalersatz wird eine unveränderte Sicherung angelegt.",
     "options.notes": "Modell für Ausrichtung fehlt; Verarbeitung ohne automatische Drehung. | Schräglage korrigieren wird im Modus OCR-Textebene erneuern nicht angewendet.",
     "options.pdfa": "PDF/A benötigt funktionsgeprüftes Ghostscript. Unter Programme prüfen oder PDF/A abwählen.",
-    "options.summary": "Ausrichtung an · Schräglage aus · PDF/A an",
-    "options.summary_abbyy": "Bildverarbeitung legt die Hot-Folder-Aufgabe fest",
     "pages.empty": "Mindestens eine gültige Seite für OCR wählen.",
     "pages.outside": "Die Seitenwahl passt nicht mehr zur PDF-Datei. Prüfstand aktualisieren.",
     "placement.mode[adjacent]": "Neben dem Original",

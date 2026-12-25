@@ -232,7 +232,7 @@ class InternalOcrSpacingTests(unittest.TestCase):
    for width,height in ((1280,800),(1600,1000)):
     dialog.resize(width,height);self.app.processEvents()
     layout=dialog.internal_ocr.layout();row=dialog.ocr_button.parentWidget()
-    previous=max(widget.y()+widget.height() for widget in (dialog.ocr_controls,dialog.ocr_options,dialog.whole_file_hint) if widget.isVisibleTo(dialog.internal_ocr))
+    previous=max(widget.y()+widget.height() for widget in (dialog.ocr_controls,) if widget.isVisibleTo(dialog.internal_ocr))
     self.assertLessEqual(row.y()-previous,layout.spacing()+2)
     self.assertEqual(layout.stretch(layout.count()-1),0)
     self.assertLessEqual(dialog.ocr_stack.height(),dialog.internal_ocr.heightForWidth(dialog.workspace_scroll.viewport().width()-24)+2)

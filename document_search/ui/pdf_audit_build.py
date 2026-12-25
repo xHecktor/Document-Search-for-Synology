@@ -310,18 +310,11 @@ def build_ocr(self, ocr):
     yield
     form.add_row(AuditBuildTexts.tr("Processing"),options)
     yield
-    for control in (self.ocr_rotate,self.ocr_deskew,self.ocr_pdfa):control.toggled.connect(self.refresh_option_summary)
+    for control in (self.ocr_rotate,self.ocr_deskew,self.ocr_pdfa):control.toggled.connect(self.refresh_engine_options)
     yield
+    self.ocr_engine.currentIndexChanged.connect(self.refresh_engine_options)
     yield
-    self.ocr_options=QLabel();self.ocr_options.setWordWrap(True);internal.addWidget(self.ocr_options)
-    yield
-    self.ocr_options.setTextFormat(Qt.TextFormat.RichText);self.ocr_options.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse|Qt.TextInteractionFlag.TextSelectableByMouse)
-    yield
-    self.ocr_options.linkActivated.connect(lambda unused:self.open_processing_settings())
-    yield
-    self.ocr_engine.currentIndexChanged.connect(self.refresh_option_summary)
-    yield
-    self.refresh_option_summary()
+    self.refresh_engine_options()
     yield
 
     self.ocr_button = Button(AuditBuildTexts.tr("Process marked PDFs with OCR …"))
@@ -528,8 +521,6 @@ def build(self,settings):
     self.ocr_mode_explanation=self.ocr_mode._form_help
     yield
     self.ocr_language.manage_requested.connect(lambda key:self.parentWidget().tool_updates.manage_languages(key,parent=self) if hasattr(self.parentWidget(),'tool_updates') else None)
-    yield
-    self.whole_file_hint=QLabel();self.whole_file_hint.setWordWrap(True);internal.addWidget(self.whole_file_hint)
     yield
     self.ocr_engine.currentIndexChanged.connect(self.show_details)
     yield

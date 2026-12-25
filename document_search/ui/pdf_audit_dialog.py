@@ -26,7 +26,6 @@ from .pdf_audit_marks import (MARK_COLUMN,FILE_COLUMN,  # noqa: F401 (used by ot
     OCR_PAGES_COLUMN,PROTECTION_COLUMN,  # noqa: F401 (used by other modules)
     SCAN_COLUMN,SOURCE_COLUMN,NOTE_COLUMN,OCR_RESULT_COLUMN,OCR_OUTPUT_COLUMN)
 from ..config.settings import Config
-from dataclasses import replace
 
 from .pdf_audit_workers import AuditThread, OcrThread  # noqa: F401 (used by other modules)
 from .pdf_audit_model import AuditModel, AuditProxy, protection_label  # noqa: F401 (used by other modules)
@@ -79,7 +78,7 @@ class PdfAuditDialog(WorkspaceDialog):
         self._build_steps=self._build(settings)
         if not defer_build:self.finish_build()
 
-    _BUILD_ATTRIBUTES=frozenset(['_direct_files', '_height_drag', '_results_presented', '_steps_initialized', '_syncing_placement', 'add', 'auditOcr', 'auditResults', 'auditScan', 'audit_columns', 'audit_state', 'cancel', 'clear', 'closing', 'config', 'csv', 'current_config', 'exchange', 'filters', 'ghostscript_link', 'height_scroll_timer', 'internal_ocr', 'last_check_at', 'mark_all', 'mark_input', 'mark_row', 'mark_selected', 'model', 'ocr_button', 'ocr_controls', 'ocr_deskew', 'ocr_destination', 'ocr_engine', 'ocr_language', 'ocr_mode', 'ocr_mode_explanation', 'ocr_options', 'ocr_output', 'ocr_pdfa', 'ocr_probe', 'ocr_rotate', 'ocr_route', 'ocr_setup', 'ocr_stack', 'open_file', 'open_folder', 'page_preview', 'pdfa_reason', 'placement', 'preview_menu_bar', 'progress', 'proxy', 'recycle_original', 'recycle_reason', 'remove', 'result_count', 'result_height_handle', 'result_height_splitter', 'result_splitter', 'roots', 'sections', 'setup_ocr_requested', 'smb', 'source_skipped', 'source_smb', 'start', 'status', 'table', 'tool_updates', 'unmark', 'whole_file_hint', 'worker', 'workspace', 'workspace_scroll'])
+    _BUILD_ATTRIBUTES=frozenset(['_direct_files', '_height_drag', '_results_presented', '_steps_initialized', '_syncing_placement', 'add', 'auditOcr', 'auditResults', 'auditScan', 'audit_columns', 'audit_state', 'cancel', 'clear', 'closing', 'config', 'csv', 'current_config', 'exchange', 'filters', 'ghostscript_link', 'height_scroll_timer', 'internal_ocr', 'last_check_at', 'mark_all', 'mark_input', 'mark_row', 'mark_selected', 'model', 'ocr_button', 'ocr_controls', 'ocr_deskew', 'ocr_destination', 'ocr_engine', 'ocr_language', 'ocr_mode', 'ocr_mode_explanation', 'ocr_output', 'ocr_pdfa', 'ocr_probe', 'ocr_rotate', 'ocr_route', 'ocr_setup', 'ocr_stack', 'open_file', 'open_folder', 'page_preview', 'pdfa_reason', 'placement', 'preview_menu_bar', 'progress', 'proxy', 'recycle_original', 'recycle_reason', 'remove', 'result_count', 'result_height_handle', 'result_height_splitter', 'result_splitter', 'roots', 'sections', 'setup_ocr_requested', 'smb', 'source_skipped', 'source_smb', 'start', 'status', 'table', 'tool_updates', 'unmark', 'worker', 'workspace', 'workspace_scroll'])
 
     def __getattr__(self,name):
         if name in self._BUILD_ATTRIBUTES and '_build_steps' in self.__dict__ and not self._advancing and not self._build_complete:
@@ -130,7 +129,7 @@ class PdfAuditDialog(WorkspaceDialog):
                 control.setText(getattr(config, key))
         if config.external_ocr_recursive != previous.external_ocr_recursive:
             self.exchange.recursive.setChecked(config.external_ocr_recursive)
-        self.refresh_option_summary()
+        self.refresh_engine_options()
 
     def schedule_build(self):
         if self._build_complete or self._build_scheduled:
@@ -375,9 +374,7 @@ class PdfAuditDialog(WorkspaceDialog):
         states = self.tool_updates.states if self.tool_updates is not None else {}
         self.ocr_language.set_engine(self.ocr_engine.currentData() or self.config.ocr_engine, states)
 
-    def refresh_option_summary(self,*args):
-        if not hasattr(self,'ocr_options'):return
-        from ..ocr.options import summary
+    def refresh_engine_options(self,*args):
         config=getattr(self.parent(),'config',self.config);self.config=config
         updates=getattr(self.parent(),'tool_updates',None)
         states=updates.states if updates else {}
@@ -388,9 +385,6 @@ class PdfAuditDialog(WorkspaceDialog):
         if not ready:self.ocr_pdfa.setChecked(False)
         set_enabled(self.ocr_pdfa,ready,AuditDialogTexts.tr("PDF/A requires a function-tested Ghostscript."))
         self.ocr_pdfa.blockSignals(False);self.ghostscript_link.setVisible(not ready)
-        engine=self.ocr_engine.currentData() or config.ocr_engine
-        job=replace(config,ocr_rotate_pages=self.ocr_rotate.isChecked(),ocr_deskew=self.ocr_deskew.isChecked(),ocr_pdfa=self.ocr_pdfa.isChecked())
-        self.ocr_options.setText(summary(job,engine));self.ocr_options.setVisible(engine=='abbyy')
 
     def setup_ghostscript(self):
         parent=self.parentWidget()
@@ -399,13 +393,6 @@ class PdfAuditDialog(WorkspaceDialog):
             dialog=parent.settings_dialog
             if dialog is not None and dialog.components is not None:
                 dialog.components.table.setCurrentCell(dialog.components.keys.index('ghostscript'),0)
-
-    def open_processing_settings(self):
-        parent=self.parent()
-        if parent is not None and hasattr(parent,'edit_settings'):
-            parent.edit_settings('processing')
-            self.refresh_option_summary()
-
 
     def refresh_result_count(self):
         self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 checked / saved")
@@ -456,11 +443,6 @@ class PdfAuditDialog(WorkspaceDialog):
         indices = self.table.selectionModel().selectedRows()
         marked=self.model.marked_results();pages=sum(len(self.model.pages_for(result)) for result in marked)
         self.show_section_titles(len(marked), pages)
-        whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
-        custom=any(self.model.marks.get(result.path) is not None for result in marked)
-        if hasattr(self,'whole_file_hint'):
-            self.whole_file_hint.setText(AuditDialogTexts.tr("ABBYY processes whole files. The adjusted page selection is not applied.") if whole and custom else '')
-            self.whole_file_hint.setVisible(whole and custom)
         self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', count_pages(pages))
                                   .replace('%2', count_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
         self.run_results.update_check_count()
@@ -478,7 +460,7 @@ class PdfAuditDialog(WorkspaceDialog):
         if result is not None:self.page_preview.show_result(result)
 
     def show_section_titles(self, files, pages):
-        engine={None:AuditDialogTexts.tr("Default"),'auto':AuditDialogTexts.tr("Automatic"),'paddleocr':'PaddleOCR','tesseract':'Tesseract','abbyy':'ABBYY'}[self.ocr_engine.currentData()]
+        engine={None:AuditDialogTexts.tr("Default"),'auto':AuditDialogTexts.tr("Automatic"),'paddleocr':'PaddleOCR','tesseract':'Tesseract'}[self.ocr_engine.currentData()]
         values=[engine,self.ocr_mode.currentText(),
                 AuditDialogTexts.tr("Replace original") if self.ocr_destination.currentData() else AuditDialogTexts.tr("OCR copy")]
         if hasattr(self,'ocr_route') and self.ocr_route.currentData()=='external':values=[AuditDialogTexts.tr("External via exchange folder")]

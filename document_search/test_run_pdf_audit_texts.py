@@ -761,12 +761,6 @@ def _dialog_states(capture, directory, own, recorder, files):
             capture("preview", dialog.page_preview)
             dialog.open_section(2)
             capture("ocr_internal", dialog)
-            dialog.ocr_engine.setCurrentIndex(dialog.ocr_engine.findData("abbyy"))
-            dialog.model.set_pages(dialog.model.rows[0], {1})
-            capture("ocr_internal_abbyy", dialog.sections[2])
-            dialog.ocr_engine.setCurrentIndex(0)
-            dialog.model.marks[rows[0].path] = None
-            dialog.model.marks_updated()
 
             dialog.ocr_route.setCurrentIndex(1)
             wait_ms(0)

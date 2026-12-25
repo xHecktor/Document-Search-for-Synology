@@ -60,5 +60,5 @@ class OcrSettingsTests(unittest.TestCase):
             self.assertIn('French',texts)
             self.assertIn('PaddleOCR',texts);self.assertIn('Tesseract',texts)
             self.assertIn('German',texts);self.assertIn('German',texts)
-            picker.set_engine('abbyy');picker.set_engine('paddleocr');self.assertEqual(picker.text(),'deu+custom');run.assert_not_called()
+            picker.set_engine('paddleocr');self.assertEqual(picker.text(),'deu+custom');run.assert_not_called()
             picker.close()

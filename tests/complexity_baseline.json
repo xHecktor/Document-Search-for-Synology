@@ -32,9 +32,6 @@
  "document_search/language_session.py:restore": {
   "max": 23
  },
- "document_search/ocr/entry.py:confirmation": {
-  "max": 26
- },
  "document_search/ocr/paddle_models.py:validate": {
   "max": 24
  },

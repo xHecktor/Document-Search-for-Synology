@@ -1,0 +1,1 @@
+- For developers: leftovers of ABBYY as a program of the direct text recognition are removed. It could not be chosen there since the Hot Folder tasks moved to "External program"; that way, its tasks and its settings are unchanged. Old settings with ABBYY as the program still change to "Automatic".
