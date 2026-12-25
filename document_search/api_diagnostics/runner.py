@@ -60,6 +60,10 @@ TESTS = {
         for field in FIELDS
     },
 }
+NOT_COMPARABLE = (
+    "inconclusive",
+    "Response or local test case not comparable; no effect claimed.",
+)
 FULL = tuple(key for key in TESTS if key not in {"pagination", "pagination_deep"})
 
 
@@ -873,6 +877,8 @@ class DiagnosticRunner:
                 "inconclusive",
                 "No suitable search hits for positive and negative comparison cases.",
             )
+        if key in ("metadata", "highlight", "thumbnail") and not page.hits:
+            return NOT_COMPARABLE  # the NAS returned hits, but none is usable
         with_hits = {
             "indicate": lambda: self._indicate(page),
             "keyword": lambda: (
@@ -923,10 +929,7 @@ class DiagnosticRunner:
                 "Precondition missing, budget reached or API not available; no effect claimed.",
             )
         except (OSError, ValueError, TypeError, KeyError, IndexError):
-            return (
-                "inconclusive",
-                "Response or local test case not comparable; no effect claimed.",
-            )
+            return NOT_COMPARABLE
 
     def _note_access(self, record):
         """Carry what one request proved over to the catalog and the list of methods."""

@@ -175,6 +175,13 @@ class RunTests(RunnerCase):
         self.run_with(lambda key: self.record(dsm_success=None) or ("passed", "x"))
         self.assertEqual((self.runner.catalog["SYNO.DSM.Info"]["permission"], self.method()["status"]), ("unchecked", before))
 
+    def test_unusable_hits_leave_the_checks_of_a_single_file_open(self):
+        self.runner.base, self.runner.raw = page(), [{}]
+        for key in ("metadata", "highlight", "thumbnail"):
+            with patch.object(self.runner, "discover", return_value=("passed", "x")):
+                test = self.runner.run((key,))["tests"][-1]
+            self.assertEqual((test["status"], test["message"]), ("inconclusive", "Response or local test case not comparable; no effect claimed."))
+
     def test_cancelling_before_a_check_stops_the_run(self):
         self.runner.cancelled.set()
         report = self.run_with(None)

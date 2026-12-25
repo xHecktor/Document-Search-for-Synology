@@ -695,6 +695,7 @@ autor
 autorin
 autorisierte
 autumn
+auxiliary
 außer
 außerdem
 außerhalb
