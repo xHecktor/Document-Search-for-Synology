@@ -22,7 +22,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-OFFLINE_ACTIONS = frozenset({"paint", "language_check", "text_comparison", "language_restart"})
+OFFLINE_ACTIONS = frozenset({"paint", "language_check", "text_comparison", "language_restart", "language_menu"})
 
 
 def nas_actions(plan):

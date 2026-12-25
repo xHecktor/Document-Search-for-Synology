@@ -110,6 +110,9 @@
     {
       "action": "language_restart",
       "language": "en"
+    },
+    {
+      "action": "language_menu"
     }
   ]
 }

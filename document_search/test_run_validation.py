@@ -19,6 +19,7 @@ EXTRA_KEYS = {
     'language_check': {'window'},
     'text_comparison': {'window'},
     'language_restart': {'language'},
+    'language_menu': set(),
     **OPERATOR_KEYS,
     **OPERATOR_HELP_KEYS,
     **OPERATOR_TERM_KEYS,

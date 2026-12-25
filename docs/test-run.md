@@ -1802,7 +1802,8 @@ Every step is red for a `ui_stall` over 100 ms (`ui_stall_ms`).
   generated dictionary and a mocked service, plus requests A and B in the mode
   “content only” (no NAS, settings only in memory). `content`
   (`{Art: Zahl}`) gives, per kind, that many files with a matching excerpt for the
-  target word (`zwirbelquast` or `kraftfahrzeughaftpflichtversicherung`);
+  target word (`zwirbelquast` or `kraftfahrzeughaftpflichtversicherung`; reports write such made-up
+  words with an underscore, so that a report backed up on the NAS is not found by the next run);
   `filename` like `variants` in plan 0490; `already_normal` and
   `already_by_name`: that many of them are already results of the normal search or
   of the filename spellings; `content_results` with `content_accepted`: that many results, of which that
@@ -2120,6 +2121,7 @@ following actions needs no NAS session once consent has been given explicitly.
 | `language_check` | `window` is `test_run_consent`, `about`, `preview`, `main_window`, `ocr`, `filter_bar`, `search_conditions`, `pdf_check`, `network_dialogs`, `setup`, `settings`, `settings_accounts` or `rest_b` | Opens the window in the pseudo language and reports `texts`, `texts_without_brackets`, `clipped_without_tooltip` and `outside`. All three lists of objections must be empty. Elements inside a scroll viewport that extend beyond the window edge are counted separately under `outside_in_scroll_areas`. |
 | `text_comparison` | the same values for `window` | Opens the window in German. For the dialogs `texts_0440` is the reference, including window titles. The version number in the About dialog follows the tested version. For the preview and the main window the test run compares the states with `texts_reference` from `tests/fixtures/texts_de/`. `unchanged` must be true. The main window uses a demo service with invented results and temporary settings. For `ocr` the reference is `tests/fixtures/texts_de/ocr.json`, for `filter_bar` `tests/fixtures/texts_de/filter_bar.json`, for `search_conditions` `tests/fixtures/texts_de/search_conditions.json`, for `pdf_check` `tests/fixtures/texts_de/pdf_audit.json`, for `network_dialogs` `tests/fixtures/texts_de/network_dialogs.json`, for `setup` `tests/fixtures/texts_de/setup.json`, for `settings` `tests/fixtures/texts_de/settings.json`, for `settings_accounts` `tests/fixtures/texts_de/settings_accounts.json`, for `rest_b` `tests/fixtures/texts_de/rest_b.json`. |
 | `language_restart` | optional `language` with `en` (default), `de` or `auto` | Starts a separate demo process with temporary settings and search history switched off. Clicks “Restart now” and, after the process change, checks `before` and `after` with window geometry, entered text, executed query and number of results. Reports `language`, `loaded` and `restored`. |
+| `language_menu` | none | Reads Help › Language / Sprache in the open window (`name`, `entries`, `checked`), clicks a language that would restart the app and answers the question with “Cancel”. The check mark and the saved settings must stay as they were (`checked_after_cancel`, `nothing_saved`). |
 
 All text snapshots (`text_comparison` and `language_check` for every window) run in the
 shared frame `isolated()` from `document_search/snapshot_isolation.py`: profile and

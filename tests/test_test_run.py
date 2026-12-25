@@ -521,6 +521,19 @@ class UiScenarioTests(unittest.TestCase):
 
 
 class ReportAndValidationTests(unittest.TestCase):
+    def test_a_written_report_does_not_hold_the_made_up_words_of_the_plans(self):
+        from document_search.test_run_report import RunReport
+
+        report = RunReport()
+        report.data['steps'] = [{'type': 'sd0490 zwirbelquast', 'zwirbelqusat': 1, 'other': ['Grünzwirbel', 'qzurlaubqz']}]
+        with VocabularyDirectory() as directory:
+            report.write(directory)
+            text = (Path(directory) / 'report.json').read_text(encoding='utf-8')
+        for word in ('zwirbel', 'qzurlaub'):
+            self.assertNotIn(word, text.casefold())
+        self.assertIn('sd0490 zwirb_elquast', text)
+        self.assertEqual(report.data['steps'][0]['type'], 'sd0490 zwirbelquast')
+
     def test_unrecognized_or_writing_steps_and_credentials_are_rejected_upfront(self):
         for step in [dict(action='open'),dict(action='delete'),dict(action='write'),
                      dict(action='setting',key='password',value='secret'),

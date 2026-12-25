@@ -447,6 +447,7 @@ class ValidationTests(unittest.TestCase):
             load_plan(root / 'tests/fixtures/test_plans/0550-match.json'),
             load_plan(root / 'tests/fixtures/test_plans/0620-small-items.json'),
             load_plan(root / 'tests/fixtures/test_plans/0610-terms.json'),
+            load_plan(root / 'tests/fixtures/test_plans/0650-language.json'),
             validate_plan([  # test plan 0600 follows separately
                 step('operators_function', search_text='ODER(Rechnung; Angebot)',
                      request='(Rechnung || Angebot)', words=['Rechnung', 'Angebot']),
