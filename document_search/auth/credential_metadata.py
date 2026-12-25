@@ -50,29 +50,68 @@ class CredentialMetadata:
     mapped:bool=False
 
 
-def describe(target,kind,user,comment,changed='',*,current=None):
-    if not allowed(target):return None
-    legacy=LEGACY in target.lower();nas=account=created='';mapped=False
-    if legacy:
-        for value in (user,target.split('@'+LEGACY,1)[0],target.split(LEGACY+'/',1)[-1]):
-            pieces=value.split('|')
-            if len(pieces) in {3,4} and endpoint(pieces[0]):nas,account=pieces[:2];break
-        label='legacy_device' if CREDENTIAL_DEVICE in user+'|'+target else 'legacy_password' if CREDENTIAL_SIGN_IN in user+'|'+target else 'legacy_login'
-    elif target.startswith('SynologyDocumentSearch/GitHub/'):label='github_token'
-    elif target.startswith('SynologyDocumentSearch/InstallerTest/'):label='installer_test'
-    else:
-        label=APP_LABELS.get(target.rsplit('/',1)[-1],'app_entry') if len(target.split('/'))==3 else 'app_entry'
-        try:
-            data=json.loads(comment) if isinstance(comment,str) and len(comment)<=4096 else None
-            if isinstance(data,dict) and set(data)=={'schema','nas','user','created'} and data['schema']==1:
-                candidate=endpoint(data['nas']);username=data['user'];date=data['created']
-                if (candidate and isinstance(username,str) and 0<len(username)<=512 and
-                        target.startswith((namespace(candidate,username)+'/', legacy_namespace(candidate,username)+'/')) and isinstance(date,str) and len(date)<=50 and
-                        (not date or datetime.fromisoformat(date).tzinfo is not None)):nas,account,created,mapped=candidate,username,date,True
-        except (ConfigurationError,ValueError,TypeError,KeyError):pass
-        if not mapped and current and current.dsm_url and current.username and target.startswith((namespace(current.dsm_url,current.username)+'/', legacy_namespace(current.dsm_url,current.username)+'/')):
-            nas,account,mapped=current.dsm_url,current.username,True
-    return CredentialMetadata(target,kind,label,nas,account,created,changed,legacy,mapped)
+def _spaces(nas, user):
+    return namespace(nas, user) + '/', legacy_namespace(nas, user) + '/'
+
+
+def _legacy_owner(target, user):
+    for value in (user, target.split('@' + LEGACY, 1)[0], target.split(LEGACY + '/', 1)[-1]):
+        pieces = value.split('|')
+        if len(pieces) in {3, 4} and endpoint(pieces[0]):
+            return pieces[0], pieces[1]
+    return '', ''
+
+
+def _legacy_kind(target, user):
+    text = user + '|' + target
+    if CREDENTIAL_DEVICE in text:
+        return 'legacy_device'
+    return 'legacy_password' if CREDENTIAL_SIGN_IN in text else 'legacy_login'
+
+
+def _commented_owner(target, comment):
+    """NAS, user and date from the comment of an entry; None unless they fit its target."""
+    try:
+        data = json.loads(comment) if isinstance(comment, str) and len(comment) <= 4096 else None
+        if not isinstance(data, dict) or set(data) != {'schema', 'nas', 'user', 'created'} or data['schema'] != 1:
+            return None
+        nas, user, created = endpoint(data['nas']), data['user'], data['created']
+        if not nas or not isinstance(user, str) or not 0 < len(user) <= 512 or not target.startswith(_spaces(nas, user)):
+            return None
+        if not isinstance(created, str) or len(created) > 50:
+            return None
+        if created and datetime.fromisoformat(created).tzinfo is None:
+            return None
+        return nas, user, created
+    except (ConfigurationError, ValueError, TypeError, KeyError):
+        return None
+
+
+def _kind(target):
+    if target.startswith('SynologyDocumentSearch/GitHub/'):
+        return 'github_token'
+    if target.startswith('SynologyDocumentSearch/InstallerTest/'):
+        return 'installer_test'
+    parts = target.split('/')
+    return APP_LABELS.get(parts[-1], 'app_entry') if len(parts) == 3 else 'app_entry'
+
+
+def describe(target, credential_type, user, comment, changed='', *, current=None):
+    if not allowed(target):
+        return None
+    if LEGACY in target.lower():
+        nas, account = _legacy_owner(target, user)
+        return CredentialMetadata(target, credential_type, _legacy_kind(target, user), nas, account,
+                                  changed=changed, legacy=True)
+    kind = _kind(target)
+    owner = None
+    if kind not in {'github_token', 'installer_test'}:
+        owner = _commented_owner(target, comment)
+        if (owner is None and current and current.dsm_url and current.username
+                and target.startswith(_spaces(current.dsm_url, current.username))):
+            owner = current.dsm_url, current.username, ''
+    nas, account, created = owner or ('', '', '')
+    return CredentialMetadata(target, credential_type, kind, nas, account, created, changed, mapped=owner is not None)
 
 
 class WindowsMetadataStore:
