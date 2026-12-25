@@ -105,6 +105,75 @@ class DriveRetry:
                 transport.timeout = previous
 
 
+def _send_with_repetitions(send, client, sessions, serial, cancelled, *, offset, first_search):
+    """Send a page request; repeat it after a timeout of the first search, after 1600 and after a connection error.
+
+    Every repetition sends ``query_serial`` + 1 with the same ``query_id``; with the same
+    ``query_serial`` the NAS otherwise aborts the repetition with 1600 while the first request is
+    still running (measured). Without a given number the client counts itself.
+    """
+    timeout_repeatable, connection_repeatable = first_search, True
+    retries_1600 = 0
+    while True:
+        if cancelled.is_set():
+            raise UserCancelled()
+        try:
+            return send(serial)
+        except ApiError as exc:
+            # Observed Finder 1600 responses succeeded when the same read
+            # was repeated. Three attempts in 3 s were not enough
+            # (observed: normal again after about 7 minutes); waiting times
+            # 2, 5, 10 s. Never restart or skip a page.
+            if exc.code != 1600 or retries_1600 >= len(RETRY_1600_SECONDS):
+                raise
+            delay = RETRY_1600_SECONDS[retries_1600]
+            retries_1600 += 1
+            connection_repeatable = False
+            event("search_retry", offset=offset, code=exc.code, attempt=retries_1600, delay_seconds=delay)
+        except TransportError as exc:
+            if timeout_repeatable and exc.kind == "timeout":
+                timeout_repeatable = False
+                client.transport.timeout = 20
+                event("search_retry", offset=offset, kind="timeout", timeout_seconds=20)
+                delay = 0
+            else:
+                sessions().state = "offline"
+                if not connection_repeatable or not exc.retryable or client.session is None:
+                    raise
+                connection_repeatable = False
+                delay = 0.25
+        if delay and cancelled.wait(delay):
+            raise UserCancelled()
+        serial = None if serial is None else serial + 1
+
+
+def _measured_routes(hits, route, cancelled):
+    """Route per result and the measured times for the log, with the slowest route in detail."""
+    from .route_diagnostics import measure_route
+
+    paths, total, slowest = [], 0.0, None
+    for hit in hits:
+        if cancelled.is_set():
+            raise UserCancelled()
+        with measure_route() as probe:
+            try:
+                paths.append(route(hit) if hit.readable else None)
+            except ConfigurationError:
+                paths.append(None)
+        total += probe.elapsed
+        if slowest is None or probe.elapsed > slowest.elapsed:
+            slowest = probe
+    timing = dict(route_ms=round(total * 1000, 2), route_max_ms=0)
+    if slowest is not None:
+        name, seconds = slowest.slowest_part()
+        timing.update(route_max_ms=round(slowest.elapsed * 1000, 2),
+                      route_state=slowest.state, route_reason=slowest.reason,
+                      route_part=name, route_part_ms=round(seconds * 1000, 2),
+                      route_parts=json.dumps({key: round(value * 1000, 2) for key, value in slowest.parts.items()},
+                                             separators=(',', ':'), sort_keys=True))
+    return tuple(paths), timing
+
+
 class DocumentService:
     def __init__(
         self, config, *, store=None, client_factory=None, resolver=None, startfile=None, reveal_files=None, download_store=None
@@ -815,7 +884,7 @@ class DocumentService:
             )
 
         try:
-            page = self._send_with_repetitions(send, client, query_serial, cancelled,
+            page = _send_with_repetitions(send, client, self.sessions, query_serial, cancelled,
                                                offset=offset, first_search=first_search)
         except SessionExpired:
             vault.invalidate_session(session)
@@ -828,7 +897,7 @@ class DocumentService:
         if probe_only:
             paths, timing = (None,) * len(page.hits), dict(route_ms=0.0, route_max_ms=0)
         else:
-            paths, timing = self._measured_routes(page.hits, cancelled)
+            paths, timing = _measured_routes(page.hits, self.route, cancelled)
         event(
             "search_batch_ready",
             offset=offset,
@@ -839,73 +908,6 @@ class DocumentService:
             **timing,
         )
         return SearchResults(page, paths, keyword, mode)
-
-    def _send_with_repetitions(self, send, client, serial, cancelled, *, offset, first_search):
-        """Send a page request; repeat it after a timeout of the first search, after 1600 and after a connection error.
-
-        Every repetition sends ``query_serial`` + 1 with the same ``query_id``; with the same
-        ``query_serial`` the NAS otherwise aborts the repetition with 1600 while the first request is
-        still running (measured). Without a given number the client counts itself.
-        """
-        timeout_repeatable, connection_repeatable = first_search, True
-        retries_1600 = 0
-        while True:
-            if cancelled.is_set():
-                raise UserCancelled()
-            try:
-                return send(serial)
-            except ApiError as exc:
-                # Observed Finder 1600 responses succeeded when the same read
-                # was repeated. Three attempts in 3 s were not enough
-                # (observed: normal again after about 7 minutes); waiting times
-                # 2, 5, 10 s. Never restart or skip a page.
-                if exc.code != 1600 or retries_1600 >= len(RETRY_1600_SECONDS):
-                    raise
-                delay = RETRY_1600_SECONDS[retries_1600]
-                retries_1600 += 1
-                connection_repeatable = False
-                event("search_retry", offset=offset, code=exc.code, attempt=retries_1600, delay_seconds=delay)
-            except TransportError as exc:
-                if timeout_repeatable and exc.kind == "timeout":
-                    timeout_repeatable = False
-                    client.transport.timeout = 20
-                    event("search_retry", offset=offset, kind="timeout", timeout_seconds=20)
-                    delay = 0
-                else:
-                    self.sessions().state = "offline"
-                    if not connection_repeatable or not exc.retryable or client.session is None:
-                        raise
-                    connection_repeatable = False
-                    delay = 0.25
-            if delay and cancelled.wait(delay):
-                raise UserCancelled()
-            serial = None if serial is None else serial + 1
-
-    def _measured_routes(self, hits, cancelled):
-        """Route per result and the measured times for the log, with the slowest route in detail."""
-        from .route_diagnostics import measure_route
-
-        paths, total, slowest = [], 0.0, None
-        for hit in hits:
-            if cancelled.is_set():
-                raise UserCancelled()
-            with measure_route() as probe:
-                try:
-                    paths.append(self.route(hit) if hit.readable else None)
-                except ConfigurationError:
-                    paths.append(None)
-            total += probe.elapsed
-            if slowest is None or probe.elapsed > slowest.elapsed:
-                slowest = probe
-        timing = dict(route_ms=round(total * 1000, 2), route_max_ms=0)
-        if slowest is not None:
-            name, seconds = slowest.slowest_part()
-            timing.update(route_max_ms=round(slowest.elapsed * 1000, 2),
-                          route_state=slowest.state, route_reason=slowest.reason,
-                          route_part=name, route_part_ms=round(seconds * 1000, 2),
-                          route_parts=json.dumps({key: round(value * 1000, 2) for key, value in slowest.parts.items()},
-                                                 separators=(',', ':'), sort_keys=True))
-        return tuple(paths), timing
 
     def indicate(self, query, cancelled):
         if cancelled.is_set():
