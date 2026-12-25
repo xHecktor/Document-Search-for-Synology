@@ -183,6 +183,23 @@ class FacetChoices(QWidget):
         if self.order is not None:
             self.order.clear()
 
+    def stage_rows(self, keys, counts, selected, labels, update_selection):
+        """Entries to add now; the timer adds the others in batches."""
+        self._row_timer.stop()
+        if not self.expandable and update_selection:
+            self.recycle_rows()
+        visible, deferred = keys[:self.ROW_BATCH_SIZE], keys[self.ROW_BATCH_SIZE:]
+        # Selected filters still need immediate checkboxes, e.g. after
+        # selecting a whole file-type group. Cap that extra work too.
+        selected_rows = [key for key in deferred if key in selected and key not in self.entries]
+        required = set(visible) | set(selected_rows[:self.ROW_BATCH_SIZE])
+        self._remaining = [key for key in deferred if key not in required and key not in self.entries]
+        self._remaining.sort(key=lambda key: key not in selected)
+        self._staged_values = counts, selected, labels, update_selection
+        if self.has_pending_rows():
+            self._row_timer.start(12)
+        return tuple(key for key in keys if key in required)
+
     def sync(self, counts, selected=(), labels=None, order=None, *, update_selection=True):
         selected = set(selected)
         if labels:
@@ -190,20 +207,7 @@ class FacetChoices(QWidget):
         keys = tuple(order or sorted(set(counts) | selected))
         self.available = (set(counts) | selected) & set(keys)
         if self.staged:
-            self._row_timer.stop()
-            if not self.expandable and update_selection:
-                self.recycle_rows()
-            visible, deferred = keys[:self.ROW_BATCH_SIZE], keys[self.ROW_BATCH_SIZE:]
-            # Selected filters still need immediate checkboxes, e.g. after
-            # selecting a whole file-type group. Cap that extra work too.
-            selected_rows = [key for key in deferred if key in selected and key not in self.entries]
-            required = set(visible) | set(selected_rows[:self.ROW_BATCH_SIZE])
-            self._remaining = [key for key in deferred if key not in required and key not in self.entries]
-            self._remaining.sort(key=lambda key: key not in selected)
-            self._staged_values = counts, selected, labels, update_selection
-            keys = tuple(key for key in keys if key in required)
-            if self.has_pending_rows():
-                self._row_timer.start(12)
+            keys = self.stage_rows(keys, counts, selected, labels, update_selection)
         for key in keys:
             self.add(key)
         if self.order is not None:
@@ -271,6 +275,14 @@ class FacetChoices(QWidget):
         selected = self._staged_values[1]
         return (*checked, *(key for key in self._remaining if key in selected))
 
+    def update_more_link(self, term, hidden):
+        show_more = not term and (hidden > 0 or self.more.isChecked() and len(self.available) > 6)
+        if self.more.isHidden() == show_more:
+            self.more.setVisible(show_more)
+        label = FacetChoiceTexts.tr("Show less") if self.more.isChecked() else FacetChoiceTexts.tr("%n more", "", hidden)
+        if self.more.text() != label:
+            self.more.setText(label)
+
     def refresh_visibility(self, *_):
         searchable = len(self.available) > self.SEARCH_THRESHOLD
         if self.search.isHidden() == searchable:
@@ -301,12 +313,7 @@ class FacetChoices(QWidget):
         hidden = 0 if term else len(self.available) - visible
         #: Entries behind "Show more"; checks read this instead of the link caption.
         self.hidden_count = hidden
-        show_more = not term and (hidden > 0 or self.more.isChecked() and len(self.available) > 6)
-        if self.more.isHidden() == show_more:
-            self.more.setVisible(show_more)
-        label = FacetChoiceTexts.tr("Show less") if self.more.isChecked() else FacetChoiceTexts.tr("%n more", "", hidden)
-        if self.more.text() != label:
-            self.more.setText(label)
+        self.update_more_link(term, hidden)
 
 
 class ExtensionSelection:
