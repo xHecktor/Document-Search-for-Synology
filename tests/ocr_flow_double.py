@@ -49,7 +49,7 @@ class OcrFlow:
         return PdfResult('', **self.result)
 
     def runner(self, command, root, tesseract, cancelled, timeout, **options):
-        shown = [value.replace(str(root), '') for value in command]
+        shown = [value.replace(str(root), '').replace('\\', '/') for value in command]
         self.log.append(('run', shown, tesseract, options))
         self.on_run(command)
         if '--sidecar' in command:

@@ -414,7 +414,7 @@ class InstalledBrowserTests(unittest.TestCase):
         found = installed_browsers(registry, local_data='', exists=lambda path: 'missing' not in path)
         self.assertEqual(found, dict(chrome=r'C:\x\chrome.exe', firefox=r'C:\x\firefox.exe'))
         found = installed_browsers(registry, local_data='/local', exists=lambda path: True)
-        self.assertTrue(found['firefox'].startswith('/local'))
+        self.assertTrue(found['firefox'].replace('\\', '/').startswith('/local'))
         self.assertEqual(installed_browsers(Registry({}), local_data='', exists=lambda path: True), {})
 
     def test_other_systems_have_none(self):
