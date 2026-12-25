@@ -692,6 +692,7 @@ autoprograms
 autor
 autorin
 autorisierte
+autumn
 außer
 außerdem
 außerhalb
@@ -2500,6 +2501,7 @@ garantiee
 garantiekarte
 garantien
 garantiere
+garden
 garten
 gartenbau
 gartenhausumbauplanung
@@ -2786,6 +2788,7 @@ gmail
 gmt
 gnu
 goes
+golden
 gom
 google
 got
@@ -4614,6 +4617,7 @@ paged
 pagefaultcount
 pagefileusage
 pagekey
+pageobject
 pagge
 paginiert
 paginierung
@@ -4943,6 +4947,7 @@ punkt
 punkte
 pur
 purl
+purple
 pus
 push
 pyc
@@ -5513,6 +5518,7 @@ setindexwidget
 setupmutex
 setzen
 setzt
+seven
 sfx
 shadertools
 shaper
@@ -5575,6 +5581,7 @@ signs
 sigsegv
 silently
 silentlycontinue
+silver
 sim
 simpler
 simulation
@@ -5727,6 +5734,7 @@ sprachübernahme
 spread
 spreadsheet
 spreadsheets
+spring
 springen
 springt
 spritze
@@ -5961,6 +5969,7 @@ sued
 suitable
 summarized
 summe
+summer
 sundanesisch
 superseded
 supplies
@@ -6576,6 +6585,7 @@ usemrcish
 usepreviouslanguage
 useprevioustasks
 usergrp
+userunit
 uses
 ust
 usual
@@ -7056,6 +7066,7 @@ windir
 windowsapps
 winget
 winpthreads
+winter
 winterreifen
 winterrifen
 wir
