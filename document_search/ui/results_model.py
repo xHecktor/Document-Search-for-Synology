@@ -381,6 +381,28 @@ class ResultsProxy(QAbstractProxyModel):
         return bool(count) or key in self.open_sections
 
     @measure_load('sections')
+    def update_section_headers(self, changed):
+        """Insert, remove or repaint single headers; the rows between them stay."""
+        headers = {self.entries[row]: row for row in self.header_positions}
+        sections = tuple(self.section_titles)
+        shift = 0
+        for index, key in enumerate(sections):
+            row = headers.get(key)
+            if row is not None:
+                row += shift
+            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
+            if wanted and row is None:
+                following = sections[index + 1:]
+                end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
+                self.insert_entries(end, [key])
+                shift += 1
+            elif not wanted and row is not None:
+                self.remove_section_header(key, row)
+                shift -= 1
+            elif row is not None and key in changed:
+                self.dataChanged.emit(self.index(row, 0), self.index(row, 0), [Qt.ItemDataRole.DisplayRole,
+                    Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ForegroundRole, Qt.ItemDataRole.BackgroundRole])
+
     def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
@@ -398,25 +420,8 @@ class ResultsProxy(QAbstractProxyModel):
             return
         if not enabled:
             return
-        headers = {self.entries[row]: row for row in self.header_positions}
-        sections = tuple(self.section_titles)
-        shift = 0
-        for index, key in enumerate(sections):
-            row = headers.get(key)
-            if row is not None:
-                row += shift
-            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
-            if wanted and row is None:
-                following = sections[index + 1:]
-                end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
-                self.insert_entries(end, [key])
-                shift += 1
-            elif not wanted and row is not None:
-                self.remove_section_header(key, row)
-                shift -= 1
-            elif row is not None and (key in changed_titles or previous_statuses.get(key) != self.section_status.get(key)):
-                self.dataChanged.emit(self.index(row, 0), self.index(row, 0), [Qt.ItemDataRole.DisplayRole,
-                    Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ForegroundRole, Qt.ItemDataRole.BackgroundRole])
+        self.update_section_headers(changed_titles | {
+            key for key in self.section_titles if previous_statuses.get(key) != self.section_status.get(key)})
 
     def insert_section_headers(self):
         source = self.sourceModel()
