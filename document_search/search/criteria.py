@@ -433,8 +433,8 @@ def _limit(kind, text, upper=False):
         if kind == "date":
             day = date.fromisoformat(text)
             if not upper:
-                return str(_midnight(day))
-            return str(_midnight(day + timedelta(days=1)) - 1)
+                return str(day_start(day))
+            return str(day_start(day + timedelta(days=1)) - 1)
         number = Decimal(text.replace(",", "."))
         if not number.is_finite() or number < 0 or number > Decimal("1e18"):
             raise ValueError
@@ -443,5 +443,6 @@ def _limit(kind, text, upper=False):
         raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid number or date; enter dates as YYYY-MM-DD.")) from None
 
 
-def _midnight(day):
+def day_start(day):
+    """Start of a local calendar day in epoch seconds."""
     return int(datetime.combine(day, time.min).timestamp())

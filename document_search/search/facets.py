@@ -1,6 +1,10 @@
 """Categories over returned metadata only; no document content/index inspection."""
 
+from collections import Counter
+from dataclasses import replace
 from functools import lru_cache
+
+from ..errors import UserCancelled
 
 CATEGORIES = {
     "documents": (
@@ -70,98 +74,111 @@ def synology_gaps(category):
     return tuple(sorted(ours - set(NATIVE[category])))
 
 
-def counts(rows, filters, cancelled=None):
-    """Self-excluding facets; each dimension is OR, different dimensions are AND."""
-    from collections import Counter
-    from dataclasses import replace
+# Storage icon -> key of the availability filter, where they differ.
+AVAILABILITY_KEYS = {"online_cloud": "online", "smb_network": "smb"}
+# A result found in name and content counts for both.
+COUNTED_SOURCES = {
+    "name": ("all", "name"),
+    "content": ("all", "content"),
+    "both": ("all", "both", "name", "content"),
+    "unknown": ("all", "unknown"),
+}
 
-    types = replace(filters, categories=(), extensions="", kind="all")
-    locations = replace(filters, shares=(), folders=(), share="", share_prefix="",excluded_folders=())
+
+def counts(rows, filters, cancelled=None):
+    """Self-excluding facets; each dimension is OR, different dimensions are AND.
+
+    A dimension counts with its own filter opened and all others applied. Values that match nothing are kept
+    with zero, so a choice stays visible while the other dimensions exclude it."""
+    from ..storage_status import storage_status
+    from .result_filters import OWNER_UNKNOWN, PHOTO_FACETS, is_recycle
+
+    def opened(**changes):
+        """The filters with one dimension opened; the same object when it was not set."""
+        scope = replace(filters, **changes)
+        return filters if scope == filters else scope
+
+    types = opened(categories=(), extensions="", kind="all")
+    locations = opened(shares=(), folders=(), share="", share_prefix="", excluded_folders=())
+    owners = opened(owners=())
+    drive_labels = opened(drive_labels=())
+    availability = opened(availability="all")
+    sources = opened(match_source="all")
+    accounts = opened(account_id="")
+    including_recycle = opened(exclude_recycle=False)
+    photo_scopes = {key: opened(**{key: ()}) if getattr(filters, key) else filters for key in PHOTO_FACETS}
     result = {
         "categories": Counter(),
         "extensions": Counter(),
         "shares": Counter(),
         "folders": Counter(),
         "recycle": 0,
+        "owners": Counter(),
+        "owner_names": {},
+        "drive_labels": Counter(),
+        "availability": Counter(),
+        "sources": Counter(all=0, name=0, content=0, both=0, unknown=0),
+        "accounts": Counter(),
     }
-    from .result_filters import OWNER_UNKNOWN, PHOTO_FACETS, is_recycle
-    owners = replace(filters, owners=()) if filters.owners else filters
-    result['owners'] = Counter()
-    result['owner_names'] = {}
-    drive_labels = replace(filters, drive_labels=()) if filters.drive_labels else filters
-    result['drive_labels'] = Counter()
     photo_counts = {key: Counter() for key in PHOTO_FACETS}
-    photo_filters = {key: replace(filters, **{key: ()}) if getattr(filters, key) else filters for key in PHOTO_FACETS}
-    including_recycle=replace(filters,exclude_recycle=False)
-    availability=replace(filters,availability="all")
-    result["availability"]=Counter()
-    sources=replace(filters,match_source="all")
-    result["sources"] = Counter(all=0,name=0,content=0,both=0,unknown=0)
-    accounts = replace(filters, account_id='') if filters.account_id else filters
-    result['accounts'] = Counter()
-    same_types = types == filters
-    same_locations = locations == filters
-    same_sources = sources == filters
-    same_availability=availability==filters
-    from ..storage_status import storage_status
     for hit, path in rows:
         if cancelled is not None and cancelled.is_set():
-            from ..errors import UserCancelled
             raise UserCancelled()
-        if is_recycle(hit) and including_recycle.matches(hit,path):
+        if is_recycle(hit) and including_recycle.matches(hit, path):
             result["recycle"] += 1
-        common = filters.matches(hit,path) if same_types or same_locations or same_sources or same_availability else False
-        if common if same_availability else availability.matches(hit,path):
-            status=storage_status(path,hit)
-            key=({'online_cloud':'online','smb_network':'smb'}.get(status.icon,status.icon) if status else 'unknown')
-            result['availability'][key]+=1
-        type_match = common if same_types else types.matches(hit,path)
-        location_match = common if same_locations else locations.matches(hit,path)
-        source_match = common if same_sources else sources.matches(hit,path)
-        # Keep the search universe even where the other dimensions yield zero.
-        result['categories'][category(hit)] += int(type_match)
-        extension = hit.extension.casefold().lstrip('.') or (hit.name.rsplit('.',1)[-1].casefold() if '.' in hit.name else '')
-        if not hit.is_dir and extension:
-            result['extensions'][extension] += int(type_match)
-        parts = hit.share_path.split('/')
-        if len(parts)>1:
-            result['shares'][parts[1]] += int(location_match)
-            limit = len(parts) if hit.is_dir else len(parts)-1
-            for depth in range(2,min(limit,22)):
-                result['folders']['/'.join(parts[:depth+1])] += int(location_match)
-        owner = hit.result_owner[:512] or OWNER_UNKNOWN
-        result['owners'][owner] += int(common if owners is filters and (
-            same_types or same_locations or same_sources or same_availability) else owners.matches(hit, path))
-        if hit.source == 'drive' and owner != OWNER_UNKNOWN:
-            display = next((value for label, value in hit.metadata if label == 'Owner'), '')
-            if display and display != owner:
-                result['owner_names'][owner] = display
-        if hit.source == 'drive' and hit.labels:
-            label_match = common if drive_labels is filters and (
-                same_types or same_locations or same_sources or same_availability) else drive_labels.matches(hit, path)
+        # Most dimensions are not set: their result is that of all filters.
+        common = filters.matches(hit, path)
+        if common if availability is filters else availability.matches(hit, path):
+            status = storage_status(path, hit)
+            result["availability"][AVAILABILITY_KEYS.get(status.icon, status.icon) if status else "unknown"] += 1
+        _count_type(result, hit, common if types is filters else types.matches(hit, path))
+        _count_location(result, hit, common if locations is filters else locations.matches(hit, path))
+        _count_owner(result, hit, OWNER_UNKNOWN, common if owners is filters else owners.matches(hit, path))
+        if hit.source == "drive" and hit.labels:
+            matched = common if drive_labels is filters else drive_labels.matches(hit, path)
             for label in set(hit.labels):
                 if label and len(label) <= 512:
-                    result['drive_labels'][label] += int(label_match)
+                    result["drive_labels"][label] += int(matched)
         if hit.from_photos:
-            computed = {}
-            for key, scoped in photo_filters.items():
+            for key, scope in photo_scopes.items():
                 values = getattr(hit, key)
                 if values:
-                    if id(scoped) not in computed:
-                        computed[id(scoped)] = scoped.matches(hit, path)
+                    matched = common if scope is filters else scope.matches(hit, path)
                     for value in values:
-                        photo_counts[key][value] += int(computed[id(scoped)])
-        if hit.account_id and (common if accounts is filters and (same_types or same_locations or same_sources or same_availability)
-                               else accounts.matches(hit, path)):
-            result['accounts'].update({hit.account_id, *(identifier for identifier, _, _ in hit.visible_accounts)})
-        if source_match:
-            result['sources']['all'] += 1
-            if hit.match_source == 'both':
-                result['sources']['both'] += 1
-                result['sources']['name'] += 1
-                result['sources']['content'] += 1
-            elif hit.match_source in {'name','content','unknown'}:
-                result['sources'][hit.match_source] += 1
+                        photo_counts[key][value] += int(matched)
+        if hit.account_id and (common if accounts is filters else accounts.matches(hit, path)):
+            result["accounts"].update({hit.account_id, *(identifier for identifier, _, _ in hit.visible_accounts)})
+        if common if sources is filters else sources.matches(hit, path):
+            for source in COUNTED_SOURCES.get(hit.match_source, ("all",)):
+                result["sources"][source] += 1
     if any(photo_counts.values()):
-        result['photos'] = photo_counts
+        result["photos"] = photo_counts
     return result
+
+
+def _count_type(result, hit, matched):
+    result["categories"][category(hit)] += int(matched)
+    extension = hit.extension.casefold().lstrip(".") or (
+        hit.name.rsplit(".", 1)[-1].casefold() if "." in hit.name else "")
+    if not hit.is_dir and extension:
+        result["extensions"][extension] += int(matched)
+
+
+def _count_location(result, hit, matched):
+    """The share and every folder above the result, at most 20 levels deep."""
+    parts = hit.share_path.split("/")
+    if len(parts) < 2:
+        return
+    result["shares"][parts[1]] += int(matched)
+    limit = len(parts) if hit.is_dir else len(parts) - 1
+    for depth in range(2, min(limit, 22)):
+        result["folders"]["/".join(parts[:depth + 1])] += int(matched)
+
+
+def _count_owner(result, hit, unknown, matched):
+    owner = hit.result_owner[:512]
+    result["owners"][owner or unknown] += int(matched)
+    if hit.source == "drive" and owner:
+        display = next((value for label, value in hit.metadata if label == "Owner"), "")
+        if display and display != owner:
+            result["owner_names"][owner] = display
