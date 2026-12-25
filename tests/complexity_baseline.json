@@ -113,15 +113,6 @@
  "document_search/ocr/entry.py:confirmation": {
   "max": 26
  },
- "document_search/ocr/exchange.py:ExchangeStore.export": {
-  "max": 30
- },
- "document_search/ocr/exchange.py:ExchangeStore.import_results": {
-  "max": 41
- },
- "document_search/ocr/exchange.py:ExchangeStore.inspect": {
-  "max": 50
- },
  "document_search/ocr/paddle_models.py:validate": {
   "max": 24
  },
