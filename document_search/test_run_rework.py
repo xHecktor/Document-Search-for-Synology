@@ -592,6 +592,51 @@ def abbyy_case(runner, root):
                 or dialog.exchange.abbyy_progress.value() != 1 or dialog.exchange.abbyy_progress.maximum() != 4
                 or not dialog.exchange.check_now.isEnabled()):
             raise AssertionError('ABBYY must show four states and the return progress.')
+        abbyy_watch(runner, dialog, incoming, outgoing)
+        cancel_order(runner, dialog, store, incoming / 'Wartet.pdf', root / 'Wartet.pdf')
+
+
+def abbyy_watch(runner, dialog, incoming, outgoing):
+    """The three hints about ABBYY Hot Folder, with an invented task and program state."""
+    from .ocr.abbyy_tasks import TaskFile
+
+    panel = dialog.exchange
+    task = TaskFile(incoming.parent / 'Beispiel.hft', 'Beispiel', valid=True, incoming=str(incoming), outgoing=str(outgoing))
+    panel.tasks = {task.name: task}
+    panel.method.insertItem(0, task.name, task.name)
+    panel.method.setCurrentIndex(0)
+    hints = {}
+    for name, running, old in (('closed', False, False), ('running', True, False), ('late', True, True)):
+        panel.program_running = running
+        panel.rows = tuple(replace(row, exported_at='2026-01-02T03:04:00+00:00') if old else row for row in panel.rows)
+        panel.show_program()
+        hints[name] = dict(text=panel.watch_state.text(), open_button=not panel.start_program.isHidden())
+    runner.extra['abbyy_program'] = hints
+    if ([hint['open_button'] for hint in hints.values()] != [True, False, True]
+            or len({hint['text'] for hint in hints.values()}) != 3 or not all(hint['text'] for hint in hints.values())):
+        raise AssertionError('The hints about ABBYY Hot Folder differ.')
+
+
+def cancel_order(runner, dialog, store, copy, original):
+    """“Cancel” in the row of a waiting file removes its copy only."""
+    from .test_run_real_way import _wait
+    from .ui.pdf_audit_exchange import CANCEL_COLUMN
+
+    panel = dialog.exchange
+    # The invented files are no PDFs; no real check of them after the click.
+    panel.stopped = True
+    names = [row.name for row in panel.table_rows()]
+    index = panel.table.model().index(names.index(copy.name), CANCEL_COLUMN)
+    if not panel.cancel_action.clickable(index):
+        raise AssertionError('The waiting order has no button “Cancel”.')
+    before = original.read_bytes()
+    panel.cancel_action.triggered.emit(index)
+    _wait(lambda: dialog.worker is None and panel.poll_worker is None and not panel.reading, 10,
+          'Canceling the order does not end.')
+    open_names = [entry['name'] for job in store.jobs() for entry in store.job(job['id'])[1]['entries']]
+    runner.extra['abbyy_canceled'] = dict(copy_removed=not copy.exists(), still_open=open_names)
+    if copy.exists() or original.read_bytes() != before or copy.name in open_names or len(open_names) != 3:
+        raise AssertionError('Canceling an order must remove only its copy.')
 
 
 def programs_case(runner, root):

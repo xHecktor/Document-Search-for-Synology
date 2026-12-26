@@ -443,6 +443,13 @@
             <numerusform>Replace %Ln originals? The originals are kept in the recycle bin or as a .bak backup next to the file.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>ABBYY Hot Folder is running, but has not picked up a PDF for %n minute(s). Check whether the task is started there.</source>
+        <translation>
+            <numerusform>ABBYY Hot Folder is running, but has not picked up a PDF for %n minute. Check whether the task is started there.</numerusform>
+            <numerusform>ABBYY Hot Folder is running, but has not picked up a PDF for %n minutes. Check whether the task is started there.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>FacetChoiceTexts</name>

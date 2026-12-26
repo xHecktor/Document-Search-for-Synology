@@ -1008,7 +1008,8 @@ for the Drive placeholder is canceled. `cache` and
 `pdf_folder` record the targets of the window actions. `ocr_resume`
 checks the remaining queue, the location of the intermediate file, the
 protection of a backup and the file, page and total progress. `abbyy_states` checks the four file states,
-the return display and “Check now”. `programs` measures the
+the return display, “Check now”, the hints about a closed, running
+or idle ABBYY Hot Folder and “Cancel” for one order. `programs` measures the
 program state of the setup guide with synthetically present programs.
 
 ### Size limits and download window from 0.41.0 on

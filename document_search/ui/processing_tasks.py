@@ -39,7 +39,7 @@ class ProcessingTasks(QWidget):
         yield
         note=QLabel(ProcessingTaskTexts.tr("Tasks are created and changed in ABBYY Hot Folder; the app reads them when opened and on every change. Handover to ABBYY is always flat. You choose which task a job uses in the PDF check, step 3."))
         note.setWordWrap(True);layout.addWidget(note)
-        button=Button(ProcessingTaskTexts.tr("Open ABBYY Hot Folder"));button.clicked.connect(lambda:self.owner.open_abbyy() if self.owner and hasattr(self.owner,'open_abbyy') else None)
+        button=Button(ProcessingTaskTexts.tr("Open ABBYY Hot Folder"));button.clicked.connect(lambda:self.owner.tool_updates.start_hotfolder() if self.owner and hasattr(self.owner,'tool_updates') else None)
         layout.addWidget(ButtonRow([button]))
         yield
         self.default_delegate=RadioDelegate(self.table,label=ProcessingTaskTexts.tr("Default task"))

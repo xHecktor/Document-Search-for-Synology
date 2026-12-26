@@ -821,11 +821,19 @@ def _dialog_states(capture, directory, own, recorder, files):
             task = TaskFile(folder / "synthetic-task.xml", "Synthetic task", valid=True,
                             incoming=str(folder / "abbyy-in"), outgoing=str(folder / "abbyy-out"), mrc=True, jpeg=60)
             other = replace(task, name="Second task", problems=("[problem]",), mrc=False, jpeg=40)
+            # The state of the program is set here, never read from this computer.
+            dialog.exchange.check_program = lambda: None
             host.tool_updates.abbyy_tasks = (task, other)
             dialog.exchange.refresh_tasks()
             dialog.exchange.method.setCurrentIndex(dialog.exchange.method.findData("Synthetic task"))
             dialog.exchange.placement.buttons["replace"].setChecked(True)
             capture("exchange_abbyy", dialog.exchange)
+            for name, state in (("closed", False), ("running", True)):
+                dialog.exchange.program_running = state
+                dialog.exchange.show_program()
+                messages[f"exchange.program_{name}"] = dialog.exchange.watch_state.text()
+            dialog.exchange.program_running = None
+            dialog.exchange.show_program()
             dialog.exchange.toggle_task()
             dialog.exchange.method.setCurrentIndex(dialog.exchange.method.findData("Second task"))
             capture("exchange_abbyy_problem", dialog.exchange)

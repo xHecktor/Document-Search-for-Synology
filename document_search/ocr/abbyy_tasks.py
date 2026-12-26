@@ -170,10 +170,20 @@ def tasks(directory=None):
     return tuple(replace(task,valid=False,problems=task.problems+(AbbyyTaskTexts.tr("The task name is ambiguous"),)) if task.name in duplicate else task for task in result)
 
 
-def running(event,*,runner=run):
-    if os.name!='nt':return False
-    code,text=runner(['tasklist','/FI','IMAGENAME eq HotFolder.exe','/FO','CSV','/NH'],event,timeout=10)
-    return not code and any(row and row[0].casefold()=='hotfolder.exe' for row in csv.reader(io.StringIO(text)))
+PROGRAMS=('HotFolder.exe','HotFolderApp.exe','ABBYY Hot Folder.exe','FineReaderHotFolder.exe')
+
+
+def program_running(event,*,runner=run,executable='',windows=None):
+    """Whether a Hot Folder process exists; None if that cannot be read."""
+    if not (os.name=='nt' if windows is None else windows):return None
+    names={name.casefold() for name in PROGRAMS}
+    if executable:names.add(executable.replace('\\','/').rsplit('/',1)[-1].casefold())
+    code,text=runner(['tasklist','/FO','CSV','/NH'],event,timeout=10)
+    if code:return None
+    return any(row and row[0].casefold() in names for row in csv.reader(io.StringIO(text)))
+
+
+def running(event,*,runner=run):return bool(program_running(event,runner=runner))
 
 
 def writable(folder,*,staging=False):
