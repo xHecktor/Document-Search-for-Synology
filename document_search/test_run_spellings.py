@@ -773,7 +773,7 @@ def real_step(runner, step):
               'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]
-                 if not hit.spelling]
+                 if hit.source == 'universal' and not hit.spelling]
         entry = None
         if spellings and related.name_spelling_state()['plan']:
             _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'The variant search does not start.')
@@ -863,5 +863,8 @@ def real_step(runner, step):
         values['main_search_equal'] = sorted(without['first_page']) == sorted(found['first_page'])
         values['without_variant_search'] = dict(query_id=without['query_id'], results_first_page=len(without['first_page']))
         if not values['main_search_equal']:
+            before, now = set(without['first_page']), set(found['first_page'])
+            values['only_without'] = [name for _, _, name in sorted(before - now)]
+            values['only_with'] = [name for _, _, name in sorted(now - before)]
             problems.append('The normal search returns other results with the variant search than without')
     return finish(values, problems, events)

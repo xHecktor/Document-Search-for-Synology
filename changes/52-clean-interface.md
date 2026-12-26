@@ -1,1 +1,0 @@
-- Clean up the code of the interface (task 52). Windows, texts, requests, files and log entries are unchanged.

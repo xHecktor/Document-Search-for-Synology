@@ -377,9 +377,9 @@ def installed_vocabulary_step(runner):
             failures.append(f'qy zor reifn rechung: duration {duration * 1000:.0f} ms (at most {2 * WORD_MS})')
 
         senses = [{term.casefold() for term in group} for group in rows['Rechnung']['synonyms']]
-        if len(senses) < 4 or not any('liquidation' in group and 'formula' not in group for group in senses) or not (
-                any('zeche' in group for group in senses) and any('formula' in group for group in senses)) or any(
-                    {'zeche', 'formula'} <= group for group in senses):
+        if len(senses) < 4 or not any('liquidation' in group and 'formel' not in group for group in senses) or not (
+                any('zeche' in group for group in senses) and any('formel' in group for group in senses)) or any(
+                    {'zeche', 'formel'} <= group for group in senses):
             failures.append('Rechnung: synonym groups')
         for topic, term in [('handel', 'invoice'), ('gastronomie', 'check'), ('mathematik', 'arithmetic')]:
             if not any(group['heading'].casefold().startswith(topic + ' · englisch:') and

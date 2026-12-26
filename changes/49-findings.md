@@ -1,4 +1,0 @@
-- If an export to another OCR program is canceled or a file cannot be read, no incomplete PDF stays in the exchange folder.
-- Photos: a place that Photos does not know now also counts together with stars, favorites, topics or albums; the estimated place decides. Before, stars alone decided.
-- Links to the saved sign-ins also work while the settings are open.
-- Damaged progress files of the text recognition and damaged answers in the filter check no longer end the task.
