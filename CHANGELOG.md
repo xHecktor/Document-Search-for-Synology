@@ -17,7 +17,7 @@ repository; its history is not published. Changes not yet collected for a releas
 - For developers: the controls of the kit are split by kind (`texts`, `buttons`, `menus`, `fields`, `marks`, `search_field`, `word_line`) instead of one file `widgets.py`. The interface is unchanged.
 - For developers: code that only tests still called is removed, among it the first ABBYY hand-over from 0.35.0. The hand-over to a Hot Folder under "External program" is unchanged.
 - For developers: leftovers of ABBYY as a program of the direct text recognition are removed. It could not be chosen there since the Hot Folder tasks moved to "External program"; that way, its tasks and its settings are unchanged. Old settings with ABBYY as the program still change to "Automatic".
-- Test run: reports write the made-up words of the plans with an underscore, so that a report backed up on the NAS is no longer found by the next run. Invented results no longer load a preview. New step `language_menu` (Help → Language / Sprache). Actions and their checks are tables instead of two long functions.
+- Test run: reports write the made-up words of the plans with an underscore, so that a report backed up on the NAS is no longer found by the next run. Invented results no longer load a preview. New step `language_menu` (Help → Language / Sprache). Actions and their checks are tables instead of two long functions. Three steps no longer report errors that the app does not have (`terms_real`, `search_button_load_more`, `real_spellings`).
 
 ## 0.48.0
 

@@ -753,7 +753,8 @@ def paging_step(runner, step):
             problems.append(f'While loading more the button is named {button.text()!r}')
         if values['during']['line_under_search_bar']:
             problems.append(f'Line below the search bar: {values["during"]["line_under_search_bar"]!r}')
-        if not flow.search_progress.loading or not window.model.rows:
+        # Between two pages the next one is only planned; the footer names both states the same.
+        if not (flow.search_progress.loading or flow.search_progress.prefetch_pending) or not window.model.rows:
             problems.append(f'Footer without “Loading more results …”: {footer.text()!r}')
         # While counting it says "counting …", not "file count unknown".
         counting = step.get('count_text_during', 'wird gezählt')
