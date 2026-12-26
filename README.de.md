@@ -9,7 +9,10 @@ Universal Search. Du tippst ein Wort, siehst sofort alle passenden Dateien von d
 NAS, schaust in die Vorschau und öffnest das Dokument mit einem Doppelklick, egal
 ob es lokal liegt, über Synology Drive synchronisiert wird oder nur auf der NAS.
 
-![Hauptfenster mit Suche nach „Rechnung“, Trefferliste und PDF-Vorschau](docs/images/main-window.png)
+![Hauptfenster mit Suche nach „Rechnung“, Trefferliste und PDF-Vorschau](docs/images/de/main-window.png)
+
+[Was sie kann](#warum) · [Gescannte PDFs und OCR](#gescannte-pdfs-durchsuchbar-machen) ·
+[Installation](#in-drei-schritten-startklar) · [Datenschutz](#datenschutz) · [Handbuch](docs/handbuch/README.md)
 
 ## Warum?
 
@@ -25,20 +28,55 @@ Suche auf dem Desktop.
 - **Öffnet dort, wo die Datei liegt:** lokal, im Synology-Drive-Ordner, über die
   Netzwerkfreigabe oder als Download von der NAS. Große Dateien erst nach
   Rückfrage, unterwegs mit eigenen Grenzen.
+- **Gescannte PDFs werden durchsuchbar:** Die App findet PDFs ohne Text und ergänzt ihn
+  per OCR, auf deinem eigenen PC.
 - **Ähnliche Begriffe:** Wer „Rechnung“ sucht, findet auf Wunsch auch
   „Rechnungen“ und „Beleg“.
 - **Kein zweiter Index, keine Cloud:** Die App nutzt den Index der NAS. Suchtexte
   und Dokumente verlassen dein Netz nicht.
 
+## Gescannte PDFs durchsuchbar machen
+
+Ein eingescannter Vertrag ist nur ein Bild. Universal Search kann ihn nicht lesen, du findest ihn
+höchstens über den Dateinamen. Das Fenster **PDF-Prüfung und OCR** löst das in drei Schritten. OCR
+heißt: Ein Programm erkennt die Buchstaben im Bild. Der Text liegt danach unsichtbar über der Seite,
+und die Seite sieht aus wie vorher.
+
+**1. PDFs ohne Text finden.** Ordner wählen und prüfen. Für jede PDF siehst du, ob sie durchsuchbar,
+teilweise durchsuchbar oder ohne Text ist und welche Seiten betroffen sind. Die App erkennt auch
+Textebenen, die unlesbar sind oder nicht zur Seite passen.
+
+![Prüfergebnisse: Verträge und Zeugnisse ohne Text, mit Seitenliste und Vorschau](docs/images/de/pdf-check.png)
+
+**2. Text erkennen.** PDFs markieren, Sprachen wählen, starten. Die Erkennung läuft auf deinem PC mit
+Tesseract oder PaddleOCR, kein Dokument wird hochgeladen. Du bestimmst, wohin das Ergebnis kommt:
+neben das Original, in einen Unterordner, in einen eigenen Ordner oder an die Stelle des Originals,
+das dann als Sicherung erhalten bleibt.
+
+![OCR in der App: Engine, Sprachen, Textebene und Ablage](docs/images/de/ocr-in-app.png)
+
+**3. Ergebnis prüfen.** Jede Datei zeigt, wie viele Seiten Text bekommen haben. Die Vorschau zeigt den
+erkannten Text an seiner Stelle auf der Seite, ein Klick wechselt zum Original. Nach der nächsten
+Indizierung auf der NAS findet Universal Search den Inhalt.
+
+![OCR-Ergebnisse mit dem erkannten Text in der Vorschau](docs/images/de/ocr-results.png)
+
+**Du nutzt schon ABBYY FineReader?** Dann übergib die PDFs an eine Hot-Folder-Aufgabe. Die App zeigt für
+jede Datei, ob sie wartet, in Bearbeitung oder zurück ist, legt die Ergebnisse an ihren Platz und sagt
+dir, wenn Hot Folder nicht läuft. Einzelne Dateien lassen sich abbrechen.
+
+![Übergabe an einen ABBYY Hot Folder mit dem Zustand jeder Datei](docs/images/de/ocr-abbyy.png)
+
+Schritt für Schritt: [PDF-Prüfung und OCR](docs/handbuch/pdf-pruefung.md) im Handbuch.
+
 ## Was sie noch kann
 
-### Gescannte PDFs durchsuchbar machen
+### Finden, was gemeint ist
 
-Die PDF-Prüfung findet PDFs ohne Text, etwa eingescannte Verträge, und macht sie
-per OCR durchsuchbar. Das geht mit Tesseract direkt in der App oder über einen
-vorhandenen ABBYY-FineReader-Hot-Folder. Das Original bleibt auf Wunsch erhalten.
+Ein Klick auf ein Wort unter dem Suchfeld ergänzt ähnliche Begriffe, Übersetzungen oder eigene
+Begriffe. Bei Tippfehlern schlägt die App eine Korrektur vor und findet auch andere Schreibweisen.
 
-![PDF-Prüfung mit gescannten Verträgen und Seitenvorschau](docs/images/pdf-check.png)
+![Menü eines Suchworts mit ähnlichen Begriffen](docs/images/de/related-terms.png)
 
 ### Trefferfilter, Meine Suchen und Synology Drive
 
@@ -60,7 +98,7 @@ einer Karte zeigen.
 Wie groß darf eine Datei sein, bevor die App fragt? Im Heimnetz anders als
 unterwegs. Die App erkennt selbst, wo du gerade bist.
 
-![Einstellungen für Größengrenzen im Heimnetz und extern](docs/images/settings-files.png)
+![Einstellungen für Größengrenzen im Heimnetz und extern](docs/images/de/settings-files.png)
 
 ## In drei Schritten startklar
 
@@ -73,7 +111,7 @@ unterwegs. Die App erkennt selbst, wo du gerade bist.
    Benutzerkonto. Das Passwort liegt sicher in der Windows-Anmeldeinformationsverwaltung.
 3. **Suchen.** Alles Weitere steht im [Handbuch](docs/handbuch/README.md).
 
-![Einrichtungshilfe beim ersten Start](docs/images/setup-assistant.png)
+![Einrichtungshilfe beim ersten Start](docs/images/de/setup-assistant.png)
 
 Optional ordnet die Einrichtungshilfe NAS-Ordner deinen Windows-Ordnern zu und
 richtet Zusatzprogramme wie LibreOffice (Office-Vorschau) oder Tesseract (OCR) ein,

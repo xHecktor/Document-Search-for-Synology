@@ -50,6 +50,11 @@ auf Wunsch um Begriffe aus einem Wörterbuch. Jeder Begriff zeigt seine
 Trefferzahl und lässt sich einzeln ab- oder zuschalten. Eigene Begriffe und
 Ausschlüsse verwaltest du unter **Werkzeuge → Ähnliche Begriffe verwalten …**.
 
+![Menü eines Suchworts mit ähnlichen Begriffen](../images/de/related-terms.png)
+
+Ein Klick auf ein Wort in der Zeile **Gesucht wird:** öffnet sein Menü. Hake die Begriffe an, die dazugehören
+sollen; Enter übernimmt sie.
+
 ## Suchfilter
 
 **+ Suchfilter** schränkt schon die Abfrage an die NAS ein: Dateityp, Endung,

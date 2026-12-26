@@ -2,7 +2,7 @@
 
 [English](../manual/preview-and-opening.md)
 
-![Hauptfenster mit Trefferliste und Vorschau](../images/main-window.png)
+![Hauptfenster mit Trefferliste und Vorschau](../images/de/main-window.png)
 
 ## Vorschau
 

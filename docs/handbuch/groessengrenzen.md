@@ -5,7 +5,7 @@
 Die App lädt nie ungefragt große Datenmengen über das Netz. Wie groß „groß“ ist,
 stellst du unter **Einstellungen → Dateien und Downloads** ein.
 
-![Einstellungen Größengrenzen](../images/settings-files.png)
+![Einstellungen Größengrenzen](../images/de/settings-files.png)
 
 ## Heimnetz und extern
 

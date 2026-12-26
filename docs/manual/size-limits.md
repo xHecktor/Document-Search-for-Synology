@@ -5,7 +5,7 @@
 The app asks before transferring large amounts of data over the network. Set the
 thresholds under **Settings → Files and downloads**.
 
-![Size limits in Settings](../images/settings-files.png)
+![Size limits in Settings](../images/en/settings-files.png)
 
 ## Home network and external connections
 

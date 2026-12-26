@@ -49,6 +49,10 @@ optionally, terms from a dictionary. Each term shows its result count and can be
 toggled separately. Manage your own terms and exclusions under
 **Tools → Manage related terms …**.
 
+![Menu of a search word with related terms](../images/en/related-terms.png)
+
+Click a word in the **Searching for:** line to open its menu. Tick the terms to include; Enter applies them.
+
 ## Search filters
 
 **+ Search filter** narrows the query sent to the NAS by file type, extension,
