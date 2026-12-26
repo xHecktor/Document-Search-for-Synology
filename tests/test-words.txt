@@ -3862,6 +3862,7 @@ läuft
 löhne
 löschen
 löschfrist
+löscht
 lösen
 löst
 lücke
@@ -7511,6 +7512,7 @@ zügig
 übergabe
 übergabeordner
 übergeben
+übergebene
 übergebenen
 übergibt
 überlagert

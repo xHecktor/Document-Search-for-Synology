@@ -41,6 +41,11 @@ XFA forms and PDF portfolios appear as separate results.
   queue when you next open the audit.
 - **External program** sends files to an ABBYY FineReader Hot Folder. The app
   monitors files going out and coming back and shows the status of each file.
+  It also shows whether ABBYY Hot Folder is running and warns if a PDF is not
+  picked up for three minutes. ABBYY does not tell the app whether a task is
+  started; check that in Hot Folder. **Cancel** in the row of a file deletes
+  its copy in the handoff folder and forgets the order. The original stays
+  unchanged.
 
 When text is unreadable or differs from the page image, the app asks how to proceed.
 

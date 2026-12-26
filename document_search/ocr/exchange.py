@@ -346,6 +346,31 @@ class ExchangeStore:
             with self.db:self.db.execute('UPDATE exports SET completed=1 WHERE id=?',(identifier,))
         return tuple(outputs)
 
+    def withdraw(self,identifier,name,event):
+        """Cancel one handed off file: delete its unchanged copy and forget it. Results and originals stay."""
+        try:root,payload=self.job(identifier)
+        except (OSError,ValueError,KeyError,ConfigurationError):
+            # The folder is gone or was replaced: only the record is closed, no file is touched.
+            if event.is_set():raise UserCancelled() from None
+            self._complete(identifier);return
+        if event.is_set():raise UserCancelled()
+        entry=next((entry for entry in payload['entries'] if entry['name']==name),None)
+        if entry is None:return
+        remaining=[item for item in payload['entries'] if item is not entry]
+        try:
+            if not remaining:self.finish(identifier,event);return
+            target=safe_path(root/relative_name(name))
+            if target.exists() and digest(target)==entry['sha256']:target.unlink()
+        except PermissionError:
+            raise ConfigurationError(OcrExchangeTexts.tr("The other program is using the file. Cancel again in a moment.")) from None
+        payload['entries']=remaining
+        with self.db:self.db.execute('UPDATE exports SET payload=? WHERE id=?',(json.dumps(payload,ensure_ascii=False),identifier))
+        imported={row[0] for row in self.db.execute('SELECT name FROM imported WHERE job=?',(identifier,))}
+        if all(item['name'] in imported for item in remaining):self._complete(identifier)
+
+    def _complete(self,identifier):
+        with self.db:self.db.execute('UPDATE exports SET completed=1 WHERE id=?',(identifier,))
+
     def finish(self,identifier,event):
         root,payload=self.job(identifier)
         if event.is_set():raise UserCancelled()

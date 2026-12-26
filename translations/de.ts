@@ -5358,6 +5358,37 @@ Bekannte Dateigröße: %3
         <source>The export folder could not be opened.</source>
         <translation>Exportordner konnte nicht geöffnet werden.</translation>
     </message>
+    <message>
+        <source>Open ABBYY Hot Folder</source>
+        <translation>ABBYY Hot Folder öffnen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Delete the copy in the handoff folder and forget this order. The original stays unchanged.</source>
+        <translation>Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.</translation>
+    </message>
+    <message>
+        <source>Order canceled, the original is unchanged. If the program already took the copy, its result stays in the return folder.</source>
+        <translation>Auftrag abgebrochen, das Original ist unverändert. Hat das Programm die Kopie schon übernommen, bleibt sein Ergebnis im Rückgabeordner.</translation>
+    </message>
+    <message>
+        <source>ABBYY Hot Folder is not running. Handed off PDFs wait until it is open.</source>
+        <translation>ABBYY Hot Folder läuft nicht. Übergebene PDFs warten, bis es geöffnet ist.</translation>
+    </message>
+    <message>
+        <source>ABBYY Hot Folder is running</source>
+        <translation>ABBYY Hot Folder läuft</translation>
+    </message>
+    <message numerus="yes">
+        <source>ABBYY Hot Folder is running, but has not picked up a PDF for %n minute(s). Check whether the task is started there.</source>
+        <translation>
+            <numerusform>ABBYY Hot Folder läuft, hat aber seit %n Minute keine PDF abgeholt. Prüfe dort, ob die Aufgabe gestartet ist.</numerusform>
+            <numerusform>ABBYY Hot Folder läuft, hat aber seit %n Minuten keine PDF abgeholt. Prüfe dort, ob die Aufgabe gestartet ist.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>FacetChoiceTexts</name>
@@ -8802,6 +8833,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>Import not possible. Check the original and backups.</source>
         <translation>Übernahme nicht möglich. Original und Sicherungen prüfen.</translation>
+    </message>
+    <message>
+        <source>The other program is using the file. Cancel again in a moment.</source>
+        <translation>Das andere Programm benutzt die Datei gerade. Brich gleich noch einmal ab.</translation>
     </message>
 </context>
 <context>

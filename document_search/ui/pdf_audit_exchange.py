@@ -3,7 +3,7 @@ from ..formatting import datetime_text, number
 from .kit import Hint
 from .kit import Button, CheckBox, Choice, TextField
 from .theme import ButtonRow, StatusDot, relative_font
-from .kit import Link as LinkButton, ExampleBox, StepCard, TableWidget, ProgressBar
+from .kit import Link as LinkButton, ExampleBox, StepCard, TableWidget, ProgressBar, ActionDelegate
 from datetime import datetime
 from pathlib import Path
 import threading
@@ -18,6 +18,11 @@ from ..tool_messages import message_text as tool_message_text
 from ..tool_states import has_status
 from ..pdf_audit.keys import AuditConfigurationError
 from .pdf_audit_messages import AuditMessage, message_text, worker_error
+
+# Column of the button "Cancel", and how long a copy may lie in the inbox before the app asks to look at ABBYY
+# (a task looks every minute).
+CANCEL_COLUMN=4
+OVERDUE_MINUTES=3
 
 class ExchangeTexts(QObject):
     pass
@@ -103,7 +108,7 @@ class ExchangePanel(QWidget):
     def _build(self, dialog):
         self.dialog=dialog;self.store_path=Path(dialog.cache_path).parent/'external-ocr.sqlite'
         yield
-        self.rows=();self.jobs=();self.jobs_request=0;self.rows_shown=0;self.reading=False;self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set()
+        self.rows=();self.jobs=();self.jobs_request=0;self.rows_shown=0;self.reading=False;self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set();self.program_running=None;self.program_seen=None;self.pending_withdrawal=None
         yield
         from PySide6.QtCore import QTimer
 
@@ -185,6 +190,10 @@ class ExchangePanel(QWidget):
         yield
         self.task_link.clicked.connect(self.toggle_task);self.program.content.addWidget(disclosure)
         yield
+        self.watch_state=StatusDot(NEUTRAL,'');self.watch_state.setWordWrap(True);self.watch_state.hide();self.program.content.addWidget(self.watch_state)
+        self.start_program=Button(ExchangeTexts.tr("Open ABBYY Hot Folder"));self.start_program.clicked.connect(self.open_program);self.start_program.hide()
+        self.program.content.addWidget(self.start_program,0,Qt.AlignmentFlag.AlignLeft)
+        yield
         self.program.content.addStretch(1)
         yield
         self.return_progress=StatusDot(NEUTRAL,ExchangeTexts.tr("0 of 0 returned, the app checks every minute"));relative_font(self.return_progress,bold=True);self.return_progress.setWordWrap(True);self.program.content.addWidget(self.return_progress)
@@ -218,7 +227,9 @@ class ExchangePanel(QWidget):
         yield
         self.import_button=Button(ExchangeTexts.tr("File results (0)"));self.import_button.set_primary(True);self.import_button.setProperty('workflowPrimary',True);self.import_button.clicked.connect(self.import_results);self.filing.content.addWidget(ButtonRow(primary=self.import_button,reason=False))
         yield
-        self.table=TableWidget(0,4,fill=3,key='ocr-exchange');self.table.setProperty('fillColumn',3);self.table.setShowGrid(False);self.table.setWordWrap(False);self.table.verticalHeader().setMinimumSectionSize(34);self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle);self.table.setHorizontalHeaderLabels([ExchangeTexts.tr("File"),ExchangeTexts.tr("1 Handed off"),ExchangeTexts.tr("2 State"),ExchangeTexts.tr("3 Filing")]);self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);layout.addWidget(self.table);self.table.hide()
+        self.table=TableWidget(0,5,fill=3,key='ocr-exchange');self.table.setProperty('fillColumn',3);self.table.setShowGrid(False);self.table.setWordWrap(False);self.table.verticalHeader().setMinimumSectionSize(34);self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle);self.table.setHorizontalHeaderLabels([ExchangeTexts.tr("File"),ExchangeTexts.tr("1 Handed off"),ExchangeTexts.tr("2 State"),ExchangeTexts.tr("3 Filing"),'']);self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);layout.addWidget(self.table);self.table.hide()
+        self.cancel_action=ActionDelegate(self.table,self.cancel_label);self.cancel_action.triggered.connect(lambda index:self.withdraw(index.row()));self.table.setItemDelegateForColumn(CANCEL_COLUMN,self.cancel_action)
+        self.table.column_layout().fixed[CANCEL_COLUMN]=ActionDelegate.width_for(self.table,ExchangeTexts.tr("Cancel"))
         yield
         self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
         yield
@@ -265,6 +276,7 @@ class ExchangePanel(QWidget):
         expanded=self.task_form.isHidden();self.task_form.setVisible(expanded);self.task_link.setText(ExchangeTexts.tr("Hide details") if expanded else ExchangeTexts.tr("All details of the task"))
         self.dialog.fit_steps()
     def poll_task_changes(self):
+        if self.program_running is False:self.check_program()
         if self.stopped or not self.dialog.isVisible() or getattr(self,'_task_polling',False):return
         from ..ocr.abbyy_tasks import task_metadata_signature
         from .deferred import submit
@@ -315,10 +327,83 @@ class ExchangePanel(QWidget):
         replacing=self.placement.values()['ocr_placement']=='replace';self.destination.blockSignals(True);self.destination.setCurrentIndex(1 if replacing else 0);self.destination.blockSignals(False)
         if replacing:self.auto_file.setChecked(False)
         self.auto_file.setEnabled(not replacing);self.auto_reason.setVisible(replacing);self.refresh()
-    def open_return(self):
+    def open_return(self):self.open_place(self.folders()[1],ExchangeTexts.tr("The return folder could not be opened."))
+
+    def open_place(self,path,problem):
+        """On a worker: looking for an Explorer window of this folder takes up to a second."""
         from .. import external
-        try:external.open_file(self.folders()[1])
-        except (OSError,ConfigurationError):self.status.setText(ExchangeTexts.tr("The return folder could not be opened."))
+        from .deferred import submit
+        submit(self,'open_folder',lambda cancelled:external.open_file(path),lambda _:None,lambda _:self.status.setText(problem))
+
+    def table_rows(self):return (*self.completed_rows,*self.rows)
+
+    def cancel_label(self,index):
+        rows=self.table_rows()
+        if index.row()>=len(rows) or rows[index.row()].status=='imported' or not rows[index.row()].job:return ''
+        return ExchangeTexts.tr("Cancel"),'plain' if self.dialog.worker is not None else 'action'
+
+    def withdraw(self,index):
+        rows=self.table_rows()
+        if index>=len(rows) or self.dialog.worker is not None:return
+        if self.poll_worker is not None:
+            # The running check ends first; its rows may still name this order.
+            self.pending_withdrawal=rows[index];self.poll_worker.cancelled.set();return
+        self.withdraw_row(rows[index])
+
+    def withdraw_row(self,row):
+        def operation(store,event,progress):
+            store.withdraw(row.job,row.name if row.source else '',event)
+            return store.jobs()
+        def done(jobs):
+            self.exported_paths.discard(row.source)
+            self.show_rows(tuple(item for item in self.rows if (item.job,item.name)!=(row.job,row.name)))
+            self.present_jobs(jobs)
+        self.start(operation,ExchangeTexts.tr("Order canceled, the original is unchanged. If the program already took the copy, its result stays in the return folder."),done)
+
+    def check_program(self):
+        """Read on a worker whether ABBYY Hot Folder runs."""
+        if not self.tasks or getattr(self,'_program_polling',False):return
+        from ..ocr.abbyy_tasks import program_running
+        from .deferred import submit
+        executable=self.dialog.config.abbyy_hotfolder_executable;self._program_polling=True
+        def ready(state):
+            self._program_polling=False
+            if state and self.program_running is False:self.program_seen=datetime.now().astimezone()
+            self.program_running=state;self.show_program()
+        submit(self,'abbyy_running',lambda cancelled:program_running(cancelled,executable=executable),ready,lambda _:setattr(self,'_program_polling',False))
+
+    def overdue_minutes(self):
+        """Minutes since the oldest handoff whose copy still lies untouched in the inbox; 0 if none is late."""
+        ages=[]
+        for row in self.rows:
+            if row.status!='waiting':continue
+            try:since=datetime.fromisoformat(row.exported_at).astimezone()
+            except ValueError:continue
+            # A program that was opened later gets the same time from then on.
+            if self.program_seen is not None:since=max(since,self.program_seen)
+            ages.append((datetime.now().astimezone()-since).total_seconds()/60)
+        oldest=int(max(ages,default=0))
+        return oldest if oldest>=OVERDUE_MINUTES else 0
+
+    def show_program(self):
+        """The app sees the process and whether files are picked up; ABBYY does not say whether a task is started."""
+        known=self.method.currentData() in self.tasks and self.program_running is not None
+        overdue=self.overdue_minutes() if known and self.program_running else 0
+        if not known:level,text,shown='neutral','',False
+        elif not self.program_running:level,text,shown='warning',ExchangeTexts.tr("ABBYY Hot Folder is not running. Handed off PDFs wait until it is open."),True
+        elif overdue:level,text,shown='warning',ExchangeTexts.tr("ABBYY Hot Folder is running, but has not picked up a PDF for %n minute(s). Check whether the task is started there.","",overdue),True
+        else:level,text,shown='ready',ExchangeTexts.tr("ABBYY Hot Folder is running"),False
+        changed=self.watch_state.isHidden()==known or self.watch_state.text()!=text
+        self.watch_state.set_state(level,text);self.watch_state.setVisible(known);self.start_program.setVisible(shown)
+        if changed:
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0,self.dialog,self.dialog.fit_visible_steps)
+
+    def open_program(self):
+        from PySide6.QtCore import QTimer
+        updates=getattr(self.dialog.parentWidget(),'tool_updates',None)
+        if updates is None:return
+        updates.start_hotfolder();QTimer.singleShot(3000,self,self.check_program)
     def eventFilter(self,watched,event):
         from PySide6.QtCore import QEvent
         if event.type()==QEvent.Type.Show and self.dialog.__dict__.get('_build_complete',True):
@@ -329,7 +414,7 @@ class ExchangePanel(QWidget):
         if getattr(self.dialog.parentWidget(), 'test_run_active', False):
             return
         self.stopped=False;self.poll_timer.start();self.task_watch.start()
-        self.poll_task_changes()
+        self.poll_task_changes();self.check_program()
         QTimer.singleShot(0,self,self.poll)
 
     def stop_polling(self):
@@ -393,6 +478,7 @@ class ExchangePanel(QWidget):
         task=self.tasks.get(self.method.currentData())
         self.compression_warning.setVisible(bool(task and task.lossy and self.destination.currentData()))
         if task:self.present_task(task)
+        self.show_program()
         self.show_export_button(marked,busy,task)
         ready=[row for row in self.rows if row.status=='ready']
         set_enabled(self.import_button,bool(ready) and not busy and not self.placement.error.text(),ExchangeTexts.tr("Waiting for a checked result. The app recognizes new PDFs automatically."))
@@ -496,6 +582,7 @@ class ExchangePanel(QWidget):
 
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
+        self.check_program()
         shown=self.rows_shown
         # Rows shown while the jobs were read are newer than this check.
         self.reload_jobs(lambda:self.inspect_jobs() if shown==self.rows_shown else None)
@@ -514,6 +601,9 @@ class ExchangePanel(QWidget):
             from .workers import retire_thread
             retire_thread(task)
         self.refresh()
+        if self.pending_withdrawal is not None and not self.dialog.closing:
+            row,self.pending_withdrawal=self.pending_withdrawal,None
+            self.withdraw_row(row);return
         if self.auto_file.isChecked() and not self.destination.currentData() and any(row.status=='ready' for row in self.rows) and not self.dialog.closing:
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self,self.import_results)
@@ -536,7 +626,7 @@ class ExchangePanel(QWidget):
         self.rows_shown+=1
         completed={(row.job,row.source):row for row in self.completed_rows}
         completed.update({(row.job,row.source):row for row in rows if row.status=='imported'})
-        self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=(*self.completed_rows,*self.rows);self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
+        self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=self.table_rows();self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
         for index,row in enumerate(all_rows):
             level,label=self.row_state(row)
             try:date=datetime_text(datetime.fromisoformat(row.exported_at).astimezone(), with_year=False)
@@ -545,6 +635,9 @@ class ExchangePanel(QWidget):
             for column,value in enumerate((row.name,date,label,filing)):
                 item=QTableWidgetItem(value);item.setToolTip('\n'.join((row.source,row.message)));self.table.setItem(index,column,item)
                 if column==2:item.setData(STATE_ROLE,level)
+            action=QTableWidgetItem()
+            if row.status!='imported':action.setToolTip(ExchangeTexts.tr("Delete the copy in the handoff folder and forget this order. The original stays unchanged."))
+            self.table.setItem(index,CANCEL_COLUMN,action)
         from .theme import interactive_table
         interactive_table(self.table,fill=3,key='external-ocr-open-files')
         for column,width in ((0,300),(1,140),(2,160)):self.table.setColumnWidth(column,width)
@@ -604,7 +697,4 @@ class ExchangePanel(QWidget):
                     if row:self.completed_rows.append(replace(row,status=IMPORTED,message=result.output,result=result.output))
             self.show_rows(());self.present_jobs(jobs)
         self.start(operation,ExchangeTexts.tr("External OCR taken over. Exchange files were removed."),done,show_results=True)
-    def open_export(self):
-        from .. import external
-        try:external.open_file(self.folders()[0])
-        except (OSError,ConfigurationError):self.status.setText(ExchangeTexts.tr("The export folder could not be opened."))
+    def open_export(self):self.open_place(self.folders()[0],ExchangeTexts.tr("The export folder could not be opened."))
