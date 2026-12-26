@@ -97,10 +97,12 @@ class ManualTests(unittest.TestCase):
         german = README_DE.read_text(encoding='utf-8')
         english = README_EN.read_text(encoding='utf-8')
         self.assertEqual(heading_levels(german), heading_levels(english))
-        for text, manual in ((german, DE_MANUAL), (english, EN_MANUAL)):
+        for text, manual, ocr in ((german, DE_MANUAL, 'pdf-pruefung.md'), (english, EN_MANUAL, 'pdf-check.md')):
             manual_links = [link for link in LINK.findall(text)
                             if link.startswith(('docs/handbuch/', 'docs/manual/'))]
-            self.assertEqual(manual_links, [(manual / 'README.md').relative_to(ROOT).as_posix()] * 2)
+            # Link line at the top, OCR chapter, installation, "More".
+            self.assertEqual(manual_links, [(manual / name).relative_to(ROOT).as_posix()
+                                            for name in ('README.md', ocr, 'README.md', 'README.md')])
 
 
 def installer_sections(raw):
