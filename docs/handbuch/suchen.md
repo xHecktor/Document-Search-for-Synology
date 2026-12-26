@@ -41,7 +41,10 @@ in der Sprache der Oberfläche.
 
 Platzhalter am Wortanfang (`?echnung`) und unscharfe Suche (`Rechnung~`) sind auf
 der NAS sehr langsam und liefern meist nichts. Die App warnt davor. F1 öffnet die
-Suchhilfe mit allen Beispielen, auch für Datumsangaben.
+Suchhilfe mit allen Beispielen, auch für Datumsangaben; **+** setzt ein Beispiel in
+das Suchfeld.
+
+![Suchhilfe unter dem Suchfeld mit Beispielen und Erklärung](../images/de/search-help.png)
 
 ## Ähnliche Begriffe
 
@@ -57,10 +60,22 @@ sollen; Enter übernimmt sie.
 
 ## Suchfilter
 
-**+ Suchfilter** schränkt schon die Abfrage an die NAS ein: Dateityp, Endung,
-Ordner, Datum, Größe, Autor und mehr. **Alle bearbeiten …** zeigt alle
-Bedingungen; mehrere lassen sich zu einer ODER-Gruppe zusammenfassen. Suchfilter
-wirken erst beim nächsten **Suchen**.
+**+ Suchfilter** schränkt schon die Abfrage an die NAS ein. Die Auswahl ist nach
+Allgemein, Dokument, Foto und weiteren Bereichen gegliedert; das Feld oben sucht darin.
+
+![Auswahl der Suchfilter, geöffnet über „+ Suchfilter“](../images/de/search-filter-add.png)
+
+Jeder Suchfilter steht danach als Kärtchen unter dem Suchfeld. Der Stift ändert ihn,
+✕ entfernt ihn. Die Zeile **Gesucht wird:** fasst Suchtext und Suchfilter zusammen.
+Suchfilter wirken erst beim nächsten **Suchen**.
+
+![Drei Suchfilter als Kärtchen: Endung, Änderungsdatum und Autor](../images/de/search-filter-chips.png)
+
+**Alle bearbeiten …** zeigt alle Bedingungen in einem Fenster. Treffer müssen alle
+Bedingungen erfüllen; mit **+ ODER-Gruppe** genügt eine aus der Gruppe. Unten steht
+die ganze Bedingung als Satz.
+
+![Fenster mit allen Bedingungen der Suche](../images/de/search-filter-editor.png)
 
 Strg+Klick markiert Suchfilter für eine ODER-Gruppe. Solange weniger als zwei
 oder mehr als acht passende Bedingungen markiert sind, nennt die Leiste neben
@@ -72,8 +87,10 @@ grenzen die schon geladenen Treffer ein, ohne die NAS zu fragen.
 
 ## Meine Suchen und Verlauf
 
+![Menü „Meine Suchen“ mit zwei gespeicherten Suchen](../images/de/saved-searches.png)
+
 - **Strg+S** speichert die aktuelle Suche samt Filtern unter einem Namen.
-- **Meine Suchen ▾** lädt gespeicherte Suchen. Laden startet nicht automatisch;
+- **Meine Suchen** lädt gespeicherte Suchen. Laden startet nicht automatisch;
   erst **Suchen** fragt die NAS.
 - Der Pfeil ▼ im Suchfeld (oder F4) zeigt die letzten Suchen. Getippter Text hat
   Vorrang: Enter sucht nach deinem Text, außer du wählst mit Pfeiltaste oder Maus

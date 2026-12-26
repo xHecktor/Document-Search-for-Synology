@@ -2,115 +2,38 @@
 
 English · [Deutsch](README.de.md)
 
-**Find any document on your Synology in seconds, right from Windows.**
-
-Document Search for Synology is a Windows app for the full-text search of Synology
-Universal Search. Type a word, see all matching files on the NAS at once, look at the
-preview and open the document with a double click, whether it is stored locally,
-synced by Synology Drive or only on the NAS.
+A Windows program for searching with Synology Universal Search. It queries the search index
+of the NAS and shows results, previews and file locations on the desktop.
 
 ![Main window with a search for "Invoice", the result list and a PDF preview](docs/images/en/main-window.png)
 
-[What it does](#why) · [Scanned PDFs and OCR](#make-scanned-pdfs-searchable) · [Installation](#ready-in-three-steps) ·
-[Privacy](#privacy) · [Manual](docs/manual/README.md)
+## Features
 
-## Why?
+- **Search** in file names and contents, with AND, OR, NOT, phrases and wildcards
+- **Search filters** for the query to the NAS: file type, folder, date, size, author and more
+- **Result filters** for the loaded results, without a new query
+- **Related terms**, translations and correction of typing errors
+- **Saved searches** and search history
+- **Preview** of PDF, Office, spreadsheets, images and text, with the search term highlighted
+- **Opening files** from the Synology Drive folder, through a network share or as a download
+- **Synology Drive and Photos:** shared files, photos by album, person, place and date
+- **Several NAS accounts**, searched separately or together
+- **PDF audit and OCR:** find PDFs without text and add it, with Tesseract, PaddleOCR or
+  ABBYY Hot Folder
 
-Universal Search already indexes everything on the NAS, file names and contents. In the
-browser, however, searching is awkward: a small list, no real preview, and every file has
-to be downloaded first. This app turns it into a fast search on the desktop.
+## Screenshots
 
-- **Full text, not just file names:** finds the invoice even if the company name appears
-  only inside the PDF.
-- **Preview without opening:** PDF, Office, images, text and spreadsheets inside the app,
-  with the search word highlighted.
-- **Opens the file where it is:** locally, in the Synology Drive folder, through the network
-  share or as a download from the NAS. Large files only after asking, with separate limits
-  when you are away from home.
-- **Scanned PDFs become searchable:** the app finds PDFs without text and adds it with OCR,
-  on your own PC.
-- **Related terms:** a search for "invoice" can also find "invoices" and "bill".
-- **No second index, no cloud:** the app uses the index on the NAS. Search texts and
-  documents do not leave your network.
-
-## Make scanned PDFs searchable
-
-A scanned contract is only a picture. Universal Search cannot read it, so you find it by its file
-name at best. The window **PDF audit and OCR** solves this in three steps. OCR means that a program
-recognizes the letters in the picture; the text then lies invisibly above the page, and the page
-looks the same as before.
-
-**1. Find the PDFs without text.** Choose folders and check them. For every PDF you see whether it is
-searchable, partly searchable or without text, and which pages are affected. The app also notices
-text layers that are unreadable or do not match the page.
-
-![Check results: contracts and certificates without text, with page list and preview](docs/images/en/pdf-check.png)
-
-**2. Recognize the text.** Mark the PDFs, choose the languages and start. The recognition runs on your
-PC with Tesseract or PaddleOCR; no document is uploaded. You decide where the result goes: next to the
-original, into a subfolder, into a folder of its own, or in place of the original, which is then kept
-as a backup.
-
-![OCR in the app: engine, languages, text layer and where the result is stored](docs/images/en/ocr-in-app.png)
-
-**3. Check the result.** Every file shows how many pages received text. The preview shows the
-recognized text at its place on the page, and one click switches to the original. After the next
-indexing run on the NAS, Universal Search finds the contents.
-
-![OCR results with the recognized text in the preview](docs/images/en/ocr-results.png)
-
-**You already use ABBYY FineReader?** Then hand the PDFs over to a Hot Folder task. The app shows for
-every file whether it is waiting, in progress or returned, files the results in the right place, and
-tells you when Hot Folder is not running. Single files can be canceled.
-
-![Handoff to an ABBYY Hot Folder with the state of every file](docs/images/en/ocr-abbyy.png)
-
-Step by step: [PDF audit and OCR](docs/manual/pdf-check.md) in the manual.
-
-## More features
-
-### Find what is meant, not only what is typed
-
-Click a word below the search box to add related terms, translations or your own terms. The app
-suggests corrections for typing errors and also finds other spellings.
-
-![Menu of a search word with related terms](docs/images/en/related-terms.png)
-
-### Result filters, saved searches and Synology Drive
-
-- Narrow results by file type, folder, availability or source without a new search on the NAS.
-- Save frequent searches and start them again with one click.
-- Also files that others shared with you in Synology Drive.
-- Several NAS accounts side by side, for example a work and a private account, with one search
-  across all of them.
-
-### Synology Photos
-
-Photos from your personal and shared space in Synology Photos appear in the same search. Narrow
-them by album, place, tag, person or date, or show them on a map.
-
-### Settings that make sense
-
-How large may a file be before the app asks? At home it can be more than on the road. The
-app detects where you are.
-
-![Size limits at home and away](docs/images/en/settings-files.png)
-
-## Ready in three steps
-
-1. **Install:** get the installer from the
-   [releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) and run it; Python or Git are not needed.
-   To start from the source code instead: install Python 3.12 (64-bit) from python.org, download this repository (green **Code**
-   button → **Download ZIP**, or `git clone`) and run `start.cmd`. The first start sets up
-   everything else.
-2. **Connect to the NAS:** the setup assistant asks for the DSM address and user account.
-   The password is stored in the Windows Credential Manager.
-3. **Search.** Everything else is in the [manual](docs/manual/README.md).
-
-![Setup assistant on first start](docs/images/en/setup-assistant.png)
-
-Optionally the setup assistant maps NAS folders to Windows folders and sets up helper
-programs such as LibreOffice (Office preview) or Tesseract (OCR), each only after you confirm.
+| Search filters | Result filters |
+|---|---|
+| ![Window with three search conditions](docs/images/en/search-filter-editor.png) | ![Result list narrowed to PDF files since 2026](docs/images/en/result-filters.png) |
+| **Related terms** | **Search help** |
+| ![Menu of a search word with related terms](docs/images/en/related-terms.png) | ![Search help with examples of the query syntax](docs/images/en/search-help.png) |
+| **Tiles** | **Context menu** |
+| ![Results as tiles with a preview](docs/images/en/view-tiles.png) | ![Context menu of a result](docs/images/en/result-menu.png) |
+| **Settings: accounts** | **Settings: size limits** |
+| ![Settings with two NAS accounts](docs/images/en/settings-accounts.png) | ![Settings for preview, opening and cache](docs/images/en/settings-files.png) |
+| **PDF audit** | **Setup guide** |
+| ![Check results with PDFs without text](docs/images/en/pdf-check.png) | ![Setup guide on first start](docs/images/en/setup-assistant.png) |
 
 ## Requirements
 
@@ -118,6 +41,33 @@ programs such as LibreOffice (Office preview) or Tesseract (OCR), each only afte
 - Synology NAS with the **Universal Search** package and the folders you want indexed
   (DSM → Universal Search → Indexed folders)
 - a DSM user account with access to these folders
+
+## Installation
+
+1. Download the installer from the
+   [releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) and
+   run it.
+2. Enter the DSM address and user account in the setup guide. Windows stores the password in
+   the Credential Manager.
+3. Optionally assign storage locations and set up additional programs, such as LibreOffice for
+   Office previews.
+
+From source: install Python 3.12 (64-bit) from python.org, download this repository and run
+`start.cmd`. The first start sets up the environment.
+
+## Manual
+
+| Page | Contents |
+|---|---|
+| [Setup](docs/manual/setup.md) | Installation, connection, storage locations |
+| [Searching](docs/manual/searching.md) | Query syntax, search filters, related terms, saved searches |
+| [Result filters](docs/manual/result-filters.md) | Narrow down loaded results |
+| [Preview and opening files](docs/manual/preview-and-opening.md) | Views, preview, storage status, downloads |
+| [Settings](docs/manual/settings.md) | All sections of the settings |
+| [PDF audit and OCR](docs/manual/pdf-check.md) | Check PDFs and add text |
+
+All pages: [table of contents](docs/manual/README.md). In the app, **Help → Manual** opens the
+same pages.
 
 ## Privacy
 
@@ -137,13 +87,13 @@ There is no telemetry and no cloud AI. The app connects to the internet only for
 Credentials are kept by Windows, settings and cache in your user profile. "Share diagnostics"
 removes file names, paths, search words, host names and user names unless you choose otherwise.
 
-## More
+## Development
 
-- [Manual](docs/manual/README.md): setup, searching, preview, size limits, OCR, shortcuts
-- [Changes per version](CHANGELOG.md)
+The rules for contributions are in [AGENTS.md](AGENTS.md), changes per version in the
+[changelog](CHANGELOG.md). The screenshots show invented sample data and are generated with
+`python scripts/github_images.py docs/images`.
 
-License: [MIT](LICENSE). Synology, DSM and Universal Search are trademarks of Synology Inc.
-This project is independent and not affiliated with Synology.
+## License
 
-<sub>All images show invented sample data. Regenerate them with
-`python scripts/github_images.py docs/images`.</sub>
+[MIT](LICENSE). Synology, DSM and Universal Search are trademarks of Synology Inc. This project
+is independent and not affiliated with Synology.

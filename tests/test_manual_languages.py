@@ -16,7 +16,8 @@ README_DE = ROOT / 'README.de.md'
 README_EN = ROOT / 'README.md'
 # German page (the published version 0.47.0 links to docs/handbuch/, so its names stay): English page.
 MANUAL_FILES = {
-    'README.md': 'README.md', 'einrichten.md': 'setup.md', 'fehlerbehebung.md': 'troubleshooting.md',
+    'README.md': 'README.md', 'einrichten.md': 'setup.md',
+    'einstellungen.md': 'settings.md', 'fehlerbehebung.md': 'troubleshooting.md',
     'groessengrenzen.md': 'size-limits.md', 'mehrere-konten.md': 'multiple-accounts.md',
     'pdf-pruefung.md': 'pdf-check.md', 'suchen.md': 'searching.md', 'tastenkuerzel.md': 'shortcuts.md',
     'trefferfilter.md': 'result-filters.md', 'vorschau-und-oeffnen.md': 'preview-and-opening.md',
@@ -97,12 +98,14 @@ class ManualTests(unittest.TestCase):
         german = README_DE.read_text(encoding='utf-8')
         english = README_EN.read_text(encoding='utf-8')
         self.assertEqual(heading_levels(german), heading_levels(english))
-        for text, manual, ocr in ((german, DE_MANUAL, 'pdf-pruefung.md'), (english, EN_MANUAL, 'pdf-check.md')):
+        # Table of the manual pages, then its table of contents.
+        pages = ('einrichten.md', 'suchen.md', 'trefferfilter.md', 'vorschau-und-oeffnen.md',
+                 'einstellungen.md', 'pdf-pruefung.md', 'README.md')
+        for text, manual, names in ((german, DE_MANUAL, pages),
+                                    (english, EN_MANUAL, [MANUAL_FILES[name] for name in pages])):
             manual_links = [link for link in LINK.findall(text)
                             if link.startswith(('docs/handbuch/', 'docs/manual/'))]
-            # Link line at the top, OCR chapter, installation, "More".
-            self.assertEqual(manual_links, [(manual / name).relative_to(ROOT).as_posix()
-                                            for name in ('README.md', ocr, 'README.md', 'README.md')])
+            self.assertEqual(manual_links, [(manual / name).relative_to(ROOT).as_posix() for name in names])
 
 
 def installer_sections(raw):

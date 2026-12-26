@@ -8,6 +8,8 @@ beim Start das Hauptkonto. Aus der Kontoliste in der Statusleiste oder über
 **Datei → NAS-Konten** lässt sich ein anderes Konto aktivieren, anmelden
 oder abmelden.
 
+![Einstellungen, Seite Konten, mit zwei NAS-Konten](../images/de/settings-accounts.png)
+
 Jedes Konto hat eine eigene Sitzung und eigene Zuordnungen unter
 **Speicherorte** und **Netzwerkfreigaben**. Suchverlauf, gespeicherte Suchen
 und der Download-Zwischenspeicher gehören ebenfalls zum jeweiligen Konto.

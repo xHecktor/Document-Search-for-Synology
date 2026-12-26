@@ -54,7 +54,8 @@ Beim ersten Start öffnet sich die Einrichtungshilfe, später über **Hilfe**.
    Auswahl, aus den offiziellen Quellen, und prüft Herkunft und Signatur.
 5. **Fertig.** Die Haken links zeigen, was eingerichtet ist.
 
-Alles lässt sich später unter **Werkzeuge → Einstellungen** ändern.
+Alles lässt sich später unter **Werkzeuge → Einstellungen** ändern. Die Seite
+[Einstellungen](einstellungen.md) beschreibt jeden Bereich.
 
 Unter **Werkzeuge → Einstellungen → Speicherorte** bleiben die zuletzt geprüften
 Freigaben und Windows-Pfade beim erneuten Öffnen bis zu fünf Minuten sichtbar.
