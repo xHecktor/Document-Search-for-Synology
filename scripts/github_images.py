@@ -1,9 +1,13 @@
-"""Images for the GitHub page from invented example data (no NAS, no real files).
+"""Images for the GitHub page and the manual from invented example data (no NAS, no real files).
 
-Usage: QT_QPA_PLATFORM=offscreen python scripts/github_images.py <output folder>
+Usage: QT_QPA_PLATFORM=offscreen python scripts/github_images.py docs/images
+Writes one folder per language (``en``, ``de``), each made by its own process, so that dates follow the language too.
+One language only: --language en docs/images/en
 Only the language menu in both languages: --language-menu <output folder>
 """
 import io
+import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -27,7 +31,7 @@ from document_search.ui.theme import apply_application_style
 WIDTH, HEIGHT = 1600, 900
 
 # Invented files; names, companies and places are made up.
-FILES = (
+FILES_DE = (
     ('Rechnung Elektro Sonnenschein 2026-0417.pdf', '/home/Drive/Haus/Rechnungen', 'pdf', 184_320, '2026-04-17'),
     ('Rechnung Fahrradwerkstatt Kettenblatt.pdf', '/home/Drive/Fahrrad', 'pdf', 96_256, '2026-06-02'),
     ('Beispielrechnungen Tabelle.xlsx', '/home/Drive/Finanzen', 'xlsx', 41_984, '2026-01-11'),
@@ -41,42 +45,117 @@ FILES = (
     ('Rechnungsnummern Kreis.csv', '/home/Drive/Verein', 'csv', 6_144, '2026-02-19'),
     ('Rechnung Heizungswartung.pdf', '/home/Drive/Haus/Heizung', 'pdf', 133_120, '2025-10-06'),
 )
+FILES_EN = (
+    ('Invoice electrician kitchen 2026-0417.pdf', '/home/Drive/House/Invoices', 'pdf', 184_320, '2026-04-17'),
+    ('Invoice bicycle repair.pdf', '/home/Drive/Bicycle', 'pdf', 96_256, '2026-06-02'),
+    ('Example invoices table.xlsx', '/home/Drive/Finance', 'xlsx', 41_984, '2026-01-11'),
+    ('Invoice bathroom renovation.pdf', '/home/Drive/House/Bathroom', 'pdf', 1_245_184, '2025-11-28'),
+    ('Invoice garden work.pdf', '/home/Drive/House/Garden', 'pdf', 210_944, '2026-05-09'),
+    ('Electricity 2025 with invoice.pdf', '/home/Drive/House/Energy', 'pdf', 362_496, '2026-02-03'),
+    ('Invoice holiday apartment.pdf', '/home/Drive/Holiday/2026', 'pdf', 158_720, '2026-07-21'),
+    ('Invoice template club.docx', '/home/Drive/Club', 'docx', 27_648, '2025-09-14'),
+    ('Receipt invoice tools.jpg', '/home/Photos/Receipts', 'jpg', 2_621_440, '2026-03-30'),
+    ('Invoice veterinarian.pdf', '/home/Drive/Pets', 'pdf', 88_064, '2026-08-12'),
+    ('Invoice numbers.csv', '/home/Drive/Club', 'csv', 6_144, '2026-02-19'),
+    ('Invoice heating maintenance.pdf', '/home/Drive/House/Heating', 'pdf', 133_120, '2025-10-06'),
+)
+
+INVOICE_DE = dict(
+    company='Elektro Sonnenschein', address='Beispielweg 7 · 12345 Musterstadt · Beispieldaten',
+    title='Rechnung Nr. 2026-0417', dates='Rechnungsdatum: 17.04.2026    Leistungsdatum: 14.04.2026',
+    rows=(('Pos.', 'Leistung', 'Menge', 'Betrag'), ('1', 'Austausch Unterverteilung Küche', '1', '412,00 €'),
+          ('2', 'Steckdosen Arbeitsplatte (Doppel)', '4', '196,00 €'),
+          ('3', 'Fehlerstromschutzschalter prüfen', '1', '58,00 €'), ('4', 'Anfahrt', '1', '35,00 €')),
+    sums=(('Netto', '701,00 €'), ('USt. 19 %', '133,19 €')), total=('Rechnungsbetrag', '834,19 €'),
+    note='Zahlbar innerhalb von 14 Tagen ohne Abzug. Diese Rechnung ist ein erfundenes Beispiel.')
+INVOICE_EN = dict(
+    company='Example Electrician', address='7 Example Street · Example Town · sample data',
+    title='Invoice no. 2026-0417', dates='Invoice date: 17 April 2026    Date of work: 14 April 2026',
+    rows=(('No.', 'Work', 'Quantity', 'Amount'), ('1', 'Replace the kitchen fuse box', '1', '€412.00'),
+          ('2', 'Double sockets for the worktop', '4', '€196.00'),
+          ('3', 'Test the circuit breaker', '1', '€58.00'), ('4', 'Travel', '1', '€35.00')),
+    sums=(('Net', '€701.00'), ('VAT 19 %', '€133.19')), total=('Invoice total', '€834.19'),
+    note='Payable within 14 days. This invoice is an invented example.')
+
+CONTRACT_DE = dict(
+    lines=('Zwischen Max Mustermann, Beispielweg 3, 12345 Musterstadt (Verkäufer)',
+           'und Erika Beispiel, Musterallee 9, 12345 Musterstadt (Käuferin)',
+           'wird folgender Vertrag geschlossen.', '',
+           '§ 1 Gegenstand', 'Verkauft wird ein Personenkraftwagen, Erstzulassung 2019, 84.000 km.', '',
+           '§ 2 Kaufpreis', 'Der Kaufpreis beträgt 12.500 Euro und ist bei Übergabe fällig.', '',
+           '§ 3 Gewährleistung', 'Das Fahrzeug wird unter Ausschluss der Sachmängelhaftung verkauft.', '',
+           'Dieses Dokument ist ein erfundenes Beispiel.'),
+    page='Seite', left='Ort, Datum, Unterschrift Verkäufer', right='Ort, Datum, Unterschrift Käuferin')
+CONTRACT_EN = dict(
+    lines=('Between Max Example, 3 Example Street, Example Town (seller)',
+           'and Erika Example, 9 Example Road, Example Town (buyer)',
+           'the following contract is concluded.', '',
+           '1. Subject', 'The seller sells a used car, first registered in 2019, 84,000 km.', '',
+           '2. Price', 'The price is 12,500 euros, payable on handover.', '',
+           '3. Warranty', 'The car is sold as seen, without any warranty.', '',
+           'This document is an invented example.'),
+    page='Page', left='Place, date, signature of the seller', right='Place, date, signature of the buyer')
+
+# Scans for the PDF check: file name, result, pages, pages without text.
+SCANS_DE = (('Kaufvertrag Gebrauchtwagen.pdf', 'none', 3, (1, 2, 3)),
+            ('Mietvertrag Wohnung Beispielstraße.pdf', 'partial', 12, (4, 5)),
+            ('Rechnung Elektro Sonnenschein 2026-0417.pdf', 'text', 1, ()),
+            ('Garantiekarte Waschmaschine.pdf', 'none', 1, (1,)),
+            ('Zeugnis Grundschule (Beispiel).pdf', 'none', 2, (1, 2)),
+            ('Bedienungsanleitung Rasenmäher.pdf', 'text', 48, ()),
+            ('Versicherungsschein Hausrat.pdf', 'partial', 6, (6,)))
+SCANS_EN = (('Contract used car.pdf', 'none', 3, (1, 2, 3)),
+            ('Lease contract apartment.pdf', 'partial', 12, (4, 5)),
+            ('Invoice electrician kitchen 2026-0417.pdf', 'text', 1, ()),
+            ('Warranty card washing machine.pdf', 'none', 1, (1,)),
+            ('School report (example).pdf', 'none', 2, (1, 2)),
+            ('Manual lawn mower.pdf', 'text', 48, ()),
+            ('Household insurance.pdf', 'partial', 6, (6,)))
+
+SETS = {
+    'de': dict(word='Rechnung', files=FILES_DE, invoice=INVOICE_DE, contract=CONTRACT_DE, scans=SCANS_DE,
+               folder=r'D:\Beispiele\Scans', inbox=r'D:\Beispiele\Hotfolder', outbox=r'D:\Beispiele\Hotfolder Ausgabe',
+               task='Archiv', locale='de_DE.UTF-8'),
+    'en': dict(word='Invoice', files=FILES_EN, invoice=INVOICE_EN, contract=CONTRACT_EN, scans=SCANS_EN,
+               folder=r'D:\Examples\Scans', inbox=r'D:\Examples\Hotfolder', outbox=r'D:\Examples\Hotfolder output',
+               task='Archive', locale='en_GB.UTF-8'),
+}
+DATA = SETS['de']
 
 
 class ExampleService(DemoService):
     def search(self, keyword, mode, offset, cancelled, *, size=None, filters=None, query_id=None, query_serial=None):
         size = self.config.page_size if size is None else size
-        rows = FILES[offset:offset + size]
+        rows = DATA['files'][offset:offset + size]
         hits = tuple(SearchHit(name, f'{folder}/{name}', '', False, extension, length, modified)
                      for name, folder, extension, length, modified in rows)
-        return SearchResults(SearchPage(hits, len(FILES), offset, size), (None,) * len(hits), keyword, mode)
+        return SearchResults(SearchPage(hits, len(DATA['files']), offset, size), (None,) * len(hits), keyword, mode)
 
     def preview(self, hit, cancelled):
         return Preview('pdf', invoice_pdf())
 
 
-def invoice_pdf(count=1):
+def new_page():
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
     data = io.BytesIO()
-    page = canvas.Canvas(data, pagesize=A4)
-    width, height = A4
+    return data, canvas.Canvas(data, pagesize=A4), A4
+
+
+def invoice_pdf():
+    from reportlab.lib.units import mm
+    texts = DATA['invoice']
+    data, page, (_, height) = new_page()
     page.setFont('Helvetica-Bold', 16)
-    page.drawString(20 * mm, height - 30 * mm, 'Elektro Sonnenschein')
+    page.drawString(20 * mm, height - 30 * mm, texts['company'])
     page.setFont('Helvetica', 9)
-    page.drawString(20 * mm, height - 36 * mm, 'Beispielweg 7 · 12345 Musterstadt · Beispieldaten')
+    page.drawString(20 * mm, height - 36 * mm, texts['address'])
     page.setFont('Helvetica-Bold', 13)
-    page.drawString(20 * mm, height - 60 * mm, 'Rechnung Nr. 2026-0417')
+    page.drawString(20 * mm, height - 60 * mm, texts['title'])
     page.setFont('Helvetica', 10)
-    page.drawString(20 * mm, height - 68 * mm, 'Rechnungsdatum: 17.04.2026    Leistungsdatum: 14.04.2026')
-    rows = (('Pos.', 'Leistung', 'Menge', 'Betrag'),
-            ('1', 'Austausch Unterverteilung Küche', '1', '412,00 €'),
-            ('2', 'Steckdosen Arbeitsplatte (Doppel)', '4', '196,00 €'),
-            ('3', 'Fehlerstromschutzschalter prüfen', '1', '58,00 €'),
-            ('4', 'Anfahrt', '1', '35,00 €'))
+    page.drawString(20 * mm, height - 68 * mm, texts['dates'])
     y = height - 85 * mm
-    for number, (pos, text, amount, price) in enumerate(rows):
+    for number, (pos, text, amount, price) in enumerate(texts['rows']):
         page.setFont('Helvetica-Bold' if number == 0 else 'Helvetica', 10)
         page.drawString(20 * mm, y, pos)
         page.drawString(35 * mm, y, text)
@@ -85,51 +164,82 @@ def invoice_pdf(count=1):
         y -= 8 * mm
     page.line(20 * mm, y + 4 * mm, 190 * mm, y + 4 * mm)
     page.setFont('Helvetica', 10)
-    for label, value in (('Netto', '701,00 €'), ('USt. 19 %', '133,19 €')):
+    for label, value in texts['sums']:
         page.drawString(120 * mm, y - 2 * mm, label)
         page.drawRightString(190 * mm, y - 2 * mm, value)
         y -= 7 * mm
     page.setFont('Helvetica-Bold', 11)
-    page.drawString(120 * mm, y - 2 * mm, 'Rechnungsbetrag')
-    page.drawRightString(190 * mm, y - 2 * mm, '834,19 €')
+    page.drawString(120 * mm, y - 2 * mm, texts['total'][0])
+    page.drawRightString(190 * mm, y - 2 * mm, texts['total'][1])
     page.setFont('Helvetica', 9)
-    page.drawString(20 * mm, 40 * mm, 'Zahlbar innerhalb von 14 Tagen ohne Abzug. Diese Rechnung ist ein erfundenes Beispiel.')
+    page.drawString(20 * mm, 40 * mm, texts['note'])
     page.showPage()
-    for number in range(2, count + 1):
-        page.setFont('Helvetica', 11)
-        page.drawString(20 * mm, height - 30 * mm, f'Seite {number}: eingescanntes Beispiel ohne Textebene')
+    page.save()
+    return data.getvalue()
+
+
+def document_pdf(title, count, *, scans=()):
+    """A contract; with page pictures in ``scans`` the text lies invisibly above them, like after OCR."""
+    from reportlab.lib.units import mm
+    from reportlab.lib.utils import ImageReader
+    texts = DATA['contract']
+    data, page, (width, height) = new_page()
+
+    def write(x, y, text, font, size):
+        line = page.beginText(x, y)
+        line.setFont(font, size)
+        line.setTextRenderMode(3 if scans else 0)
+        line.textOut(text)
+        page.drawText(line)
+
+    for number in range(1, count + 1):
+        if scans:
+            page.drawImage(ImageReader(io.BytesIO(scans[number - 1])), 0, 0, width, height)
+        else:
+            page.line(20 * mm, 50 * mm, 80 * mm, 50 * mm)
+            page.line(120 * mm, 50 * mm, 180 * mm, 50 * mm)
+        heading = title if number == 1 else f'{title} · {texts["page"]} {number}'
+        write(20 * mm, height - 30 * mm, heading, 'Helvetica-Bold', 15)
+        for index, line in enumerate(texts['lines']):
+            write(20 * mm, height - (45 + 6 * index) * mm, line, 'Helvetica', 10)
+        write(20 * mm, 45 * mm, texts['left'], 'Helvetica', 8)
+        write(120 * mm, 45 * mm, texts['right'], 'Helvetica', 8)
         page.showPage()
     page.save()
     return data.getvalue()
 
 
-def document_pdf(title, count):
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
-    data = io.BytesIO()
-    page = canvas.Canvas(data, pagesize=A4)
-    width, height = A4
-    lines = ('Zwischen Max Mustermann, Beispielweg 3, 12345 Musterstadt (Verkäufer)',
-             'und Erika Beispiel, Musterallee 9, 12345 Musterstadt (Käuferin)',
-             'wird folgender Vertrag geschlossen.', '',
-             '§ 1 Gegenstand', 'Verkauft wird ein Personenkraftwagen, Erstzulassung 2019, 84.000 km.', '',
-             '§ 2 Kaufpreis', 'Der Kaufpreis beträgt 12.500 Euro und ist bei Übergabe fällig.', '',
-             '§ 3 Gewährleistung', 'Das Fahrzeug wird unter Ausschluss der Sachmängelhaftung verkauft.', '',
-             'Dieses Dokument ist ein erfundenes Beispiel.')
-    for number in range(1, count + 1):
-        page.setFont('Helvetica-Bold', 15)
-        page.drawString(20 * mm, height - 30 * mm, title if number == 1 else f'{title} · Seite {number}')
-        page.setFont('Helvetica', 10)
-        y = height - 45 * mm
-        for line in lines:
-            page.drawString(20 * mm, y, line)
-            y -= 6 * mm
-        page.line(20 * mm, 50 * mm, 80 * mm, 50 * mm)
-        page.line(120 * mm, 50 * mm, 180 * mm, 50 * mm)
-        page.setFont('Helvetica', 8)
-        page.drawString(20 * mm, 45 * mm, 'Ort, Datum, Unterschrift Verkäufer')
-        page.drawString(120 * mm, 45 * mm, 'Ort, Datum, Unterschrift Käuferin')
+def page_pictures(pdf):
+    """Every page as a slightly tinted picture, as a scanner delivers it."""
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QSize
+    from PySide6.QtGui import QColor, QImage, QPainter
+    from PySide6.QtPdf import QPdfDocument
+    source = QBuffer()
+    source.setData(QByteArray(pdf))
+    source.open(QIODevice.OpenModeFlag.ReadOnly)
+    document = QPdfDocument()
+    document.load(source)
+    size = QSize(1240, 1754)
+    result = []
+    for number in range(document.pageCount()):
+        image = QImage(size, QImage.Format.Format_RGB32)
+        image.fill(QColor('#f4f1e8'))
+        with QPainter(image) as painter:
+            painter.drawImage(0, 0, document.render(number, size))
+        target = QBuffer()
+        target.open(QIODevice.OpenModeFlag.WriteOnly)
+        image.save(target, 'JPG', 82)
+        result.append(bytes(target.data()))
+    document.close()
+    return result
+
+
+def scan_pdf(title, count):
+    """Pictures only, no text: what a scanner writes."""
+    from reportlab.lib.utils import ImageReader
+    data, page, size = new_page()
+    for picture in page_pictures(document_pdf(title, count)):
+        page.drawImage(ImageReader(io.BytesIO(picture)), 0, 0, *size)
         page.showPage()
     page.save()
     return data.getvalue()
@@ -143,23 +253,39 @@ def settle(app, seconds):
 
 
 def main(output):
+    """Both languages, one process each."""
+    for language, data in SETS.items():
+        environment = {**os.environ, 'LC_ALL': data['locale'], 'LANG': data['locale']}
+        subprocess.run([sys.executable, __file__, '--language', language, str(Path(output) / language)],
+                       check=True, env=environment)
+
+
+def one_language(language, output):
+    global DATA
+    from document_search.i18n import using_language
+
+    DATA = SETS[language]
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
+    with using_language(app, language):
+        pictures(app, language, output)
 
+
+def pictures(app, language, output):
     class Screen:
         def availableGeometry(self):
             return QRect(0, 0, WIDTH, HEIGHT)
 
     with tempfile.TemporaryDirectory() as directory:
-        config = Config(result_view='compact', preview_information='tabs')
+        config = Config(result_view='compact', preview_information='tabs', ui_language=language)
         with patch.object(QApplication, 'primaryScreen', return_value=Screen()):
             window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'),
                                 service=ExampleService(config), demo=True)
         window.resize(WIDTH, HEIGHT)
         window.show()
-        window.search_input.setText('Rechnung')
+        window.search_input.setText(DATA['word'])
         window.start_search()
         deadline = time.monotonic() + 5
         while (window.jobs or window.prefetch_pending) and time.monotonic() < deadline:
@@ -174,8 +300,8 @@ def main(output):
         window.grab().save(str(output / 'main-window.png'))
         audit_window(app, Path(directory), output, window.config)
         settings_window(app, window, output)
+        word_menu(app, window, Path(directory), output)
         setup_window(app, window, output)
-        return window, app
 
 
 def language_menu(output):
@@ -233,35 +359,27 @@ def audit_window(app, directory, output, config):
     from document_search.ui.pdf_audit_dialog import PdfAuditDialog
     folder = directory / 'Scans'
     folder.mkdir()
-    rows = (('Kaufvertrag Gebrauchtwagen.pdf', 'none', 3, (1, 2, 3)),
-            ('Mietvertrag Wohnung Beispielstraße.pdf', 'partial', 12, (4, 5)),
-            ('Rechnung Elektro Sonnenschein 2026-0417.pdf', 'text', 1, ()),
-            ('Garantiekarte Waschmaschine.pdf', 'none', 1, (1,)),
-            ('Zeugnis Grundschule (Beispiel).pdf', 'none', 2, (1, 2)),
-            ('Bedienungsanleitung Rasenmäher.pdf', 'text', 48, ()),
-            ('Versicherungsschein Hausrat.pdf', 'partial', 6, (6,)))
+    rows = DATA['scans']
     settings = QSettings(str(directory / 'layout.ini'), QSettings.Format.IniFormat)
     dialog = PdfAuditDialog(directory / 'audit.sqlite', settings, config=config)
     for name, status, pages, missing in rows:
         path = folder / name
-        path.write_bytes(invoice_pdf() if name.startswith('Rechnung') else document_pdf(name[:-4], min(pages, 3)))
+        make = scan_pdf if status == 'none' else document_pdf
+        path.write_bytes(invoice_pdf() if name.startswith(DATA['word']) else make(name[:-4], min(pages, 3)))
         dialog.model.add(PdfResult(str(path), status, pages=pages, no_text=missing, image_pages=missing))
     dialog.filters.choose('status', 'all')
-    dialog.roots.addItem(r'D:\Beispiele\Scans')
+    dialog.roots.addItem(DATA['folder'])
     from document_search.ui.pdf_audit_marks import FILE_COLUMN
     dialog.resize(1440, 900)
     dialog.show()
     settle(app, 0.5)
     for row in range(dialog.proxy.rowCount()):
-        if dialog.proxy.index(row, FILE_COLUMN).data().startswith('Kaufvertrag'):
+        if dialog.proxy.index(row, FILE_COLUMN).data() == rows[0][0]:
             dialog.table.setCurrentIndex(dialog.proxy.index(row, FILE_COLUMN))
     dialog.show_details()
     settle(app, 1.0)
-    from document_search.ui.kit import Section
     from document_search.ui.preview.toolbar import PdfDisplay
-    for section in dialog.findChildren(Section):
-        if section.collapsible and section.title_label.text().startswith(('PDF-Dateien', 'OCR')):
-            section.set_expanded(False)
+    dialog.open_section(1)
     for display in dialog.findChildren(PdfDisplay):
         display.setCurrentIndex(0)
     from PySide6.QtCore import Qt
@@ -275,7 +393,91 @@ def audit_window(app, directory, output, config):
             splitter.setSizes([total, 0])
     settle(app, 2.0)
     show(app, dialog, (1440, 900), output / 'pdf-check.png')
+    ocr_pictures(app, dialog, folder, output)
     dialog.close()
+
+
+def step_picture(app, dialog, folder, step, target, height=900):
+    """One open step of the window alone; the example names the folder of the example data."""
+    dialog.resize(1440, height)
+    for index, section in enumerate(dialog.sections):
+        section.set_expanded(index == step)
+    settle(app, 1.0)
+    for form in (dialog.placement, dialog.exchange.placement):
+        form.example.value.set_path(form.example.text().replace(str(folder), DATA['folder']).replace('/', '\\'))
+    settle(app, 0.2)
+    dialog.sections[step].grab().save(str(target))
+
+
+def word_menu(app, window, directory, output):
+    """The menu of a search word with related terms, from an invented dictionary."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QPixmap
+
+    from document_search import test_run_search_words as words
+
+    window.resize(1100, 640)
+    window.show()
+    runner = SimpleNamespace(window=window, directory=directory)
+    with words.meant_session(runner) as session:
+        words.type_slowly(session['field'], DATA['word'])
+        settle(app, 1.0)
+        menu, _ = words.open_menu(session['bar'], DATA['word'])
+        settle(app, 1.0)
+        image = QPixmap(window.width(), 520)
+        for widget in (window, menu):
+            widget.render(image, window.mapFromGlobal(widget.mapToGlobal(QPoint(0, 0))))
+        image.save(str(output / 'related-terms.png'))
+        words.close_menu(menu)
+
+
+def ocr_pictures(app, dialog, folder, output):
+    """Step 3 in the app and with ABBYY, then the results with the recognized text."""
+    from dataclasses import replace
+    from datetime import datetime, timedelta
+
+    from document_search.ocr.abbyy_tasks import read_task
+    from document_search.ocr.engine import OcrResult
+    from document_search.ocr.exchange import ReturnRow
+
+    marked = [row for row in DATA['scans'] if row[1] != 'text']
+    dialog.model.change_marks([str(folder / row[0]) for row in marked], True)
+    dialog.show()
+    settle(app, 1.0)
+    step_picture(app, dialog, folder, 2, output / 'ocr-in-app.png')
+
+    panel = dialog.exchange
+    panel.stop_polling()
+    panel.check_program = lambda: None
+    task = replace(read_task(ROOT / 'tests/fixtures/abbyy/Universal_Search.hft'), name=DATA['task'],
+                   incoming=DATA['inbox'], outgoing=DATA['outbox'])
+    panel.tasks = {task.name: task}
+    panel.method.insertItem(0, f'ABBYY Hot Folder: {task.name}', task.name)
+    dialog.ocr_route.setCurrentIndex(1)
+    settle(app, 0.5)
+    panel.stop_polling()
+    panel.method.setCurrentIndex(0)
+    panel.program_running = True
+    handed = (datetime.now().astimezone() - timedelta(minutes=2)).isoformat()
+    panel.show_rows(tuple(
+        ReturnRow(row[0], state, source=str(folder / row[0]), job='example', exported_at=handed,
+                  result=row[0][:-4] + '_OCR.pdf' if state == 'imported' else '')
+        for row, state in zip(marked, ('imported', 'ready', 'processing', 'waiting', 'waiting'))))
+    step_picture(app, dialog, folder, 2, output / 'ocr-abbyy.png', 1200)
+
+    dialog.ocr_route.setCurrentIndex(0)
+    dialog.run_results.begin()
+    for name, _status, pages, missing in marked:
+        count = min(pages, 3)
+        target = folder / f'{name[:-4]}_OCR.pdf'
+        target.write_bytes(document_pdf(name[:-4], count, scans=page_pictures(document_pdf(name[:-4], count))))
+        dialog.run_results.collect(OcrResult(str(folder / name), str(target), 'created', '', count,
+                                             processed_pages=missing, engine='tesseract', placement='adjacent'))
+    dialog.run_results.finish()
+    settle(app, 1.5)
+    step_picture(app, dialog, folder, 1, output / 'ocr-results.png')
 
 
 def settings_window(app, window, output):
@@ -283,6 +485,8 @@ def settings_window(app, window, output):
     dialog = SettingsDialog(window.config, window)
     dialog.tabs.set_page('files')
     show(app, dialog, (1200, 900), output / 'settings-files.png')
+    dialog.tabs.set_page('processing')
+    show(app, dialog, (1200, 900), output / 'settings-ocr.png')
     dialog.close()
 
 
@@ -298,5 +502,7 @@ def setup_window(app, window, output):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--language-menu']:
         language_menu(sys.argv[2] if len(sys.argv) > 2 else 'github-images')
+    elif sys.argv[1:2] == ['--language']:
+        one_language(sys.argv[2], sys.argv[3])
     else:
         main(sys.argv[1] if len(sys.argv) > 1 else 'github-images')

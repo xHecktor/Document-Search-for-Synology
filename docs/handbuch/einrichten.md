@@ -39,7 +39,7 @@ im Benutzerprofil stehen.
 
 Beim ersten Start öffnet sich die Einrichtungshilfe, später über **Hilfe**.
 
-![Einrichtungshilfe, Schritt Verbindung](../images/setup-assistant.png)
+![Einrichtungshilfe, Schritt Verbindung](../images/de/setup-assistant.png)
 
 1. **Verbindung:** DSM-Adresse wie im Browser, mit `https://` und Port, etwa
    `https://192.0.2.10:5001`, dazu das Benutzerkonto. „Verbindung prüfen“ testet

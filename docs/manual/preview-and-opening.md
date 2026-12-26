@@ -2,7 +2,7 @@
 
 [Deutsch](../handbuch/vorschau-und-oeffnen.md)
 
-![Main window with search results and preview](../images/main-window.png)
+![Main window with search results and preview](../images/en/main-window.png)
 
 ## Preview
 
