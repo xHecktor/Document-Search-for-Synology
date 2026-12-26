@@ -65,8 +65,9 @@ class AbbyyProvider:
         else:
             candidates=[folder/name for folder in folders for name in ('FineReader.exe','FineReaderPDF.exe')]+programs
             fine=first_program(p for p in candidates if p.name.casefold() in {'finereader.exe','finereaderpdf.exe'})
+        from .abbyy_tasks import PROGRAMS
         hot=getattr(self.config,'abbyy_hotfolder_executable','')
-        hot=first_program([Path(hot)] if hot else [sub/name for folder in dict.fromkeys(folders) for sub in (folder,folder/'HotFolder',folder/'Hot Folder') for name in ('HotFolder.exe','HotFolderApp.exe','ABBYY Hot Folder.exe','FineReaderHotFolder.exe')])
+        hot=first_program([Path(hot)] if hot else [sub/name for folder in dict.fromkeys(folders) for sub in (folder,folder/'HotFolder',folder/'Hot Folder') for name in PROGRAMS])
         version=next((r.get('DisplayVersion','') for r in records if r.get('DisplayVersion')),'')
         # Legacy folder preferences are parsed by Config only. The selected task
         # is the sole source of productive folders, inspected separately below.

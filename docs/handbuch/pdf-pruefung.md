@@ -43,7 +43,12 @@ XFA-Formulare und PDF-Mappen erscheinen als eigene Ergebnisse.
   **OCR-Sprachen**. Bricht die App ab, bietet sie beim nächsten Öffnen an, die
   Warteschlange fortzusetzen.
 - **Externes Programm:** Übergabe an einen ABBYY-FineReader-Hot-Folder. Die App
-  überwacht Übergabe und Rückgabe und zeigt je Datei den Zustand.
+  überwacht Übergabe und Rückgabe und zeigt je Datei den Zustand. Sie zeigt
+  auch, ob ABBYY Hot Folder läuft, und warnt, wenn eine PDF drei Minuten nicht
+  abgeholt wird. Ob eine Aufgabe gestartet ist, teilt ABBYY der App nicht mit;
+  das prüfst du in Hot Folder. **Abbrechen** in der Zeile einer Datei löscht
+  ihre Kopie im Übergabeordner und verwirft den Auftrag. Das Original bleibt
+  unverändert.
 
 Bei unlesbarem oder abweichendem Text fragt die App nach dem Verfahren.
 

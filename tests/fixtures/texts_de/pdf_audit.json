@@ -1273,7 +1273,14 @@
     "root/TableWidget.column[1 Übergeben]": "1 Übergeben",
     "root/TableWidget.column[2 Zustand]": "2 Zustand",
     "root/TableWidget.column[3 Ablage]": "3 Ablage",
-    "root/TableWidget.column[Datei]": "Datei"
+    "root/TableWidget.column[Datei]": "Datei",
+    "TableWidget.cell[scan-a%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[partial%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[text%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[unreadable%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[mismatch%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[form%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert.",
+    "TableWidget.cell[folder%046pdf][4].tooltip": "Löscht die Kopie im Übergabeordner und verwirft diesen Auftrag. Das Original bleibt unverändert."
   },
   "filter_menu": {
     "root.menu[Ergebnis].menu[Alle Ergebnisse].text": "Alle Ergebnisse",
@@ -1594,7 +1601,9 @@
     "message.2.title": "Original wiederherstellen",
     "ocr_results.original_button": "Ergebnis zeigen",
     "thorough.without_folder": "Mindestens einen Ordner wählen.",
-    "thorough_decision.known": "Gründlich prüfen (langsamer) | Geschätzte Zusatzdauer für 1 PDF mit Text: rund 3 Sekunden."
+    "thorough_decision.known": "Gründlich prüfen (langsamer) | Geschätzte Zusatzdauer für 1 PDF mit Text: rund 3 Sekunden.",
+    "exchange.program_closed": "ABBYY Hot Folder läuft nicht. Übergebene PDFs warten, bis es geöffnet ist.",
+    "exchange.program_running": "ABBYY Hot Folder läuft"
   },
   "messages_workers": {
     "exchange.cancelled": "Externer Auftrag abgebrochen. Originale und abgeschlossene Ausgaben bleiben erhalten.",
