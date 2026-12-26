@@ -4,6 +4,14 @@
 
 ![Hauptfenster mit Trefferliste und Vorschau](../images/de/main-window.png)
 
+## Ansicht der Treffer
+
+Die Knöpfe über der Trefferliste wechseln zwischen **Details**, **Kacheln** und
+**Karte**. Die Karte zeigt Fotos mit Aufnahmeort. In der Ansicht **Details** sortiert
+ein Klick auf einen Spaltenkopf die Treffer.
+
+![Treffer als Kacheln](../images/de/view-tiles.png)
+
 ## Vorschau
 
 Ein Klick auf einen Treffer zeigt rechts die Vorschau, das Suchwort ist markiert.
@@ -16,7 +24,10 @@ Strg+Umschalt+P öffnet sie in einem eigenen Fenster.
 - **Bilder, Text:** direkt. Bei Textdateien zeigt die Vorschau höchstens die ersten
   2 MB, mit Hinweis „Anfang der Datei“. Dateien ohne Endung werden geprüft und,
   wenn sie Text enthalten, als Text gezeigt.
-- Der Reiter **Informationen** zeigt Pfad, Größe, Datum und Speicherstatus.
+- Der Reiter **Informationen** zeigt die Textstelle mit dem Suchwort, dazu Pfad,
+  Größe, Datum und Speicherstatus.
+
+![Reiter „Informationen“ mit Fundstelle und Dateiinformationen](../images/de/preview-information.png)
 
 Große Dateien zeigt die Vorschau erst nach Klick auf **Vorschau laden**, siehe
 [Größengrenzen](groessengrenzen.md).
@@ -45,6 +56,12 @@ Bedienung** ein.
 - Muss sie erst geladen werden, landet eine schreibgeschützte Kopie im
   Zwischenspeicher. Änderungen daran kommen nicht auf der NAS an; dafür die Datei
   über Synology Drive oder die Netzwerkfreigabe öffnen.
+
+Ein Rechtsklick auf einen Treffer zeigt alle Möglichkeiten: Datei oder Ordner öffnen,
+herunterladen, kopieren, mit OCR verarbeiten, im Browser, in File Station oder in
+Synology Drive anzeigen.
+
+![Kontextmenü eines Treffers](../images/de/result-menu.png)
 
 ## Downloads
 

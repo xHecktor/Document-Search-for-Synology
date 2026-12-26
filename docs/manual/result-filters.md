@@ -5,6 +5,11 @@
 The left sidebar filters loaded results. Filtering is immediate and does not
 query the NAS again. Press Ctrl+Shift+F to show or hide the sidebar.
 
+![Result list narrowed to PDF files modified since 1 January 2026](../images/en/result-filters.png)
+
+Two result filters are active in the picture. Six of the twelve loaded results remain;
+the status bar shows both numbers.
+
 - **File types** includes **Documents**, **Spreadsheets**, **Images**,
   **Other files** and **Folders**, with expandable lists of extensions.
 - **NAS folders** filters results by folder.

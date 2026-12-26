@@ -58,7 +58,8 @@ The setup guide opens when you first start the app. You can reopen it from
 5. The **Done** step summarizes your setup. The check marks on the left show
    which steps are complete.
 
-You can change these options later under **Tools → Settings …**.
+You can change these options later under **Tools → Settings …**. The
+[Settings](settings.md) page describes each section.
 
 Under **Tools → Settings … → Storage locations**, the last checked shares and
 Windows paths remain visible for up to five minutes when you reopen the page.

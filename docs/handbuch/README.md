@@ -13,6 +13,7 @@ zeigt Treffer, Vorschau und Speicherort auf dem Windows-Desktop. In der App öff
 | [Suchen](suchen.md) | Suchfeld, Suchsprache, Ähnliche Begriffe, Suchfilter, Meine Suchen |
 | [Trefferfilter](trefferfilter.md) | Geladene Treffer eingrenzen, ohne neue Suche |
 | [Vorschau und Öffnen](vorschau-und-oeffnen.md) | Vorschau, Speicherstatus, Öffnen, Downloads |
+| [Einstellungen](einstellungen.md) | Alle Bereiche der Einstellungen mit Bildern |
 | [Größengrenzen und Zwischenspeicher](groessengrenzen.md) | Wann die App fragt, Heimnetz und extern, Zwischenspeicher |
 | [PDF-Prüfung und OCR](pdf-pruefung.md) | Gescannte PDFs finden und durchsuchbar machen |
 | [Tastenkürzel](tastenkuerzel.md) | Alle Tasten auf einen Blick |

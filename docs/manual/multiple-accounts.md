@@ -7,6 +7,8 @@ has a display name and a color. The app starts with the main account. Use the
 account list in the status bar or **File → NAS accounts** to activate another
 account, sign in, or sign out.
 
+![Accounts page of the settings with two NAS accounts](../images/en/settings-accounts.png)
+
 Each account has its own session and its own assignments in **Storage locations**
 and **Network shares …**. Search history, saved searches and the download cache
 also belong to each account. Switching accounts ends the current search.

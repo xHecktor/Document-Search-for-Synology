@@ -115,10 +115,12 @@ SCANS_EN = (('Contract used car.pdf', 'none', 3, (1, 2, 3)),
 SETS = {
     'de': dict(word='Rechnung', files=FILES_DE, invoice=INVOICE_DE, contract=CONTRACT_DE, scans=SCANS_DE,
                folder=r'D:\Beispiele\Scans', inbox=r'D:\Beispiele\Hotfolder', outbox=r'D:\Beispiele\Hotfolder Ausgabe',
-               task='Archiv', locale='de_DE.UTF-8'),
+               task='Archiv', author='Beispiel', saved=('Rechnungen 2026', 'Verträge Haus'),
+               users=('erika', 'max'), accounts=('Privat', 'Verein'), locale='de_DE.UTF-8'),
     'en': dict(word='Invoice', files=FILES_EN, invoice=INVOICE_EN, contract=CONTRACT_EN, scans=SCANS_EN,
                folder=r'D:\Examples\Scans', inbox=r'D:\Examples\Hotfolder', outbox=r'D:\Examples\Hotfolder output',
-               task='Archive', locale='en_GB.UTF-8'),
+               task='Archive', author='Example', saved=('Invoices 2026', 'Contracts house'),
+               users=('erika', 'max'), accounts=('Home', 'Club'), locale='en_GB.UTF-8'),
 }
 DATA = SETS['de']
 
@@ -298,9 +300,11 @@ def pictures(app, language, output):
         window.table.setCurrentIndex(window.proxy.index(0, 0))
         settle(app, 1.5)
         window.grab().save(str(output / 'main-window.png'))
+        search_pictures(app, window, output)
         audit_window(app, Path(directory), output, window.config)
         settings_window(app, window, output)
         word_menu(app, window, Path(directory), output)
+        account_pictures(app, Path(directory), output)
         setup_window(app, window, output)
 
 
@@ -352,6 +356,154 @@ def show(app, widget, size, target):
     widget.grab().save(str(target))
     widget.hide()
 
+
+def compose(window, popups, target, size=None):
+    """The window with its open popups in one picture."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QPixmap
+
+    image = QPixmap(*(size or (window.width(), window.height())))
+    for widget in (window, *popups):
+        widget.render(image, window.mapFromGlobal(widget.mapToGlobal(QPoint(0, 0))))
+    image.save(str(target))
+
+
+def first_result(app, window):
+    """Results and preview as in the main picture, with room for the header of the result filters."""
+    from PySide6.QtWidgets import QSplitter
+
+    outer, inner = [splitter for splitter in window.findChildren(QSplitter) if splitter.sizes()][:2]
+    outer.setSizes([280, 1160])
+    inner.setSizes([660, 500])
+    window.table.setCurrentIndex(window.proxy.index(0, 0))
+    settle(app, 1.0)
+
+
+def search_pictures(app, window, output):
+    """Search help, search filters, saved searches, result filters, views and the menu of a result."""
+    from PySide6.QtGui import QCursor
+
+    from document_search.search.nas_query import NasQuery
+    from document_search.ui.nas_query_dialog import NasQueryDialog
+
+    window.resize(1440, 810)
+    settle(app, 0.5)
+    first_result(app, window)
+    # The mouse must not lie above a control, or its tooltip gets into the picture.
+    QCursor.setPos(5, 5)
+    window.search_help()
+    settle(app, 0.8)
+    compose(window, (window.search_help_popup(),), output / 'search-help.png')
+    window.search_help_popup().hide()
+
+    bar = window.chip_bar
+    bar.open_picker()
+    settle(app, 0.8)
+    compose(window, (bar.field_menu,), output / 'search-filter-add.png', (1000, 620))
+    bar.field_menu.hide()
+
+    conditions = (dict(field='SYNOMDExtension', operator='exact', value='pdf', end=''),
+                  dict(field='SYNOMDContentModificationDate', operator='atleast', value='2026-01-01', end=''),
+                  dict(field='SYNOMDAuthors', operator='contains', value=DATA['author'], end=''))
+    query = NasQuery(text=DATA['word'], extra_criteria=conditions)
+    dialog = NasQueryDialog(query, window)
+    show(app, dialog, (900, 520), output / 'search-filter-editor.png')
+    dialog.close()
+
+    window.nas_filters.restore(query)
+    settle(app, 0.3)
+    window.start_search()
+    settle(app, 1.5)
+    first_result(app, window)
+    window.grab(QRect(0, 0, 1440, 420)).save(str(output / 'search-filter-chips.png'))
+    for name in DATA['saved']:
+        window.saved_store.save_query(name, query, window.filters.values())
+    window.fill_saved_menu()
+    menu = window.saved_load_menu
+    button = window.saved_button
+    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    settle(app, 0.5)
+    compose(window, (menu,), output / 'saved-searches.png', (1440, 420))
+    menu.hide()
+    window.nas_filters.restore(NasQuery(text=DATA['word']))
+    window.start_search()
+    settle(app, 1.5)
+
+    from dataclasses import replace
+    panel = window.filters
+    panel.restore(replace(panel.values(), extensions='pdf', date_from='2026-01-01'))
+    settle(app, 1.0)
+    first_result(app, window)
+    window.grab().save(str(output / 'result-filters.png'))
+    panel.reset_button.click()
+    settle(app, 0.8)
+
+    window.tiles.set_mode('tiles_medium', save=False)
+    first_result(app, window)
+    window.grab().save(str(output / 'view-tiles.png'))
+    window.tiles.set_mode('compact', save=False)
+
+    first_result(app, window)
+    menu = window.results_part.result_context_menu(*window.selected())
+    place = window.table.visualRect(window.proxy.index(0, 0)).bottomLeft()
+    place.setX(160)
+    menu.popup(window.table.viewport().mapToGlobal(place))
+    settle(app, 0.5)
+    compose(window, (menu,), output / 'result-menu.png')
+    menu.hide()
+    window.preview.tabs.setCurrentIndex(1)
+    settle(app, 1.0)
+    window.preview.grab().save(str(output / 'preview-information.png'))
+    window.preview.tabs.setCurrentIndex(0)
+
+
+def account_pictures(app, directory, output):
+    """The settings pages that need NAS accounts, with invented accounts and a staged sign-in."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from document_search import test_run_settings_account_texts as staged
+    from document_search.config.settings import Account, PathMapping
+    from document_search.drive.account_bindings import Bindings, DriveTask
+    from document_search.drive.share_probe import ShareProbe
+    from document_search.drive.windows_shares import Connection
+    from document_search.ui import add_account, deferred, settings_accounts, settings_nas
+
+    users = DATA['users']
+    main = Config(dsm_url=staged.NAS, username=users[0], network_servers=(staged.ADDRESS,),
+                  local_mappings=(PathMapping('/home/Drive', staged.DRIVE_FOLDER),),
+                  smb_mappings=(PathMapping('/photo', 'Z:\\'),)).with_account_settings()
+    second = Account.from_config(Config(dsm_url=staged.NAS, username=users[1]), name=DATA['accounts'][1], used=('blue',))
+    config = replace(main, accounts=(replace(main.accounts[0], name=DATA['accounts'][0]), second))
+    folder = directory / 'accounts'
+    folder.mkdir()
+    jobs = staged._Jobs()
+    context = SimpleNamespace(folder=folder, own=None, jobs=jobs)
+    patches = [patch.object(module, 'submit', jobs.submit) for module in (deferred, add_account, settings_accounts, settings_nas)]
+    for item in patches:
+        item.start()
+    try:
+        for page in ('connection', 'accounts', 'storage'):
+            with staged._settings(context, config, page) as (window, dialog):
+                if page == 'storage':
+                    photo = Connection(f'\\\\{staged.SERVER}\\photo', 'Z:', users[0])
+                    task = DriveTask('home', '/home/Drive', staged.DRIVE_FOLDER, False, 1)
+                    bindings = Bindings(drive_user=users[0], drive_tasks=(task,), known_servers=frozenset({staged.SERVER}))
+                    window.storage.windows_pending = 1
+                    window.storage.completed(1, 'storage_windows', ((staged.NAS, users[0]), (photo,), bindings,
+                                                                    {staged.SERVER: dialog.storage_accounts.config.account_id}))
+                    window.storage.windows_pending = None
+                    rows = {dialog.mappings.item(row, 0).text(): dialog.mapping_root(row)
+                            for row in range(dialog.mappings.rowCount())}
+                    dialog.mapping_checked('/home/Drive', rows['/home/Drive'], ShareProbe('ready', 'C:'))
+                    dialog.mapping_checked('/photo', rows['/photo'], ShareProbe('ready', 'Z:', users[0]))
+                jobs.run()
+                dialog.resize(1200, 900)
+                settle(app, 0.8)
+                dialog.grab().save(str(output / f'settings-{page}.png'))
+    finally:
+        for item in patches:
+            item.stop()
 
 def audit_window(app, directory, output, config):
     from PySide6.QtCore import QSettings
@@ -485,8 +637,9 @@ def settings_window(app, window, output):
     dialog = SettingsDialog(window.config, window)
     dialog.tabs.set_page('files')
     show(app, dialog, (1200, 900), output / 'settings-files.png')
-    dialog.tabs.set_page('processing')
-    show(app, dialog, (1200, 900), output / 'settings-ocr.png')
+    for page, name in (('general', 'general'), ('search', 'search'), ('photos', 'photos'), ('processing', 'ocr')):
+        dialog.tabs.set_page(page)
+        show(app, dialog, (1200, 420 if page == 'general' else 900), output / f'settings-{name}.png')
     dialog.close()
 
 
