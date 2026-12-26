@@ -6,6 +6,10 @@ repository; its history is not published. Changes not yet collected for a releas
 ## 0.49.0
 
 - The interface language can also be chosen in the menu **Help → Language / Sprache**. The menu name shows both languages, so the entry can be found in an interface you cannot read.
+- External OCR: every handed off file has a button "Cancel". It deletes the unchanged copy in the handoff folder and forgets the order; the original stays unchanged.
+- External OCR: the app shows whether ABBYY Hot Folder is running and warns if a PDF is not picked up for three minutes.
+- "Open ABBYY Hot Folder" under Settings › Processing opens Hot Folder; before, it opened FineReader.
+- Opening the handoff or return folder no longer stops the interface for up to a second.
 - The menu of a search word is no longer cut off when similar terms arrive while it is open. This happened to menus wider or higher than two thirds of the screen.
 - If an export to another OCR program is canceled or a file cannot be read, no incomplete PDF stays in the exchange folder.
 - Photos: a place that Photos does not know now also counts together with stars, favorites, topics or albums; the estimated place decides. Before, stars alone decided.

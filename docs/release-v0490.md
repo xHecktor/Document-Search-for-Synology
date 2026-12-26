@@ -13,6 +13,10 @@ contains the checksum.
 
 - The interface language can also be chosen in the menu **Help → Language / Sprache**. The name of
   the menu shows both languages, so you find the entry in an interface you cannot read.
+- External OCR: every handed off file has a button **Cancel**. It deletes the copy in the handoff
+  folder; the original stays unchanged.
+- External OCR: the app shows whether ABBYY Hot Folder is running, and warns if a PDF is not picked
+  up for three minutes.
 
 ## Fixed
 
@@ -21,6 +25,8 @@ contains the checksum.
   topics or albums. Before, stars alone decided.
 - If handing over PDFs to another OCR program is canceled or a file cannot be read, no incomplete
   PDF stays in the exchange folder.
+- "Open ABBYY Hot Folder" under Settings › Processing opened FineReader. It opens Hot Folder now.
+- Opening the handoff or return folder no longer stops the interface for up to a second.
 - Links to the saved sign-ins also work while the settings are open.
 - Damaged progress files of the text recognition no longer end the task.
 - When restoring an original, trying OCR on one page or taking over an ABBYY result fails, the log
@@ -56,6 +62,10 @@ die Prüfsumme steht in `SHA256SUMS`.
 
 - Die Sprache der Oberfläche lässt sich auch im Menü **Hilfe → Language / Sprache** wählen. Der Name
   des Menüs nennt beide Sprachen, damit du den Eintrag auch in einer fremden Oberfläche findest.
+- Externe OCR: Jede übergebene Datei hat einen Knopf **Abbrechen**. Er löscht die Kopie im
+  Übergabeordner, das Original bleibt unverändert.
+- Externe OCR: Die App zeigt, ob ABBYY Hot Folder läuft, und warnt, wenn eine PDF drei Minuten nicht
+  abgeholt wird.
 
 ## Behoben
 
@@ -65,6 +75,9 @@ die Prüfsumme steht in `SHA256SUMS`.
   Themen oder Alben. Bisher entschieden dann allein die Sterne.
 - Wird die Übergabe von PDFs an ein anderes OCR-Programm abgebrochen oder ist eine Datei nicht
   lesbar, bleibt keine unvollständige PDF im Übergabeordner.
+- „ABBYY Hot Folder öffnen“ unter Einstellungen › Verarbeitung startete FineReader. Jetzt öffnet es
+  Hot Folder.
+- Das Öffnen von Übergabe- und Rückgabeordner hält die Oberfläche nicht mehr bis zu einer Sekunde an.
 - Verweise auf die gespeicherten Anmeldungen funktionieren auch bei geöffneten Einstellungen.
 - Beschädigte Fortschrittsdateien der Texterkennung beenden den Vorgang nicht mehr.
 - Scheitert das Wiederherstellen eines Originals, der OCR-Versuch an einer Seite oder die Übernahme

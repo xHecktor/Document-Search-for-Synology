@@ -1,4 +1,0 @@
-- External OCR: every handed off file has a button "Cancel". It deletes the unchanged copy in the handoff folder and forgets the order; the original stays unchanged.
-- External OCR: the app shows whether ABBYY Hot Folder is running and warns if a PDF is not picked up for three minutes.
-- "Open ABBYY Hot Folder" under Settings › Processing opens Hot Folder; before, it opened FineReader.
-- Opening the handoff or return folder no longer stops the interface for up to a second.
