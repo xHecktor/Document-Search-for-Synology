@@ -51,12 +51,18 @@ Platzhalter und Datumsangaben.
 
 ![Suchhilfe mit Beispielen für die Suchsprache](docs/images/de/search-help.png)
 
-### Kacheln und Karte
+### Kacheln
 
-Treffer erscheinen als Liste, als Kacheln oder auf einer Karte, wenn Fotos einen Aufnahmeort
-haben.
+Treffer erscheinen als Liste oder als Kacheln mit Vorschaubild.
 
 ![Treffer als Kacheln mit Vorschau](docs/images/de/view-tiles.png)
+
+### Karte
+
+Fotos mit Aufnahmeort zeigt die App auf einer Karte. Auswahl in Liste und Karte gehören
+zusammen; auf Wunsch zeigt die Liste nur Fotos im sichtbaren Ausschnitt.
+
+![Fotos auf der Karte, links die Trefferliste](docs/images/de/view-map.png)
 
 ### Mehrere NAS-Konten
 

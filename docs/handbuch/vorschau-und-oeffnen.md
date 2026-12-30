@@ -12,6 +12,17 @@ ein Klick auf einen Spaltenkopf die Treffer.
 
 ![Treffer als Kacheln](../images/de/view-tiles.png)
 
+In der Karte steht jedes Foto an seinem Aufnahmeort. Liegen mehrere dicht beieinander,
+zeigt ein Bild ihre Anzahl.
+
+- **Folgt Auswahl:** Die Karte rückt zum Foto, das du in der Liste auswählst.
+- **Nur Ausschnitt:** Die Liste zeigt nur Fotos im sichtbaren Teil der Karte.
+- **Alle zeigen:** Die Karte zeigt wieder alle Fotos.
+
+![Fotos auf der Karte, links die Trefferliste](../images/de/view-map.png)
+
+Die Kartenbilder kommen von OpenStreetMap, dafür ist eine Internetverbindung nötig.
+
 ## Vorschau
 
 Ein Klick auf einen Treffer zeigt rechts die Vorschau, das Suchwort ist markiert.
