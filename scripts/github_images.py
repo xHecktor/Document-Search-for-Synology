@@ -419,7 +419,7 @@ def map_window(output):
             window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'), service=PhotoService(config),
                                 demo=True, layout_settings=layout)
             window.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
-            window.setGeometry(0, 0, 1440, 810)
+            window.setGeometry(0, 0, 1440, 900)
             window.show()
             window.search_input.setText(word)
             window.start_search()
@@ -437,7 +437,7 @@ def map_window(output):
             target = Path(output) / language
             target.mkdir(parents=True, exist_ok=True)
             print(app.primaryScreen().geometry(), window.geometry(), flush=True)
-            app.primaryScreen().grabWindow(0, 0, 0, 1440, 810).save(str(target / 'view-map.png'))
+            app.primaryScreen().grabWindow(0, 0, 0, window.width(), window.height()).save(str(target / 'view-map.png'))
             window.close()
             settle(app, 2)
 
