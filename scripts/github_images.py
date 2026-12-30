@@ -4,6 +4,7 @@ Usage: QT_QPA_PLATFORM=offscreen python scripts/github_images.py docs/images
 Writes one folder per language (``en``, ``de``), each made by its own process, so that dates follow the language too.
 One language only: --language en docs/images/en
 Only the language menu in both languages: --language-menu <output folder>
+Only the map, on Windows with a real screen (WebView2, tiles from OpenStreetMap): --map docs/images
 """
 import io
 import os
@@ -349,6 +350,98 @@ def language_menu(output):
             settle(app, 1.0)
 
 
+# Invented photos at well-known places: name in both languages, latitude, longitude, colors of the drawing.
+PHOTOS = (
+    ('Hafen Hamburg', 'Hamburg harbour', 53.5436, 9.9666, '#7fb2d9', '#2f5d7c'),
+    ('Speicherstadt', 'Warehouse district', 53.5447, 9.9985, '#e0b089', '#7a3b2a'),
+    ('Leuchtturm Nordsee', 'Lighthouse North Sea', 54.3750, 8.6450, '#a9d3ee', '#5f8f4e'),
+    ('Strand Ostsee', 'Baltic Sea beach', 54.1800, 12.0800, '#9ed0ea', '#e2cf9a'),
+    ('Brandenburger Tor', 'Brandenburg Gate', 52.5163, 13.3777, '#c9d9e8', '#b59b6a'),
+    ('Tiergarten im Herbst', 'Tiergarten in autumn', 52.5145, 13.3501, '#e9d8a6', '#c9772b'),
+    ('Elbufer Dresden', 'Elbe in Dresden', 51.0540, 13.7410, '#f0c9a0', '#4c6b4f'),
+    ('Brocken im Harz', 'Brocken in the Harz', 51.7990, 10.6156, '#d5dfe6', '#5b6f63'),
+    ('Rhein bei Köln', 'Rhine in Cologne', 50.9413, 6.9583, '#b8cfe0', '#54687a'),
+    ('Weinberge Mosel', 'Vineyards Moselle', 49.9150, 7.0700, '#cfe3ef', '#6f9a3d'),
+    ('Marienplatz München', 'Marienplatz Munich', 48.1374, 11.5755, '#c5dcef', '#a0785a'),
+    ('Englischer Garten', 'English Garden', 48.1642, 11.6056, '#d8ecd0', '#4f8a45'),
+    ('Alpsee mit Bergen', 'Alpine lake', 47.5500, 10.7200, '#b5d8f2', '#3f6f8c'),
+    ('Bodensee Abend', 'Lake Constance evening', 47.6600, 9.1800, '#f3b98b', '#4a5f8a'),
+)
+
+
+def photo_drawing(hit):
+    """A simple landscape in the colors of the invented photo."""
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QColor, QImage, QPainter, QPolygonF
+
+    row = next(photo for photo in PHOTOS if hit.name.startswith((photo[0], photo[1])))
+    number, sky, ground = PHOTOS.index(row), QColor(row[4]), QColor(row[5])
+    image = QImage(320, 320, QImage.Format.Format_RGB32)
+    image.fill(sky)
+    with QPainter(image) as painter:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#fff4c2'))
+        painter.drawEllipse(QPointF(70 + number * 53 % 180, 75), 26, 26)
+        for shade, base, peak in ((130, 210, 100 + number * 37 % 120), (100, 250, 230 - number * 29 % 150)):
+            painter.setBrush(ground.lighter(shade))
+            painter.drawPolygon(QPolygonF([QPointF(-20, 330), QPointF(-20, base), QPointF(peak, base - 90),
+                                           QPointF(340, base + 10), QPointF(340, 330)]))
+    return image
+
+
+def map_window(output):
+    """The map with invented photos; the native WebView2 window appears only in a picture of the screen."""
+    from document_search.ui.photo_map_web import initialize_webview
+
+    initialize_webview()
+    app = QApplication.instance() or QApplication([])
+    apply_application_style(app)
+    from PySide6.QtCore import QSettings, Qt
+
+    from document_search.i18n import using_language
+    from document_search.ui import photo_map
+
+    for column, (language, word, folder) in enumerate((('de', 'Urlaub', 'Urlaub'), ('en', 'Holiday', 'Holiday'))):
+        class PhotoService(DemoService):
+            def search(self, keyword, mode, offset, cancelled, *, size=None, filters=None, query_id=None, query_serial=None):
+                hits = tuple(SearchHit(f'{row[column]}.jpg', f'/home/Photos/{folder}/{row[column]}.jpg', '', False, 'jpg',
+                                       2_400_000 + 91_000 * number, f'2026-0{number % 9 + 1}-1{number % 9}',
+                                       photo_coordinates=(row[2], row[3]))
+                             for number, row in enumerate(PHOTOS))[offset:]
+                return SearchResults(SearchPage(hits, len(PHOTOS), offset, 50), (None,) * len(hits), keyword, mode)
+
+        with using_language(app, language), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory, \
+                patch.object(photo_map, 'load_thumbnail', lambda service, hit, *_: photo_drawing(hit)):
+            config = Config(ui_language=language)
+            layout = QSettings(str(Path(directory) / 'layout.ini'), QSettings.Format.IniFormat)
+            layout.setValue('preview_visible', False)
+            window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'), service=PhotoService(config),
+                                demo=True, layout_settings=layout)
+            window.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+            window.setGeometry(0, 0, 1440, 810)
+            window.show()
+            window.search_input.setText(word)
+            window.start_search()
+            settle(app, 2)
+            window.set_result_view('map', save=False)
+            view = window.tiles.photo_map
+            deadline = time.monotonic() + 60
+            while not view.ready and time.monotonic() < deadline:
+                settle(app, 0.5)
+            print(language, 'ready', view.ready, 'points', len(view.points), 'notice', view.notice.text(), flush=True)
+            window.table.setCurrentIndex(window.proxy.index(10, 0))
+            settle(app, 2)
+            view.fit()
+            settle(app, 12)
+            target = Path(output) / language
+            target.mkdir(parents=True, exist_ok=True)
+            print(app.primaryScreen().geometry(), window.geometry(), flush=True)
+            app.primaryScreen().grabWindow(0, 0, 0, 1440, 810).save(str(target / 'view-map.png'))
+            window.close()
+            settle(app, 2)
+
+
 def show(app, widget, size, target):
     widget.resize(*size)
     widget.show()
@@ -655,6 +748,8 @@ def setup_window(app, window, output):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--language-menu']:
         language_menu(sys.argv[2] if len(sys.argv) > 2 else 'github-images')
+    elif sys.argv[1:2] == ['--map']:
+        map_window(sys.argv[2])
     elif sys.argv[1:2] == ['--language']:
         one_language(sys.argv[2], sys.argv[3])
     else:

@@ -25,6 +25,7 @@ abcdef
 abcdefghijklmnopqrstuvwxyz
 abcexample
 abdecken
+abend
 abendrechnung
 abenteuer
 aber
@@ -253,6 +254,8 @@ allows
 allusers
 along
 alph
+alpine
+alpsee
 als
 also
 alt
@@ -724,6 +727,7 @@ baeume
 bak
 bal
 balken
+baltic
 bande
 banden
 bang
@@ -755,6 +759,7 @@ bbbbbbb
 bbf
 bdd
 bdef
+beach
 beachten
 beachtet
 beanstandungen
@@ -922,6 +927,7 @@ bereits
 bereitstellen
 bereitstellung
 berge
+bergen
 bericht
 berichtdateien
 berichte
@@ -1071,6 +1077,7 @@ bloßer
 blättern
 bmp
 bod
+bodensee
 book
 booklet
 booleans
@@ -1084,6 +1091,8 @@ bqwait
 brach
 bracket
 brackets
+brandenburg
+brandenburger
 brauchen
 braucht
 brauchte
@@ -1107,6 +1116,7 @@ bring
 brings
 broad
 broaden
+brocken
 brown
 browseranmeldungen
 browserfehler
@@ -1183,6 +1193,7 @@ cebuano
 centered
 ces
 cfb
+cfe
 cfeb
 cgi
 chance
@@ -1236,6 +1247,7 @@ collapsing
 collecting
 collector
 collects
+cologne
 colon
 colorspace
 combobox
@@ -1282,6 +1294,7 @@ connecting
 connectionstate
 consecutive
 consist
+constance
 constants
 constructing
 contain
@@ -1442,6 +1455,7 @@ davor
 dazu
 dazukommt
 dba
+dcef
 dcoreplugin
 dcorrect
 dcr
@@ -1664,6 +1678,7 @@ drehen
 drehung
 drei
 dreimal
+dresden
 dress
 drin
 drittanbieter
@@ -1708,6 +1723,7 @@ eba
 ebenfalls
 ebenso
 eccf
+ecd
 echnung
 echo
 echt
@@ -1872,6 +1888,8 @@ einziger
 einzugrenzen
 einzurichten
 einzutragende
+elbe
+elbufer
 electrician
 electricity
 electron
@@ -2303,6 +2321,7 @@ feuille
 few
 fewer
 ffa
+fff
 fffd
 ffffff
 figures
@@ -2927,6 +2946,7 @@ haengt
 haeufig
 haeufigkeitslisten
 haeuser
+hafen
 haitianisch
 haken
 halbfett
@@ -2937,6 +2957,7 @@ halt
 halted
 halten
 halter
+hamburg
 handbuch
 handel
 handing
@@ -2957,11 +2978,13 @@ hanging
 happen
 happens
 har
+harbour
 hard
 hardly
 hart
 hartes
 haryanvi
+harz
 has
 hasextras
 hashlisten
@@ -3020,6 +3043,7 @@ heraus
 herausgeber
 herausgebersignatur
 herauslösen
+herbst
 here
 hergestellt
 herkunft
@@ -3599,6 +3623,7 @@ kyrillische
 kästchen
 kästchenzeile
 käuferin
+köln
 können
 köpfe
 körbe
@@ -3649,8 +3674,10 @@ laeuft
 lage
 lager
 laid
+lake
 land
 landet
+landscape
 lange
 langem
 langen
@@ -3779,6 +3806,7 @@ lettre
 letzte
 letzten
 letzter
+leuchtturm
 lexentry
 lez
 lgpl
@@ -3804,6 +3832,7 @@ life
 lifecycle
 lift
 ligatur
+lighthouse
 like
 linien
 liniensymbole
@@ -3926,6 +3955,7 @@ marathi
 march
 marek
 mari
+marienplatz
 marke
 marken
 markiere
@@ -4127,6 +4157,8 @@ monats
 mongolisch
 montage
 mos
+mosel
+moselle
 mountpoints
 mov
 mower
@@ -4141,6 +4173,7 @@ msedge
 msirestartmanagercontrol
 mueeller
 mueller
+munich
 music
 musik
 muss
@@ -4165,6 +4198,7 @@ möglich
 mögliche
 möglicherweise
 möglichkeit
+münchen
 müssen
 nabbyy
 nabrechnung
@@ -4392,6 +4426,7 @@ noprofile
 nor
 nord
 nordner
+nordsee
 noriginal
 normale
 normalen
@@ -4636,6 +4671,7 @@ oslides
 osm
 oss
 ossetisch
+ostsee
 ostslawische
 otherapp
 otherinstallmode
@@ -5305,6 +5341,8 @@ review
 reviewed
 revised
 rework
+rhein
+rhine
 rhythmus
 richtest
 richtig
@@ -5501,6 +5539,7 @@ sdaten
 sdevice
 sds
 sdsnomatch
+sea
 searchareacompact
 searchbutton
 searchhelp
@@ -5768,6 +5807,7 @@ speicherorte
 speicherorts
 speicherplatz
 speicherprotokoll
+speicherstadt
 speicherstatus
 speicherstatussymbole
 speichert
@@ -6305,6 +6345,7 @@ tibetisch
 ticked
 tief
 tierarzt
+tiergarten
 tif
 tigrinya
 tilesloaded
@@ -6877,6 +6918,7 @@ viertel
 viertes
 vietnamesisch
 ville
+vineyards
 violated
 violation
 violet
@@ -7010,6 +7052,7 @@ wandzeit
 wann
 wants
 war
+warehouse
 warf
 warming
 warms
@@ -7073,6 +7116,7 @@ weichen
 weicher
 weicht
 weil
+weinberge
 weiter
 weitere
 weiteren
