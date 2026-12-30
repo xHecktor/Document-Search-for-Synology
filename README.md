@@ -51,11 +51,18 @@ and dates.
 
 ![Search help with examples of the query syntax](docs/images/en/search-help.png)
 
-### Tiles and map
+### Tiles
 
-Results appear as a list, as tiles or on a map if photos have a location.
+Results appear as a list or as tiles with a thumbnail.
 
 ![Results as tiles with a preview](docs/images/en/view-tiles.png)
+
+### Map
+
+Photos with a location appear on a map. The selection in the list and on the map belong
+together; if you like, the list shows only photos in the visible area.
+
+![Photos on the map with the result list on the left](docs/images/en/view-map.png)
 
 ### Several NAS accounts
 

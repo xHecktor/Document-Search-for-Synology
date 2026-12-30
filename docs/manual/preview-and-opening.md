@@ -12,6 +12,17 @@ heading to sort the results.
 
 ![Results as tiles](../images/en/view-tiles.png)
 
+On the map, every photo appears where it was taken. If several are close together, one
+picture shows their number.
+
+- **Follows selection:** the map moves to the photo you select in the list.
+- **Visible area only:** the list shows only photos in the visible part of the map.
+- **Show all:** the map shows all photos again.
+
+![Photos on the map with the result list on the left](../images/en/view-map.png)
+
+The map images come from OpenStreetMap, which needs an internet connection.
+
 ## Preview
 
 Click a result to see its preview on the right, with the search term highlighted.
