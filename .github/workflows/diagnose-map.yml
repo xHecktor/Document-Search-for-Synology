@@ -22,69 +22,11 @@ jobs:
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
           (New-Object -ComObject Shell.Application).MinimizeAll()
-          python scripts/github_images.py --map "$env:RUNNER_TEMP/map"
+          Set-Culture de-DE; pwsh -c 'python scripts/github_images.py --map de "$env:RUNNER_TEMP/map/de"'
+          Set-Culture en-GB; pwsh -c 'python scripts/github_images.py --map en "$env:RUNNER_TEMP/map/en"'
           Get-ChildItem "$env:RUNNER_TEMP/map" -Recurse -File -Include *.png, *.jpg | ForEach-Object { "BEGIN $($_.FullName.Replace($env:RUNNER_TEMP, '').Replace('\', '_'))"; $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)); for ($i = 0; $i -lt $s.Length; $i += 4000) { $s.Substring($i, [Math]::Min(4000, $s.Length - $i)) }; 'END' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: map
           path: ${{ runner.temp }}/map
-  first-start:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - name: Installed 0.49.0 with its own settings file
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $t = $env:RUNNER_TEMP; $shots = "$t/shots"; New-Item -ItemType Directory -Force $shots | Out-Null
-          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          function Shot($name) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-            $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $g.Dispose(); $s = New-Object System.Drawing.Bitmap $i, 1280, 720; $s.Save("$shots/$name.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose() }
-          function Files { Get-ChildItem "$env:LOCALAPPDATA\SynologyDocumentSearch" -Recurse -File -ErrorAction SilentlyContinue | Where-Object FullName -notmatch 'cache|\.log' | ForEach-Object { "$($_.FullName)  $((Get-FileHash $_.FullName).Hash.Substring(0,8))" } }
-          gh release download v0.49.0 -R $env:GITHUB_REPOSITORY -p '*.exe' -D $t
-          $setup = (Get-ChildItem $t -Filter 'Synology-Document-Search-*.exe')[0].FullName
-          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter SynologyDocumentSearch.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-          "exe: $exe"
-          (New-Object -ComObject Shell.Application).MinimizeAll()
-          $folder = "$env:LOCALAPPDATA\SynologyDocumentSearch\Synology-Document-Search"; New-Item -ItemType Directory -Force $folder | Out-Null
-          '{"dsm_url": "https://nas.example.invalid:5001", "username": "erika"}' | Set-Content "$folder\settings.json" -Encoding utf8
-          Start-Process $exe; Start-Sleep 35; Shot 'own'; Stop-Process -Name SynologyDocumentSearch -Force; Start-Sleep 3
-          '--- before'; Files
-          $test = Join-Path $env:LOCALAPPDATA 'DocumentSearch-Ersteinrichtung'
-          Start-Process $exe -ArgumentList '--settings', "`"$test\settings.json`""; Start-Sleep 30; Shot 'first'
-          Stop-Process -Name SynologyDocumentSearch -Force; Start-Sleep 3
-          '--- after'; Files
-          '--- test folder'; Get-ChildItem $test -Recurse -File | ForEach-Object FullName
-          Start-Process $exe; Start-Sleep 25; Shot 'own-again'; Stop-Process -Name SynologyDocumentSearch -Force; Start-Sleep 3
-          $app = Split-Path $exe
-          '=== windows entry'
-          Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | Get-ItemProperty | Where-Object DisplayName -like 'Document Search*' | Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString, ModifyPath, NoModify, NoRepair, EstimatedSize, URLInfoAbout, HelpLink, DisplayIcon | Format-List | Out-String
-          '=== repair: remove a file, run setup again'
-          $victim = Get-ChildItem $app -Recurse -Filter 'Qt6Core.dll' | Select-Object -First 1; "victim $($victim.FullName)"; Remove-Item $victim.FullName
-          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER' -Wait
-          "restored: $(Test-Path $victim.FullName)"
-          '=== uninstall while the app runs'
-          Start-Process $exe; Start-Sleep 20
-          $u = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru; "exit $($u.ExitCode)"; Start-Sleep 5
-          "app still running: $([bool](Get-Process SynologyDocumentSearch -ErrorAction SilentlyContinue))"
-          "left in app folder: $((Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count)"
-          Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 15 | ForEach-Object FullName
-          Stop-Process -Name SynologyDocumentSearch -Force -ErrorAction SilentlyContinue; Start-Sleep 3
-          '=== normal: install again, close, uninstall'
-          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER' -Wait
-          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait; Start-Sleep 5
-          "app folder exists: $(Test-Path $app); left: $((Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count)"
-          "windows entry left: $([bool](Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | Get-ItemProperty | Where-Object DisplayName -like 'Document Search*'))"
-          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter '*Document Search*' | ForEach-Object { "shortcut left $($_.FullName)" }
-          "user data left: $((Get-ChildItem "$env:LOCALAPPDATA\SynologyDocumentSearch" -Recurse -File | Measure-Object).Count) files"
-          Get-ChildItem $shots -Recurse -File -Include *.png, *.jpg | ForEach-Object { "BEGIN $($_.FullName.Replace($env:RUNNER_TEMP, '').Replace('\', '_'))"; $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)); for ($i = 0; $i -lt $s.Length; $i += 4000) { $s.Substring($i, [Math]::Min(4000, $s.Length - $i)) }; 'END' }
-          exit 0
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: first-start
-          path: ${{ runner.temp }}/shots

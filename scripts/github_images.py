@@ -4,7 +4,8 @@ Usage: QT_QPA_PLATFORM=offscreen python scripts/github_images.py docs/images
 Writes one folder per language (``en``, ``de``), each made by its own process, so that dates follow the language too.
 One language only: --language en docs/images/en
 Only the language menu in both languages: --language-menu <output folder>
-Only the map, on Windows with a real screen (WebView2, tiles from OpenStreetMap): --map docs/images
+Only the map, on Windows with a real screen (WebView2, tiles from OpenStreetMap): --map de docs/images/de
+Dates in that picture follow the Windows region, so set it first: Set-Culture de-DE or en-GB.
 """
 import io
 import os
@@ -390,7 +391,7 @@ def photo_drawing(hit):
     return image
 
 
-def map_window(output):
+def map_window(language, output):
     """The map with invented photos; the native WebView2 window appears only in a picture of the screen."""
     from document_search.ui.photo_map_web import initialize_webview
 
@@ -402,44 +403,45 @@ def map_window(output):
     from document_search.i18n import using_language
     from document_search.ui import photo_map
 
-    for column, (language, word, folder) in enumerate((('de', 'Urlaub', 'Urlaub'), ('en', 'Holiday', 'Holiday'))):
-        class PhotoService(DemoService):
-            def search(self, keyword, mode, offset, cancelled, *, size=None, filters=None, query_id=None, query_serial=None):
-                hits = tuple(SearchHit(f'{row[column]}.jpg', f'/home/Photos/{folder}/{row[column]}.jpg', '', False, 'jpg',
-                                       2_400_000 + 91_000 * number, f'2026-0{number % 9 + 1}-1{number % 9}',
-                                       photo_coordinates=(row[2], row[3]))
-                             for number, row in enumerate(PHOTOS))[offset:]
-                return SearchResults(SearchPage(hits, len(PHOTOS), offset, 50), (None,) * len(hits), keyword, mode)
+    column = ('de', 'en').index(language)
+    word = ('Urlaub', 'Holiday')[column]
 
-        with using_language(app, language), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory, \
-                patch.object(photo_map, 'load_thumbnail', lambda service, hit, *_: photo_drawing(hit)):
-            config = Config(ui_language=language)
-            layout = QSettings(str(Path(directory) / 'layout.ini'), QSettings.Format.IniFormat)
-            layout.setValue('preview_visible', False)
-            window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'), service=PhotoService(config),
-                                demo=True, layout_settings=layout)
-            window.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
-            window.setGeometry(0, 0, 1440, 900)
-            window.show()
-            window.search_input.setText(word)
-            window.start_search()
-            settle(app, 2)
-            window.set_result_view('map', save=False)
-            view = window.tiles.photo_map
-            deadline = time.monotonic() + 60
-            while not view.ready and time.monotonic() < deadline:
-                settle(app, 0.5)
-            print(language, 'ready', view.ready, 'points', len(view.points), 'notice', view.notice.text(), flush=True)
-            window.table.setCurrentIndex(window.proxy.index(10, 0))
-            settle(app, 2)
-            view.fit()
-            settle(app, 12)
-            target = Path(output) / language
-            target.mkdir(parents=True, exist_ok=True)
-            print(app.primaryScreen().geometry(), window.geometry(), flush=True)
-            app.primaryScreen().grabWindow(0, 0, 0, window.width(), window.height()).save(str(target / 'view-map.png'))
-            window.close()
-            settle(app, 2)
+    class PhotoService(DemoService):
+        def search(self, keyword, mode, offset, cancelled, *, size=None, filters=None, query_id=None, query_serial=None):
+            hits = tuple(SearchHit(f'{row[column]}.jpg', f'/home/Photos/{word}/{row[column]}.jpg', '', False, 'jpg',
+                                   2_400_000 + 91_000 * number, f'2026-0{number % 9 + 1}-1{number % 9}',
+                                   photo_coordinates=(row[2], row[3]))
+                         for number, row in enumerate(PHOTOS))[offset:]
+            return SearchResults(SearchPage(hits, len(PHOTOS), offset, 50), (None,) * len(hits), keyword, mode)
+
+    with using_language(app, language), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory, \
+            patch.object(photo_map, 'load_thumbnail', lambda service, hit, *_: photo_drawing(hit)):
+        config = Config(ui_language=language)
+        layout = QSettings(str(Path(directory) / 'layout.ini'), QSettings.Format.IniFormat)
+        layout.setValue('preview_visible', False)
+        window = MainWindow(config, SettingsStore(Path(directory) / 'settings.json'), service=PhotoService(config),
+                            demo=True, layout_settings=layout)
+        window.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        window.setGeometry(0, 0, 1440, 900)
+        window.show()
+        window.search_input.setText(word)
+        window.start_search()
+        settle(app, 2)
+        window.set_result_view('map', save=False)
+        view = window.tiles.photo_map
+        deadline = time.monotonic() + 60
+        while not view.ready and time.monotonic() < deadline:
+            settle(app, 0.5)
+        if not view.ready:
+            raise SystemExit('The map did not load.')
+        window.table.setCurrentIndex(window.proxy.index(10, 0))
+        settle(app, 2)
+        view.fit()
+        settle(app, 12)
+        Path(output).mkdir(parents=True, exist_ok=True)
+        app.primaryScreen().grabWindow(0, 0, 0, window.width(), window.height()).save(str(Path(output) / 'view-map.png'))
+        window.close()
+        settle(app, 2)
 
 
 def show(app, widget, size, target):
@@ -749,7 +751,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--language-menu']:
         language_menu(sys.argv[2] if len(sys.argv) > 2 else 'github-images')
     elif sys.argv[1:2] == ['--map']:
-        map_window(sys.argv[2])
+        map_window(sys.argv[2], sys.argv[3])
     elif sys.argv[1:2] == ['--language']:
         one_language(sys.argv[2], sys.argv[3])
     else:
